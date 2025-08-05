@@ -1,0 +1,129 @@
+\documentclass[runningheads]{llncs}
+
+\usepackage[spanish]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{inconsolata}
+
+\begin{document}
+
+\title{Implementación de Meet-LWE para espacio de claves ternario}
+\titlerunning{Meet-LWE}
+
+% MODIFICAR Todo !!!!!!!!!!!!!!!!!!!!!!!!!!
+\author{
+  Emanuel Nicolás Herrador\inst{1} \\ 
+  Arantxa Zapico\inst{1} \\
+  Fernando Virdia\inst{2} 
+}
+\authorrunning{E. N. Herrador, A. Zapico, F. Virdia}
+
+\institute{
+  Facultad de Matemática, Astronomía, Física y Computación, Universidad Nacional de Córdoba, Argentina \\
+  \email{emanuel.nicolas.herrador@unc.edu.ar},
+  \textit{Estudiante} \\ 
+  \email{arantxa@ethereum.org},
+  \textit{Profesora representante}
+  \and 
+  King's College London, London, United Kingdom \\
+  \email{fvirdia@dc.uba.ar},
+  \textit{Director de tesis}
+}
+
+\maketitle
+
+\section{Introducción}
+%Cambiar algunas frases y menos rodeos en la transición.
+%En vez de SSL, usar TLS.
+Con el objetivo de proteger la información y garantizar la seguridad de los datos,
+se utilizan algoritmos criptográficos que permiten encriptar un mensaje o paquete
+y también poder descifrarlo, evitando que cualquier agente externo que tenga la posibilidad
+de interceptar el envío pueda saber realmente cuál es la comunicación que se pretende establecer.
+
+Actualmente, el amplio uso de cifrados se da dentro de la familia de cifrados no post-cuánticos
+como RSA (Certificados SSL, correo, autenticación), Diffie-Hellman, Elliptic Curves (TLS, criptomonedas).
+Sin embargo, tras el desarrollo de la computación cuántica y la publicación del algoritmo de Shor 
+que permite factorizar números grandes exponencialmente más rápido que cualquier algoritmo clásico \cite{Shor},
+pudiendo romper así RSA y ECC; entonces se comenzó a preparar y desarrollar la base para adoptar
+el uso de criptografía post-cuántica que no sea vulnerable ante este nuevo tipo de computación.
+Gracias a ello, principalmente desde el año 2017, cuando NIST lanzó su competencia de criptografía 
+post-cuántica; y luego de 2022 cuando se anunciaron los algoritmos ganadores\footnote{Algoritmos seleccionados:
+  Crystals-Kyber, HQC, Crystals-Dilithium, Falcon, Sphincs+. Obtenido en: \href{https://csrc.nist.gov/projects/post-quantum-cryptography/selected-algorithms}{https://csrc.nist.gov/projects/post-quantum-cryptography/selected-algorithms}.
+Disponible 04/08/2025.}, se comenzó a analizar 
+la idea de implementarlos y migrar los algoritmos de encriptación antes de que sea factible realizar 
+computación cuántica a gran escala. Si bien tiene un costo elevado cambiar de cero los métodos de 
+encriptación en un producto o un servicio, debido a los riesgos potenciales que se preveen con el 
+avance de las investigaciones y también al encontrar esquemas más seguros, es que varias instituciones 
+están haciendo la migración. 
+
+En cuanto a la criptografía post-cuántica, esta ha sido construida de tal modo que sea segura ante 
+la presencia de una computadora cuántica como atacante, pero además fue hecha para no necesitar 
+este tipo de hardware dado que se puede utilizar en computadoras actuales (no cuánticas).
+La base matemática es, también, diferente a la que usualmente se usaba y se apoya en problemas 
+o asunciones difíciles de resolver tales como LWE o SIS, por ejemplo.
+LWE es un problema propuesto en 2005 por Oded Regev \cite{LWE-olded-regev}, el cual fue demostrado para poder ser 
+usado como base criptográfica segura.
+Bajo ciertas suposiciones, LWE es un problema tan difícil como resolver ciertos problemas sobre 
+lattices en su peor caso; ya que existe una reducción en tiempo polinomial desde este tipo de problemas 
+de lattices en su peor caso, a problemas SIS/LWE en su caso promedio \cite{lattice-fundamentals}.
+Dada la importancia de LWE como base principal para la construcción de esquemas de cifrados post-cuánticos,
+existe una literatura extensa sobre diferentes ataques o heurísticas para quebrar la seguridad de estos.
+Si bien ha sido analizado intensivamente, aún sigue siendo considerado seguro para los parámetros recomendados 
+por estándares como los del NIST.
+
+\section{Descripción}
+%Escribir más en la transición.
+%Queda rara la frase de calidad de seguridad. Explicarla mejor.
+%Hablar un poco de sparse ternary secrets. Ver con https://eprint.iacr.org/2019/1148.pdf (2.2).
+En este trabajo de investigación, la propuesta es investigar el caso particular de LWE con un espacio de claves 
+ternario ($\{-1,0,1\}^n$), continuando con los estudios de ataques y heurísticas propuestas en el desarrollo 
+del criptanálisis en esta área \cite{Meet-LWE,Meet-LWE-locality-sensitive-hashing,Hybrid-dual-Meet-LWE,Enumerate-LWE-keys,Meet-LWE-Babais-plane,Small-LWE-key-memory-efficient-attack,Meet-LWE-Ternary-Trees}.
+En particular, se centrará en la implementación del algoritmo propuesto por Alexander May en 2021 (Meet-LWE) \cite{Meet-LWE},
+el cual propone una mejora considerable a la complejidad antes conocida del algoritmo de Odlyzko \cite{Odlyzko-algorithm}.
+Si bien no garantiza quebrar un sistema de cifrado como LWE, este tipo de ataques permite reducir los conceptos 
+de la calidad de seguridad usualmente conocida para LWE.
+Además de ello, se implementarán diferentes versiones de Meet-LWE en base a las mejoras que se presenten 
+o se propongan en demás estudios realizados, junto con un análisis comparativo detallado entre cada uno 
+de estos en base a su complejidad teórica y empírica.
+De este modo, se permitirá, gracias a este trabajo, agregar una fundamentación y justificación práctica 
+del funcionamiento de los ataques y heurísticas propuestas. 
+
+\section{Actividades y metodología}
+%Diversos ataques que puede recibir: enfocarme en ataques combinatorios.
+%Item 1: sacarlo.
+%Item 2: agregar algo más sobre la implementación. Implementación paralela multi-threaded que le agrega complejidad.
+%        La idea es que se entienda que no es trivial implementar este algoritmo.
+%Item 3: Analizar la distribución del runtime. El average runtime ya debe estar hecho.
+%Item 4,5: Ser más específicos. Puede ser con sparse keys (muchos 0s) con algoritmos combinatorios.
+%          Capaz se puede hacer tmb el caso general con Ternary Keys.
+Se comenzará con el estudio de la literatura existente sobre LWE y los diversos ataques que puede recibir,
+centrándonos en particular en Meet-LWE; para luego comenzar con las implementaciones y luego las comparativas.
+Por este motivo, algunas de las tareas que se llevarán a cabo incluyen (con posibles extensiones):
+
+\begin{enumerate}
+  \item Investigar LWE, su relación con problemas difíciles como SIVP y su utilización como parte de 
+    objetos criptográficos mayores y más complejos.
+  \item Implementar el ataque Meet-LWE para LWE con espacio de claves ternario $\{-1,0,1\}$.
+  \item Desarrollar la posibilidad de prever y calcular con precisión cuál sería el costo requerido
+    para realizar el ataque para casos específicos de parámetros; sin necesidad de ejecutar el algoritmo 
+    en sí mismo.
+  \item Investigar mejoras a Meet-LWE para reducir el espacio de claves a buscar o la complejidad temporal en la 
+    práctica en general.
+  \item Implementar las mejoras junto con la realización de la comparativa respecto a los demás algoritmos.
+\end{enumerate}
+
+\section{Plazo establecido}
+%Adecuar con los papers.
+%4,5 Enero-Febrero
+%Tesis Febrero-Marzo
+El plazo establecido para el desarrollo de la presente tesis es entre Octubre y Diciembre de 2025,
+período en el cual se analizarán los puntos $(1), (2), (3)$ y, en caso de encontrar mejoras factibles de
+ser experimentadas, también se realizarán $(4), (5)$.
+La tesis, finalmente, se preparará entre Enero y Marzo para ser defendida en este último mes mencionado.
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+
+\end{document}
