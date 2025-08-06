@@ -4,5 +4,6 @@
 **/*.log 
 **/*.out 
 **/*.bbl
+**/*.blg
 
 notes/files
