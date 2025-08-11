@@ -39,61 +39,85 @@
 
 \section{Introducción}
 Tras el desarrollo de la computación cuántica y la publicación del algoritmo de Shor \cite{Shor}
-que permite factorizar y calcular logaritmos discretos eficientemente, protocolos criptograficos basados sobre suposiciones de dificultad tipo RSA y Diffie-Hellman 
-se han visto, al menos teóricamente, vulnerables.
-Como consecuencia, en preparacion al momento en que se logre construir una computadora cuántica  
-eficiente y escalable, se hizo sumamente relevante la preparación de nuevas suposiciones de dificultad criptograficas ``post-cuánticas'', i.e.\ no vulnerables a ataques eficientes por estas computadoras.
-Los ultimos diez a\~nos han visto el comiezo de la migracion de algoritmos y protocolos criptograficos hacia variantes post-cuánticas, gracias tambien al proceso de estandardizacion comenzado en 2017 por el National Institute of Standards 
-and Technology (NIST) de EE.UU., que ha llevado a definir nuevos estandards FIPS 203--205 para cifrado de clave publica y firmas digitales.\footnote{Algoritmos seleccionados: CRYSTALS-Kyber,
-HQC, CRYSTALS-Dilithium, Falcon, Sphincs+. Obtenido en: \url{https://csrc.nist.gov/projects/post-quantum-cryptography/selected-algorithms}.
-Disponible 04/08/2025.}.
+que permite factorizar y calcular logaritmos discretos eficientemente, protocolos criptográficos
+basados sobre suposiciones de dificultad tipo RSA y Diffie-Hellman se han visto, al menos 
+teóricamente, vulnerables.
+Como consecuencia, en preparación al momento en que se logre construir una computadora cuántica
+eficiente y escalable, se hizo sumamente relevante la preparación de nuevas suposiciones de 
+dificultad criptográficas ``post-cuánticas'', i.e.\ no vulnerables a ataques eficientes por estas 
+computadoras.
+Los últimos diez años han visto el comienzo de la migración de algoritmos y protocolos criptográficos 
+hacia variantes post-cuánticas, gracias también al proceso de estandardización comenzado en 2017 
+por el National Institute of Standards and Technology (NIST) de EE.UU., que ha llevado a definir 
+nuevos estándares FIPS 203--205 para cifrado de clave publica y firmas digitales.\footnote{Algoritmos
+seleccionados: CRYSTALS-Kyber, HQC, CRYSTALS-Dilithium, Falcon, Sphincs+. Obtenido en: 
+\url{https://csrc.nist.gov/projects/post-quantum-cryptography/selected-algorithms}. Disponible
+04/08/2025.}.
 
 La literatura referente a la criptografía post-cuántica establece principalmente la creación 
-de primitivas y algoritmos que puedan utilizarse e implementarse en computadoras actuales (no  cuánticas) y que puedan resistir los ataques de la computación clasica y cuántica. Su base matemática está fuertemente ligada y apoyada en problemas computacionales difíciles 
-de resolver como Learning With Errors (LWE) o Short Integer Solution (SIS).
-LWE es un problema propuesto en 2005 por Oded Regev \cite{LWE-olded-regev}, tan difícil como resolver en caso promedio cuanto ciertos problemas sobre 
-reticulos en $\mathbb{R}^n$ en su peor caso.
-Dada la importancia de LWE como base 
-principal para la construcción de esquemas de cifrados post-cuánticos, existe una literatura 
-extensa sobre diferentes ataques o heurísticas para quebrar o analizar la seguridad de estos.
+de primitivas y algoritmos que puedan utilizarse e implementarse en computadoras actuales (no 
+cuánticas) y que puedan resistir los ataques de la computación clásica y cuántica. Su base matemática 
+está fuertemente ligada y apoyada en problemas computacionales difíciles de resolver como 
+Learning With Errors (LWE) o Short Integer Solution (SIS).
+LWE es un problema propuesto en 2005 por Oded Regev \cite{LWE-olded-regev}, tan difícil como 
+resolver en caso promedio cuanto ciertos problemas sobre reticulos en $\mathbb{R}^n$ en su peor caso.
+Dada la importancia de LWE como base principal para la construcción de esquemas de cifrados 
+post-cuánticos, existe una literatura extensa sobre diferentes ataques o heurísticas para quebrar 
+o analizar la seguridad de estos.
 Si bien ha sido analizado intensivamente, aún sigue siendo considerado seguro para los 
-parámetros recomendados por estándares como los del NIST. La seguridad de el estandard de cifrado FIPS 203, ML-KEM (anteriormente llamado CRYSTALS-Kyber), se basa sobre una variante de LWE, y la seguridad del candidato a estandard ISO, Frodo~\cite{NISTPQC-R3:FrodoKEM20}, sobre LWE mismo.
+parámetros recomendados por estándares como los del NIST.
+La seguridad del estándar de cifrado FIPS 203, ML-KEM (anteriormente llamado CRYSTALS-Kyber), 
+se basa sobre una variante de LWE, y la seguridad del candidato a estándar ISO, 
+Frodo~\cite{NISTPQC-R3:FrodoKEM20}, sobre LWE mismo.
 
 \section{Descripción}
 
-El presente proyecto de tesis propone la implementación, analisis y propuesta de optimizaciones sobre una nueva estrategia de ataques combinatoriales sobre LWE llamada ``Meet-LWE'', inicialmente propuestos en \cite{Meet-LWE} como mejoria de ataques ``meet-in-the-middle'' en el estilo del ataque de Odlyzko~\cite{Odlyzko-algorithm}.
-Meet-LWE se concentra en atacar variantes de LWE con un espacio de  claves ternario ($\{-1,0,1\}^n$), obeniendo una mejora considerable respecto al utilizo black-box del
-algoritmo de Odlyzko \cite{Odlyzko-algorithm}.
-Como consecuencia, varias mejorias sobre Meet-LWE han sido propuestas\cite{%
+El presente proyecto de tesis propone la implementación, análisis y propuesta de optimizaciones 
+sobre una nueva estrategia de ataques combinatorios sobre LWE llamada ``Meet-LWE'', inicialmente 
+propuestos en \cite{Meet-LWE} como mejoría de ataques ``meet-in-the-middle'' en el estilo del 
+ataque de Odlyzko~\cite{Odlyzko-algorithm}.
+Meet-LWE se concentra en atacar variantes de LWE con un espacio de claves ternario ($\{-1,0,1\}^n$),
+obteniendo una mejora considerable respecto a la utilización black-box del algoritmo de Odlyzko 
+\cite{Odlyzko-algorithm}.
+Como consecuencia, varias mejorías sobre Meet-LWE han sido propuestas \cite{%
     Meet-LWE-locality-sensitive-hashing,%
     Hybrid-dual-Meet-LWE,%
     Enumerate-LWE-keys,%
     Meet-LWE-Babais-plane,%
     Small-LWE-key-memory-efficient-attack,%
     Meet-LWE-Ternary-Trees%
-}, algunas bajo suposiciones heuristicas sobre las propriedades del algoritmo.
+}, algunas bajo suposiciones heurísticas sobre las propriedades del algoritmo.
 
-En el momento presente, no existen implementaciones de Meet-LWE de codigo abierto, lo que vuelve dificil verificar la validez de las mejorias propuestas sobre Meet-LWE, y estudiar los posible obstaculos no-asimtoticos al despliegue del mismo como herramienta de ataque contra LWE. 
-%
-%En particular, se centrará en la implementación del algoritmo Meet-LWE propuesto por A. May
-%\cite{Meet-LWE}, el cual establece una mejora considerable a la complejidad antes conocida del 
-%algoritmo de Odlyzko \cite{Odlyzko-algorithm}. Si bien no invalida las afirmaciones de seguridad 
-%de una primitiva criptográfica como LWE, establece cotas superiores combinatorias mejoradas 
-%para su seguridad \cite{Meet-LWE} (i.e., límites superiores de complejidad de los ataques 
-%más eficientes conocidos), lo cual refiere a la confianza práctica en la seguridad del esquema.
-El primer paso de este proyecto será la produccion de una implementacion de codigo abierto de Meet-LWE. 
-Además, se analizará la distribución de los tiempos de ejecución de Meet-LWE, y se efectuaran mediciones para verificar si el analisis teorico es valido en la presencia de posible bottlenecks presentes en hardware real, y para verificar si herusticas propuestas en la literatura son efectivamente validas.
+En el momento presente, no existen implementaciones de Meet-LWE de código abierto, lo que vuelve 
+difícil verificar la validez de las mejorías propuestas sobre Meet-LWE, y estudiar los posibles 
+obstáculos no-asintóticos al despliegue del mismo como herramienta de ataque contra LWE. 
 
-Como último punto del proyecto, se investigaran optimizaciones de Meet-LWE para variantes de LWE donde el secreto tiene muy baja densidad, o sea donde el peso de Hamming de las claves es $\ll 2n/3$.
+El primer paso de este proyecto será la producción de una implementación de código abierto de 
+Meet-LWE. 
+Además, se analizará la distribución de los tiempos de ejecución de Meet-LWE, y se efectuarán 
+mediciones para verificar si el análisis teórico es válido en la presencia de posible bottlenecks
+presentes en hardware real, y para verificar si las heurísticas propuestas en la literatura 
+son efectivamente válidas.
+
+Como último punto del proyecto, se investigarán optimizaciones de Meet-LWE para variantes 
+de LWE donde el secreto tiene muy baja densidad, o sea donde el peso de Hamming de las claves 
+es $\ll \frac{2n}{3}$.
 
 \section{Actividades y metodología}
 
-El proyecto se desarrollará a traves de las siguientes actividades
+El proyecto se desarrollará a través de las siguientes actividades:
 \begin{enumerate}
-  \item Estudio de la literatura existente sobre Meet-LWE, identificando su funcionamento principal, junto con sus optimizaciones, heurísticas y variantes.
-  \item Implementacion de Meet-LWE en C++, aprovechando paralelizacion donde posible, a traves de Open-MP.
-  \item Analisis matematica del costo computacional de Meet-LWE como variable aleatoria, de manera de poder preveer la esperanza y varianza del runtime. Este analisis podria resultar en una forma cerrada matematica del costo o, si necesario, en un script de estimado parecido a los utilizados para preveer costos de otros ataques sobre LWE.\footnote{Por ejemplo, \url{https://github.com/malb/lattice-estimator}.}
-  \item Investigacion e implementacion de Meet-LWE con mejoras combinatorias para LWE con secretos de baja densidad, y consecuente analisis de los costos.
+  \item Estudio de la literatura existente sobre Meet-LWE, identificando su funcionamiento principal,
+    junto con sus optimizaciones, heurísticas y variantes.
+  \item Implementación de Meet-LWE en C++, aprovechando paralelización donde fuese posible, a través
+    de Open-MP.
+  \item Análisis matemático del costo computacional de Meet-LWE como variable aleatoria, de manera 
+    de poder prever la esperanza y varianza del runtime.
+    Este análisis podría resultar en una forma cerrada matemática del costo o, si es necesario, 
+    en un script de estimación parecido a los utilizados para prever costos de otros ataques sobre 
+    LWE.\footnote{Por ejemplo Lattice Estimator: \url{https://github.com/malb/lattice-estimator}.}
+  \item Investigación e implementación de Meet-LWE con mejoras combinatorias para LWE con secretos 
+    de baja densidad, y consecuente análisis de los costos.
 \end{enumerate}
 
 \section{Plazo establecido}
