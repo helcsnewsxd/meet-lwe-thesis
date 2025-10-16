@@ -7,4 +7,7 @@
 **/*.bbl
 **/*.blg
 
-proposal/Propuesta\ de\ Tesis*
+thesis/material
+
+.python-version
+**/__pycache__
