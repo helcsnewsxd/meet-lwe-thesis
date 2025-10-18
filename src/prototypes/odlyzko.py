@@ -105,7 +105,16 @@ def solve_LWE(
 
         return local_dict
 
-    chunksize = 10000
+    global ITERATED
+    total = comb(n // 2, w // 2) * 2 ** (w // 2) + comb(n - n // 2, w - w // 2) * 2 ** (
+        w - w // 2
+    )
+    pbar = (
+        tqdm(total=total, desc="Inner loop processing", unit="S guessing")
+        if ITERATED
+        else None
+    )
+    chunksize = total // mp.cpu_count()
     with mpd.Pool(mp.cpu_count()) as pool:
         while True:
             si_list = list(itertools.islice(iterator[case], chunksize))
@@ -116,6 +125,8 @@ def solve_LWE(
                 continue
 
             for res in pool.imap_unordered(process_si, si_list):
+                if pbar:
+                    pbar.update(1)
                 if isinstance(res, dict):
                     # Merge here and add elements (to avoid locks into child processes)
                     for h, v in res.items():
@@ -139,36 +150,57 @@ def main(file: str) -> None:
     log.info(f"Starting with Odlyzko's attack (using {mp.cpu_count()} CPUs) ...")
     log.info("\tTrying different A columns permutations...")
 
-    with mp.Pool(mp.cpu_count()) as pool:
-        iterator = (
-            (
-                n,
-                q,
-                w,
-                A[:, cmbl := list(cmb)],
-                A[:, diff := list(np.setdiff1d(np.arange(n), cmbl))],
-                A[:, cmbl + diff],
-                b,
-                cmbl,
-                diff,
-            )
-            for cmb in itertools.combinations(range(n), n // 2)
-        )
-
-        total_cmb = comb(n, n // 2)
+    total_cmb = comb(n, n // 2)
+    global ITERATED
+    if ITERATED:
         qnt = 0
-        with tqdm(total=total_cmb, desc="Outer loop processing", unit="perm") as pbar:
-            for res in pool.imap_unordered(solve_LWE, iterator):
-                qnt += 1
-                pbar.update(1)
-                if res is not None:
-                    log.info(
-                        f"\tFound a solution with {qnt} tries, using {qnt / total_cmb * 100:.2f}% of permutations."
-                    )
-                    pool.terminate()
-                    pool.join()
-                    print(f"RESULT -> The solution is {res}.")
-                    return
+        for cmb in itertools.combinations(range(n), n // 2):
+            qnt += 1
+            log.info(f"{qnt}-permutation")
+
+            cmbl = list(cmb)
+            diff = list(np.setdiff1d(np.arange(n), cmbl))
+            A1, A2, Ap = A[:, cmbl], A[:, diff], A[:, cmbl + diff]
+
+            res = solve_LWE((n, q, w, A1, A2, Ap, b, cmbl, diff))
+            if res is not None:
+                log.info(
+                    f"\tFound a solution with {qnt} tries, using {qnt / total_cmb * 100:.2f}% of permutations."
+                )
+                print(f"RESULT -> The solution is {res}.")
+                return
+    else:
+        with mp.Pool(mp.cpu_count()) as pool:
+            iterator = (
+                (
+                    n,
+                    q,
+                    w,
+                    A[:, cmbl := list(cmb)],
+                    A[:, diff := list(np.setdiff1d(np.arange(n), cmbl))],
+                    A[:, cmbl + diff],
+                    b,
+                    cmbl,
+                    diff,
+                )
+                for cmb in itertools.combinations(range(n), n // 2)
+            )
+
+            qnt = 0
+            with tqdm(
+                total=total_cmb, desc="Outer loop processing", unit="perm"
+            ) as pbar:
+                for res in pool.imap_unordered(solve_LWE, iterator):
+                    qnt += 1
+                    pbar.update(1)
+                    if res is not None:
+                        log.info(
+                            f"\tFound a solution with {qnt} tries, using {qnt / total_cmb * 100:.2f}% of permutations."
+                        )
+                        pool.terminate()
+                        pool.join()
+                        print(f"RESULT -> The solution is {res}.")
+                        return
 
     print("RESULT -> Can't found secret vector S. Lost.")
 
@@ -177,6 +209,11 @@ if __name__ == "__main__":
     # Parse arguments (only filename)
     parser = argparse.ArgumentParser(description="Odlyzko's Meet-in-the-Middle")
     parser.add_argument("filepath", help="Input file with LWE instance public values")
+    parser.add_argument(
+        "--iterated",
+        action="store_true",
+        help="If we want iterated version to see each LWE solution step",
+    )
     parser.add_argument(
         "--log",
         default="INFO",
@@ -190,6 +227,8 @@ if __name__ == "__main__":
         format="%(asctime)s [%(levelname)s] %(message)s",
         datefmt="%H:%M:%S",
     )
+
+    ITERATED = args.iterated
 
     start = time.perf_counter()
     main(file=args.filepath)
