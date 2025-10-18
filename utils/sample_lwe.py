@@ -59,6 +59,7 @@ def main(n: int, q: int, w: int, m: int, seed: int | None, dir: str | None):
 
             with open(dir + f"/{str(i).zfill(isz)}-private.txt", "w") as f:
                 np.savetxt(f, e[None:], fmt="%d")
+                f.write("\n")
                 np.savetxt(f, s[None:], fmt="%d")
 
 
