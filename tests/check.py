@@ -19,13 +19,15 @@ def get_LWE_values(
 
     with open(f"{file_prefix}-private.txt", "r") as f:
         e = np.loadtxt(f, dtype=int, max_rows=n)
+        f.readline()
         s = np.loadtxt(f, dtype=int, max_rows=n)
 
     return (n, q, w, A, b, e, s)
 
 
 def is_ternary(q: int, x: npt.NDArray) -> bool:
-    return bool(np.all([xi % q in [0, 1, q - 1] for xi in x]))
+    mod = x % q
+    return bool(np.all((mod == 0) | (mod == 1) | (mod == q - 1)))
 
 
 def main(file: str, debug: bool) -> None:
@@ -60,7 +62,10 @@ def main(file: str, debug: bool) -> None:
                     my_s = np.fromstring(
                         stdout.split("[")[1].split("]")[0], dtype=int, sep=" "
                     )
-                    assert is_ternary(q, (A @ my_s - b) % q)
+                    if not is_ternary(q, (A @ my_s - b) % q):
+                        raise RuntimeError(
+                            f"Error found for {d}/{c} case -> {(A @ my_s - b) % q} isn't ternary"
+                        )
 
                     if np.array_equal(my_s, s):
                         correct += 1
