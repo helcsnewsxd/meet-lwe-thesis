@@ -10,7 +10,7 @@ import multiprocessing.dummy as mpd
 from collections import defaultdict
 from tqdm import tqdm
 from math import comb
-from typing import Tuple, List, Iterator
+from typing import Tuple, List, Iterator, DefaultDict
 
 
 def get_LWE_values(file: str) -> Tuple[int, int, int, npt.NDArray, npt.NDArray]:
@@ -28,20 +28,21 @@ def get_LWE_values(file: str) -> Tuple[int, int, int, npt.NDArray, npt.NDArray]:
 
 
 def is_ternary(q: int, x: npt.NDArray) -> bool:
-    return bool(np.all([xi % q in [0, 1, q - 1] for xi in x]))
+    mod = x % q
+    return bool(np.all((mod == 0) | (mod == 1) | (mod == q - 1)))
 
 
 def get_ternary_vectors(dim: int, w: int) -> Iterator[npt.NDArray]:
     for idx in itertools.combinations(range(dim), w):
-        for sign in itertools.combinations_with_replacement((1, -1), w):
-            v = [0] * dim
+        for sign in itertools.product((-1, 1), repeat=w):
+            v = np.zeros(dim, dtype=int)
             for i in range(w):
                 v[idx[i]] = sign[i]
 
-            yield np.array(v, dtype=int)
+            yield v
 
 
-def custom_hash(q: int, x: npt.NDArray):
+def custom_hash(q: int, x: npt.NDArray) -> Iterator[Tuple[int, ...]]:
     def h(y: int) -> List[int]:
         # h(x)_i = 0 if 0 <= x_i < q//2-1
         #        = 1 if q//2 <= x_i < q-1
@@ -52,17 +53,23 @@ def custom_hash(q: int, x: npt.NDArray):
             return [1]
         return [0, 1]
 
-    rh = itertools.product(*[h(y) for y in x])
-    rh = [np.array(c, dtype=int) for c in rh]
-    return rh
+    return itertools.product(*(h(val) for val in x))
 
 
 def solve_LWE(
-    args: Tuple[int, int, int, npt.NDArray, npt.NDArray, npt.NDArray, List[int]],
+    args: Tuple[
+        int,
+        int,
+        int,
+        npt.NDArray,
+        npt.NDArray,
+        npt.NDArray,
+        npt.NDArray,
+        List[int],
+        List[int],
+    ],
 ) -> npt.NDArray | None:
-    n, q, w, A1, A2, b, cmb = args
-    diff = np.setdiff1d(np.arange(n), cmb)
-    A = np.concatenate((A1, A2), axis=1)
+    n, q, w, A1, A2, A, b, cmb, diff = args
 
     L = [defaultdict(list), defaultdict(list)]
     iterator = [
@@ -71,38 +78,51 @@ def solve_LWE(
     ]
     case = 0
 
-    while True:
-        try:
-            si = next(iterator[case])
+    def check_sj(si: npt.NDArray, sj: npt.NDArray) -> npt.NDArray | None:
+        s = np.concatenate((sj, si) if case else (si, sj))
+        if is_ternary(q, (A @ s - b) % q):
+            # Get real S vector and return it
+            rs = np.zeros(n, dtype=int)
+            rs[cmb] = s[: len(cmb)]
+            rs[diff] = s[len(cmb) :]
+            return rs
+        return None
 
-            def check_sj(sj: npt.NDArray) -> npt.NDArray | None:
-                s = np.concatenate((sj, si) if case else (si, sj))
-                if is_ternary(q, (A @ s - b) % q):
-                    # Get real S vector and return it
-                    rs = [0] * n
-                    for i, c in enumerate(cmb):
-                        rs[c] = s[i]
-                    for i, c in enumerate(diff):
-                        rs[c] = s[len(cmb) + i]
-                    return np.array(rs)
-                return None
+    def process_si(si: npt.NDArray) -> npt.NDArray | DefaultDict:
+        v = (b - A2 @ si) % q if case else (A1 @ si) % q
+        hlist = list(custom_hash(q, v))
 
-            v = (b - A2 @ si) % q if case else (A1 @ si) % q
-            hlist = custom_hash(q, v)
+        local_dict = defaultdict(list)
+        for h in hlist:
+            if h in L[1 - case]:
+                for sj in L[1 - case][h]:
+                    res = check_sj(si, sj)
+                    if res is not None:
+                        return res
 
-            for h in hlist:
-                h2 = tuple(h.tolist())
-                if h2 in L[~case]:
-                    with mpd.Pool(mp.cpu_count()) as pool:
-                        for res in pool.imap_unordered(check_sj, L[~case][h2]):
-                            if res is not None:
-                                return res
+        for h in hlist:
+            local_dict[h].append(si)
 
-                L[case][h2].append(si)
-        except StopIteration:
-            if case:
-                break
-        finally:
+        return local_dict
+
+    chunksize = 10000
+    with mpd.Pool(mp.cpu_count()) as pool:
+        while True:
+            si_list = list(itertools.islice(iterator[case], chunksize))
+            if not si_list:
+                if case:
+                    break
+                case ^= 1
+                continue
+
+            for res in pool.imap_unordered(process_si, si_list):
+                if isinstance(res, dict):
+                    # Merge here and add elements (to avoid locks into child processes)
+                    for h, v in res.items():
+                        L[case][h].extend(v)
+                else:
+                    return res
+
             case ^= 1
 
     return None
@@ -117,6 +137,8 @@ def main(file: str) -> None:
     # Try with different A columns permutations
     # (Correct one will be found in polynomial time)
     log.info(f"Starting with Odlyzko's attack (using {mp.cpu_count()} CPUs) ...")
+    log.info("\tTrying different A columns permutations...")
+
     with mp.Pool(mp.cpu_count()) as pool:
         iterator = (
             (
@@ -124,16 +146,15 @@ def main(file: str) -> None:
                 q,
                 w,
                 A[:, cmbl := list(cmb)],
-                A[:, diff := np.setdiff1d(np.arange(n), cmbl)],
-                # TODO: Fix
-                np.concatenate((b[cmbl], b[diff])),
-                # b,
+                A[:, diff := list(np.setdiff1d(np.arange(n), cmbl))],
+                A[:, cmbl + diff],
+                b,
                 cmbl,
+                diff,
             )
             for cmb in itertools.combinations(range(n), n // 2)
         )
 
-        log.info("\tTrying different A columns permutations...")
         total_cmb = comb(n, n // 2)
         qnt = 0
         with tqdm(total=total_cmb, desc="Outer loop processing", unit="perm") as pbar:
