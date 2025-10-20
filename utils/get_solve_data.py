@@ -30,11 +30,13 @@ def is_ternary(q: int, x: npt.NDArray) -> bool:
     return bool(np.all((mod == 0) | (mod == 1) | (mod == q - 1)))
 
 
-def main(file: str, dir_root: str, debug: bool) -> None:
+def main(file: str, dir_root: str, dir_output: str | None) -> None:
     if not (os.path.exists(file) and os.path.isfile(file)):
         raise ValueError("Invalid filepath")
     if not (os.path.exists(dir_root) and os.path.isdir(dir_root)):
         raise ValueError("Invalid dirpath")
+    if dir_output and not (os.path.exists(dir_output) and os.path.isdir(dir_output)):
+        raise ValueError("Invalid diroutput (for metrics)")
 
     tests = []
     for dir in os.listdir(f"{dir_root}/"):
@@ -42,21 +44,26 @@ def main(file: str, dir_root: str, debug: bool) -> None:
         tests += [(int(dir.split("x")[0]), dir, c) for c in cases]
     tests = sorted(tests)
 
-    with tqdm(total=len(tests), desc="Check instances", unit="LWE instance") as pbar:
+    to_review = []
+    metric_file = open(f"{dir_output}/data.txt", "w") if dir_output else None
+    with tqdm(total=len(tests), desc="Metric instances", unit="LWE instance") as pbar:
         correct, wrong, without = 0, 0, 0
         for _, d, c in tests:
             n, q, w, A, b, e, s = get_LWE_values(f"{dir_root}/{d}/{c}")
 
             proc = subprocess.Popen(
-                ["python3", file, f"{dir_root}/{d}/{c}-public.txt"],
+                ["/usr/bin/time", "python3", file, f"{dir_root}/{d}/{c}-public.txt"]
+                if dir_output
+                else ["python3", file, f"{dir_root}/{d}/{c}-public.txt"],
                 stdout=subprocess.PIPE,
-                stderr=None if debug else subprocess.PIPE,
+                stderr=subprocess.PIPE,
                 text=True,
             )
 
             try:
-                stdout, _ = proc.communicate()
+                stdout, stderr = proc.communicate()
                 if stdout.find("Lost.") != -1:
+                    to_review.append(f"{d} {c}")
                     without += 1
                 else:
                     my_s = np.fromstring(
@@ -68,8 +75,11 @@ def main(file: str, dir_root: str, debug: bool) -> None:
                         )
 
                     if np.array_equal(my_s, s):
+                        if metric_file:
+                            metric_file.write(f"{d}/{c} case\n{stderr}\n")
                         correct += 1
                     else:
+                        to_review.append(f"{d} {c}")
                         wrong += 1
 
                 pbar.update(1)
@@ -85,6 +95,8 @@ def main(file: str, dir_root: str, debug: bool) -> None:
     print(
         f"Test summary:\n\tcorrect = {correct}\n\twrong = {wrong}\n\twithout = {without}"
     )
+    if len(to_review) > 0:
+        print(f"To Review: {to_review}")
 
 
 if __name__ == "__main__":
@@ -92,11 +104,8 @@ if __name__ == "__main__":
     parser.add_argument("filepath", help="Code with LWE MitM attack")
     parser.add_argument("dirpath", help="Directory with LWE test instances")
     parser.add_argument(
-        "-d",
-        "--debug",
-        action="store_true",
-        help="Run checker in DEBUG mode to see each test status",
+        "--metrics", default=None, type=str, help="Save metrics data in this directory"
     )
     args = parser.parse_args()
 
-    main(args.filepath, args.dirpath, args.debug)
+    main(args.filepath, args.dirpath, args.metrics)
