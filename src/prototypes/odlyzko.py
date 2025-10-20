@@ -170,6 +170,7 @@ class LWE:
 
         global ITERATED
         global ORIGINAL_WAY
+        global LOG
         pool = mpd.Pool(cpus)
 
         qnt = 0
@@ -180,7 +181,7 @@ class LWE:
             self.case = 0
             pbar = (
                 tqdm(total=k[self.case], desc="Generating list L1", unit="S1 guessing")
-                if ITERATED | (mp.current_process().name == "ForkPoolWorker-1")
+                if LOG & (ITERATED | (mp.current_process().name == "ForkPoolWorker-1"))
                 else None
             )
             for res in pool.imap_unordered(
@@ -209,7 +210,7 @@ class LWE:
                 tqdm(
                     total=k[self.case], desc="Inner loop processing", unit="S2 guessing"
                 )
-                if ITERATED | (mp.current_process().name == "ForkPoolWorker-1")
+                if LOG & (ITERATED | (mp.current_process().name == "ForkPoolWorker-1"))
                 else None
             )
             for res in pool.imap_unordered(
@@ -229,7 +230,7 @@ class LWE:
             chunksize = max(1000, (k[0] + k[1]) // (4 * cpus))
             pbar = (
                 tqdm(total=k[0] + k[1], desc="Inner loop processing", unit="S guessing")
-                if ITERATED | (mp.current_process().name == "ForkPoolWorker-1")
+                if LOG & (ITERATED | (mp.current_process().name == "ForkPoolWorker-1"))
                 else None
             )
             while True:
@@ -381,20 +382,21 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         "--log",
-        default="INFO",
-        choices=["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"],
-        help="Set the logging level",
+        action="store_true",
+        help="Set LOG option",
     )
     args = parser.parse_args()
 
-    log.basicConfig(
-        level=getattr(log, args.log),
-        format="%(asctime)s [%(levelname)s] %(message)s",
-        datefmt="%H:%M:%S",
-    )
-
     ITERATED = args.iterated
     ORIGINAL_WAY = args.original_way
+    LOG = args.log
+
+    if LOG:
+        log.basicConfig(
+            level=log.INFO,
+            format="%(asctime)s [%(levelname)s] %(message)s",
+            datefmt="%H:%M:%S",
+        )
 
     start = time.perf_counter()
     main(file=args.filepath)
