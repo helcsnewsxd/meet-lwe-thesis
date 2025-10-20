@@ -138,7 +138,7 @@ class LWE:
         hlist = custom_hash(self.q, v)
 
         global ORIGINAL_WAY
-        if ORIGINAL_WAY:
+        if not ORIGINAL_WAY:
             if self.case == 0:
                 return (s1, hlist)
             else:
@@ -174,7 +174,7 @@ class LWE:
 
         qnt = 0
         t = 0
-        if ORIGINAL_WAY:
+        if not ORIGINAL_WAY:
             chunksize = 10000
             # Generate L1 list
             self.case = 0
