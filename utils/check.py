@@ -30,25 +30,25 @@ def is_ternary(q: int, x: npt.NDArray) -> bool:
     return bool(np.all((mod == 0) | (mod == 1) | (mod == q - 1)))
 
 
-def main(file: str, debug: bool) -> None:
+def main(file: str, dir_root: str, debug: bool) -> None:
     if not (os.path.exists(file) and os.path.isfile(file)):
         raise ValueError("Invalid filepath")
+    if not (os.path.exists(dir_root) and os.path.isdir(dir_root)):
+        raise ValueError("Invalid dirpath")
 
     tests = []
-    for dir in os.listdir("check_instances/"):
-        cases = sorted(
-            {f.name.split("-")[0] for f in os.scandir(f"check_instances/{dir}/")}
-        )
+    for dir in os.listdir(f"{dir_root}/"):
+        cases = sorted({f.name.split("-")[0] for f in os.scandir(f"{dir_root}/{dir}/")})
         tests += [(int(dir.split("x")[0]), dir, c) for c in cases]
     tests = sorted(tests)
 
     with tqdm(total=len(tests), desc="Check instances", unit="LWE instance") as pbar:
         correct, wrong, without = 0, 0, 0
         for _, d, c in tests:
-            n, q, w, A, b, e, s = get_LWE_values(f"check_instances/{d}/{c}")
+            n, q, w, A, b, e, s = get_LWE_values(f"{dir_root}/{d}/{c}")
 
             proc = subprocess.Popen(
-                ["python3", file, f"check_instances/{d}/{c}-public.txt"],
+                ["python3", file, f"{dir_root}/{d}/{c}-public.txt"],
                 stdout=subprocess.PIPE,
                 stderr=None if debug else subprocess.PIPE,
                 text=True,
@@ -90,6 +90,7 @@ def main(file: str, debug: bool) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Check if LWE attack is correct.")
     parser.add_argument("filepath", help="Code with LWE MitM attack")
+    parser.add_argument("dirpath", help="Directory with LWE test instances")
     parser.add_argument(
         "-d",
         "--debug",
@@ -98,4 +99,4 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
 
-    main(args.filepath, args.debug)
+    main(args.filepath, args.dirpath, args.debug)
