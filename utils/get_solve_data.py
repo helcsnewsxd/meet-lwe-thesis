@@ -68,7 +68,6 @@ def main(file: str, flags: str | None, dir_root: str, file_output: str | None) -
 
             try:
                 stdout, stderr = proc.communicate()
-                print(stdout, stderr)
                 if stdout.find("Lost.") != -1:
                     to_review.append(f"{d} {c}")
                     without += 1
