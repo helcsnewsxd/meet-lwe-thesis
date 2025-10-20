@@ -30,12 +30,14 @@ def is_ternary(q: int, x: npt.NDArray) -> bool:
     return bool(np.all((mod == 0) | (mod == 1) | (mod == q - 1)))
 
 
-def main(file: str, dir_root: str, dir_output: str | None) -> None:
+def main(file: str, flags: str | None, dir_root: str, file_output: str | None) -> None:
     if not (os.path.exists(file) and os.path.isfile(file)):
         raise ValueError("Invalid filepath")
     if not (os.path.exists(dir_root) and os.path.isdir(dir_root)):
         raise ValueError("Invalid dirpath")
-    if dir_output and not (os.path.exists(dir_output) and os.path.isdir(dir_output)):
+    if file_output and not (
+        os.path.exists(file_output) and os.path.isfile(file_output)
+    ):
         raise ValueError("Invalid diroutput (for metrics)")
 
     tests = []
@@ -45,16 +47,20 @@ def main(file: str, dir_root: str, dir_output: str | None) -> None:
     tests = sorted(tests)
 
     to_review = []
-    metric_file = open(f"{dir_output}/data.txt", "w") if dir_output else None
+    metric_file = open(f"{file_output}", "w") if file_output else None
     with tqdm(total=len(tests), desc="Metric instances", unit="LWE instance") as pbar:
         correct, wrong, without = 0, 0, 0
         for _, d, c in tests:
             n, q, w, A, b, e, s = get_LWE_values(f"{dir_root}/{d}/{c}")
 
             proc = subprocess.Popen(
-                ["/usr/bin/time", "python3", file, f"{dir_root}/{d}/{c}-public.txt"]
-                if dir_output
-                else ["python3", file, f"{dir_root}/{d}/{c}-public.txt"],
+                [
+                    "/usr/bin/time" if file_output else "",
+                    "python3",
+                    file,
+                    f"{dir_root}/{d}/{c}-public.txt",
+                ]
+                + (flags.split(" ") if flags else []),
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
@@ -62,6 +68,7 @@ def main(file: str, dir_root: str, dir_output: str | None) -> None:
 
             try:
                 stdout, stderr = proc.communicate()
+                print(stdout, stderr)
                 if stdout.find("Lost.") != -1:
                     to_review.append(f"{d} {c}")
                     without += 1
@@ -102,10 +109,11 @@ def main(file: str, dir_root: str, dir_output: str | None) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Check if LWE attack is correct.")
     parser.add_argument("filepath", help="Code with LWE MitM attack")
+    parser.add_argument("--flags", default=None, type=str, help="Flags for attack code")
     parser.add_argument("dirpath", help="Directory with LWE test instances")
     parser.add_argument(
-        "--metrics", default=None, type=str, help="Save metrics data in this directory"
+        "--metrics", default=None, type=str, help="Save metrics data in this file"
     )
     args = parser.parse_args()
 
-    main(args.filepath, args.dirpath, args.metrics)
+    main(args.filepath, args.flags, args.dirpath, args.metrics)
