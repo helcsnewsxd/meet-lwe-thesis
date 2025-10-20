@@ -37,8 +37,7 @@ def get_ternary_vectors(dim: int, w: int) -> npt.NDArray[np.int32]:
     tvi = 0
     for idx in itertools.combinations(range(dim), w):
         for sign in itertools.product((-1, 1), repeat=w):
-            for i in range(w):
-                tv[tvi][idx[i]] = sign[i]
+            tv[tvi, idx] = sign
             tvi += 1
 
     return tv
