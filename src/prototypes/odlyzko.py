@@ -8,135 +8,296 @@ import numpy.typing as npt
 import multiprocessing as mp
 import multiprocessing.dummy as mpd
 from collections import defaultdict
+from numba import njit
 from tqdm import tqdm
 from math import comb
-from typing import Tuple, List, Iterator, DefaultDict
+from typing import Tuple
 
 
-def get_LWE_values(file: str) -> Tuple[int, int, int, npt.NDArray, npt.NDArray]:
+def get_LWE_values(
+    file: str,
+) -> Tuple[int, int, int, npt.NDArray[np.int32], npt.NDArray[np.int32]]:
     # Read LWE public values from file
     log.info("Reading LWE public parameters...")
     with open(file, "r") as f:
         n, q, w = [int(x) for x in f.readline().split(" ")]
         f.readline()
-        A = np.loadtxt(f, dtype=int, max_rows=n)
-        b = np.loadtxt(f, dtype=int, max_rows=n)
+        A = np.loadtxt(f, dtype=np.int32, max_rows=n)
+        b = np.loadtxt(f, dtype=np.int32, max_rows=n)
 
     log.debug(f"Values: {n} {q} {w}\n{A}\n{b}\n")
     log.info("Read process complete.")
     return (n, q, w, A, b)
 
 
-def is_ternary(q: int, x: npt.NDArray) -> bool:
-    mod = x % q
-    return bool(np.all((mod == 0) | (mod == 1) | (mod == q - 1)))
+def get_ternary_vectors(dim: int, w: int) -> npt.NDArray[np.int32]:
+    sz = comb(dim, w) * (1 << w)
 
-
-def get_ternary_vectors(dim: int, w: int) -> Iterator[npt.NDArray]:
+    tv = np.zeros((sz, dim), dtype=np.int32)
+    tvi = 0
     for idx in itertools.combinations(range(dim), w):
         for sign in itertools.product((-1, 1), repeat=w):
-            v = np.zeros(dim, dtype=int)
             for i in range(w):
-                v[idx[i]] = sign[i]
+                tv[tvi][idx[i]] = sign[i]
+            tvi += 1
 
-            yield v
-
-
-def custom_hash(q: int, x: npt.NDArray) -> Iterator[Tuple[int, ...]]:
-    def h(y: int) -> List[int]:
-        # h(x)_i = 0 if 0 <= x_i < q//2-1
-        #        = 1 if q//2 <= x_i < q-1
-        #        = {0,1} if x in {q//2-1, q-1}
-        if 0 <= y < q // 2 - 1:
-            return [0]
-        elif q // 2 <= y < q - 1:
-            return [1]
-        return [0, 1]
-
-    return itertools.product(*(h(val) for val in x))
+    return tv
 
 
-def solve_LWE(
-    args: Tuple[
-        int,
-        int,
-        int,
-        npt.NDArray,
-        npt.NDArray,
-        npt.NDArray,
-        npt.NDArray,
-        List[int],
-        List[int],
-    ],
-) -> npt.NDArray | None:
-    n, q, w, A1, A2, A, b, cmb, diff = args
+@njit
+def is_ternary(q: int, x: npt.NDArray[np.int32]) -> bool:
+    for i in range(x.shape[0]):
+        mval = x[i] % q
+        if mval != 0 and mval != 1 and mval != q - 1:
+            return False
+    return True
 
-    L = [defaultdict(list), defaultdict(list)]
-    iterator = [
-        get_ternary_vectors(n // 2, w // 2),
-        get_ternary_vectors(n - n // 2, w - w // 2),
-    ]
-    case = 0
 
-    def check_sj(si: npt.NDArray, sj: npt.NDArray) -> npt.NDArray | None:
-        s = np.concatenate((sj, si) if case else (si, sj))
-        if is_ternary(q, (A @ s - b) % q):
+@njit
+def custom_hash(q: int, x: npt.NDArray[np.int32]) -> npt.NDArray[np.bool_]:
+    # h(x)_i = 0 if 0 <= x_i < q//2-1
+    #        = 1 if q//2 <= x_i < q-1
+    #        = {0,1} if x in {q//2-1, q-1}
+    n = x.shape[0]
+
+    # Fixed values
+    val = np.zeros(n, dtype=np.bool_)
+    free_pos = np.zeros(n, dtype=np.bool_)
+    m = 0
+    for i in range(n):
+        if 0 <= x[i] < q // 2 - 1:
+            pass
+        elif q // 2 <= x[i] < q - 1:
+            val[i] = 1
+        else:
+            m += 1
+            free_pos[i] = 1
+
+    # Free values
+    sz = 1 << m
+    ret = np.zeros((sz, n), dtype=np.bool_)
+    for msk in range(sz):
+        qnt = 0
+        for i in range(n):
+            if free_pos[i]:
+                ret[msk][i] = (msk >> qnt) & 1
+                qnt += 1
+            else:
+                ret[msk][i] = val[i]
+
+    return ret
+
+
+class LWE:
+    def __init__(
+        self,
+        n: int,
+        q: int,
+        w: int,
+        A: npt.NDArray[np.int32],
+        b: npt.NDArray[np.int32],
+        P: npt.NDArray[np.int32],
+        s_guess_list: Tuple[npt.NDArray[np.int32], npt.NDArray[np.int32]],
+    ):
+        self.n = n
+        self.q = q
+        self.w = w
+        self.b = b
+        self.P = (P, np.setdiff1d(np.arange(n), P))
+
+        self.A = A[:, np.concatenate((self.P[0], self.P[1]))]
+        self.Ai = [A[:, self.P[0]], A[:, self.P[1]]]
+
+        self.L = [defaultdict(list), defaultdict(list)]
+
+        self.s_guess_list = s_guess_list
+        self.case = 0
+
+    def check_secret(
+        self,
+        s1: npt.NDArray[np.int32],
+        s2: npt.NDArray[np.int32],
+    ) -> npt.NDArray[np.int32] | None:
+        s = np.concatenate((s1, s2))
+        if is_ternary(self.q, (self.A @ s - self.b) % self.q):
             # Get real S vector and return it
-            rs = np.zeros(n, dtype=int)
-            rs[cmb] = s[: len(cmb)]
-            rs[diff] = s[len(cmb) :]
+            rs = np.zeros(self.n, dtype=np.int32)
+            rs[self.P[0]] = s[: len(self.P[0])]
+            rs[self.P[1]] = s[len(self.P[0]) :]
             return rs
         return None
 
-    def process_si(si: npt.NDArray) -> npt.NDArray | DefaultDict:
-        v = (b - A2 @ si) % q if case else (A1 @ si) % q
-        hlist = list(custom_hash(q, v))
+    def try_secret_guess(
+        self, i: int
+    ) -> Tuple[npt.NDArray[np.int32], npt.NDArray[np.bool_]] | npt.NDArray[np.int32]:
+        s1 = self.s_guess_list[self.case][i]
+        v = (
+            (self.b - self.Ai[1] @ s1) % self.q
+            if self.case
+            else (self.Ai[0] @ s1) % self.q
+        )
+        hlist = custom_hash(self.q, v)
 
-        local_dict = defaultdict(list)
-        for h in hlist:
-            if h in L[1 - case]:
-                for sj in L[1 - case][h]:
-                    res = check_sj(si, sj)
-                    if res is not None:
-                        return res
+        global ORIGINAL_WAY
+        if ORIGINAL_WAY:
+            if self.case == 0:
+                return (s1, hlist)
+            else:
+                for h in hlist:
+                    hl = h.astype(np.int8).tobytes()
+                    if hl in self.L[1 - self.case]:
+                        for s2 in self.L[1 - self.case][hl]:
+                            res = self.check_secret(
+                                s2 if self.case else s1, s1 if self.case else s2
+                            )
+                            if res is not None:
+                                return res
+                return (np.array([]), np.array([]))
+        else:
+            for h in hlist:
+                hl = h.astype(np.int8).tobytes()
+                if hl in self.L[1 - self.case]:
+                    for s2 in self.L[1 - self.case][hl]:
+                        res = self.check_secret(
+                            s2 if self.case else s1, s1 if self.case else s2
+                        )
+                        if res is not None:
+                            return res
 
-        for h in hlist:
-            local_dict[h].append(si)
+            return (s1, hlist)
 
-        return local_dict
+    def solve(self, cpus: int) -> npt.NDArray[np.int32] | None:
+        k = [self.s_guess_list[0].shape[0], self.s_guess_list[1].shape[0]]
 
-    global ITERATED
-    total = comb(n // 2, w // 2) * 2 ** (w // 2) + comb(n - n // 2, w - w // 2) * 2 ** (
-        w - w // 2
-    )
-    pbar = (
-        tqdm(total=total, desc="Inner loop processing", unit="S guessing")
-        if ITERATED
-        else None
-    )
-    chunksize = total // mp.cpu_count()
-    with mpd.Pool(mp.cpu_count()) as pool:
-        while True:
-            si_list = list(itertools.islice(iterator[case], chunksize))
-            if not si_list:
-                if case:
-                    break
-                case ^= 1
-                continue
+        global ITERATED
+        global ORIGINAL_WAY
+        pool = mpd.Pool(cpus)
 
-            for res in pool.imap_unordered(process_si, si_list):
+        qnt = 0
+        t = 0
+        if ORIGINAL_WAY:
+            chunksize = 10000
+            # Generate L1 list
+            self.case = 0
+            pbar = (
+                tqdm(total=k[self.case], desc="Generating list L1", unit="S1 guessing")
+                if ITERATED | (mp.current_process().name == "ForkPoolWorker-1")
+                else None
+            )
+            for res in pool.imap_unordered(
+                self.try_secret_guess,
+                np.arange(k[self.case]),
+                chunksize=chunksize,
+            ):
                 if pbar:
                     pbar.update(1)
-                if isinstance(res, dict):
-                    # Merge here and add elements (to avoid locks into child processes)
-                    for h, v in res.items():
-                        L[case][h].extend(v)
+
+                if isinstance(res, tuple):
+                    # Merge here and add elements (to void locks into child processes)
+                    s1, hlist = res
+                    for h in hlist:
+                        hl = h.astype(np.int8).tobytes()
+                        self.L[self.case][hl].append(s1)
+                else:
+                    raise RuntimeError("Error while creating L1 list")
+
+            if pbar:
+                pbar.close()
+
+            # Check with list L2
+            self.case = 1
+            pbar = (
+                tqdm(
+                    total=k[self.case], desc="Inner loop processing", unit="S2 guessing"
+                )
+                if ITERATED | (mp.current_process().name == "ForkPoolWorker-1")
+                else None
+            )
+            for res in pool.imap_unordered(
+                self.try_secret_guess,
+                np.arange(k[self.case]),
+                chunksize=chunksize,
+            ):
+                if pbar:
+                    pbar.update(1)
+
+                if isinstance(res, tuple):
+                    pass
                 else:
                     return res
 
-            case ^= 1
+        else:
+            chunksize = max(1000, (k[0] + k[1]) // (4 * cpus))
+            pbar = (
+                tqdm(total=k[0] + k[1], desc="Inner loop processing", unit="S guessing")
+                if ITERATED | (mp.current_process().name == "ForkPoolWorker-1")
+                else None
+            )
+            while True:
+                self.case = t % 2
+                i = t // 2
+                if i * chunksize >= k[self.case]:
+                    if self.case:
+                        break
+                    t += 1
+                    continue
 
-    return None
+                for res in pool.imap_unordered(
+                    self.try_secret_guess,
+                    np.arange(i * chunksize, min((i + 1) * chunksize, k[self.case])),
+                    chunksize=1000,
+                ):
+                    if pbar:
+                        pbar.update(1)
+
+                    if isinstance(res, tuple):
+                        # Merge here and add elements (to void locks into child processes)
+                        s1, hlist = res
+                        for h in hlist:
+                            hl = h.astype(np.int8).tobytes()
+                            self.L[self.case][hl].append(s1)
+                    else:
+                        return res
+
+                t += 1
+                qnt += chunksize
+        return None
+
+
+# Generate each LWE instance
+
+worker_dict = defaultdict()
+
+
+def worker_init(
+    n: int,
+    q: int,
+    w: int,
+    A: npt.NDArray[np.int32],
+    b: npt.NDArray[np.int32],
+    s_guess_list: Tuple[npt.NDArray[np.int32], npt.NDArray[np.int32]],
+    cpus: int,
+):
+    worker_dict["n"] = n
+    worker_dict["q"] = q
+    worker_dict["w"] = w
+    worker_dict["A"] = A
+    worker_dict["b"] = b
+    worker_dict["s_guess_list"] = s_guess_list
+    worker_dict["cpus"] = cpus
+
+
+def solve_LWE(P: npt.NDArray[np.int32]):
+    lwe = LWE(
+        worker_dict["n"],
+        worker_dict["q"],
+        worker_dict["w"],
+        worker_dict["A"],
+        worker_dict["b"],
+        P,
+        worker_dict["s_guess_list"],
+    )
+    return lwe.solve(worker_dict["cpus"])
 
 
 def main(file: str) -> None:
@@ -144,6 +305,12 @@ def main(file: str) -> None:
         raise ValueError("Invalid filepath")
 
     n, q, w, A, b = get_LWE_values(file)
+
+    log.info("Generate ternary vectors for S secret guessing")
+    s_guess_list = (
+        get_ternary_vectors(n // 2, w // 2),
+        get_ternary_vectors(n - n // 2, w - w // 2),
+    )
 
     # Try with different A columns permutations
     # (Correct one will be found in polynomial time)
@@ -154,15 +321,14 @@ def main(file: str) -> None:
     global ITERATED
     if ITERATED:
         qnt = 0
-        for cmb in itertools.combinations(range(n), n // 2):
+        for cmb in itertools.combinations(np.arange(n), n // 2):
             qnt += 1
             log.info(f"{qnt}-permutation")
 
-            cmbl = list(cmb)
-            diff = list(np.setdiff1d(np.arange(n), cmbl))
-            A1, A2, Ap = A[:, cmbl], A[:, diff], A[:, cmbl + diff]
+            P = np.array(cmb)
 
-            res = solve_LWE((n, q, w, A1, A2, Ap, b, cmbl, diff))
+            lwe = LWE(n, q, w, A, b, P, s_guess_list)
+            res = lwe.solve(mp.cpu_count())
             if res is not None:
                 log.info(
                     f"\tFound a solution with {qnt} tries, using {qnt / total_cmb * 100:.2f}% of permutations."
@@ -170,37 +336,32 @@ def main(file: str) -> None:
                 print(f"RESULT -> The solution is {res}.")
                 return
     else:
-        with mp.Pool(mp.cpu_count()) as pool:
-            iterator = (
-                (
-                    n,
-                    q,
-                    w,
-                    A[:, cmbl := list(cmb)],
-                    A[:, diff := list(np.setdiff1d(np.arange(n), cmbl))],
-                    A[:, cmbl + diff],
-                    b,
-                    cmbl,
-                    diff,
-                )
-                for cmb in itertools.combinations(range(n), n // 2)
-            )
+        CPU1 = mp.cpu_count() // 4
+        CPU2 = mp.cpu_count() - CPU1
 
+        log.info(f"\tSeeing {CPU1} permutations at same time")
+        with mp.Pool(
+            CPU1,
+            initializer=worker_init,
+            initargs=(n, q, w, A, b, s_guess_list, CPU2),
+        ) as pool:
             qnt = 0
-            with tqdm(
-                total=total_cmb, desc="Outer loop processing", unit="perm"
-            ) as pbar:
-                for res in pool.imap_unordered(solve_LWE, iterator):
-                    qnt += 1
-                    pbar.update(1)
-                    if res is not None:
-                        log.info(
-                            f"\tFound a solution with {qnt} tries, using {qnt / total_cmb * 100:.2f}% of permutations."
-                        )
-                        pool.terminate()
-                        pool.join()
-                        print(f"RESULT -> The solution is {res}.")
-                        return
+            for res in pool.imap_unordered(
+                solve_LWE,
+                (
+                    np.array(cmb, dtype=np.int32)
+                    for cmb in itertools.combinations(np.arange(n), n // 2)
+                ),
+            ):
+                qnt += 1
+                if res is not None:
+                    log.info(
+                        f"\tFound a solution with {qnt} tries, using {qnt / total_cmb * 100:.2f}% of permutations."
+                    )
+                    pool.terminate()
+                    pool.join()
+                    print(f"RESULT -> The solution is {res}.")
+                    return
 
     print("RESULT -> Can't found secret vector S. Lost.")
 
@@ -213,6 +374,11 @@ if __name__ == "__main__":
         "--iterated",
         action="store_true",
         help="If we want iterated version to see each LWE solution step",
+    )
+    parser.add_argument(
+        "--original_way",
+        action="store_true",
+        help="If we want original way to solve LWE instance (first generate L1 and then check with L2)",
     )
     parser.add_argument(
         "--log",
@@ -229,6 +395,7 @@ if __name__ == "__main__":
     )
 
     ITERATED = args.iterated
+    ORIGINAL_WAY = args.original_way
 
     start = time.perf_counter()
     main(file=args.filepath)
