@@ -529,15 +529,35 @@ def main(file: str, permutation_file: str | None) -> None:
         ]
         P = np.ndarray(shape=(n), dtype=np.int32, buffer=shm_P.buf)
 
-        qnt = 0
-        iterator = (
-            permutations
-            if (permutations is not None)
-            else itertools.combinations(suclist, n // 2)
-        )
+        # Calculate permutations needed
+        iterator = itertools.combinations(suclist, n // 2)
+        qnt = None
+        if permutations is not None:
+            perm_aux = [(_P, i) for (i, _P) in enumerate(permutations)]
+            perm_aux.sort()
+
+            qnt = np.zeros(shape=(permutations.shape[0],), dtype=np.int32)
+            i, j = 0, 0
+            while j < len(perm_aux):
+                _P = next(iterator)
+                _P = np.array(_P, dtype=np.int32)
+                if np.array_equal(_P[: n // 2], perm_aux[j][0][:]):
+                    qnt[perm_aux[j][1]] = i + 1
+                    j += 1
+
+                i += 1
+
+            logging.info(f"QUANTITY OF PERMUTATIONS -> {qnt}")
+            iterator = permutations
+
+        # Iterate for each permutation
+        i = 0
+        qnt_perm = 0
         for cmb in iterator:
-            qnt += 1
-            logging.info(f"{qnt}-permutation")
+            qnt_perm += 1
+            nro_perm = qnt[i] if (qnt is not None) else qnt_perm
+
+            logging.info(f"{nro_perm}-permutation")
 
             P[: n // 2] = np.array(cmb, dtype=np.int32)
             P[n // 2 :] = np.setdiff1d(suclist, P[: n // 2], assume_unique=True)
@@ -557,14 +577,16 @@ def main(file: str, permutation_file: str | None) -> None:
                 [shm_tv[i].name for i in [0, 1]],
             )
             end = time.perf_counter()
-            logging.info(f"TIME -> {qnt}-th permutation time: {end - start:.2f}")
+            logging.info(f"TIME -> {nro_perm}-th permutation time: {end - start:.2f}")
 
             if res is not None:
                 logging.info(
-                    f"Found a solution with {qnt} tries, using {qnt / total * 100:.2f}% of permutations"
+                    f"Found a solution with {nro_perm} tries, using {nro_perm / total * 100:.2f}% of permutations"
                 )
                 print(f"RESULT -> The solution is {res}")
                 return
+
+            i += 1
 
         print("RESULT -> Can't found secret vector S. Lost.")
 

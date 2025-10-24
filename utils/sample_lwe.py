@@ -69,9 +69,12 @@ def main(n: int, q: int, w: int, m: int, perm: int, seed: int | None, dir: str |
             # Add perm-1 incorrects
             cmb = itertools.combinations(nlist, n // 2)
             while len(permutations) < perm - 1:
-                P = np.array(next(cmb), dtype=np.int32)
-                if np.sum(s[P]) != w // 2:
-                    permutations.append(np.concatenate((P, np.setdiff1d(nlist, P))))
+                try:
+                    P = np.array(next(cmb), dtype=np.int32)
+                    if np.sum(s[P]) != w // 2:
+                        permutations.append(np.concatenate((P, np.setdiff1d(nlist, P))))
+                except StopIteration:
+                    break
 
             # Add correct one
             qnt = [n // 2 - w // 2, w // 2]
