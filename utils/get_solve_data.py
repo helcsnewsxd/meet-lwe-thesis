@@ -4,20 +4,62 @@ import argparse
 import numpy as np
 import numpy.typing as npt
 from tqdm import tqdm
+from numba import njit
 from typing import Tuple
 
 
 def get_LWE_values(
     file_prefix: str,
-) -> Tuple[int, int, int, npt.NDArray, npt.NDArray, npt.NDArray, npt.NDArray]:
+) -> Tuple[
+    int,
+    int,
+    int,
+    npt.NDArray[np.int32],
+    npt.NDArray[np.int32],
+    npt.NDArray[np.int32],
+    npt.NDArray[np.int32],
+]:
+    """
+    Read LWE instance (public and private) values from file.
+
+    Parameters
+    ----------
+    file_prefix: str
+        Input file prefix with LWE data
+
+    Return
+    ------
+    (n, q, w, A, b, e, s): Tuple[int, int, int, npt.NDArray[np.int32], npt.NDArray[np.int32], npt.NDArray[np.int32], npt.NDArray[np.int32]]
+        LWE public values
+
+    Raises
+    ------
+    FileNotFoundError:
+        If file doesn't exists
+    IsADirectoryError:
+        If file given isn't file but directory
+    """
     # Read LWE public values from file
-    with open(f"{file_prefix}-public.txt", "r") as f:
+    file = file_prefix + "-public.txt"
+    if not os.path.exists(file):
+        raise FileNotFoundError(f"File {file} doesn't exists")
+    elif not os.path.isfile(file):
+        raise IsADirectoryError(f"Isn't a file: {file}")
+
+    with open(file, "r") as f:
         n, q, w = [int(x) for x in f.readline().split(" ")]
         f.readline()
         A = np.loadtxt(f, dtype=int, max_rows=n)
         b = np.loadtxt(f, dtype=int, max_rows=n)
 
-    with open(f"{file_prefix}-private.txt", "r") as f:
+    # Read LWE private values from file
+    file = file_prefix + "-private.txt"
+    if not os.path.exists(file):
+        raise FileNotFoundError(f"File {file} doesn't exists")
+    elif not os.path.isfile(file):
+        raise IsADirectoryError(f"Isn't a file: {file}")
+
+    with open(file, "r") as f:
         e = np.loadtxt(f, dtype=int, max_rows=n)
         f.readline()
         s = np.loadtxt(f, dtype=int, max_rows=n)
@@ -25,9 +67,28 @@ def get_LWE_values(
     return (n, q, w, A, b, e, s)
 
 
-def is_ternary(q: int, x: npt.NDArray) -> bool:
-    mod = x % q
-    return bool(np.all((mod == 0) | (mod == 1) | (mod == q - 1)))
+@njit
+def is_ternary(q: int, x: npt.NDArray[np.int32]) -> bool:
+    """
+    Check if given vector is ternary modulus q (-1, 0, 1 values)
+
+    Parameters
+    ----------
+    q: int
+        Modulus
+    x: npt.NDArray[np.int32]
+        Vector to check
+
+    Return
+    ------
+    b: bool
+        If x is ternary
+    """
+    for i in range(x.shape[0]):
+        mval = x[i] % q
+        if mval != 0 and mval != 1 and mval != q - 1:
+            return False
+    return True
 
 
 def main(file: str, flags: str | None, dir_root: str, file_output: str | None) -> None:
@@ -55,7 +116,7 @@ def main(file: str, flags: str | None, dir_root: str, file_output: str | None) -
 
             proc = subprocess.Popen(
                 [
-                    "/usr/bin/time" if file_output else "",
+                    "/usr/bin/time",
                     "python3",
                     file,
                     f"{dir_root}/{d}/{c}-public.txt",
