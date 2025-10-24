@@ -1,9 +1,29 @@
 import os
 import argparse
 import numpy as np
+import numpy.typing as npt
 
 
-def gen_ternary_vector(n: int, w: int, rng: np.random.Generator):
+def gen_ternary_vector(
+    n: int, w: int, rng: np.random.Generator
+) -> npt.NDArray[np.int32]:
+    """
+    Get a random ternary vector of size and with weight w
+
+    Parameters
+    ----------
+    n: int
+        Vector size
+    w: int
+        Vector weight
+    rng: np.random.Generator
+        Random Number Generator to use for generation
+
+    Returns
+    -------
+    v: npt.NDArray[np.int32]
+        Random ternary vector of size n and weight w
+    """
     # Choose w non-zero positions and
     # then generate binary vector to know sign
     pos = rng.choice(range(n), size=w, replace=False)
@@ -13,7 +33,7 @@ def gen_ternary_vector(n: int, w: int, rng: np.random.Generator):
     for i in range(w):
         v[pos[i]] = -1 if sign[i] else 1
 
-    return np.array(v)
+    return np.array(v, dtype=np.int32)
 
 
 def main(n: int, q: int, w: int, m: int, seed: int | None, dir: str | None):
