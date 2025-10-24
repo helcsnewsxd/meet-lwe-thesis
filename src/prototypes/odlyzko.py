@@ -1,3 +1,4 @@
+import os
 import argparse
 import logging
 import itertools
@@ -441,12 +442,65 @@ def cleanup(
     shm_tv[1].unlink()
 
 
-def main(file: str) -> None:
+def read_permutations(n: int, file: str | None) -> npt.NDArray[np.int32] | None:
+    """
+    Read permutations file to try
+
+    Parameters
+    ----------
+    n: int
+        Public LWE matrix size
+    file: str | None
+        Filename with permutations to try
+
+    Returns
+    -------
+    perm: npt.NDArray[np.int32] | None
+        Permutation list (first half)
+
+    Raises
+    ------
+    FileNotFoundError:
+        If file doesn't exists
+    IsADirectoryError:
+        If file given isn't file but directory
+    """
+    if file is None:
+        return None
+
+    logging.info("Reading LWE permutation file...")
+
+    if not os.path.exists(file):
+        logging.error("File given doesn't exists")
+        raise FileNotFoundError(f"File {file} doesn't exists")
+    elif not os.path.isfile(file):
+        logging.error("File given isn't a file type. It's a folder")
+        raise IsADirectoryError(f"Isn't a file: {file}")
+
+    with open(file, "r") as f:
+        qnt = int(f.readline())
+        f.readline()
+
+        perm = np.zeros(shape=(qnt, n // 2), dtype=np.int32)
+        for i in range(qnt):
+            act_perm = np.loadtxt(f, dtype=np.int32, max_rows=n)
+            perm[i, :] = act_perm[: n // 2]
+
+            f.readline()
+
+    logging.debug(f"{perm} permutations readed: {perm}\n")
+    logging.info("Read process complete.")
+    return perm
+
+
+def main(file: str, permutation_file: str | None) -> None:
     global LOG
 
     # Read public LWE values, calculate ternary vectors and share data
     (n, q, w, A, b) = lwe.from_file(file)
+
     P = np.zeros(shape=(n,), dtype=np.int32)
+    permutations = read_permutations(n, permutation_file)
 
     start = time.perf_counter()
     ternary_vectors = (
@@ -476,7 +530,12 @@ def main(file: str) -> None:
         P = np.ndarray(shape=(n), dtype=np.int32, buffer=shm_P.buf)
 
         qnt = 0
-        for cmb in itertools.combinations(suclist, n // 2):
+        iterator = (
+            permutations
+            if (permutations is not None)
+            else itertools.combinations(suclist, n // 2)
+        )
+        for cmb in iterator:
             qnt += 1
             logging.info(f"{qnt}-permutation")
 
@@ -536,6 +595,6 @@ if __name__ == "__main__":
 
     # Start
     start = time.perf_counter()
-    main(args.filepath)
+    main(args.filepath, args.permutations)
     end = time.perf_counter()
     logging.info(f"TIME -> Total execution time: {end - start:.2f}")

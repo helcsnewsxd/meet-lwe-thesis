@@ -91,7 +91,13 @@ def is_ternary(q: int, x: npt.NDArray[np.int32]) -> bool:
     return True
 
 
-def main(file: str, flags: str | None, dir_root: str, file_output: str | None) -> None:
+def main(
+    file: str,
+    flags: str | None,
+    permutations: bool,
+    dir_root: str,
+    file_output: str | None,
+) -> None:
     if not (os.path.exists(file) and os.path.isfile(file)):
         raise ValueError("Invalid filepath")
     if not (os.path.exists(dir_root) and os.path.isdir(dir_root)):
@@ -121,12 +127,18 @@ def main(file: str, flags: str | None, dir_root: str, file_output: str | None) -
                     file,
                     f"{dir_root}/{d}/{c}-public.txt",
                 ]
-                + (flags.split(" ") if flags else []),
+                + (flags.split(" ") if flags else [])
+                + (
+                    ["--permutations", f"{dir_root}/{d}/{c}-permutations.txt"]
+                    if permutations
+                    else []
+                ),
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
             )
 
+            stdout, stderr = None, None
             try:
                 stdout, stderr = proc.communicate()
                 if stdout.find("Lost.") != -1:
@@ -158,6 +170,10 @@ def main(file: str, flags: str | None, dir_root: str, file_output: str | None) -
                 print("Ctrl+C detected - Killing child processes")
                 proc.kill()
                 exit(0)
+            except IndexError:
+                print(f"{stderr}")
+                proc.kill()
+                exit(0)
 
     print(
         f"Test summary:\n\tcorrect = {correct}\n\twrong = {wrong}\n\twithout = {without}"
@@ -170,10 +186,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Check if LWE attack is correct.")
     parser.add_argument("filepath", help="Code with LWE MitM attack")
     parser.add_argument("--flags", default=None, type=str, help="Flags for attack code")
+    parser.add_argument(
+        "--permutations",
+        action="store_true",
+        help="Added flag with permutations for Odlyzko's attack",
+    )
     parser.add_argument("dirpath", help="Directory with LWE test instances")
     parser.add_argument(
         "--metrics", default=None, type=str, help="Save metrics data in this file"
     )
     args = parser.parse_args()
 
-    main(args.filepath, args.flags, args.dirpath, args.metrics)
+    main(args.filepath, args.flags, args.permutations, args.dirpath, args.metrics)
