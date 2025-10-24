@@ -1,6 +1,7 @@
 import argparse
 import logging
 import itertools
+import time
 import multiprocessing as mp
 import numpy as np
 import numpy.typing as npt
@@ -273,7 +274,7 @@ def get_secret(
                 desc="Constructing L1 list",
                 unit="S1 guessing",
             )
-            if LOG
+            if LOG in ["DEBUG", "PBAR"]
             else None
         )
 
@@ -313,7 +314,7 @@ def get_secret(
                 desc="Checking L2 into L1",
                 unit="S2 guessing",
             )
-            if LOG
+            if LOG in ["DEBUG", "PBAR"]
             else None
         )
 
@@ -446,10 +447,14 @@ def main(file: str) -> None:
     # Read public LWE values, calculate ternary vectors and share data
     (n, q, w, A, b) = lwe.from_file(file)
     P = np.zeros(shape=(n,), dtype=np.int32)
+
+    start = time.perf_counter()
     ternary_vectors = (
-        get_ternary_vectors(n // 2, w // 2, LOG is not None),
-        get_ternary_vectors((n + 1) // 2, (w + 1) // 2, LOG is not None),
+        get_ternary_vectors(n // 2, w // 2, LOG),
+        get_ternary_vectors((n + 1) // 2, (w + 1) // 2, LOG),
     )
+    end = time.perf_counter()
+    logging.info(f"TIME -> Ternary vector generation time: {end - start:.2f}")
 
     shm_A, shm_Ai, shm_b, shm_P, shm_tv = share_data(A, b, P, ternary_vectors)
 
@@ -481,6 +486,7 @@ def main(file: str) -> None:
             Ai[0][:, :] = cA[:, : n // 2]
             Ai[1][:, :] = cA[:, n // 2 :]
 
+            start = time.perf_counter()
             res = get_secret(
                 n,
                 q,
@@ -491,6 +497,9 @@ def main(file: str) -> None:
                 shm_P.name,
                 [shm_tv[i].name for i in [0, 1]],
             )
+            end = time.perf_counter()
+            logging.info(f"TIME -> {qnt}-th permutation time: {end - start:.2f}")
+
             if res is not None:
                 logging.info(
                     f"Found a solution with {qnt} tries, using {qnt / total * 100:.2f}% of permutations"
@@ -509,7 +518,10 @@ if __name__ == "__main__":
 
     parser.add_argument("filepath", help="File with LWE instance public values")
     parser.add_argument(
-        "--log", type=str, choices=["DEBUG", "INFO"], help="Set LOG option"
+        "--permutations", type=str, help="File with permutations to try"
+    )
+    parser.add_argument(
+        "--log", type=str, choices=["DEBUG", "PBAR", "INFO"], help="Set LOG option"
     )
 
     args = parser.parse_args()
@@ -517,9 +529,13 @@ if __name__ == "__main__":
     LOG = args.log
     if LOG:
         logging.basicConfig(
-            level=getattr(logging, LOG),
+            level=getattr(logging, "INFO" if (LOG == "PBAR") else LOG),
             format="%(asctime)s [%(levelname)s] %(message)s",
             datefmt="%H:%M:%S",
         )
 
+    # Start
+    start = time.perf_counter()
     main(args.filepath)
+    end = time.perf_counter()
+    logging.info(f"TIME -> Total execution time: {end - start:.2f}")

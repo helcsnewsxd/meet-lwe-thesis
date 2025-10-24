@@ -5,7 +5,7 @@ import numpy as np
 import numpy.typing as npt
 from math import comb
 from tqdm import tqdm
-from typing import List, Tuple
+from typing import List, Tuple, Literal
 
 GLOBAL_WORKER = {}
 
@@ -62,7 +62,9 @@ def try_different_signs(idx: Tuple[int, ...]) -> npt.NDArray[np.int32]:
     return arr
 
 
-def get_ternary_vectors(dim: int, w: int, LOG: bool = False) -> npt.NDArray[np.int32]:
+def get_ternary_vectors(
+    dim: int, w: int, LOG: Literal["DEBUG", "PBAR", "INFO"] | None
+) -> npt.NDArray[np.int32]:
     """
     Constructs all ternary vector possibilities of size "dim" with "w" weight (i.e.,
     positions different to zero: -1 or 1).
@@ -73,8 +75,8 @@ def get_ternary_vectors(dim: int, w: int, LOG: bool = False) -> npt.NDArray[np.i
         Vector size
     w: int
         Vector weight
-    LOG: bool
-        If you want to print tqdm construction status
+    LOG: Literal["DEBUG", "PBAR", "INFO"] | None
+        LOG mode
 
     Returns
     -------
@@ -94,7 +96,9 @@ def get_ternary_vectors(dim: int, w: int, LOG: bool = False) -> npt.NDArray[np.i
     prod = list(itertools.product((-1, 1), repeat=w))
 
     pbar = (
-        tqdm(total=sz, desc="Ternary vector generation", unit="vector") if LOG else None
+        tqdm(total=sz, desc="Ternary vector generation", unit="vector")
+        if LOG in ["DEBUG", "PBAR"]
+        else None
     )
     pool = mp.Pool(mp.cpu_count(), initializer=init_worker, initargs=(dim, w, prod))
     chunksize = 1_000
