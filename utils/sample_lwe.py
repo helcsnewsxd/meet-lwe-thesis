@@ -115,6 +115,7 @@ def main(n: int, q: int, w: int, m: int, perm: int, seed: int | None, dir: str |
 
             if perm:
                 with open(dir + f"/{str(i).zfill(isz)}-permutations.txt", "w") as f:
+                    f.write(f"{perm}\n\n")
                     for P in permutations:
                         np.savetxt(f, P, fmt="%d")
                         f.write("\n")
