@@ -71,7 +71,7 @@ def main(n: int, q: int, w: int, m: int, perm: int, seed: int | None, dir: str |
             while len(permutations) < perm - 1:
                 try:
                     P = np.array(next(cmb), dtype=np.int32)
-                    if np.sum(s[P]) != w // 2:
+                    if np.count_nonzero(s[P]) != w // 2:
                         permutations.append(np.concatenate((P, np.setdiff1d(nlist, P))))
                 except StopIteration:
                     break

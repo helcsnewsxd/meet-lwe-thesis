@@ -533,16 +533,17 @@ def main(file: str, permutation_file: str | None) -> None:
         iterator = itertools.combinations(suclist, n // 2)
         qnt = None
         if permutations is not None:
-            perm_aux = [(_P, i) for (i, _P) in enumerate(permutations)]
-            perm_aux.sort()
+            logging.info("Calculate quantity of permutations needed")
+            perm_idx = list(range(len(permutations)))
+            perm_idx.sort(key=lambda x: tuple(permutations[x]))
 
             qnt = np.zeros(shape=(permutations.shape[0],), dtype=np.int32)
             i, j = 0, 0
-            while j < len(perm_aux):
+            while j < len(permutations):
                 _P = next(iterator)
                 _P = np.array(_P, dtype=np.int32)
-                if np.array_equal(_P[: n // 2], perm_aux[j][0][:]):
-                    qnt[perm_aux[j][1]] = i + 1
+                if np.array_equal(_P[: n // 2], permutations[perm_idx[j]]):
+                    qnt[perm_idx[j]] = i + 1
                     j += 1
 
                 i += 1
