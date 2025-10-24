@@ -1,5 +1,6 @@
 import os
 import argparse
+import itertools
 import numpy as np
 import numpy.typing as npt
 
@@ -36,7 +37,7 @@ def gen_ternary_vector(
     return np.array(v, dtype=np.int32)
 
 
-def main(n: int, q: int, w: int, m: int, seed: int | None, dir: str | None):
+def main(n: int, q: int, w: int, m: int, perm: int, seed: int | None, dir: str | None):
     # Check if parameters are correct
     if n <= 0:
         raise ValueError("Matrix size must be a positive value")
@@ -53,6 +54,7 @@ def main(n: int, q: int, w: int, m: int, seed: int | None, dir: str | None):
     rng = np.random.default_rng(seed)
 
     # Generate LWE instances
+    nlist = np.arange(n)
     isz = len(str(m - 1))
     instances = []
     for _ in range(m):
@@ -61,17 +63,46 @@ def main(n: int, q: int, w: int, m: int, seed: int | None, dir: str | None):
         e = gen_ternary_vector(n, w, rng)
 
         b = (A @ s - e) % q
-        instances.append(((A, b), (s, e)))
+
+        permutations = []
+        if perm > 0:
+            # Add perm-1 incorrects
+            cmb = itertools.combinations(nlist, n // 2)
+            while len(permutations) < perm - 1:
+                P = np.array(next(cmb), dtype=np.int32)
+                if np.sum(s[P]) != w // 2:
+                    permutations.append(np.concatenate((P, np.setdiff1d(nlist, P))))
+
+            # Add correct one
+            qnt = [n // 2 - w // 2, w // 2]
+            i, j = 0, 0
+            P = np.zeros(shape=(n // 2,), dtype=np.int32)
+            while not (qnt[0] == 0 and qnt[1] == 0):
+                if s[i] == 0 and qnt[0] != 0:
+                    P[j] = i
+                    qnt[0] -= 1
+                    j += 1
+                elif s[i] != 0 and qnt[1] != 0:
+                    P[j] = i
+                    qnt[1] -= 1
+                    j += 1
+
+                i += 1
+
+            permutations.append(np.concatenate((P, np.setdiff1d(nlist, P))))
+
+        instances.append(((A, b), (s, e), permutations))
 
     # Show samples
     if dir is None:
         print(f"{n} {q} {w} {m}\n")
-        for i, ((A, b), (s, e)) in enumerate(instances):
+        for i, ((A, b), (s, e), permutations) in enumerate(instances):
             print(f"=== Case {i} ===")
             print(f"- Public parameters:\n{A}\n{b}\n")
-            print(f"- Private parameters:\n{s}\n{e}")
+            print(f"- Private parameters:\n{s}\n{e}\n")
+            print(f"- Permutations:\n{permutations}\n")
     else:
-        for i, ((A, b), (s, e)) in enumerate(instances):
+        for i, ((A, b), (s, e), permutations) in enumerate(instances):
             with open(dir + f"/{str(i).zfill(isz)}-public.txt", "w") as f:
                 f.write(f"{n} {q} {w}\n\n")
                 np.savetxt(f, A, fmt="%d")
@@ -81,6 +112,12 @@ def main(n: int, q: int, w: int, m: int, seed: int | None, dir: str | None):
                 np.savetxt(f, e[None:], fmt="%d")
                 f.write("\n")
                 np.savetxt(f, s[None:], fmt="%d")
+
+            if perm:
+                with open(dir + f"/{str(i).zfill(isz)}-permutations.txt", "w") as f:
+                    for P in permutations:
+                        np.savetxt(f, P, fmt="%d")
+                        f.write("\n")
 
 
 if __name__ == "__main__":
@@ -92,6 +129,13 @@ if __name__ == "__main__":
     parser.add_argument("-w", type=int, required=True, help="Secret (s) weight")
     parser.add_argument(
         "-m", type=int, default=1, required=False, help="Number of samples"
+    )
+    parser.add_argument(
+        "--permutations",
+        type=int,
+        default=0,
+        help="Quantity of permutations to be generated (p-1 fails LWE and the last is the correct \\\
+              one that solves it: for Odlyzko's attack)",
     )
     parser.add_argument(
         "-s",
@@ -111,4 +155,12 @@ if __name__ == "__main__":
 
     args = parser.parse_args()
 
-    main(n=args.n, q=args.q, w=args.w, m=args.m, seed=args.seed, dir=args.directory)
+    main(
+        n=args.n,
+        q=args.q,
+        w=args.w,
+        m=args.m,
+        perm=args.permutations,
+        seed=args.seed,
+        dir=args.directory,
+    )
