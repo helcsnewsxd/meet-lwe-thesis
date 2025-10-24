@@ -102,10 +102,6 @@ def main(
         raise ValueError("Invalid filepath")
     if not (os.path.exists(dir_root) and os.path.isdir(dir_root)):
         raise ValueError("Invalid dirpath")
-    if file_output and not (
-        os.path.exists(file_output) and os.path.isfile(file_output)
-    ):
-        raise ValueError("Invalid diroutput (for metrics)")
 
     tests = []
     for dir in os.listdir(f"{dir_root}/"):
@@ -132,7 +128,8 @@ def main(
                     ["--permutations", f"{dir_root}/{d}/{c}-permutations.txt"]
                     if permutations
                     else []
-                ),
+                )
+                + (["--log", "INFO"] if metric_file else []),
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
@@ -155,7 +152,19 @@ def main(
 
                     if np.array_equal(my_s, s):
                         if metric_file:
-                            metric_file.write(f"{d}/{c} case\n{stderr}\n")
+                            metric_file.write(f"=== Case {d} | {c} ===\n")
+                            metric_file.write(
+                                "".join(
+                                    [
+                                        line.split(" -> ")[1] + "\n"
+                                        for line in stderr.splitlines()
+                                        if "TIME" in line
+                                    ]
+                                )
+                            )
+                            metric_file.write(
+                                f"{''.join(line + '\n' for line in stderr.splitlines()[-2:])}\n"
+                            )
                         correct += 1
                     else:
                         to_review.append(f"{d} {c}")
