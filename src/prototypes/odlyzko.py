@@ -480,10 +480,12 @@ def read_permutations(n: int, file: str | None) -> npt.NDArray[np.int32] | None:
     with open(file, "r") as f:
         qnt = int(f.readline())
         f.readline()
+        print(qnt)
 
         perm = np.zeros(shape=(qnt, n // 2), dtype=np.int32)
         for i in range(qnt):
             act_perm = np.loadtxt(f, dtype=np.int32, max_rows=n)
+            print(act_perm)
             perm[i, :] = act_perm[: n // 2]
 
             f.readline()
