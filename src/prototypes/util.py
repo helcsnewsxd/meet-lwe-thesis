@@ -34,7 +34,7 @@ def init_worker(dim: int, w: int, prod: List[Tuple[int, ...]]):
     GLOBAL_WORKER["prod"] = prod
 
 
-def try_different_signs(idx: Tuple[int, ...]) -> npt.NDArray[np.int32]:
+def try_different_signs(idx: Tuple[int, ...]) -> npt.NDArray[np.int8]:
     """
     Given an index list of positions with non-zero values, construct all
     possibilities (for -1, 1 combinations).
@@ -46,7 +46,7 @@ def try_different_signs(idx: Tuple[int, ...]) -> npt.NDArray[np.int32]:
 
     Returns
     -------
-    arr: npt.NDArray[np.int32]
+    arr: npt.NDArray[np.int8]
         All possible combinations
 
     Note
@@ -54,7 +54,7 @@ def try_different_signs(idx: Tuple[int, ...]) -> npt.NDArray[np.int32]:
     Another parameters as size or weight are shared using GLOBAL_WORKER variable for
     each worker in the parallelization.
     """
-    arr = np.zeros(shape=(GLOBAL_WORKER["pot"], GLOBAL_WORKER["dim"]), dtype=np.int32)
+    arr = np.zeros(shape=(GLOBAL_WORKER["pot"], GLOBAL_WORKER["dim"]), dtype=np.int8)
     i = 0
     for sign in GLOBAL_WORKER["prod"]:
         arr[i, idx] = sign
@@ -63,8 +63,11 @@ def try_different_signs(idx: Tuple[int, ...]) -> npt.NDArray[np.int32]:
 
 
 def get_ternary_vectors(
-    dim: int, w: int, LOG: Literal["DEBUG", "PBAR", "INFO"] | None
-) -> npt.NDArray[np.int32]:
+    dim: int,
+    w: int,
+    half: bool = False,
+    LOG: Literal["DEBUG", "PBAR", "INFO"] | None = None,
+) -> npt.NDArray[np.int8]:
     """
     Constructs all ternary vector possibilities of size "dim" with "w" weight (i.e.,
     positions different to zero: -1 or 1).
@@ -75,13 +78,18 @@ def get_ternary_vectors(
         Vector size
     w: int
         Vector weight
+    half: bool
+        If we want same quantity of -1 as of +1.
+        Default False
     LOG: Literal["DEBUG", "PBAR", "INFO"] | None
-        LOG mode
+        LOG mode.
+        Default None.
 
     Returns
     -------
-    tv: npt.NDArray[np.int32]
-        List of all ternary vectors with size dim and weight w
+    tv: npt.NDArray[np.int8]
+        List of all ternary vectors with size dim and weight w.
+        It will have same quantity of -1 as of +1 if required
     """
 
     logging.info(
@@ -90,10 +98,17 @@ def get_ternary_vectors(
 
     sz = comb(dim, w) * (1 << w)
     pot = 1 << w
-    tv = np.zeros(shape=(sz, dim), dtype=np.int32)
+    tv = np.zeros(shape=(sz, dim), dtype=np.int8)
 
     combs = list(itertools.combinations(range(dim), w))
-    prod = list(itertools.product((-1, 1), repeat=w))
+
+    if half:
+        w_neg_pos = list(itertools.combinations(range(w), w // 2))
+        prod = np.ones(shape=(len(w_neg_pos), w), dtype=np.int8)
+        for i, idx in enumerate(w_neg_pos):
+            prod[i, idx] = -1
+    else:
+        prod = list(itertools.product((-1, 1), repeat=w))
 
     pbar = (
         tqdm(total=sz, desc="Ternary vector generation", unit="vector")

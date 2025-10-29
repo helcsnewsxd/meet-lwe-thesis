@@ -1,6 +1,77 @@
+import zlib
 import numpy as np
 import numpy.typing as npt
 from numba import njit
+
+
+def compress_binary(x: npt.NDArray[np.bool_]) -> bytes:
+    """
+    Compressing binary vectors.
+
+    Parameters
+    ----------
+    x: npt.NDArray[np.bool_]
+        Binary vector
+
+    Returns
+    -------
+    b: bytes
+        Compressed vector
+    """
+    return np.packbits(x).tobytes()
+
+
+def decompress_binary(n: int, b: bytes) -> npt.NDArray[np.bool_]:
+    """
+    Decompressing binary vectors.
+
+    Parameters
+    ----------
+    n: int
+        Original vector length
+    b: bytes
+        Compressed vector
+
+    Returns
+    -------
+    x: npt.NDArray[np.bool_]
+        Binary vector
+    """
+    return np.unpackbits(np.frombuffer(b, dtype=np.uint8))[:n].astype(np.bool_)
+
+
+def compress_vector(x: npt.NDArray[np.int32]) -> bytes:
+    """
+    Compressing vectors.
+
+    Parameters
+    ----------
+    x: npt.NDArray[np.int32]
+        Vector
+
+    Returns
+    -------
+    b: bytes
+        Compressed vector
+    """
+    return zlib.compress(x.tobytes())
+
+
+def decompress_vector(b: bytes) -> npt.NDArray[np.int32]:
+    """
+    Decompressing vectors.
+
+    Parameters
+    ----------
+    b: bytes
+        Compressed vector
+
+    Returns
+    -------
+    x: npt.NDArray[np.int32]
+        Original vector
+    """
+    return np.frombuffer(zlib.decompress(b), dtype=np.int32)
 
 
 @njit

@@ -106,7 +106,7 @@ def get_hash(x: npt.NDArray[np.int32], case: int) -> List[bytes]:
 
     # Process
     v = (Ai[0] @ x) % q if (case == 0) else (b - Ai[1] @ x) % q
-    h = [np.packbits(h).tobytes() for h in fhash(q, v)]
+    h = [chash.compress_binary(h) for h in fhash(q, v)]
 
     # Release data
     shm_Ai[0].close()
@@ -115,7 +115,7 @@ def get_hash(x: npt.NDArray[np.int32], case: int) -> List[bytes]:
     return h
 
 
-def construct_L1(i: int) -> Tuple[List[bytes], npt.NDArray[np.int32]]:
+def construct_L1(i: int) -> Tuple[List[bytes], int]:
     """
     Method to construct concurrently L1 list.
 
@@ -126,29 +126,28 @@ def construct_L1(i: int) -> Tuple[List[bytes], npt.NDArray[np.int32]]:
 
     Returns
     -------
-    (hlist, x): Tuple[List[bytes], npt.NDArray[np.int32]]
-        Tuple with list of hashes and analyzed vector (tv[i])
+    (hlist, i): Tuple[List[bytes], npt.NDArray[np.int32]]
+        Tuple with list of hashes and index of analyzed vector (i)
     """
     # Get data
     n, w = GLOBAL_WORKER["n"], GLOBAL_WORKER["w"]
     shm_tv = SharedMemory(name=GLOBAL_WORKER["shm_tv"][0])
     tv = np.ndarray(
         shape=(comb(n // 2, w // 2) * (1 << w // 2), n // 2),
-        dtype=np.int32,
+        dtype=np.int8,
         buffer=shm_tv.buf,
     )
 
     # Process
-    x = tv[i].copy()
-    hlist = get_hash(x, case=0)
+    hlist = get_hash(tv[i], case=0)
 
     # Release data
     shm_tv.close()
 
-    return (hlist, x)
+    return (hlist, i)
 
 
-def check_half_guess(i: int) -> npt.NDArray[np.int32] | None:
+def check_half_guess(i: int) -> npt.NDArray[np.int8] | None:
     """
     Second part of algorithm.
     Check if for given second secret half, exists a previous first half
@@ -161,7 +160,7 @@ def check_half_guess(i: int) -> npt.NDArray[np.int32] | None:
 
     Returns
     -------
-    s: npt.NDArray[np.int32] | None
+    s: npt.NDArray[np.int8] | None
         Secret vector that solves LWE instance (reversing also permutation P).
         I.e., original secret vector for not-permuted LWE.
         None if we don't found such vector.
@@ -178,7 +177,7 @@ def check_half_guess(i: int) -> npt.NDArray[np.int32] | None:
     P = np.ndarray(shape=(n,), dtype=np.int32, buffer=shm_P.buf)
     tv = np.ndarray(
         shape=(comb((n + 1) // 2, (w + 1) // 2) * (1 << (w + 1) // 2), (n + 1) // 2),
-        dtype=np.int32,
+        dtype=np.int8,
         buffer=shm_tv.buf,
     )
 
@@ -192,10 +191,11 @@ def check_half_guess(i: int) -> npt.NDArray[np.int32] | None:
         if h not in GLOBAL_WORKER["L1"].keys():
             continue
 
-        for s1 in GLOBAL_WORKER["L1"][h]:
+        for j in GLOBAL_WORKER["L1"][h]:
+            s1 = tv[j]
             s[: n // 2], s[n // 2 :] = s1, s2
             if lwe.check_secret(q, A, b, s):
-                rs = np.zeros(shape=(n,), dtype=np.int32)
+                rs = np.zeros(shape=(n,), dtype=np.int8)
                 rs[P[: n // 2]] = s[: n // 2]
                 rs[P[n // 2 :]] = s[n // 2 :]
                 break
@@ -217,7 +217,7 @@ def get_secret(
     shm_b_name: str,
     shm_P_name: str,
     shm_tv_name: List[str],
-) -> npt.NDArray[np.int32] | None:
+) -> npt.NDArray[np.int8] | None:
     """
     Extract secret vector from LWE instance (only public values).
 
@@ -242,7 +242,7 @@ def get_secret(
 
     Returns
     -------
-    s: npt.NDArray[np.int32] | None
+    s: npt.NDArray[np.int8] | None
         Secret vector that solves LWE instance (reversing also permutation P).
         I.e., original secret vector for not-permuted LWE.
         None if we don't found such vector.
@@ -284,9 +284,9 @@ def get_secret(
             if pbar:
                 pbar.update(1)
 
-            hlist, x = res
+            hlist, i = res
             for h in hlist:
-                L1[h].append(x)
+                L1[h].append(i)
 
         if pbar:
             pbar.close()
@@ -339,7 +339,7 @@ def share_data(
     A: npt.NDArray[np.int32],
     b: npt.NDArray[np.int32],
     P: npt.NDArray[np.int32],
-    ternary_vectors: Tuple[npt.NDArray[np.int32], npt.NDArray[np.int32]],
+    ternary_vectors: Tuple[npt.NDArray[np.int8], npt.NDArray[np.int8]],
 ) -> Tuple[
     SharedMemory, List[SharedMemory], SharedMemory, SharedMemory, List[SharedMemory]
 ]:
@@ -354,7 +354,7 @@ def share_data(
         LWE result b
     P: npt.NDArray[np.int32]
         Permutation vector to analyze in each step
-    ternary_vectors: Tuple[npt.NDArray[np.int32],npt.NDArray[np.int32]]
+    ternary_vectors: Tuple[npt.NDArray[np.int8],npt.NDArray[np.int8]]
         List with all ternary vectors needed.
         First with (n//2, w//2) and second with ((n+1)//2,(w+1)//2) meaning (size, weight)
 
@@ -493,7 +493,7 @@ def read_permutations(n: int, file: str | None) -> npt.NDArray[np.int32] | None:
     return perm
 
 
-def main(file: str, permutation_file: str | None) -> None:
+def main(file: str, half: bool, permutation_file: str | None) -> None:
     global LOG
 
     # Read public LWE values, calculate ternary vectors and share data
@@ -504,8 +504,8 @@ def main(file: str, permutation_file: str | None) -> None:
 
     start = time.perf_counter()
     ternary_vectors = (
-        get_ternary_vectors(n // 2, w // 2, LOG),
-        get_ternary_vectors((n + 1) // 2, (w + 1) // 2, LOG),
+        get_ternary_vectors(n // 2, w // 2, half, LOG),
+        get_ternary_vectors((n + 1) // 2, (w + 1) // 2, half, LOG),
     )
     end = time.perf_counter()
     logging.info(f"TIME -> Ternary vector generation time: {end - start:.2f}")
@@ -515,7 +515,6 @@ def main(file: str, permutation_file: str | None) -> None:
     try:
         # Try with different A column permutations
         # (Correct one will be found in polynomial time)
-        # Note -> Should be parallelized but for calculation simplicity here is iterated
         logging.info(f"Starting with Odlyzko's attack (using {mp.cpu_count()} CPUs)...")
         logging.info("Trying different A column permutations...")
 
@@ -529,36 +528,17 @@ def main(file: str, permutation_file: str | None) -> None:
         ]
         P = np.ndarray(shape=(n), dtype=np.int32, buffer=shm_P.buf)
 
-        # Calculate permutations needed
-        iterator = itertools.combinations(suclist, n // 2)
-        qnt = None
-        if permutations is not None:
-            logging.info("Calculate quantity of permutations needed")
-            perm_idx = list(range(len(permutations)))
-            perm_idx.sort(key=lambda x: tuple(permutations[x]))
-
-            qnt = np.zeros(shape=(permutations.shape[0],), dtype=np.int32)
-            i, j = 0, 0
-            while j < len(permutations):
-                _P = next(iterator)
-                _P = np.array(_P, dtype=np.int32)
-                if np.array_equal(_P[: n // 2], permutations[perm_idx[j]]):
-                    qnt[perm_idx[j]] = i + 1
-                    j += 1
-
-                i += 1
-
-            logging.info(f"QUANTITY OF PERMUTATIONS -> {qnt}")
-            iterator = permutations
-
         # Iterate for each permutation
+        iterator = (
+            permutations
+            if (permutations is not None)
+            else itertools.combinations(suclist, n // 2)
+        )
         i = 0
         qnt_perm = 0
         for cmb in iterator:
             qnt_perm += 1
-            nro_perm = qnt[i] if (qnt is not None) else qnt_perm
-
-            logging.info(f"{nro_perm}-permutation")
+            logging.info(f"{qnt_perm}-permutation")
 
             P[: n // 2] = np.array(cmb, dtype=np.int32)
             P[n // 2 :] = np.setdiff1d(suclist, P[: n // 2], assume_unique=True)
@@ -578,11 +558,11 @@ def main(file: str, permutation_file: str | None) -> None:
                 [shm_tv[i].name for i in [0, 1]],
             )
             end = time.perf_counter()
-            logging.info(f"TIME -> {nro_perm}-th permutation time: {end - start:.2f}")
+            logging.info(f"TIME -> {qnt_perm}-th permutation time: {end - start:.2f}")
 
             if res is not None:
                 logging.info(
-                    f"Found a solution with {nro_perm} tries, using {nro_perm / total * 100:.2f}% of permutations"
+                    f"Found a solution with {qnt_perm} tries, using {qnt_perm / total * 100:.2f}% of permutations"
                 )
                 print(f"RESULT -> The solution is {res}")
                 return
@@ -599,6 +579,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Odlyzko's Meet-in-the-Middle")
 
     parser.add_argument("filepath", help="File with LWE instance public values")
+    parser.add_argument(
+        "--half",
+        action="store_true",
+        help="If secret non-zero values are half -1 and half +1",
+    )
     parser.add_argument(
         "--permutations", type=str, help="File with permutations to try"
     )
@@ -618,6 +603,6 @@ if __name__ == "__main__":
 
     # Start
     start = time.perf_counter()
-    main(args.filepath, args.permutations)
+    main(args.filepath, args.half, args.permutations)
     end = time.perf_counter()
     logging.info(f"TIME -> Total execution time: {end - start:.2f}")
