@@ -96,20 +96,40 @@ def main(
                     break
 
             # Add correct one
-            qnt = [n // 2 - w // 2, w // 2]
-            i, j = 0, 0
-            P = np.zeros(shape=(n // 2,), dtype=np.int32)
-            while not (qnt[0] == 0 and qnt[1] == 0):
-                if s[i] == 0 and qnt[0] != 0:
-                    P[j] = i
-                    qnt[0] -= 1
-                    j += 1
-                elif s[i] != 0 and qnt[1] != 0:
-                    P[j] = i
-                    qnt[1] -= 1
-                    j += 1
+            if half:
+                qnt = [n // 2 - w // 2, (w // 2) // 2, (w // 2 + 1) // 2]
+                i, j = 0, 0
+                P = np.zeros(shape=(n // 2,), dtype=np.int32)
+                while not (qnt[0] == 0 and qnt[1] == 0 and qnt[2] == 0):
+                    if s[i] == 0 and qnt[0] != 0:
+                        P[j] = i
+                        qnt[0] -= 1
+                        j += 1
+                    elif s[i] == -1 and qnt[1] != 0:
+                        P[j] = i
+                        qnt[1] -= 1
+                        j += 1
+                    elif s[i] == 1 and qnt[2] != 0:
+                        P[j] = i
+                        qnt[2] -= 1
+                        j += 1
 
-                i += 1
+                    i += 1
+            else:
+                qnt = [n // 2 - w // 2, w // 2]
+                i, j = 0, 0
+                P = np.zeros(shape=(n // 2,), dtype=np.int32)
+                while not (qnt[0] == 0 and qnt[1] == 0):
+                    if s[i] == 0 and qnt[0] != 0:
+                        P[j] = i
+                        qnt[0] -= 1
+                        j += 1
+                    elif s[i] != 0 and qnt[1] != 0:
+                        P[j] = i
+                        qnt[1] -= 1
+                        j += 1
+
+                    i += 1
 
             permutations.append(np.concatenate((P, np.setdiff1d(nlist, P))))
 
