@@ -2,7 +2,6 @@ import os
 import logging
 import numpy as np
 import numpy.typing as npt
-from numba import njit
 from typing import Tuple
 
 
@@ -50,7 +49,6 @@ def from_file(
     return (n, q, w, A, b)
 
 
-@njit
 def is_ternary(q: int, x: npt.NDArray[np.int32]) -> bool:
     """
     Check if given vector is ternary modulus q (-1, 0, 1 values)

@@ -28,6 +28,7 @@ def init_worker(
     shm_b_name: str,
     shm_P_name: str,
     shm_tv_name: List[str],
+    len_tv: List[Tuple[int, int]],
     fhash: Callable[[int, npt.NDArray[np.int32]], npt.NDArray[np.bool_]],
     L1: Dict | None = None,
 ) -> None:
@@ -52,6 +53,8 @@ def init_worker(
         Name of Shared Memory for P permutation vector
     shm_tv_name: List[str]
         List of Shared Memories for two lists containing all used ternary vectors
+    len_tv: List[Tuple[int,int]]
+        Shape of ternary vector lists
     fhash: Callable[[int, npt.NDArray[np.int32]], npt.NDArray[np.bool_]]
         Hash function to be used
     L1: Dict | None = None
@@ -64,6 +67,8 @@ def init_worker(
     GLOBAL_WORKER["n"] = n
     GLOBAL_WORKER["q"] = q
     GLOBAL_WORKER["w"] = w
+    GLOBAL_WORKER["len_tv"] = len_tv
+
     GLOBAL_WORKER["L1"] = L1
     GLOBAL_WORKER["fhash"] = fhash
 
@@ -106,13 +111,13 @@ def get_hash(x: npt.NDArray[np.int32], case: int) -> List[bytes]:
 
     # Process
     v = (Ai[0] @ x) % q if (case == 0) else (b - Ai[1] @ x) % q
-    h = [chash.compress_binary(h) for h in fhash(q, v)]
+    hlist = [chash.compress_binary(h) for h in fhash(q, v)]
 
     # Release data
     shm_Ai[0].close()
     shm_Ai[1].close()
     shm_b.close()
-    return h
+    return hlist
 
 
 def construct_L1(i: int) -> Tuple[List[bytes], int]:
@@ -130,10 +135,9 @@ def construct_L1(i: int) -> Tuple[List[bytes], int]:
         Tuple with list of hashes and index of analyzed vector (i)
     """
     # Get data
-    n, w = GLOBAL_WORKER["n"], GLOBAL_WORKER["w"]
     shm_tv = SharedMemory(name=GLOBAL_WORKER["shm_tv"][0])
     tv = np.ndarray(
-        shape=(comb(n // 2, w // 2) * (1 << w // 2), n // 2),
+        shape=GLOBAL_WORKER["len_tv"][0],
         dtype=np.int8,
         buffer=shm_tv.buf,
     )
@@ -166,25 +170,28 @@ def check_half_guess(i: int) -> npt.NDArray[np.int8] | None:
         None if we don't found such vector.
     """
     # Get data
-    n, w, q = GLOBAL_WORKER["n"], GLOBAL_WORKER["w"], GLOBAL_WORKER["q"]
+    n, q = GLOBAL_WORKER["n"], GLOBAL_WORKER["q"]
 
     shm_A = SharedMemory(name=GLOBAL_WORKER["shm_A"])
     shm_b = SharedMemory(name=GLOBAL_WORKER["shm_b"])
     shm_P = SharedMemory(name=GLOBAL_WORKER["shm_P"])
-    shm_tv = SharedMemory(name=GLOBAL_WORKER["shm_tv"][1])
+    shm_tv = [SharedMemory(name=GLOBAL_WORKER["shm_tv"][i]) for i in [0, 1]]
     A = np.ndarray(shape=(n, n), dtype=np.int32, buffer=shm_A.buf)
     b = np.ndarray(shape=(n,), dtype=np.int32, buffer=shm_b.buf)
     P = np.ndarray(shape=(n,), dtype=np.int32, buffer=shm_P.buf)
-    tv = np.ndarray(
-        shape=(comb((n + 1) // 2, (w + 1) // 2) * (1 << (w + 1) // 2), (n + 1) // 2),
-        dtype=np.int8,
-        buffer=shm_tv.buf,
-    )
+    tv = [
+        np.ndarray(
+            shape=GLOBAL_WORKER["len_tv"][i],
+            dtype=np.int8,
+            buffer=shm_tv[i].buf,
+        )
+        for i in [0, 1]
+    ]
 
-    s2 = tv[i]
+    s2 = tv[1][i]
 
     # Process
-    hlist = get_hash(s2, 1)
+    hlist = get_hash(s2, case=1)
     s = np.zeros(shape=(n,), dtype=np.int32)
     rs = None
     for h in hlist:
@@ -192,7 +199,7 @@ def check_half_guess(i: int) -> npt.NDArray[np.int8] | None:
             continue
 
         for j in GLOBAL_WORKER["L1"][h]:
-            s1 = tv[j]
+            s1 = tv[0][j]
             s[: n // 2], s[n // 2 :] = s1, s2
             if lwe.check_secret(q, A, b, s):
                 rs = np.zeros(shape=(n,), dtype=np.int8)
@@ -204,7 +211,8 @@ def check_half_guess(i: int) -> npt.NDArray[np.int8] | None:
     shm_A.close()
     shm_b.close()
     shm_P.close()
-    shm_tv.close()
+    shm_tv[0].close()
+    shm_tv[1].close()
     return rs
 
 
@@ -217,6 +225,7 @@ def get_secret(
     shm_b_name: str,
     shm_P_name: str,
     shm_tv_name: List[str],
+    len_tv: List[Tuple[int, int]],
 ) -> npt.NDArray[np.int8] | None:
     """
     Extract secret vector from LWE instance (only public values).
@@ -239,6 +248,8 @@ def get_secret(
         Name of Shared Memory for P permutation vector
     shm_tv_name: List[str]
         List of Shared Memories for two lists containing all used ternary vectors
+    len_tv: List[Tuple[int,int]]
+        Ternary vectors shape
 
     Returns
     -------
@@ -265,10 +276,11 @@ def get_secret(
             shm_b_name,
             shm_P_name,
             shm_tv_name,
+            len_tv,
             chash.listed_hash,
         ),
     ) as pool:
-        total = comb(n // 2, w // 2) * (1 << w // 2)
+        total = len_tv[0][0]
         pbar = (
             tqdm(
                 total=total,
@@ -304,11 +316,12 @@ def get_secret(
             shm_b_name,
             shm_P_name,
             shm_tv_name,
+            len_tv,
             chash.listed_hash,
             L1,
         ),
     ) as pool:
-        total = comb((n + 1) // 2, (w + 1) // 2) * (1 << (w + 1) // 2)
+        total = len_tv[1][0]
         pbar = (
             tqdm(
                 total=total,
@@ -328,6 +341,7 @@ def get_secret(
                 pbar.update(1)
 
             if res is not None:
+                pool.close()
                 pool.terminate()
                 pool.join()
                 return res
@@ -488,7 +502,7 @@ def read_permutations(n: int, file: str | None) -> npt.NDArray[np.int32] | None:
 
             f.readline()
 
-    logging.debug(f"{perm} permutations readed: {perm}\n")
+    logging.debug(f"{qnt} permutations readed: {perm}\n")
     logging.info("Read process complete.")
     return perm
 
@@ -503,13 +517,20 @@ def main(file: str, half: bool, permutation_file: str | None) -> None:
     permutations = read_permutations(n, permutation_file)
 
     start = time.perf_counter()
-    ternary_vectors = (
-        get_ternary_vectors(n // 2, w // 2, half, LOG),
-        get_ternary_vectors((n + 1) // 2, (w + 1) // 2, half, LOG),
-    )
+    if half:
+        ternary_vectors = (
+            get_ternary_vectors(n // 2, w // 2, LOG, dst=(w // 2) // 2),
+            get_ternary_vectors((n + 1) // 2, (w + 1) // 2, LOG, dst=(w // 2 + 1) // 2),
+        )
+    else:
+        ternary_vectors = (
+            get_ternary_vectors(n // 2, w // 2, LOG),
+            get_ternary_vectors((n + 1) // 2, (w + 1) // 2, LOG),
+        )
     end = time.perf_counter()
     logging.info(f"TIME -> Ternary vector generation time: {end - start:.2f}")
 
+    len_tv = [ternary_vectors[i].shape for i in [0, 1]]
     shm_A, shm_Ai, shm_b, shm_P, shm_tv = share_data(A, b, P, ternary_vectors)
 
     try:
@@ -526,7 +547,7 @@ def main(file: str, half: bool, permutation_file: str | None) -> None:
             np.ndarray(shape=(n, (n + i) // 2), dtype=np.int32, buffer=shm_Ai[i].buf)
             for i in [0, 1]
         ]
-        P = np.ndarray(shape=(n), dtype=np.int32, buffer=shm_P.buf)
+        P = np.ndarray(shape=(n,), dtype=np.int32, buffer=shm_P.buf)
 
         # Iterate for each permutation
         iterator = (
@@ -556,6 +577,7 @@ def main(file: str, half: bool, permutation_file: str | None) -> None:
                 shm_b.name,
                 shm_P.name,
                 [shm_tv[i].name for i in [0, 1]],
+                len_tv,
             )
             end = time.perf_counter()
             logging.info(f"TIME -> {qnt_perm}-th permutation time: {end - start:.2f}")

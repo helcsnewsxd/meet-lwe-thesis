@@ -1,7 +1,6 @@
 import zlib
 import numpy as np
 import numpy.typing as npt
-from numba import njit
 
 
 def compress_binary(x: npt.NDArray[np.bool_]) -> bytes:
@@ -74,7 +73,6 @@ def decompress_vector(b: bytes) -> npt.NDArray[np.int32]:
     return np.frombuffer(zlib.decompress(b), dtype=np.int32)
 
 
-@njit
 def listed_hash(q: int, x: npt.NDArray[np.int32]) -> npt.NDArray[np.bool_]:
     """
     Returns the hash proposed in "How to Meet Ternary LWE Keys" paper.
@@ -125,9 +123,9 @@ def listed_hash(q: int, x: npt.NDArray[np.int32]) -> npt.NDArray[np.bool_]:
         qnt = 0
         for i in range(n):
             if boundary_pos[i]:
-                ret_hash[msk][i] = (msk >> qnt) & 1
+                ret_hash[msk, i] = (msk >> qnt) & 1
                 qnt += 1
             else:
-                ret_hash[msk][i] = ind_hash[i]
+                ret_hash[msk, i] = ind_hash[i]
 
     return ret_hash

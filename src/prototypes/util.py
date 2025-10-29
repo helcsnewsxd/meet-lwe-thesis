@@ -30,7 +30,7 @@ def init_worker(dim: int, w: int, prod: List[Tuple[int, ...]]):
     """
     GLOBAL_WORKER["dim"] = dim
     GLOBAL_WORKER["w"] = w
-    GLOBAL_WORKER["pot"] = 1 << w
+    GLOBAL_WORKER["pot"] = len(prod)
     GLOBAL_WORKER["prod"] = prod
 
 
@@ -65,8 +65,8 @@ def try_different_signs(idx: Tuple[int, ...]) -> npt.NDArray[np.int8]:
 def get_ternary_vectors(
     dim: int,
     w: int,
-    half: bool = False,
     LOG: Literal["DEBUG", "PBAR", "INFO"] | None = None,
+    dst: int | None = None,
 ) -> npt.NDArray[np.int8]:
     """
     Constructs all ternary vector possibilities of size "dim" with "w" weight (i.e.,
@@ -78,12 +78,12 @@ def get_ternary_vectors(
         Vector size
     w: int
         Vector weight
-    half: bool
-        If we want same quantity of -1 as of +1.
-        Default False
     LOG: Literal["DEBUG", "PBAR", "INFO"] | None
         LOG mode.
         Default None.
+    dst: int | None
+        If we want to specify quantity of -1 (and, therefore, also of +1).
+        Default None
 
     Returns
     -------
@@ -96,19 +96,24 @@ def get_ternary_vectors(
         f"Started ternary vector generation: ({dim}, {w}) with {mp.cpu_count()} CPUs"
     )
 
-    sz = comb(dim, w) * (1 << w)
-    pot = 1 << w
-    tv = np.zeros(shape=(sz, dim), dtype=np.int8)
+    if dst is not None:
+        qnt = [dst, w - dst]
 
-    combs = list(itertools.combinations(range(dim), w))
+        sz = comb(dim, qnt[0]) * comb(dim - qnt[0], qnt[1])
+        pot = comb(w, qnt[0])
 
-    if half:
-        w_neg_pos = list(itertools.combinations(range(w), w // 2))
+        w_neg_pos = list(itertools.combinations(range(w), qnt[0]))
         prod = np.ones(shape=(len(w_neg_pos), w), dtype=np.int8)
         for i, idx in enumerate(w_neg_pos):
             prod[i, idx] = -1
     else:
+        sz = comb(dim, w) * (1 << w)
+        pot = 1 << w
+
         prod = list(itertools.product((-1, 1), repeat=w))
+
+    combs = list(itertools.combinations(range(dim), w))
+    tv = np.zeros(shape=(sz, dim), dtype=np.int8)
 
     pbar = (
         tqdm(total=sz, desc="Ternary vector generation", unit="vector")
