@@ -6,8 +6,8 @@ import numpy.typing as npt
 
 
 def gen_ternary_vector(
-    n: int, w: int, rng: np.random.Generator
-) -> npt.NDArray[np.int32]:
+    n: int, w: int, rng: np.random.Generator, half: bool = False
+) -> npt.NDArray[np.int8]:
     """
     Get a random ternary vector of size and with weight w
 
@@ -19,25 +19,44 @@ def gen_ternary_vector(
         Vector weight
     rng: np.random.Generator
         Random Number Generator to use for generation
+    half: bool
+        If it has w//2 quantity of -1 and (w+1)//2 of +1.
+        Default False.
 
     Returns
     -------
     v: npt.NDArray[np.int32]
-        Random ternary vector of size n and weight w
+        Random ternary vector of size n and weight w.
+        And with half quantity of -1 and +1 if required.
     """
     # Choose w non-zero positions and
     # then generate binary vector to know sign
     pos = rng.choice(range(n), size=w, replace=False)
-    sign = rng.integers(low=0, high=2, size=w)
 
-    v = [0] * n
-    for i in range(w):
-        v[pos[i]] = -1 if sign[i] else 1
+    if half:
+        idx = rng.choice(range(w), size=w // 2, replace=False)
 
-    return np.array(v, dtype=np.int32)
+        sign = np.ones(shape=(w,), dtype=np.int8)
+        sign[idx] = -1
+    else:
+        sign = rng.choice([-1, 1], size=w, replace=True)
+
+    v = np.zeros(shape=(n,), dtype=np.int8)
+    v[pos] = sign
+
+    return v
 
 
-def main(n: int, q: int, w: int, m: int, perm: int, seed: int | None, dir: str | None):
+def main(
+    n: int,
+    q: int,
+    w: int,
+    m: int,
+    half: bool,
+    perm: int,
+    seed: int | None,
+    dir: str | None,
+):
     # Check if parameters are correct
     if n <= 0:
         raise ValueError("Matrix size must be a positive value")
@@ -59,8 +78,8 @@ def main(n: int, q: int, w: int, m: int, perm: int, seed: int | None, dir: str |
     instances = []
     for _ in range(m):
         A = rng.integers(low=0, high=q, size=(n, n))
-        s = gen_ternary_vector(n, w, rng)
-        e = gen_ternary_vector(n, w, rng)
+        s = gen_ternary_vector(n, w, rng, half)
+        e = gen_ternary_vector(n, w, rng, half)
 
         b = (A @ s - e) % q
 
@@ -102,7 +121,7 @@ def main(n: int, q: int, w: int, m: int, perm: int, seed: int | None, dir: str |
         for i, ((A, b), (s, e), permutations) in enumerate(instances):
             print(f"=== Case {i} ===")
             print(f"- Public parameters:\n{A}\n{b}\n")
-            print(f"- Private parameters:\n{s}\n{e}\n")
+            print(f"- Private parameters:\n{e}\n{s}\n")
             print(f"- Permutations:\n{permutations}\n")
     else:
         for i, ((A, b), (s, e), permutations) in enumerate(instances):
@@ -135,6 +154,9 @@ if __name__ == "__main__":
         "-m", type=int, default=1, required=False, help="Number of samples"
     )
     parser.add_argument(
+        "--half", action="store_true", help="If we want same quantity of -1 as +1"
+    )
+    parser.add_argument(
         "--permutations",
         type=int,
         default=0,
@@ -164,6 +186,7 @@ if __name__ == "__main__":
         q=args.q,
         w=args.w,
         m=args.m,
+        half=args.half,
         perm=args.permutations,
         seed=args.seed,
         dir=args.directory,

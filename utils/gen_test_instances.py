@@ -11,6 +11,7 @@ def main(
     q: List[int],
     w: List[float],
     m: int,
+    half: bool,
     perm: int,
     seed: int | None,
     dir: str,
@@ -26,11 +27,11 @@ def main(
             if wi_abs == 0:
                 continue
             log.info(
-                f"Generating instance for {ni} x {qi} x {wi_abs} with {m} samples and {perm} permutations"
+                f"Generating {'half' if half else 'general'} instance for {ni} x {qi} x {wi_abs} with {m} samples and {perm} permutations"
             )
             folder = f"{dir}/{ni}x{qi}x{wi_abs}"
             os.makedirs(folder)
-            sample(ni, qi, wi_abs, m, perm, seed, folder)
+            sample(ni, qi, wi_abs, m, half, perm, seed, folder)
 
 
 if __name__ == "__main__":
@@ -50,6 +51,9 @@ if __name__ == "__main__":
         type=int,
         required=True,
         help="Quantity of samples to generate in each case",
+    )
+    parser.add_argument(
+        "--half", action="store_true", help="If we want same quantity of -1 as +1"
     )
     parser.add_argument(
         "--permutations",
@@ -72,6 +76,7 @@ if __name__ == "__main__":
         q=args.q,
         w=args.w,
         m=args.m,
+        half=args.half,
         perm=args.permutations,
         seed=args.seed,
         dir=args.dirpath,
