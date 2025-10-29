@@ -154,16 +154,6 @@ def main(
                         if metric_file:
                             metric_file.write(f"=== Case {d} | {c} ===\n")
                             metric_file.write(
-                                "Quantity of permutations: "
-                                + "".join(
-                                    [
-                                        line.split(" -> ")[1].strip()[1:-1] + "\n"
-                                        for line in stderr.splitlines()
-                                        if "QUANTITY OF PERMUTATIONS" in line
-                                    ]
-                                )
-                            )
-                            metric_file.write(
                                 "".join(
                                     [
                                         line.split(" -> ")[1] + "\n"
