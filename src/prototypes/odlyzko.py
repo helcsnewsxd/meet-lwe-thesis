@@ -151,7 +151,7 @@ def construct_L1(i: int) -> Tuple[List[bytes], int]:
     return (hlist, i)
 
 
-def check_half_guess(i: int) -> npt.NDArray[np.int8] | None:
+def check_half_guess(i: int) -> Tuple[npt.NDArray[np.int8] | None, int, int]:
     """
     Second part of algorithm.
     Check if for given second secret half, exists a previous first half
@@ -164,10 +164,12 @@ def check_half_guess(i: int) -> npt.NDArray[np.int8] | None:
 
     Returns
     -------
-    s: npt.NDArray[np.int8] | None
+    (s, queries, collisions): Tuple[npt.NDArray[np.int8] | None, int, int]
         Secret vector that solves LWE instance (reversing also permutation P).
         I.e., original secret vector for not-permuted LWE.
         None if we don't found such vector.
+
+        And quantity of queries made with collisions obtained.
     """
     # Get data
     n, q = GLOBAL_WORKER["n"], GLOBAL_WORKER["q"]
@@ -189,16 +191,21 @@ def check_half_guess(i: int) -> npt.NDArray[np.int8] | None:
     ]
 
     s2 = tv[1][i]
+    qnt_queries, collisions = 0, 0
 
     # Process
     hlist = get_hash(s2, case=1)
     s = np.zeros(shape=(n,), dtype=np.int32)
     rs = None
     for h in hlist:
+        qnt_queries += 1
+
         if h not in GLOBAL_WORKER["L1"].keys():
             continue
 
         for j in GLOBAL_WORKER["L1"][h]:
+            collisions += 1
+
             s1 = tv[0][j]
             s[: n // 2], s[n // 2 :] = s1, s2
             if lwe.check_secret(q, A, b, s):
@@ -213,7 +220,7 @@ def check_half_guess(i: int) -> npt.NDArray[np.int8] | None:
     shm_P.close()
     shm_tv[0].close()
     shm_tv[1].close()
-    return rs
+    return (rs, qnt_queries, collisions)
 
 
 def get_secret(
@@ -226,7 +233,7 @@ def get_secret(
     shm_P_name: str,
     shm_tv_name: List[str],
     len_tv: List[Tuple[int, int]],
-) -> npt.NDArray[np.int8] | None:
+) -> Tuple[npt.NDArray[np.int8] | None, int, int, int]:
     """
     Extract secret vector from LWE instance (only public values).
 
@@ -253,15 +260,19 @@ def get_secret(
 
     Returns
     -------
-    s: npt.NDArray[np.int8] | None
+    (s, l1_size, l2_queries, l2_collisions): Tuple[npt.NDArray[np.int8] | None, int, int, int]
         Secret vector that solves LWE instance (reversing also permutation P).
         I.e., original secret vector for not-permuted LWE.
         None if we don't found such vector.
+
+        And metric values about L1 size and L2 quantity of queries with L2 collisions.
     """
     global LOG
 
     cpus = mp.cpu_count()
     chunksize = 10_000
+
+    l1_size, l2_queries, l2_collisions = 0, 0, 0
 
     # Construct list L1
     with mp.Pool(
@@ -299,6 +310,7 @@ def get_secret(
             hlist, i = res
             for h in hlist:
                 L1[h].append(i)
+            l1_size += len(hlist)
 
         if pbar:
             pbar.close()
@@ -340,13 +352,17 @@ def get_secret(
             if pbar:
                 pbar.update(1)
 
-            if res is not None:
+            s, queries, collisions = res
+            l2_queries += queries
+            l2_collisions += collisions
+
+            if s is not None:
                 pool.close()
                 pool.terminate()
                 pool.join()
-                return res
+                return (s, l1_size, l2_queries, l2_collisions)
 
-    return None
+    return (None, l1_size, l2_queries, l2_collisions)
 
 
 def share_data(
@@ -568,7 +584,7 @@ def main(file: str, half: bool, permutation_file: str | None) -> None:
             Ai[1][:, :] = cA[:, n // 2 :]
 
             start = time.perf_counter()
-            res = get_secret(
+            s, l1_size, l2_queries, l2_collisions = get_secret(
                 n,
                 q,
                 w,
@@ -580,13 +596,16 @@ def main(file: str, half: bool, permutation_file: str | None) -> None:
                 len_tv,
             )
             end = time.perf_counter()
-            logging.info(f"TIME -> {qnt_perm}-th permutation time: {end - start:.2f}")
+            logging.info(f"L1 SIZE -> {l1_size}")
+            logging.info(f"L2 QUERIES -> {l2_queries}")
+            logging.info(f"L2 COLLISIONS -> {l2_collisions}")
+            logging.info(f"TIME -> {end - start:.2f}")
 
-            if res is not None:
+            if s is not None:
                 logging.info(
                     f"Found a solution with {qnt_perm} tries, using {qnt_perm / total * 100:.2f}% of permutations"
                 )
-                print(f"RESULT -> The solution is {res}")
+                print(f"RESULT -> The solution is {s}")
                 return
 
             i += 1
