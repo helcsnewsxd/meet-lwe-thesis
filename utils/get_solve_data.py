@@ -156,7 +156,7 @@ def main(
                                     [
                                         line.split(" -> ")[1] + "\n"
                                         for line in stderr.splitlines()
-                                        if "TIME" in line
+                                        if "DATA" in line
                                     ]
                                 )
                             )
