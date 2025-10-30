@@ -73,7 +73,7 @@ def is_ternary(q: int, x: npt.NDArray[np.int32]) -> bool:
 
 
 def check_secret(
-    q: int, A: npt.NDArray[np.int32], b: npt.NDArray[np.int32], s: npt.NDArray[np.int32]
+    q: int, A: npt.NDArray[np.int32], b: npt.NDArray[np.int32], s: npt.NDArray[np.int8]
 ) -> bool:
     """
     Check if given possible secret is valid (i.e., LWE error is ternary)
@@ -86,7 +86,7 @@ def check_secret(
         LWE public matrix
     b: npt.NDArray[np.int32]
         LWE public result
-    s: npt.NDArray[np.int32]
+    s: npt.NDArray[np.int8]
         Secret guessed
 
     Return

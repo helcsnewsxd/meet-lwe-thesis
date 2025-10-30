@@ -131,7 +131,7 @@ def construct_L1(i: int) -> Tuple[List[bytes], int]:
 
     Returns
     -------
-    (hlist, i): Tuple[List[bytes], npt.NDArray[np.int32]]
+    (hlist, i): Tuple[List[bytes], int]
         Tuple with list of hashes and index of analyzed vector (i)
     """
     # Get data
@@ -196,7 +196,7 @@ def check_half_guess(i: int) -> Tuple[npt.NDArray[np.int8] | None, int, int]:
 
     # Process
     hlist = get_hash(s2, case=1)
-    s = np.zeros(shape=(n,), dtype=np.int32)
+    s = np.zeros(shape=(n,), dtype=np.int8)
     rs = None
     for h in hlist:
         qnt_queries += 1
@@ -268,7 +268,7 @@ def get_secret(
     global LOG
 
     cpus = mp.cpu_count()
-    chunksize = 10_000
+    chunksize = max(100, len_tv[0][0] // (cpus * 10))
 
     l1_size, l2_queries, l2_collisions = 0, 0, 0
 
@@ -314,6 +314,7 @@ def get_secret(
             pbar.close()
 
     # Check list L2 in L1
+    chunksize = max(100, len_tv[1][0] // (cpus * 10))
     with mp.Pool(
         cpus,
         initializer=init_worker,
