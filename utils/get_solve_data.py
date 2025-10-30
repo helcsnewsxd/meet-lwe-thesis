@@ -4,7 +4,6 @@ import argparse
 import numpy as np
 import numpy.typing as npt
 from tqdm import tqdm
-from numba import njit
 from typing import Tuple
 
 
@@ -67,7 +66,6 @@ def get_LWE_values(
     return (n, q, w, A, b, e, s)
 
 
-@njit
 def is_ternary(q: int, x: npt.NDArray[np.int32]) -> bool:
     """
     Check if given vector is ternary modulus q (-1, 0, 1 values)
