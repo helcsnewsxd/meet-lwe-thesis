@@ -201,10 +201,7 @@ def check_half_guess(i: int) -> Tuple[npt.NDArray[np.int8] | None, int, int]:
     for h in hlist:
         qnt_queries += 1
 
-        if h not in L1:
-            continue
-
-        for j in L1[h]:
+        for j in L1.get(h, []):
             collisions += 1
 
             s1 = tv[0][j]
