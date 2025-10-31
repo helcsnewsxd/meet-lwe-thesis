@@ -85,23 +85,29 @@ def main(
 
         permutations = []
         if perm > 0:
-            # Add perm-1 incorrects
-            cmb = itertools.combinations(nlist, n // 2)
-            while len(permutations) < perm - 1:
-                try:
-                    P = np.array(next(cmb), dtype=np.int32)
-                    if np.count_nonzero(s[P]) != w // 2:
-                        permutations.append(np.concatenate((P, np.setdiff1d(nlist, P))))
-                except StopIteration:
-                    break
-
-            # Add correct one
             if half:
                 qnt = [
-                    (n + 1) // 2 - (w + 1) // 2,
-                    (w // 2 + 1) // 2,
-                    (w + 1) // 2 - (w // 2 + 1) // 2,
+                    (n + 1) // 2 - (w + 1) // 2,  # 0
+                    (w // 2 + 1) // 2,  # -1
+                    (w + 1) // 2 - (w // 2 + 1) // 2,  # 1
                 ]
+
+                # Add perm-1 incorrects
+                cmb = itertools.combinations(nlist, (n + 1) // 2)
+                while len(permutations) < perm - 1:
+                    try:
+                        P = np.array(next(cmb), dtype=np.int32)
+                        if (
+                            np.count_nonzero(s[P] == -1) != qnt[1]
+                            or np.count_nonzero(s[P] == 1) != qnt[2]
+                        ):
+                            permutations.append(
+                                np.concatenate((P, np.setdiff1d(nlist, P)))
+                            )
+                    except StopIteration:
+                        break
+
+                # Add correct one
                 i, j = 0, 0
                 P = np.zeros(shape=((n + 1) // 2,), dtype=np.int32)
                 while not (qnt[0] == 0 and qnt[1] == 0 and qnt[2] == 0):
@@ -120,7 +126,24 @@ def main(
 
                     i += 1
             else:
-                qnt = [(n + 1) // 2 - (w + 1) // 2, (w + 1) // 2]
+                qnt = [
+                    (n + 1) // 2 - (w + 1) // 2,  # 0
+                    (w + 1) // 2,  # -1,1
+                ]
+
+                # Add perm-1 incorrects
+                cmb = itertools.combinations(nlist, (n + 1) // 2)
+                while len(permutations) < perm - 1:
+                    try:
+                        P = np.array(next(cmb), dtype=np.int32)
+                        if np.count_nonzero(s[P]) != qnt[1]:
+                            permutations.append(
+                                np.concatenate((P, np.setdiff1d(nlist, P)))
+                            )
+                    except StopIteration:
+                        break
+
+                # Add correct one
                 i, j = 0, 0
                 P = np.zeros(shape=((n + 1) // 2,), dtype=np.int32)
                 while not (qnt[0] == 0 and qnt[1] == 0):
