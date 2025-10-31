@@ -257,6 +257,7 @@ def get_secret(
 
     # Check list L2 in L1
     chunksize = max(100, len(tv[1]) // (cpus * 10))
+    rs = None
     with mp.Pool(
         cpus,
         initializer=init_worker,
@@ -286,12 +287,13 @@ def get_secret(
             l2_collisions += collisions
 
             if s is not None:
-                pool.close()
-                pool.terminate()
-                pool.join()
-                return (s, l1_size, l2_queries, l2_collisions)
+                rs = s
+                break
 
-    return (None, l1_size, l2_queries, l2_collisions)
+        pool.terminate()
+        pool.join()
+
+    return (rs, l1_size, l2_queries, l2_collisions)
 
 
 def read_permutations(n: int, file: str | None) -> npt.NDArray[np.int32] | None:
