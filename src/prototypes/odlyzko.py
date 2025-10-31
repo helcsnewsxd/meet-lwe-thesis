@@ -288,10 +288,15 @@ def get_secret(
 
             if s is not None:
                 rs = s
-                break
+                pool.terminate()
+                pool.join()
+                if pbar:
+                    pbar.close()
 
-        pool.terminate()
-        pool.join()
+                return (rs, l1_size, l2_queries, l2_collisions)
+
+    if pbar:
+        pbar.close()
 
     return (rs, l1_size, l2_queries, l2_collisions)
 

@@ -112,30 +112,30 @@ def main(
     with tqdm(total=len(tests), desc="Metric instances", unit="LWE instance") as pbar:
         correct, wrong, without = 0, 0, 0
         for _, d, c in tests:
-            n, q, w, A, b, e, s = get_LWE_values(f"{dir_root}/{d}/{c}")
-
-            proc = subprocess.Popen(
-                [
-                    "/usr/bin/time",
-                    "python3",
-                    file,
-                    f"{dir_root}/{d}/{c}-public.txt",
-                ]
-                + (flags.split(" ") if flags else [])
-                + (
-                    ["--permutations", f"{dir_root}/{d}/{c}-permutations.txt"]
-                    if permutations
-                    else []
-                )
-                + (["--log", "INFO"] if metric_file else []),
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                text=True,
-            )
-
-            stdout, stderr = None, None
             try:
-                stdout, stderr = proc.communicate()
+                n, q, w, A, b, e, s = get_LWE_values(f"{dir_root}/{d}/{c}")
+
+                res = subprocess.run(
+                    [
+                        "/usr/bin/time",
+                        "python3",
+                        file,
+                        f"{dir_root}/{d}/{c}-public.txt",
+                    ]
+                    + (flags.split(" ") if flags else [])
+                    + (
+                        ["--permutations", f"{dir_root}/{d}/{c}-permutations.txt"]
+                        if permutations
+                        else []
+                    )
+                    + (["--log", "INFO"] if metric_file else []),
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+
+                stdout, stderr = res.stdout, res.stderr
+
                 if stdout.find("Lost.") != -1:
                     to_review.append(f"{d} {c}")
                     without += 1
@@ -175,12 +175,12 @@ def main(
                 )
             except KeyboardInterrupt:
                 print("Ctrl+C detected - Killing child processes")
-                proc.kill()
-                exit(0)
+                raise
             except IndexError:
-                print(f"{stderr}")
-                proc.kill()
-                exit(0)
+                print(f"[IndexError] Case {d}/{c}")
+                to_review.append(f"{d} {c}")
+                without += 1
+                pbar.update(1)
 
     print(
         f"Test summary:\n\tcorrect = {correct}\n\twrong = {wrong}\n\twithout = {without}"
