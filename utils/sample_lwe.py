@@ -87,13 +87,13 @@ def main(
         if perm > 0:
             if half:
                 qnt = [
-                    (n + 1) // 2 - (w + 1) // 2,  # 0
-                    (w // 2 + 1) // 2,  # -1
-                    (w + 1) // 2 - (w // 2 + 1) // 2,  # 1
+                    n // 2 - w // 2,  # 0
+                    (w // 2) // 2,  # -1
+                    w // 2 - (w // 2) // 2,  # 1
                 ]
 
                 # Add perm-1 incorrects
-                cmb = itertools.combinations(nlist, (n + 1) // 2)
+                cmb = itertools.combinations(nlist, n // 2)
                 while len(permutations) < perm - 1:
                     try:
                         P = np.array(next(cmb), dtype=np.int32)
@@ -109,7 +109,7 @@ def main(
 
                 # Add correct one
                 i, j = 0, 0
-                P = np.zeros(shape=((n + 1) // 2,), dtype=np.int32)
+                P = np.zeros(shape=(n // 2,), dtype=np.int32)
                 while not (qnt[0] == 0 and qnt[1] == 0 and qnt[2] == 0):
                     if s[i] == 0 and qnt[0] != 0:
                         P[j] = i
@@ -127,12 +127,12 @@ def main(
                     i += 1
             else:
                 qnt = [
-                    (n + 1) // 2 - (w + 1) // 2,  # 0
-                    (w + 1) // 2,  # -1,1
+                    n // 2 - w // 2,  # 0
+                    w // 2,  # -1,1
                 ]
 
                 # Add perm-1 incorrects
-                cmb = itertools.combinations(nlist, (n + 1) // 2)
+                cmb = itertools.combinations(nlist, n // 2)
                 while len(permutations) < perm - 1:
                     try:
                         P = np.array(next(cmb), dtype=np.int32)
@@ -145,7 +145,7 @@ def main(
 
                 # Add correct one
                 i, j = 0, 0
-                P = np.zeros(shape=((n + 1) // 2,), dtype=np.int32)
+                P = np.zeros(shape=(n // 2,), dtype=np.int32)
                 while not (qnt[0] == 0 and qnt[1] == 0):
                     if s[i] == 0 and qnt[0] != 0:
                         P[j] = i

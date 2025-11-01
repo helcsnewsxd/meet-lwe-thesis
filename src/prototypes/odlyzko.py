@@ -170,11 +170,11 @@ def check_half_guess(i: int) -> Tuple[npt.NDArray[np.int8] | None, int, int]:
             collisions += 1
 
             s1 = tv[0][j]
-            s[: (n + 1) // 2], s[(n + 1) // 2 :] = s1, s2
+            s[: n // 2], s[n // 2 :] = s1, s2
             if lwe.check_secret(q, A, b, s):
                 rs = np.zeros(shape=(n,), dtype=np.int8)
-                rs[P[: (n + 1) // 2]] = s[: (n + 1) // 2]
-                rs[P[(n + 1) // 2 :]] = s[(n + 1) // 2 :]
+                rs[P[: n // 2]] = s[: n // 2]
+                rs[P[n // 2 :]] = s[n // 2 :]
                 return (rs, qnt_queries, collisions)
 
     return (rs, qnt_queries, collisions)
@@ -354,10 +354,10 @@ def read_permutations(n: int, file: str | None) -> npt.NDArray[np.int32] | None:
         qnt = int(f.readline())
         f.readline()
 
-        perm = np.zeros(shape=(qnt, (n + 1) // 2), dtype=np.int32)
+        perm = np.zeros(shape=(qnt, n // 2), dtype=np.int32)
         for i in range(qnt):
             act_perm = np.loadtxt(f, dtype=np.int32, max_rows=n)
-            perm[i, :] = act_perm[: (n + 1) // 2]
+            perm[i, :] = act_perm[: n // 2]
 
             f.readline()
 
@@ -378,13 +378,13 @@ def main(file: str, half: bool, permutation_file: str | None) -> None:
     start = time.perf_counter()
     if half:
         ternary_vectors = (
-            get_ternary_vectors((n + 1) // 2, (w + 1) // 2, LOG, dst=(w // 2 + 1) // 2),
             get_ternary_vectors(n // 2, w // 2, LOG, dst=(w // 2) // 2),
+            get_ternary_vectors((n + 1) // 2, (w + 1) // 2, LOG, dst=(w // 2 + 1) // 2),
         )
     else:
         ternary_vectors = (
-            get_ternary_vectors((n + 1) // 2, (w + 1) // 2, LOG),
             get_ternary_vectors(n // 2, w // 2, LOG),
+            get_ternary_vectors((n + 1) // 2, (w + 1) // 2, LOG),
         )
     end = time.perf_counter()
     logging.info(f"DATA -> Ternary vector generation time: {end - start:.2f}")
@@ -394,14 +394,14 @@ def main(file: str, half: bool, permutation_file: str | None) -> None:
     logging.info(f"Starting with Odlyzko's attack (using {mp.cpu_count()} CPUs)...")
     logging.info("Trying different A column permutations...")
 
-    total = comb(n, (n + 1) // 2)
+    total = comb(n, n // 2)
     suclist = np.arange(n, dtype=np.int32)
 
     # Iterate for each permutation
     iterator = (
         permutations
         if (permutations is not None)
-        else itertools.combinations(suclist, (n + 1) // 2)
+        else itertools.combinations(suclist, n // 2)
     )
     i = 0
     qnt_perm = 0
@@ -409,10 +409,10 @@ def main(file: str, half: bool, permutation_file: str | None) -> None:
         qnt_perm += 1
         logging.info(f"{qnt_perm}-permutation")
 
-        P[: (n + 1) // 2] = np.array(cmb, dtype=np.int32)
-        P[(n + 1) // 2 :] = np.setdiff1d(suclist, P[: (n + 1) // 2], assume_unique=True)
+        P[: n // 2] = np.array(cmb, dtype=np.int32)
+        P[n // 2 :] = np.setdiff1d(suclist, P[: n // 2], assume_unique=True)
         cA = A[:, P]
-        Ai = (cA[:, : (n + 1) // 2], cA[:, (n + 1) // 2 :])
+        Ai = (cA[:, : n // 2], cA[:, n // 2 :])
 
         start = time.perf_counter()
         s, l1_size, l2_queries, l2_collisions, l1_time, l2_time = get_secret(
