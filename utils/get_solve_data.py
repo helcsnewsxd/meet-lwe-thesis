@@ -130,6 +130,7 @@ def main(
                     )
                     + (["--log", "INFO"] if metric_file else []),
                     capture_output=True,
+                    start_new_session=True,
                     text=True,
                     check=False,
                 )
@@ -174,7 +175,7 @@ def main(
                     refresh=False,
                 )
             except KeyboardInterrupt:
-                print("Ctrl+C detected - Killing child processes")
+                print("Ctrl+C detected - Force termination")
                 raise
             except IndexError:
                 print(f"[IndexError] Case {d}/{c}")

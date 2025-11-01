@@ -6,7 +6,6 @@ import time
 import multiprocessing as mp
 import numpy as np
 import numpy.typing as npt
-from collections import defaultdict
 from math import comb
 from tqdm import tqdm
 from typing import List, Tuple, Callable, Dict
@@ -163,7 +162,11 @@ def check_half_guess(i: int) -> Tuple[npt.NDArray[np.int8] | None, int, int]:
     for h in hlist:
         qnt_queries += 1
 
-        for j in L1.get(h, []):
+        v = L1.get(h, [])
+        if isinstance(v, int):
+            v = [v]
+
+        for j in v:
             collisions += 1
 
             s1 = tv[0][j]
@@ -172,7 +175,7 @@ def check_half_guess(i: int) -> Tuple[npt.NDArray[np.int8] | None, int, int]:
                 rs = np.zeros(shape=(n,), dtype=np.int8)
                 rs[P[: (n + 1) // 2]] = s[: (n + 1) // 2]
                 rs[P[(n + 1) // 2 :]] = s[(n + 1) // 2 :]
-                break
+                return (rs, qnt_queries, collisions)
 
     return (rs, qnt_queries, collisions)
 
@@ -186,7 +189,7 @@ def get_secret(
     b: npt.NDArray[np.int32],
     P: npt.NDArray[np.int32],
     tv: Tuple[npt.NDArray[np.int8], npt.NDArray[np.int8]],
-) -> Tuple[npt.NDArray[np.int8] | None, int, int, int]:
+) -> Tuple[npt.NDArray[np.int8] | None, int, int, int, float, float]:
     """
     Extract secret vector from LWE instance (only public values).
 
@@ -211,12 +214,13 @@ def get_secret(
 
     Returns
     -------
-    (s, l1_size, l2_queries, l2_collisions): Tuple[npt.NDArray[np.int8] | None, int, int, int]
+    (s, l1_size, l2_queries, l2_collisions, l1_time, l2_time): Tuple[npt.NDArray[np.int8] | None, int, int, int, float, float]
         Secret vector that solves LWE instance (reversing also permutation P).
         I.e., original secret vector for not-permuted LWE.
         None if we don't found such vector.
 
         And metric values about L1 size and L2 quantity of queries with L2 collisions.
+        And also times for each step.
     """
     global LOG
 
@@ -242,15 +246,24 @@ def get_secret(
             else None
         )
 
-        L1 = defaultdict(list)
+        L1 = dict()
+        start = time.perf_counter()
         for res in pool.imap_unordered(construct_L1, range(total), chunksize=chunksize):
             if pbar:
                 pbar.update(1)
 
             hlist, i = res
             for h in hlist:
-                L1[h].append(i)
+                v = L1.get(h)
+                if v is None:
+                    L1[h] = i
+                elif isinstance(v, int):
+                    L1[h] = [v, i]
+                else:
+                    L1[h].append(i)
             l1_size += len(hlist)
+        end = time.perf_counter()
+        l1_time = end - start
 
         if pbar:
             pbar.close()
@@ -274,6 +287,7 @@ def get_secret(
             else None
         )
 
+        start = time.perf_counter()
         for res in pool.imap_unordered(
             check_half_guess,
             range(total),
@@ -288,17 +302,17 @@ def get_secret(
 
             if s is not None:
                 rs = s
-                pool.terminate()
-                pool.join()
-                if pbar:
-                    pbar.close()
+                break
 
-                return (rs, l1_size, l2_queries, l2_collisions)
+        end = time.perf_counter()
+        l2_time = end - start
 
-    if pbar:
-        pbar.close()
+        pool.close()
+        pool.join()
+        if pbar:
+            pbar.close()
 
-    return (rs, l1_size, l2_queries, l2_collisions)
+    return (rs, l1_size, l2_queries, l2_collisions, l1_time, l2_time)
 
 
 def read_permutations(n: int, file: str | None) -> npt.NDArray[np.int32] | None:
@@ -401,13 +415,15 @@ def main(file: str, half: bool, permutation_file: str | None) -> None:
         Ai = (cA[:, : (n + 1) // 2], cA[:, (n + 1) // 2 :])
 
         start = time.perf_counter()
-        s, l1_size, l2_queries, l2_collisions = get_secret(
+        s, l1_size, l2_queries, l2_collisions, l1_time, l2_time = get_secret(
             n, q, w, cA, Ai, b, P, ternary_vectors
         )
         end = time.perf_counter()
         logging.info(f"DATA -> ({qnt_perm}) L1 size: {l1_size}")
         logging.info(f"DATA -> ({qnt_perm}) L2 queries: {l2_queries}")
         logging.info(f"DATA -> ({qnt_perm}) L2 collisions: {l2_collisions}")
+        logging.info(f"DATA -> ({qnt_perm}) L1 time: {l1_time:.2f}")
+        logging.info(f"DATA -> ({qnt_perm}) L2 time: {l2_time:.2f}")
         logging.info(f"DATA -> ({qnt_perm}) Permutation time: {end - start:.2f}")
 
         if s is not None:
