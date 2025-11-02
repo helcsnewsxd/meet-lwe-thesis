@@ -1,0 +1,4050 @@
+=== Case 3x2048x1 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 1
+(1) L2 queries: 2
+(1) L2 collisions: 1
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 1
+(2) L2 queries: 1
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.13user 0.72system 0:00.54elapsed 1259%CPU (0avgtext+0avgdata 31896maxresident)k
+0inputs+0outputs (0major+209506minor)pagefaults 0swaps
+
+=== Case 3x4096x1 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 1
+(1) L2 queries: 2
+(1) L2 collisions: 1
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 1
+(2) L2 queries: 1
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.12
+Total execution time: 0.39
+6.13user 0.73system 0:00.53elapsed 1273%CPU (0avgtext+0avgdata 32376maxresident)k
+0inputs+0outputs (0major+205629minor)pagefaults 0swaps
+
+=== Case 3x8383489x1 | 0 ===
+Ternary vector generation time: 0.13
+(1) L1 size: 1
+(1) L2 queries: 2
+(1) L2 collisions: 1
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 1
+(2) L2 queries: 1
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.12
+Total execution time: 0.38
+6.10user 0.74system 0:00.53elapsed 1286%CPU (0avgtext+0avgdata 31392maxresident)k
+0inputs+0outputs (0major+204996minor)pagefaults 0swaps
+
+=== Case 4x2048x1 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 1
+(1) L2 queries: 2
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 1
+(2) L2 queries: 2
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.17user 0.70system 0:00.54elapsed 1274%CPU (0avgtext+0avgdata 31820maxresident)k
+0inputs+0outputs (0major+205466minor)pagefaults 0swaps
+
+=== Case 4x2048x2 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 2
+(1) L2 queries: 2
+(1) L2 collisions: 1
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 2
+(2) L2 queries: 1
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.12
+Total execution time: 0.38
+6.14user 0.71system 0:00.53elapsed 1271%CPU (0avgtext+0avgdata 31952maxresident)k
+0inputs+0outputs (0major+206105minor)pagefaults 0swaps
+
+=== Case 4x4096x1 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 1
+(1) L2 queries: 2
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 1
+(2) L2 queries: 2
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.12
+Total execution time: 0.39
+6.30user 0.77system 0:00.54elapsed 1306%CPU (0avgtext+0avgdata 31816maxresident)k
+0inputs+0outputs (0major+207471minor)pagefaults 0swaps
+
+=== Case 4x4096x2 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 2
+(1) L2 queries: 2
+(1) L2 collisions: 1
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 2
+(2) L2 queries: 1
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.12
+Total execution time: 0.39
+6.23user 0.69system 0:00.54elapsed 1283%CPU (0avgtext+0avgdata 31884maxresident)k
+0inputs+0outputs (0major+208574minor)pagefaults 0swaps
+
+=== Case 4x8383489x1 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 1
+(1) L2 queries: 2
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 1
+(2) L2 queries: 2
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.12
+Total execution time: 0.38
+6.18user 0.63system 0:00.53elapsed 1267%CPU (0avgtext+0avgdata 31872maxresident)k
+0inputs+0outputs (0major+208266minor)pagefaults 0swaps
+
+=== Case 4x8383489x2 | 0 ===
+Ternary vector generation time: 0.13
+(1) L1 size: 2
+(1) L2 queries: 2
+(1) L2 collisions: 1
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 2
+(2) L2 queries: 1
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.12
+Total execution time: 0.38
+6.11user 0.70system 0:00.53elapsed 1272%CPU (0avgtext+0avgdata 31808maxresident)k
+0inputs+0outputs (0major+205303minor)pagefaults 0swaps
+
+=== Case 5x2048x1 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 1
+(1) L2 queries: 3
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 1
+(2) L2 queries: 2
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.12user 0.72system 0:00.53elapsed 1270%CPU (0avgtext+0avgdata 32188maxresident)k
+0inputs+0outputs (0major+208528minor)pagefaults 0swaps
+
+=== Case 5x2048x2 | 0 ===
+Ternary vector generation time: 0.13
+(1) L1 size: 2
+(1) L2 queries: 3
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 2
+(2) L2 queries: 2
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.38
+6.81user 0.69system 0:00.58elapsed 1295%CPU (0avgtext+0avgdata 31916maxresident)k
+0inputs+0outputs (0major+206239minor)pagefaults 0swaps
+
+=== Case 5x4096x1 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 1
+(1) L2 queries: 3
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 1
+(2) L2 queries: 2
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.14user 0.74system 0:00.54elapsed 1272%CPU (0avgtext+0avgdata 31892maxresident)k
+0inputs+0outputs (0major+209468minor)pagefaults 0swaps
+
+=== Case 5x4096x2 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 2
+(1) L2 queries: 3
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 2
+(2) L2 queries: 2
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.12
+Total execution time: 0.39
+6.15user 0.70system 0:00.54elapsed 1268%CPU (0avgtext+0avgdata 31424maxresident)k
+0inputs+0outputs (0major+206597minor)pagefaults 0swaps
+
+=== Case 5x8383489x1 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 1
+(1) L2 queries: 3
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 1
+(2) L2 queries: 2
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.21user 0.66system 0:00.53elapsed 1276%CPU (0avgtext+0avgdata 31948maxresident)k
+0inputs+0outputs (0major+208619minor)pagefaults 0swaps
+
+=== Case 5x8383489x2 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 2
+(1) L2 queries: 3
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 2
+(2) L2 queries: 2
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.12
+Total execution time: 0.38
+6.16user 0.66system 0:00.53elapsed 1273%CPU (0avgtext+0avgdata 31444maxresident)k
+0inputs+0outputs (0major+204888minor)pagefaults 0swaps
+
+=== Case 6x2048x1 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 1
+(1) L2 queries: 3
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 1
+(2) L2 queries: 1
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.19user 0.71system 0:00.54elapsed 1277%CPU (0avgtext+0avgdata 32288maxresident)k
+0inputs+0outputs (0major+208607minor)pagefaults 0swaps
+
+=== Case 6x2048x3 | 0 ===
+Ternary vector generation time: 0.13
+(1) L1 size: 3
+(1) L2 queries: 6
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 3
+(2) L2 queries: 1
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.12
+Total execution time: 0.38
+6.09user 0.72system 0:00.53elapsed 1276%CPU (0avgtext+0avgdata 31788maxresident)k
+0inputs+0outputs (0major+208387minor)pagefaults 0swaps
+
+=== Case 6x4096x1 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 1
+(1) L2 queries: 3
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 1
+(2) L2 queries: 1
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.12
+Total execution time: 0.39
+6.21user 0.67system 0:00.54elapsed 1273%CPU (0avgtext+0avgdata 31728maxresident)k
+0inputs+0outputs (0major+207168minor)pagefaults 0swaps
+
+=== Case 6x4096x3 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 3
+(1) L2 queries: 6
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 3
+(2) L2 queries: 1
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.14user 0.72system 0:00.54elapsed 1272%CPU (0avgtext+0avgdata 31872maxresident)k
+0inputs+0outputs (0major+207371minor)pagefaults 0swaps
+
+=== Case 6x8383489x1 | 0 ===
+Ternary vector generation time: 0.13
+(1) L1 size: 1
+(1) L2 queries: 3
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 1
+(2) L2 queries: 1
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.12
+Total execution time: 0.39
+6.14user 0.73system 0:00.53elapsed 1278%CPU (0avgtext+0avgdata 31908maxresident)k
+0inputs+0outputs (0major+205375minor)pagefaults 0swaps
+
+=== Case 6x8383489x3 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 3
+(1) L2 queries: 6
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 3
+(2) L2 queries: 1
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.12
+Total execution time: 0.38
+6.08user 0.72system 0:00.53elapsed 1275%CPU (0avgtext+0avgdata 31788maxresident)k
+0inputs+0outputs (0major+204450minor)pagefaults 0swaps
+
+=== Case 7x2048x2 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 3
+(1) L2 queries: 4
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 3
+(2) L2 queries: 3
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.20user 0.65system 0:00.54elapsed 1261%CPU (0avgtext+0avgdata 31828maxresident)k
+0inputs+0outputs (0major+207135minor)pagefaults 0swaps
+
+=== Case 7x2048x3 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 3
+(1) L2 queries: 12
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 3
+(2) L2 queries: 7
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.18user 0.72system 0:00.54elapsed 1268%CPU (0avgtext+0avgdata 31888maxresident)k
+0inputs+0outputs (0major+207967minor)pagefaults 0swaps
+
+=== Case 7x4096x2 | 0 ===
+Ternary vector generation time: 0.13
+(1) L1 size: 3
+(1) L2 queries: 4
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 3
+(2) L2 queries: 3
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.12
+Total execution time: 0.39
+6.20user 0.68system 0:00.54elapsed 1272%CPU (0avgtext+0avgdata 31916maxresident)k
+0inputs+0outputs (0major+205530minor)pagefaults 0swaps
+
+=== Case 7x4096x3 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 3
+(1) L2 queries: 12
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 3
+(2) L2 queries: 7
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.14user 0.71system 0:00.53elapsed 1280%CPU (0avgtext+0avgdata 31852maxresident)k
+0inputs+0outputs (0major+207182minor)pagefaults 0swaps
+
+=== Case 7x8383489x2 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 3
+(1) L2 queries: 4
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 3
+(2) L2 queries: 3
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.12
+Total execution time: 0.39
+6.19user 0.68system 0:00.53elapsed 1282%CPU (0avgtext+0avgdata 31896maxresident)k
+0inputs+0outputs (0major+205987minor)pagefaults 0swaps
+
+=== Case 7x8383489x3 | 0 ===
+Ternary vector generation time: 0.13
+(1) L1 size: 3
+(1) L2 queries: 12
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 3
+(2) L2 queries: 7
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.12
+Total execution time: 0.38
+6.10user 0.80system 0:00.56elapsed 1227%CPU (0avgtext+0avgdata 31828maxresident)k
+0inputs+0outputs (0major+206271minor)pagefaults 0swaps
+
+=== Case 8x2048x2 | 0 ===
+Ternary vector generation time: 0.13
+(1) L1 size: 4
+(1) L2 queries: 4
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 4
+(2) L2 queries: 1
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.14user 0.74system 0:00.54elapsed 1262%CPU (0avgtext+0avgdata 32332maxresident)k
+0inputs+0outputs (0major+209765minor)pagefaults 0swaps
+
+=== Case 8x2048x4 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 12
+(1) L2 queries: 12
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 12
+(2) L2 queries: 12
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.12
+Total execution time: 0.39
+6.18user 0.72system 0:00.54elapsed 1266%CPU (0avgtext+0avgdata 31776maxresident)k
+0inputs+0outputs (0major+208802minor)pagefaults 0swaps
+
+=== Case 8x4096x2 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 4
+(1) L2 queries: 4
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 4
+(2) L2 queries: 1
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.12
+Total execution time: 0.39
+6.18user 0.72system 0:00.54elapsed 1280%CPU (0avgtext+0avgdata 31912maxresident)k
+0inputs+0outputs (0major+204654minor)pagefaults 0swaps
+
+=== Case 8x4096x4 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 12
+(1) L2 queries: 12
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 12
+(2) L2 queries: 12
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.16user 0.76system 0:00.54elapsed 1273%CPU (0avgtext+0avgdata 31880maxresident)k
+0inputs+0outputs (0major+206496minor)pagefaults 0swaps
+
+=== Case 8x8383489x2 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 4
+(1) L2 queries: 4
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 4
+(2) L2 queries: 1
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.21user 0.73system 0:00.54elapsed 1271%CPU (0avgtext+0avgdata 31848maxresident)k
+0inputs+0outputs (0major+205669minor)pagefaults 0swaps
+
+=== Case 8x8383489x4 | 0 ===
+Ternary vector generation time: 0.13
+(1) L1 size: 12
+(1) L2 queries: 12
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 12
+(2) L2 queries: 12
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.12
+Total execution time: 0.38
+6.15user 0.73system 0:00.53elapsed 1277%CPU (0avgtext+0avgdata 31760maxresident)k
+0inputs+0outputs (0major+205730minor)pagefaults 0swaps
+
+=== Case 9x2048x2 | 0 ===
+Ternary vector generation time: 0.13
+(1) L1 size: 4
+(1) L2 queries: 5
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 4
+(2) L2 queries: 3
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.12
+Total execution time: 0.39
+6.13user 0.76system 0:00.53elapsed 1279%CPU (0avgtext+0avgdata 31860maxresident)k
+0inputs+0outputs (0major+209286minor)pagefaults 0swaps
+
+=== Case 9x2048x4 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 13
+(1) L2 queries: 20
+(1) L2 collisions: 1
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 13
+(2) L2 queries: 4
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.17user 0.70system 0:00.54elapsed 1264%CPU (0avgtext+0avgdata 31828maxresident)k
+0inputs+0outputs (0major+206823minor)pagefaults 0swaps
+
+=== Case 9x4096x2 | 0 ===
+Ternary vector generation time: 0.13
+(1) L1 size: 4
+(1) L2 queries: 5
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 4
+(2) L2 queries: 3
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.12
+Total execution time: 0.39
+6.10user 0.71system 0:00.53elapsed 1272%CPU (0avgtext+0avgdata 31812maxresident)k
+0inputs+0outputs (0major+207621minor)pagefaults 0swaps
+
+=== Case 9x4096x4 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 12
+(1) L2 queries: 20
+(1) L2 collisions: 1
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 12
+(2) L2 queries: 3
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.11user 0.74system 0:00.54elapsed 1265%CPU (0avgtext+0avgdata 31852maxresident)k
+0inputs+0outputs (0major+208570minor)pagefaults 0swaps
+
+=== Case 9x8383489x2 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 4
+(1) L2 queries: 5
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 4
+(2) L2 queries: 3
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.17user 0.71system 0:00.54elapsed 1266%CPU (0avgtext+0avgdata 31740maxresident)k
+0inputs+0outputs (0major+207987minor)pagefaults 0swaps
+
+=== Case 9x8383489x4 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 12
+(1) L2 queries: 20
+(1) L2 collisions: 1
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 12
+(2) L2 queries: 3
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.23user 0.68system 0:00.54elapsed 1274%CPU (0avgtext+0avgdata 30908maxresident)k
+0inputs+0outputs (0major+207036minor)pagefaults 0swaps
+
+=== Case 10x2048x3 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 5
+(1) L2 queries: 21
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 5
+(2) L2 queries: 7
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.18user 0.70system 0:00.54elapsed 1272%CPU (0avgtext+0avgdata 31936maxresident)k
+0inputs+0outputs (0major+207675minor)pagefaults 0swaps
+
+=== Case 10x2048x5 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 20
+(1) L2 queries: 31
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 20
+(2) L2 queries: 14
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.10user 0.76system 0:00.54elapsed 1268%CPU (0avgtext+0avgdata 31004maxresident)k
+0inputs+0outputs (0major+207700minor)pagefaults 0swaps
+
+=== Case 10x4096x3 | 0 ===
+Ternary vector generation time: 0.13
+(1) L1 size: 5
+(1) L2 queries: 20
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 5
+(2) L2 queries: 7
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.12
+Total execution time: 0.38
+6.18user 0.66system 0:00.53elapsed 1283%CPU (0avgtext+0avgdata 31400maxresident)k
+0inputs+0outputs (0major+208945minor)pagefaults 0swaps
+
+=== Case 10x4096x5 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 20
+(1) L2 queries: 30
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 20
+(2) L2 queries: 14
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.18user 0.76system 0:00.54elapsed 1275%CPU (0avgtext+0avgdata 31436maxresident)k
+0inputs+0outputs (0major+209952minor)pagefaults 0swaps
+
+=== Case 10x8383489x3 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 5
+(1) L2 queries: 20
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 5
+(2) L2 queries: 7
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.21user 0.68system 0:00.53elapsed 1278%CPU (0avgtext+0avgdata 31888maxresident)k
+0inputs+0outputs (0major+209253minor)pagefaults 0swaps
+
+=== Case 10x8383489x5 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 20
+(1) L2 queries: 30
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 20
+(2) L2 queries: 14
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.19user 0.72system 0:00.54elapsed 1278%CPU (0avgtext+0avgdata 31772maxresident)k
+0inputs+0outputs (0major+209182minor)pagefaults 0swaps
+
+=== Case 11x2048x3 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 5
+(1) L2 queries: 30
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 5
+(2) L2 queries: 1
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.12
+Total execution time: 0.39
+6.16user 0.71system 0:00.54elapsed 1271%CPU (0avgtext+0avgdata 31856maxresident)k
+0inputs+0outputs (0major+206872minor)pagefaults 0swaps
+
+=== Case 11x2048x5 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 21
+(1) L2 queries: 60
+(1) L2 collisions: 1
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 21
+(2) L2 queries: 7
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.15user 0.73system 0:00.54elapsed 1271%CPU (0avgtext+0avgdata 31380maxresident)k
+0inputs+0outputs (0major+207669minor)pagefaults 0swaps
+
+=== Case 11x4096x3 | 0 ===
+Ternary vector generation time: 0.13
+(1) L1 size: 5
+(1) L2 queries: 30
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 5
+(2) L2 queries: 1
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.12
+Total execution time: 0.39
+6.14user 0.68system 0:00.53elapsed 1271%CPU (0avgtext+0avgdata 31840maxresident)k
+0inputs+0outputs (0major+206455minor)pagefaults 0swaps
+
+=== Case 11x4096x5 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 21
+(1) L2 queries: 60
+(1) L2 collisions: 1
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 21
+(2) L2 queries: 7
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.82user 0.73system 0:00.56elapsed 1328%CPU (0avgtext+0avgdata 32176maxresident)k
+0inputs+0outputs (0major+209668minor)pagefaults 0swaps
+
+=== Case 11x8383489x3 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 5
+(1) L2 queries: 30
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 5
+(2) L2 queries: 1
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.24user 0.65system 0:00.54elapsed 1263%CPU (0avgtext+0avgdata 31728maxresident)k
+0inputs+0outputs (0major+205560minor)pagefaults 0swaps
+
+=== Case 11x8383489x5 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 20
+(1) L2 queries: 60
+(1) L2 collisions: 1
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 20
+(2) L2 queries: 7
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.20user 0.69system 0:00.54elapsed 1272%CPU (0avgtext+0avgdata 32352maxresident)k
+0inputs+0outputs (0major+206498minor)pagefaults 0swaps
+
+=== Case 12x2048x3 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 6
+(1) L2 queries: 30
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 6
+(2) L2 queries: 5
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.06user 0.86system 0:00.55elapsed 1259%CPU (0avgtext+0avgdata 31836maxresident)k
+0inputs+0outputs (0major+209516minor)pagefaults 0swaps
+
+=== Case 12x2048x6 | 0 ===
+Ternary vector generation time: 0.13
+(1) L1 size: 60
+(1) L2 queries: 62
+(1) L2 collisions: 2
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 60
+(2) L2 queries: 29
+(2) L2 collisions: 2
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.20user 0.67system 0:00.54elapsed 1265%CPU (0avgtext+0avgdata 31792maxresident)k
+0inputs+0outputs (0major+209453minor)pagefaults 0swaps
+
+=== Case 12x4096x3 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 6
+(1) L2 queries: 30
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 6
+(2) L2 queries: 5
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.12
+Total execution time: 0.38
+6.23user 0.71system 0:00.53elapsed 1293%CPU (0avgtext+0avgdata 31864maxresident)k
+0inputs+0outputs (0major+206692minor)pagefaults 0swaps
+
+=== Case 12x4096x6 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 61
+(1) L2 queries: 60
+(1) L2 collisions: 2
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 60
+(2) L2 queries: 29
+(2) L2 collisions: 2
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.17user 0.69system 0:00.54elapsed 1264%CPU (0avgtext+0avgdata 31876maxresident)k
+0inputs+0outputs (0major+209230minor)pagefaults 0swaps
+
+=== Case 12x8383489x3 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 6
+(1) L2 queries: 30
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 6
+(2) L2 queries: 5
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.19user 0.69system 0:00.54elapsed 1276%CPU (0avgtext+0avgdata 32356maxresident)k
+0inputs+0outputs (0major+206034minor)pagefaults 0swaps
+
+=== Case 12x8383489x6 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 60
+(1) L2 queries: 60
+(1) L2 collisions: 2
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 60
+(2) L2 queries: 29
+(2) L2 collisions: 2
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.20user 0.77system 0:00.55elapsed 1267%CPU (0avgtext+0avgdata 31452maxresident)k
+0inputs+0outputs (0major+207915minor)pagefaults 0swaps
+
+=== Case 13x2048x3 | 0 ===
+Ternary vector generation time: 0.13
+(1) L1 size: 6
+(1) L2 queries: 42
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 6
+(2) L2 queries: 29
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.12
+Total execution time: 0.38
+6.25user 0.67system 0:00.54elapsed 1279%CPU (0avgtext+0avgdata 31804maxresident)k
+0inputs+0outputs (0major+206843minor)pagefaults 0swaps
+
+=== Case 13x2048x6 | 0 ===
+Ternary vector generation time: 0.13
+(1) L1 size: 60
+(1) L2 queries: 106
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 62
+(2) L2 queries: 55
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.01
+(2) Permutation time: 0.13
+Total execution time: 0.40
+6.20user 0.74system 0:00.54elapsed 1266%CPU (0avgtext+0avgdata 31740maxresident)k
+0inputs+0outputs (0major+206266minor)pagefaults 0swaps
+
+=== Case 13x4096x3 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 6
+(1) L2 queries: 42
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 6
+(2) L2 queries: 29
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.12
+Total execution time: 0.39
+6.16user 0.74system 0:00.54elapsed 1273%CPU (0avgtext+0avgdata 32284maxresident)k
+0inputs+0outputs (0major+208971minor)pagefaults 0swaps
+
+=== Case 13x4096x6 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 60
+(1) L2 queries: 106
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 60
+(2) L2 queries: 55
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.16user 0.76system 0:00.54elapsed 1273%CPU (0avgtext+0avgdata 31840maxresident)k
+0inputs+0outputs (0major+208007minor)pagefaults 0swaps
+
+=== Case 13x8383489x3 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 6
+(1) L2 queries: 42
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 6
+(2) L2 queries: 29
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.15user 0.68system 0:00.54elapsed 1264%CPU (0avgtext+0avgdata 32268maxresident)k
+0inputs+0outputs (0major+207425minor)pagefaults 0swaps
+
+=== Case 13x8383489x6 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 60
+(1) L2 queries: 105
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 60
+(2) L2 queries: 54
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.40
+6.16user 0.76system 0:00.55elapsed 1260%CPU (0avgtext+0avgdata 30936maxresident)k
+0inputs+0outputs (0major+207960minor)pagefaults 0swaps
+
+=== Case 14x2048x4 | 0 ===
+Ternary vector generation time: 0.13
+(1) L1 size: 42
+(1) L2 queries: 42
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 42
+(2) L2 queries: 38
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.12
+Total execution time: 0.39
+6.15user 0.72system 0:00.54elapsed 1272%CPU (0avgtext+0avgdata 31404maxresident)k
+0inputs+0outputs (0major+209800minor)pagefaults 0swaps
+
+=== Case 14x2048x7 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 105
+(1) L2 queries: 211
+(1) L2 collisions: 2
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 105
+(2) L2 queries: 180
+(2) L2 collisions: 2
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.40
+6.28user 0.73system 0:00.55elapsed 1257%CPU (0avgtext+0avgdata 31396maxresident)k
+0inputs+0outputs (0major+206475minor)pagefaults 0swaps
+
+=== Case 14x4096x4 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 42
+(1) L2 queries: 43
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 42
+(2) L2 queries: 38
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.12
+Total execution time: 0.39
+6.20user 0.71system 0:00.54elapsed 1278%CPU (0avgtext+0avgdata 31900maxresident)k
+0inputs+0outputs (0major+207181minor)pagefaults 0swaps
+
+=== Case 14x4096x7 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 106
+(1) L2 queries: 212
+(1) L2 collisions: 2
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 105
+(2) L2 queries: 182
+(2) L2 collisions: 2
+(2) L1 time: 0.00
+(2) L2 time: 0.01
+(2) Permutation time: 0.13
+Total execution time: 0.40
+6.13user 0.77system 0:00.55elapsed 1252%CPU (0avgtext+0avgdata 31428maxresident)k
+0inputs+0outputs (0major+210271minor)pagefaults 0swaps
+
+=== Case 14x8383489x4 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 42
+(1) L2 queries: 42
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 42
+(2) L2 queries: 38
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.12
+Total execution time: 0.39
+6.19user 0.73system 0:00.54elapsed 1281%CPU (0avgtext+0avgdata 31828maxresident)k
+0inputs+0outputs (0major+204337minor)pagefaults 0swaps
+
+=== Case 14x8383489x7 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 105
+(1) L2 queries: 210
+(1) L2 collisions: 2
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 105
+(2) L2 queries: 180
+(2) L2 collisions: 2
+(2) L1 time: 0.00
+(2) L2 time: 0.01
+(2) Permutation time: 0.13
+Total execution time: 0.40
+6.23user 0.73system 0:00.55elapsed 1260%CPU (0avgtext+0avgdata 31348maxresident)k
+0inputs+0outputs (0major+206498minor)pagefaults 0swaps
+
+=== Case 15x2048x4 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 42
+(1) L2 queries: 59
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 42
+(2) L2 queries: 22
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.15user 0.73system 0:00.54elapsed 1270%CPU (0avgtext+0avgdata 31908maxresident)k
+0inputs+0outputs (0major+208294minor)pagefaults 0swaps
+
+=== Case 15x2048x7 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 107
+(1) L2 queries: 428
+(1) L2 collisions: 3
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 107
+(2) L2 queries: 161
+(2) L2 collisions: 2
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.40
+6.30user 0.68system 0:00.55elapsed 1267%CPU (0avgtext+0avgdata 31344maxresident)k
+0inputs+0outputs (0major+211081minor)pagefaults 0swaps
+
+=== Case 15x4096x4 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 42
+(1) L2 queries: 57
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 42
+(2) L2 queries: 22
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.20user 0.66system 0:00.54elapsed 1268%CPU (0avgtext+0avgdata 31724maxresident)k
+0inputs+0outputs (0major+206215minor)pagefaults 0swaps
+
+=== Case 15x4096x7 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 106
+(1) L2 queries: 421
+(1) L2 collisions: 3
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 105
+(2) L2 queries: 259
+(2) L2 collisions: 2
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.40
+6.23user 0.75system 0:00.55elapsed 1268%CPU (0avgtext+0avgdata 31400maxresident)k
+0inputs+0outputs (0major+208949minor)pagefaults 0swaps
+
+=== Case 15x8383489x4 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 42
+(1) L2 queries: 56
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.12
+(2) L1 size: 42
+(2) L2 queries: 22
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.12
+Total execution time: 0.39
+6.17user 0.72system 0:00.54elapsed 1269%CPU (0avgtext+0avgdata 31844maxresident)k
+0inputs+0outputs (0major+206438minor)pagefaults 0swaps
+
+=== Case 15x8383489x7 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 105
+(1) L2 queries: 420
+(1) L2 collisions: 3
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 105
+(2) L2 queries: 358
+(2) L2 collisions: 4
+(2) L1 time: 0.00
+(2) L2 time: 0.01
+(2) Permutation time: 0.13
+Total execution time: 0.40
+6.18user 0.71system 0:00.54elapsed 1259%CPU (0avgtext+0avgdata 31420maxresident)k
+0inputs+0outputs (0major+210344minor)pagefaults 0swaps
+
+=== Case 16x2048x4 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 57
+(1) L2 queries: 57
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 57
+(2) L2 queries: 41
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.22user 0.72system 0:00.55elapsed 1263%CPU (0avgtext+0avgdata 31912maxresident)k
+0inputs+0outputs (0major+210607minor)pagefaults 0swaps
+
+=== Case 16x2048x8 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 430
+(1) L2 queries: 424
+(1) L2 collisions: 4
+(1) L1 time: 0.01
+(1) L2 time: 0.01
+(1) Permutation time: 0.13
+(2) L1 size: 430
+(2) L2 queries: 115
+(2) L2 collisions: 3
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.41
+6.21user 0.77system 0:00.57elapsed 1224%CPU (0avgtext+0avgdata 31432maxresident)k
+0inputs+0outputs (0major+213046minor)pagefaults 0swaps
+
+=== Case 16x4096x4 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 56
+(1) L2 queries: 56
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 56
+(2) L2 queries: 41
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.24user 0.73system 0:00.54elapsed 1273%CPU (0avgtext+0avgdata 32292maxresident)k
+0inputs+0outputs (0major+208680minor)pagefaults 0swaps
+
+=== Case 16x4096x8 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 426
+(1) L2 queries: 422
+(1) L2 collisions: 4
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 422
+(2) L2 queries: 313
+(2) L2 collisions: 4
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.40
+6.28user 0.71system 0:00.55elapsed 1254%CPU (0avgtext+0avgdata 31792maxresident)k
+0inputs+0outputs (0major+213074minor)pagefaults 0swaps
+
+=== Case 16x8383489x4 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 56
+(1) L2 queries: 56
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 56
+(2) L2 queries: 41
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.22user 0.73system 0:00.54elapsed 1274%CPU (0avgtext+0avgdata 31384maxresident)k
+0inputs+0outputs (0major+207473minor)pagefaults 0swaps
+
+=== Case 16x8383489x8 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 420
+(1) L2 queries: 420
+(1) L2 collisions: 4
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 420
+(2) L2 queries: 210
+(2) L2 collisions: 4
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.40
+6.83user 0.80system 0:00.58elapsed 1307%CPU (0avgtext+0avgdata 31384maxresident)k
+0inputs+0outputs (0major+211253minor)pagefaults 0swaps
+
+=== Case 17x2048x5 | 0 ===
+Ternary vector generation time: 0.13
+(1) L1 size: 59
+(1) L2 queries: 257
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.01
+(1) Permutation time: 0.13
+(2) L1 size: 59
+(2) L2 queries: 176
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.39
+6.89user 0.69system 0:00.57elapsed 1315%CPU (0avgtext+0avgdata 31844maxresident)k
+0inputs+0outputs (0major+208239minor)pagefaults 0swaps
+
+=== Case 17x2048x8 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 432
+(1) L2 queries: 769
+(1) L2 collisions: 2
+(1) L1 time: 0.00
+(1) L2 time: 0.01
+(1) Permutation time: 0.13
+(2) L1 size: 427
+(2) L2 queries: 583
+(2) L2 collisions: 3
+(2) L1 time: 0.01
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.41
+6.28user 0.76system 0:00.56elapsed 1258%CPU (0avgtext+0avgdata 31308maxresident)k
+0inputs+0outputs (0major+211751minor)pagefaults 0swaps
+
+=== Case 17x4096x5 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 57
+(1) L2 queries: 254
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 56
+(2) L2 queries: 173
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.01
+(2) Permutation time: 0.13
+Total execution time: 0.41
+6.25user 0.77system 0:00.55elapsed 1262%CPU (0avgtext+0avgdata 31868maxresident)k
+0inputs+0outputs (0major+211489minor)pagefaults 0swaps
+
+=== Case 17x4096x8 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 429
+(1) L2 queries: 760
+(1) L2 collisions: 2
+(1) L1 time: 0.01
+(1) L2 time: 0.01
+(1) Permutation time: 0.13
+(2) L1 size: 429
+(2) L2 queries: 681
+(2) L2 collisions: 3
+(2) L1 time: 0.00
+(2) L2 time: 0.01
+(2) Permutation time: 0.13
+Total execution time: 0.41
+6.31user 0.78system 0:00.57elapsed 1245%CPU (0avgtext+0avgdata 31388maxresident)k
+0inputs+0outputs (0major+216060minor)pagefaults 0swaps
+
+=== Case 17x8383489x5 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 56
+(1) L2 queries: 252
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.01
+(1) Permutation time: 0.13
+(2) L1 size: 56
+(2) L2 queries: 173
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.40
+6.22user 0.72system 0:00.55elapsed 1252%CPU (0avgtext+0avgdata 31408maxresident)k
+0inputs+0outputs (0major+209315minor)pagefaults 0swaps
+
+=== Case 17x8383489x8 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 420
+(1) L2 queries: 756
+(1) L2 collisions: 2
+(1) L1 time: 0.01
+(1) L2 time: 0.01
+(1) Permutation time: 0.13
+(2) L1 size: 420
+(2) L2 queries: 576
+(2) L2 collisions: 3
+(2) L1 time: 0.01
+(2) L2 time: 0.01
+(2) Permutation time: 0.13
+Total execution time: 0.41
+6.38user 0.66system 0:00.56elapsed 1246%CPU (0avgtext+0avgdata 31384maxresident)k
+0inputs+0outputs (0major+211442minor)pagefaults 0swaps
+
+=== Case 18x2048x5 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 76
+(1) L2 queries: 259
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 75
+(2) L2 queries: 167
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.40
+6.23user 0.75system 0:00.55elapsed 1265%CPU (0avgtext+0avgdata 31332maxresident)k
+0inputs+0outputs (0major+210227minor)pagefaults 0swaps
+
+=== Case 18x2048x9 | 0 ===
+Ternary vector generation time: 0.15
+(1) L1 size: 769
+(1) L2 queries: 1286
+(1) L2 collisions: 5
+(1) L1 time: 0.01
+(1) L2 time: 0.01
+(1) Permutation time: 0.14
+(2) L1 size: 773
+(2) L2 queries: 154
+(2) L2 collisions: 1
+(2) L1 time: 0.01
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.42
+6.34user 0.80system 0:00.57elapsed 1243%CPU (0avgtext+0avgdata 31940maxresident)k
+0inputs+0outputs (0major+215974minor)pagefaults 0swaps
+
+=== Case 18x4096x5 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 73
+(1) L2 queries: 256
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 73
+(2) L2 queries: 163
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.40
+6.27user 0.68system 0:00.55elapsed 1262%CPU (0avgtext+0avgdata 31432maxresident)k
+0inputs+0outputs (0major+209953minor)pagefaults 0swaps
+
+=== Case 18x4096x9 | 0 ===
+Ternary vector generation time: 0.15
+(1) L1 size: 768
+(1) L2 queries: 1272
+(1) L2 collisions: 5
+(1) L1 time: 0.01
+(1) L2 time: 0.01
+(1) Permutation time: 0.13
+(2) L1 size: 764
+(2) L2 queries: 210
+(2) L2 collisions: 2
+(2) L1 time: 0.01
+(2) L2 time: 0.00
+(2) Permutation time: 0.14
+Total execution time: 0.43
+6.60user 0.83system 0:00.58elapsed 1278%CPU (0avgtext+0avgdata 31344maxresident)k
+0inputs+0outputs (0major+217475minor)pagefaults 0swaps
+
+=== Case 18x8383489x5 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 72
+(1) L2 queries: 252
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 72
+(2) L2 queries: 162
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.01
+(2) Permutation time: 0.13
+Total execution time: 0.40
+6.31user 0.68system 0:00.55elapsed 1264%CPU (0avgtext+0avgdata 31716maxresident)k
+0inputs+0outputs (0major+207680minor)pagefaults 0swaps
+
+=== Case 18x8383489x9 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 756
+(1) L2 queries: 1260
+(1) L2 collisions: 5
+(1) L1 time: 0.00
+(1) L2 time: 0.01
+(1) Permutation time: 0.13
+(2) L1 size: 756
+(2) L2 queries: 908
+(2) L2 collisions: 5
+(2) L1 time: 0.01
+(2) L2 time: 0.01
+(2) Permutation time: 0.14
+Total execution time: 0.42
+6.37user 0.78system 0:00.56elapsed 1260%CPU (0avgtext+0avgdata 31468maxresident)k
+0inputs+0outputs (0major+213889minor)pagefaults 0swaps
+
+=== Case 19x2048x5 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 76
+(1) L2 queries: 369
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 77
+(2) L2 queries: 293
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.40
+6.43user 0.74system 0:00.56elapsed 1274%CPU (0avgtext+0avgdata 31420maxresident)k
+0inputs+0outputs (0major+210387minor)pagefaults 0swaps
+
+=== Case 19x2048x9 | 0 ===
+Ternary vector generation time: 0.15
+(1) L1 size: 772
+(1) L2 queries: 2558
+(1) L2 collisions: 4
+(1) L1 time: 0.01
+(1) L2 time: 0.01
+(1) Permutation time: 0.14
+(2) L1 size: 767
+(2) L2 queries: 701
+(2) L2 collisions: 1
+(2) L1 time: 0.01
+(2) L2 time: 0.01
+(2) Permutation time: 0.14
+Total execution time: 0.43
+6.52user 0.97system 0:00.59elapsed 1271%CPU (0avgtext+0avgdata 31864maxresident)k
+0inputs+0outputs (0major+220590minor)pagefaults 0swaps
+
+=== Case 19x4096x5 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 73
+(1) L2 queries: 362
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 73
+(2) L2 queries: 184
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.40
+6.34user 0.68system 0:00.55elapsed 1259%CPU (0avgtext+0avgdata 31864maxresident)k
+0inputs+0outputs (0major+209378minor)pagefaults 0swaps
+
+=== Case 19x4096x9 | 0 ===
+Ternary vector generation time: 0.15
+(1) L1 size: 765
+(1) L2 queries: 2539
+(1) L2 collisions: 4
+(1) L1 time: 0.01
+(1) L2 time: 0.01
+(1) Permutation time: 0.14
+(2) L1 size: 765
+(2) L2 queries: 699
+(2) L2 collisions: 1
+(2) L1 time: 0.01
+(2) L2 time: 0.01
+(2) Permutation time: 0.14
+Total execution time: 0.43
+6.44user 1.04system 0:00.58elapsed 1271%CPU (0avgtext+0avgdata 31316maxresident)k
+0inputs+0outputs (0major+222527minor)pagefaults 0swaps
+
+=== Case 19x8383489x5 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 72
+(1) L2 queries: 360
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 72
+(2) L2 queries: 181
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.40
+6.20user 0.79system 0:00.55elapsed 1253%CPU (0avgtext+0avgdata 31316maxresident)k
+0inputs+0outputs (0major+209509minor)pagefaults 0swaps
+
+=== Case 19x8383489x9 | 0 ===
+Ternary vector generation time: 0.15
+(1) L1 size: 756
+(1) L2 queries: 2520
+(1) L2 collisions: 3
+(1) L1 time: 0.01
+(1) L2 time: 0.01
+(1) Permutation time: 0.14
+(2) L1 size: 756
+(2) L2 queries: 1389
+(2) L2 collisions: 1
+(2) L1 time: 0.01
+(2) L2 time: 0.01
+(2) Permutation time: 0.14
+Total execution time: 0.44
+6.43user 1.04system 0:00.58elapsed 1272%CPU (0avgtext+0avgdata 31904maxresident)k
+0inputs+0outputs (0major+222439minor)pagefaults 0swaps
+
+=== Case 20x2048x10 | 0 ===
+Ternary vector generation time: 0.16
+(1) L1 size: 2574
+(1) L2 queries: 2571
+(1) L2 collisions: 9
+(1) L1 time: 0.01
+(1) L2 time: 0.01
+(1) Permutation time: 0.14
+(2) L1 size: 2577
+(2) L2 queries: 1294
+(2) L2 collisions: 3
+(2) L1 time: 0.01
+(2) L2 time: 0.01
+(2) Permutation time: 0.15
+Total execution time: 0.45
+6.62user 1.25system 0:00.61elapsed 1284%CPU (0avgtext+0avgdata 32312maxresident)k
+0inputs+0outputs (0major+225833minor)pagefaults 0swaps
+
+=== Case 20x2048x6 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 367
+(1) L2 queries: 368
+(1) L2 collisions: 0
+(1) L1 time: 0.01
+(1) L2 time: 0.01
+(1) Permutation time: 0.13
+(2) L1 size: 368
+(2) L2 queries: 79
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.41
+6.39user 0.68system 0:00.56elapsed 1262%CPU (0avgtext+0avgdata 31856maxresident)k
+0inputs+0outputs (0major+209784minor)pagefaults 0swaps
+
+=== Case 20x4096x10 | 0 ===
+Ternary vector generation time: 0.16
+(1) L1 size: 2545
+(1) L2 queries: 2545
+(1) L2 collisions: 9
+(1) L1 time: 0.01
+(1) L2 time: 0.01
+(1) Permutation time: 0.15
+(2) L1 size: 2541
+(2) L2 queries: 1484
+(2) L2 collisions: 2
+(2) L1 time: 0.01
+(2) L2 time: 0.01
+(2) Permutation time: 0.15
+Total execution time: 0.46
+6.63user 1.25system 0:00.60elapsed 1299%CPU (0avgtext+0avgdata 31780maxresident)k
+0inputs+0outputs (0major+227475minor)pagefaults 0swaps
+
+=== Case 20x4096x6 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 368
+(1) L2 queries: 364
+(1) L2 collisions: 0
+(1) L1 time: 0.01
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 363
+(2) L2 queries: 179
+(2) L2 collisions: 1
+(2) L1 time: 0.01
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.41
+6.29user 0.76system 0:00.56elapsed 1252%CPU (0avgtext+0avgdata 31432maxresident)k
+0inputs+0outputs (0major+208031minor)pagefaults 0swaps
+
+=== Case 20x8383489x10 | 0 ===
+Ternary vector generation time: 0.17
+(1) L1 size: 2520
+(1) L2 queries: 2520
+(1) L2 collisions: 8
+(1) L1 time: 0.01
+(1) L2 time: 0.01
+(1) Permutation time: 0.15
+(2) L1 size: 2520
+(2) L2 queries: 149
+(2) L2 collisions: 1
+(2) L1 time: 0.01
+(2) L2 time: 0.01
+(2) Permutation time: 0.15
+Total execution time: 0.46
+6.69user 1.17system 0:00.61elapsed 1277%CPU (0avgtext+0avgdata 31924maxresident)k
+0inputs+0outputs (0major+228868minor)pagefaults 0swaps
+
+=== Case 20x8383489x6 | 0 ===
+Ternary vector generation time: 0.16
+(1) L1 size: 360
+(1) L2 queries: 360
+(1) L2 collisions: 0
+(1) L1 time: 0.01
+(1) L2 time: 0.01
+(1) Permutation time: 0.13
+(2) L1 size: 360
+(2) L2 queries: 276
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.01
+(2) Permutation time: 0.13
+Total execution time: 0.43
+6.89user 0.83system 0:00.60elapsed 1269%CPU (0avgtext+0avgdata 31388maxresident)k
+0inputs+0outputs (0major+208593minor)pagefaults 0swaps
+
+=== Case 21x2048x10 | 0 ===
+Ternary vector generation time: 0.16
+(1) L1 size: 2574
+(1) L2 queries: 4731
+(1) L2 collisions: 6
+(1) L1 time: 0.01
+(1) L2 time: 0.01
+(1) Permutation time: 0.15
+(2) L1 size: 2577
+(2) L2 queries: 2075
+(2) L2 collisions: 4
+(2) L1 time: 0.01
+(2) L2 time: 0.01
+(2) Permutation time: 0.15
+Total execution time: 0.47
+6.87user 1.57system 0:00.62elapsed 1344%CPU (0avgtext+0avgdata 31860maxresident)k
+0inputs+0outputs (0major+237427minor)pagefaults 0swaps
+
+=== Case 21x2048x6 | 0 ===
+Ternary vector generation time: 0.15
+(1) L1 size: 364
+(1) L2 queries: 506
+(1) L2 collisions: 0
+(1) L1 time: 0.01
+(1) L2 time: 0.00
+(1) Permutation time: 0.13
+(2) L1 size: 364
+(2) L2 queries: 250
+(2) L2 collisions: 1
+(2) L1 time: 0.01
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.42
+6.23user 0.89system 0:00.57elapsed 1238%CPU (0avgtext+0avgdata 31932maxresident)k
+0inputs+0outputs (0major+211031minor)pagefaults 0swaps
+
+=== Case 21x4096x10 | 0 ===
+Ternary vector generation time: 0.16
+(1) L1 size: 2542
+(1) L2 queries: 4676
+(1) L2 collisions: 5
+(1) L1 time: 0.01
+(1) L2 time: 0.01
+(1) Permutation time: 0.15
+(2) L1 size: 2542
+(2) L2 queries: 3179
+(2) L2 collisions: 6
+(2) L1 time: 0.01
+(2) L2 time: 0.01
+(2) Permutation time: 0.15
+Total execution time: 0.47
+6.83user 1.48system 0:00.61elapsed 1343%CPU (0avgtext+0avgdata 31328maxresident)k
+0inputs+0outputs (0major+231760minor)pagefaults 0swaps
+
+=== Case 21x4096x6 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 362
+(1) L2 queries: 502
+(1) L2 collisions: 0
+(1) L1 time: 0.00
+(1) L2 time: 0.01
+(1) Permutation time: 0.13
+(2) L1 size: 363
+(2) L2 queries: 249
+(2) L2 collisions: 1
+(2) L1 time: 0.01
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.41
+6.27user 0.74system 0:00.56elapsed 1251%CPU (0avgtext+0avgdata 31924maxresident)k
+0inputs+0outputs (0major+210707minor)pagefaults 0swaps
+
+=== Case 21x8383489x10 | 0 ===
+Ternary vector generation time: 0.16
+(1) L1 size: 2520
+(1) L2 queries: 4620
+(1) L2 collisions: 5
+(1) L1 time: 0.01
+(1) L2 time: 0.01
+(1) Permutation time: 0.15
+(2) L1 size: 2520
+(2) L2 queries: 618
+(2) L2 collisions: 2
+(2) L1 time: 0.01
+(2) L2 time: 0.01
+(2) Permutation time: 0.16
+Total execution time: 0.48
+6.86user 1.59system 0:00.63elapsed 1324%CPU (0avgtext+0avgdata 31824maxresident)k
+0inputs+0outputs (0major+234065minor)pagefaults 0swaps
+
+=== Case 21x8383489x6 | 0 ===
+Ternary vector generation time: 0.14
+(1) L1 size: 360
+(1) L2 queries: 495
+(1) L2 collisions: 0
+(1) L1 time: 0.01
+(1) L2 time: 0.01
+(1) Permutation time: 0.13
+(2) L1 size: 360
+(2) L2 queries: 246
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.41
+6.39user 0.70system 0:00.56elapsed 1252%CPU (0avgtext+0avgdata 31864maxresident)k
+0inputs+0outputs (0major+208311minor)pagefaults 0swaps
+
+=== Case 22x2048x11 | 0 ===
+Ternary vector generation time: 0.18
+(1) L1 size: 4726
+(1) L2 queries: 9446
+(1) L2 collisions: 8
+(1) L1 time: 0.01
+(1) L2 time: 0.02
+(1) Permutation time: 0.17
+(2) L1 size: 4740
+(2) L2 queries: 8266
+(2) L2 collisions: 8
+(2) L1 time: 0.01
+(2) L2 time: 0.02
+(2) Permutation time: 0.16
+Total execution time: 0.51
+7.77user 2.17system 0:00.67elapsed 1475%CPU (0avgtext+0avgdata 31820maxresident)k
+0inputs+0outputs (0major+244631minor)pagefaults 0swaps
+
+=== Case 22x2048x6 | 0 ===
+Ternary vector generation time: 0.15
+(1) L1 size: 505
+(1) L2 queries: 513
+(1) L2 collisions: 0
+(1) L1 time: 0.01
+(1) L2 time: 0.01
+(1) Permutation time: 0.14
+(2) L1 size: 510
+(2) L2 queries: 301
+(2) L2 collisions: 1
+(2) L1 time: 0.01
+(2) L2 time: 0.00
+(2) Permutation time: 0.14
+Total execution time: 0.43
+6.97user 0.81system 0:00.61elapsed 1275%CPU (0avgtext+0avgdata 31352maxresident)k
+0inputs+0outputs (0major+210515minor)pagefaults 0swaps
+
+=== Case 22x4096x11 | 0 ===
+Ternary vector generation time: 0.19
+(1) L1 size: 4672
+(1) L2 queries: 9327
+(1) L2 collisions: 8
+(1) L1 time: 0.01
+(1) L2 time: 0.02
+(1) Permutation time: 0.17
+(2) L1 size: 4680
+(2) L2 queries: 8793
+(2) L2 collisions: 10
+(2) L1 time: 0.02
+(2) L2 time: 0.02
+(2) Permutation time: 0.18
+Total execution time: 0.55
+7.82user 2.38system 0:00.70elapsed 1447%CPU (0avgtext+0avgdata 31716maxresident)k
+0inputs+0outputs (0major+246612minor)pagefaults 0swaps
+
+=== Case 22x4096x6 | 0 ===
+Ternary vector generation time: 0.15
+(1) L1 size: 500
+(1) L2 queries: 504
+(1) L2 collisions: 0
+(1) L1 time: 0.01
+(1) L2 time: 0.01
+(1) Permutation time: 0.13
+(2) L1 size: 503
+(2) L2 queries: 198
+(2) L2 collisions: 1
+(2) L1 time: 0.00
+(2) L2 time: 0.00
+(2) Permutation time: 0.13
+Total execution time: 0.42
+6.35user 0.77system 0:00.57elapsed 1249%CPU (0avgtext+0avgdata 31396maxresident)k
+0inputs+0outputs (0major+211039minor)pagefaults 0swaps
+
+=== Case 22x8383489x11 | 0 ===
+Ternary vector generation time: 0.20
+(1) L1 size: 4620
+(1) L2 queries: 9240
+(1) L2 collisions: 8
+(1) L1 time: 0.01
+(1) L2 time: 0.02
+(1) Permutation time: 0.17
+(2) L1 size: 4620
+(2) L2 queries: 7480
+(2) L2 collisions: 10
+(2) L1 time: 0.01
+(2) L2 time: 0.02
+(2) Permutation time: 0.17
+Total execution time: 0.55
+7.88user 2.26system 0:00.71elapsed 1412%CPU (0avgtext+0avgdata 32324maxresident)k
+0inputs+0outputs (0major+244115minor)pagefaults 0swaps
+
+=== Case 22x8383489x6 | 0 ===
+Ternary vector generation time: 0.15
+(1) L1 size: 495
+(1) L2 queries: 495
+(1) L2 collisions: 0
+(1) L1 time: 0.01
+(1) L2 time: 0.01
+(1) Permutation time: 0.15
+(2) L1 size: 495
+(2) L2 queries: 293
+(2) L2 collisions: 1
+(2) L1 time: 0.01
+(2) L2 time: 0.00
+(2) Permutation time: 0.15
+Total execution time: 0.46
+6.96user 0.85system 0:00.64elapsed 1210%CPU (0avgtext+0avgdata 31816maxresident)k
+0inputs+0outputs (0major+210980minor)pagefaults 0swaps
+
+=== Case 23x2048x11 | 0 ===
+Ternary vector generation time: 0.23
+(1) L1 size: 4711
+(1) L2 queries: 18876
+(1) L2 collisions: 8
+(1) L1 time: 0.01
+(1) L2 time: 0.04
+(1) Permutation time: 0.19
+(2) L1 size: 4707
+(2) L2 queries: 13552
+(2) L2 collisions: 8
+(2) L1 time: 0.02
+(2) L2 time: 0.03
+(2) Permutation time: 0.19
+Total execution time: 0.62
+9.44user 2.14system 0:00.77elapsed 1498%CPU (0avgtext+0avgdata 32804maxresident)k
+0inputs+0outputs (0major+245083minor)pagefaults 0swaps
+
+=== Case 23x2048x6 | 0 ===
+Ternary vector generation time: 0.17
+(1) L1 size: 504
+(1) L2 queries: 683
+(1) L2 collisions: 0
+(1) L1 time: 0.01
+(1) L2 time: 0.01
+(1) Permutation time: 0.16
+(2) L1 size: 506
+(2) L2 queries: 512
+(2) L2 collisions: 1
+(2) L1 time: 0.01
+(2) L2 time: 0.01
+(2) Permutation time: 0.16
+Total execution time: 0.49
+7.05user 0.89system 0:00.67elapsed 1178%CPU (0avgtext+0avgdata 31384maxresident)k
+0inputs+0outputs (0major+211468minor)pagefaults 0swaps
+
+=== Case 23x4096x11 | 0 ===
+Ternary vector generation time: 0.23
+(1) L1 size: 4664
+(1) L2 queries: 18687
+(1) L2 collisions: 7
+(1) L1 time: 0.02
+(1) L2 time: 0.03
+(1) Permutation time: 0.19
+(2) L1 size: 4661
+(2) L2 queries: 10446
+(2) L2 collisions: 4
+(2) L1 time: 0.02
+(2) L2 time: 0.03
+(2) Permutation time: 0.20
+Total execution time: 0.63
+9.69user 2.45system 0:00.81elapsed 1492%CPU (0avgtext+0avgdata 32692maxresident)k
+0inputs+0outputs (0major+247309minor)pagefaults 0swaps
+
+=== Case 23x4096x6 | 0 ===
+Ternary vector generation time: 0.15
+(1) L1 size: 501
+(1) L2 queries: 669
+(1) L2 collisions: 0
+(1) L1 time: 0.01
+(1) L2 time: 0.01
+(1) Permutation time: 0.14
+(2) L1 size: 499
+(2) L2 queries: 603
+(2) L2 collisions: 1
+(2) L1 time: 0.01
+(2) L2 time: 0.01
+(2) Permutation time: 0.14
+Total execution time: 0.44
+6.46user 0.79system 0:00.59elapsed 1218%CPU (0avgtext+0avgdata 32340maxresident)k
+0inputs+0outputs (0major+213125minor)pagefaults 0swaps
+
+=== Case 23x8383489x11 | 0 ===
+Ternary vector generation time: 0.23
+(1) L1 size: 4620
+(1) L2 queries: 18480
+(1) L2 collisions: 7
+(1) L1 time: 0.01
+(1) L2 time: 0.04
+(1) Permutation time: 0.19
+(2) L1 size: 4620
+(2) L2 queries: 7823
+(2) L2 collisions: 2
+(2) L1 time: 0.01
+(2) L2 time: 0.02
+(2) Permutation time: 0.19
+Total execution time: 0.61
+9.27user 2.36system 0:00.77elapsed 1509%CPU (0avgtext+0avgdata 32692maxresident)k
+0inputs+0outputs (0major+244625minor)pagefaults 0swaps
+
+=== Case 23x8383489x6 | 0 ===
+Ternary vector generation time: 0.15
+(1) L1 size: 495
+(1) L2 queries: 660
+(1) L2 collisions: 0
+(1) L1 time: 0.01
+(1) L2 time: 0.01
+(1) Permutation time: 0.14
+(2) L1 size: 495
+(2) L2 queries: 494
+(2) L2 collisions: 1
+(2) L1 time: 0.01
+(2) L2 time: 0.01
+(2) Permutation time: 0.14
+Total execution time: 0.43
+6.47user 0.75system 0:00.58elapsed 1247%CPU (0avgtext+0avgdata 32232maxresident)k
+0inputs+0outputs (0major+212188minor)pagefaults 0swaps
+
+=== Case 24x2048x12 | 0 ===
+Ternary vector generation time: 0.27
+(1) L1 size: 18945
+(1) L2 queries: 18900
+(1) L2 collisions: 20
+(1) L1 time: 0.04
+(1) L2 time: 0.04
+(1) Permutation time: 0.22
+(2) L1 size: 18943
+(2) L2 queries: 6209
+(2) L2 collisions: 6
+(2) L1 time: 0.05
+(2) L2 time: 0.03
+(2) Permutation time: 0.22
+Total execution time: 0.72
+11.45user 2.66system 0:00.89elapsed 1585%CPU (0avgtext+0avgdata 34836maxresident)k
+0inputs+0outputs (0major+252088minor)pagefaults 0swaps
+
+=== Case 24x2048x7 | 0 ===
+Ternary vector generation time: 0.16
+(1) L1 size: 677
+(1) L2 queries: 3034
+(1) L2 collisions: 0
+(1) L1 time: 0.01
+(1) L2 time: 0.01
+(1) Permutation time: 0.15
+(2) L1 size: 680
+(2) L2 queries: 1907
+(2) L2 collisions: 1
+(2) L1 time: 0.01
+(2) L2 time: 0.01
+(2) Permutation time: 0.16
+Total execution time: 0.47
+6.69user 1.11system 0:00.63elapsed 1233%CPU (0avgtext+0avgdata 31892maxresident)k
+0inputs+0outputs (0major+221695minor)pagefaults 0swaps
+
+=== Case 24x4096x12 | 0 ===
+Ternary vector generation time: 0.29
+(1) L1 size: 18692
+(1) L2 queries: 18710
+(1) L2 collisions: 18
+(1) L1 time: 0.04
+(1) L2 time: 0.04
+(1) Permutation time: 0.23
+(2) L1 size: 18715
+(2) L2 queries: 7565
+(2) L2 collisions: 5
+(2) L1 time: 0.05
+(2) L2 time: 0.02
+(2) Permutation time: 0.25
+Total execution time: 0.78
+12.11user 2.85system 0:00.97elapsed 1541%CPU (0avgtext+0avgdata 33964maxresident)k
+0inputs+0outputs (0major+250865minor)pagefaults 0swaps
+
+=== Case 24x4096x7 | 0 ===
+Ternary vector generation time: 0.18
+(1) L1 size: 668
+(1) L2 queries: 3005
+(1) L2 collisions: 0
+(1) L1 time: 0.01
+(1) L2 time: 0.01
+(1) Permutation time: 0.17
+(2) L1 size: 667
+(2) L2 queries: 3000
+(2) L2 collisions: 1
+(2) L1 time: 0.01
+(2) L2 time: 0.01
+(2) Permutation time: 0.17
+Total execution time: 0.52
+7.33user 1.30system 0:00.71elapsed 1202%CPU (0avgtext+0avgdata 31872maxresident)k
+0inputs+0outputs (0major+221006minor)pagefaults 0swaps
+
+=== Case 24x8383489x12 | 0 ===
+Ternary vector generation time: 0.31
+(1) L1 size: 18480
+(1) L2 queries: 18480
+(1) L2 collisions: 17
+(1) L1 time: 0.04
+(1) L2 time: 0.04
+(1) Permutation time: 0.23
+(2) L1 size: 18480
+(2) L2 queries: 7079
+(2) L2 collisions: 6
+(2) L1 time: 0.05
+(2) L2 time: 0.03
+(2) Permutation time: 0.24
+Total execution time: 0.78
+11.94user 2.43system 0:00.97elapsed 1482%CPU (0avgtext+0avgdata 34352maxresident)k
+0inputs+0outputs (0major+251449minor)pagefaults 0swaps
+
+=== Case 24x8383489x7 | 0 ===
+Ternary vector generation time: 0.16
+(1) L1 size: 660
+(1) L2 queries: 2970
+(1) L2 collisions: 0
+(1) L1 time: 0.01
+(1) L2 time: 0.01
+(1) Permutation time: 0.16
+(2) L1 size: 660
+(2) L2 queries: 2265
+(2) L2 collisions: 1
+(2) L1 time: 0.01
+(2) L2 time: 0.01
+(2) Permutation time: 0.15
+Total execution time: 0.48
+7.39user 1.02system 0:00.65elapsed 1277%CPU (0avgtext+0avgdata 31760maxresident)k
+0inputs+0outputs (0major+221000minor)pagefaults 0swaps
+
+=== Case 25x2048x12 | 0 ===
+Ternary vector generation time: 0.30
+(1) L1 size: 18935
+(1) L2 queries: 35140
+(1) L2 collisions: 15
+(1) L1 time: 0.04
+(1) L2 time: 0.06
+(1) Permutation time: 0.25
+(2) L1 size: 18933
+(2) L2 queries: 30543
+(2) L2 collisions: 13
+(2) L1 time: 0.05
+(2) L2 time: 0.06
+(2) Permutation time: 0.27
+Total execution time: 0.83
+13.86user 2.73system 0:01.01elapsed 1628%CPU (0avgtext+0avgdata 34968maxresident)k
+0inputs+0outputs (0major+257260minor)pagefaults 0swaps
+
+=== Case 25x2048x7 | 0 ===
+Ternary vector generation time: 0.17
+(1) L1 size: 684
+(1) L2 queries: 4387
+(1) L2 collisions: 0
+(1) L1 time: 0.01
+(1) L2 time: 0.01
+(1) Permutation time: 0.17
+(2) L1 size: 677
+(2) L2 queries: 4407
+(2) L2 collisions: 1
+(2) L1 time: 0.01
+(2) L2 time: 0.02
+(2) Permutation time: 0.16
+Total execution time: 0.51
+6.91user 1.43system 0:00.66elapsed 1257%CPU (0avgtext+0avgdata 32328maxresident)k
+0inputs+0outputs (0major+226953minor)pagefaults 0swaps
+
+=== Case 25x4096x12 | 0 ===
+Ternary vector generation time: 0.26
+(1) L1 size: 18702
+(1) L2 queries: 34745
+(1) L2 collisions: 13
+(1) L1 time: 0.04
+(1) L2 time: 0.06
+(1) Permutation time: 0.24
+(2) L1 size: 18702
+(2) L2 queries: 29415
+(2) L2 collisions: 12
+(2) L1 time: 0.04
+(2) L2 time: 0.05
+(2) Permutation time: 0.23
+Total execution time: 0.74
+13.51user 2.76system 0:00.89elapsed 1818%CPU (0avgtext+0avgdata 34976maxresident)k
+0inputs+0outputs (0major+253775minor)pagefaults 0swaps
+
+=== Case 25x4096x7 | 0 ===
+Ternary vector generation time: 0.17
+(1) L1 size: 670
+(1) L2 queries: 4348
+(1) L2 collisions: 0
+(1) L1 time: 0.01
+(1) L2 time: 0.01
+(1) Permutation time: 0.16
+(2) L1 size: 668
+(2) L2 queries: 4231
+(2) L2 collisions: 1
+(2) L1 time: 0.01
+(2) L2 time: 0.01
+(2) Permutation time: 0.17
+Total execution time: 0.51
+7.47user 1.45system 0:00.70elapsed 1266%CPU (0avgtext+0avgdata 32380maxresident)k
+0inputs+0outputs (0major+226339minor)pagefaults 0swaps
+
+=== Case 25x8383489x12 | 0 ===
+Ternary vector generation time: 0.26
+(1) L1 size: 18480
+(1) L2 queries: 34320
+(1) L2 collisions: 13
+(1) L1 time: 0.04
+(1) L2 time: 0.06
+(1) Permutation time: 0.25
+(2) L1 size: 18480
+(2) L2 queries: 29338
+(2) L2 collisions: 14
+(2) L1 time: 0.04
+(2) L2 time: 0.06
+(2) Permutation time: 0.26
+Total execution time: 0.78
+14.17user 2.67system 0:00.94elapsed 1782%CPU (0avgtext+0avgdata 34832maxresident)k
+0inputs+0outputs (0major+255960minor)pagefaults 0swaps
+
+=== Case 25x8383489x7 | 0 ===
+Ternary vector generation time: 0.19
+(1) L1 size: 660
+(1) L2 queries: 4290
+(1) L2 collisions: 0
+(1) L1 time: 0.01
+(1) L2 time: 0.02
+(1) Permutation time: 0.17
+(2) L1 size: 660
+(2) L2 queries: 3987
+(2) L2 collisions: 1
+(2) L1 time: 0.01
+(2) L2 time: 0.01
+(2) Permutation time: 0.17
+Total execution time: 0.54
+7.55user 1.64system 0:00.73elapsed 1254%CPU (0avgtext+0avgdata 31828maxresident)k
+0inputs+0outputs (0major+223901minor)pagefaults 0swaps
+
+=== Case 26x2048x13 | 0 ===
+Ternary vector generation time: 0.35
+(1) L1 size: 35183
+(1) L2 queries: 61629
+(1) L2 collisions: 38
+(1) L1 time: 0.08
+(1) L2 time: 0.09
+(1) Permutation time: 0.35
+(2) L1 size: 35214
+(2) L2 queries: 43109
+(2) L2 collisions: 21
+(2) L1 time: 0.07
+(2) L2 time: 0.08
+(2) Permutation time: 0.32
+Total execution time: 1.03
+20.13user 2.93system 0:01.21elapsed 1897%CPU (0avgtext+0avgdata 38660maxresident)k
+0inputs+0outputs (0major+258407minor)pagefaults 0swaps
+
+=== Case 26x2048x7 | 0 ===
+Ternary vector generation time: 0.16
+(1) L1 size: 883
+(1) L2 queries: 4424
+(1) L2 collisions: 0
+(1) L1 time: 0.01
+(1) L2 time: 0.01
+(1) Permutation time: 0.16
+(2) L1 size: 888
+(2) L2 queries: 49
+(2) L2 collisions: 1
+(2) L1 time: 0.01
+(2) L2 time: 0.01
+(2) Permutation time: 0.16
+Total execution time: 0.49
+6.92user 1.40system 0:00.64elapsed 1291%CPU (0avgtext+0avgdata 32152maxresident)k
+0inputs+0outputs (0major+229482minor)pagefaults 0swaps
+
+=== Case 26x4096x13 | 0 ===
+Ternary vector generation time: 0.34
+(1) L1 size: 34764
+(1) L2 queries: 60800
+(1) L2 collisions: 38
+(1) L1 time: 0.08
+(1) L2 time: 0.09
+(1) Permutation time: 0.34
+(2) L1 size: 34752
+(2) L2 queries: 41692
+(2) L2 collisions: 23
+(2) L1 time: 0.08
+(2) L2 time: 0.07
+(2) Permutation time: 0.33
+Total execution time: 1.02
+19.16user 2.64system 0:01.18elapsed 1840%CPU (0avgtext+0avgdata 39000maxresident)k
+0inputs+0outputs (0major+263606minor)pagefaults 0swaps
+
+=== Case 26x4096x7 | 0 ===
+Ternary vector generation time: 0.17
+(1) L1 size: 867
+(1) L2 queries: 4347
+(1) L2 collisions: 0
+(1) L1 time: 0.01
+(1) L2 time: 0.02
+(1) Permutation time: 0.16
+(2) L1 size: 870
+(2) L2 queries: 152
+(2) L2 collisions: 1
+(2) L1 time: 0.01
+(2) L2 time: 0.01
+(2) Permutation time: 0.15
+Total execution time: 0.48
+6.93user 1.33system 0:00.64elapsed 1292%CPU (0avgtext+0avgdata 32392maxresident)k
+0inputs+0outputs (0major+228122minor)pagefaults 0swaps
+
+=== Case 26x8383489x13 | 0 ===
+Ternary vector generation time: 0.32
+(1) L1 size: 34320
+(1) L2 queries: 60061
+(1) L2 collisions: 34
+(1) L1 time: 0.09
+(1) L2 time: 0.10
+(1) Permutation time: 0.35
+(2) L1 size: 34320
+(2) L2 queries: 41054
+(2) L2 collisions: 21
+(2) L1 time: 0.07
+(2) L2 time: 0.08
+(2) Permutation time: 0.33
+Total execution time: 1.01
+19.66user 2.91system 0:01.16elapsed 1932%CPU (0avgtext+0avgdata 39052maxresident)k
+0inputs+0outputs (0major+259547minor)pagefaults 0swaps
+
+=== Case 26x8383489x7 | 0 ===
+Ternary vector generation time: 0.16
+(1) L1 size: 858
+(1) L2 queries: 4290
+(1) L2 collisions: 0
+(1) L1 time: 0.01
+(1) L2 time: 0.02
+(1) Permutation time: 0.16
+(2) L1 size: 858
+(2) L2 queries: 149
+(2) L2 collisions: 1
+(2) L1 time: 0.01
+(2) L2 time: 0.01
+(2) Permutation time: 0.15
+Total execution time: 0.47
+7.13user 1.32system 0:00.63elapsed 1325%CPU (0avgtext+0avgdata 32804maxresident)k
+0inputs+0outputs (0major+228676minor)pagefaults 0swaps
+
+=== Case 27x2048x13 | 0 ===
+Ternary vector generation time: 0.36
+(1) L1 size: 35231
+(1) L2 queries: 123289
+(1) L2 collisions: 28
+(1) L1 time: 0.08
+(1) L2 time: 0.18
+(1) Permutation time: 0.41
+(2) L1 size: 35277
+(2) L2 queries: 51772
+(2) L2 collisions: 9
+(2) L1 time: 0.08
+(2) L2 time: 0.09
+(2) Permutation time: 0.40
+Total execution time: 1.18
+27.86user 3.10system 0:01.35elapsed 2278%CPU (0avgtext+0avgdata 42356maxresident)k
+0inputs+0outputs (0major+265508minor)pagefaults 0swaps
+
+=== Case 27x2048x8 | 0 ===
+Ternary vector generation time: 0.20
+(1) L1 size: 4403
+(1) L2 queries: 6168
+(1) L2 collisions: 1
+(1) L1 time: 0.01
+(1) L2 time: 0.02
+(1) Permutation time: 0.18
+(2) L1 size: 4406
+(2) L2 queries: 1651
+(2) L2 collisions: 1
+(2) L1 time: 0.02
+(2) L2 time: 0.01
+(2) Permutation time: 0.18
+Total execution time: 0.57
+7.84user 2.10system 0:00.73elapsed 1346%CPU (0avgtext+0avgdata 32340maxresident)k
+0inputs+0outputs (0major+244607minor)pagefaults 0swaps
+
+=== Case 27x4096x13 | 0 ===
+Ternary vector generation time: 0.31
+(1) L1 size: 34771
+(1) L2 queries: 121814
+(1) L2 collisions: 26
+(1) L1 time: 0.07
+(1) L2 time: 0.17
+(1) Permutation time: 0.41
+(2) L1 size: 34805
+(2) L2 queries: 16256
+(2) L2 collisions: 2
+(2) L1 time: 0.08
+(2) L2 time: 0.04
+(2) Permutation time: 0.38
+Total execution time: 1.11
+27.31user 3.06system 0:01.27elapsed 2383%CPU (0avgtext+0avgdata 43780maxresident)k
+0inputs+0outputs (0major+264453minor)pagefaults 0swaps
+
+=== Case 27x4096x8 | 0 ===
+Ternary vector generation time: 0.18
+(1) L1 size: 4352
+(1) L2 queries: 6088
+(1) L2 collisions: 1
+(1) L1 time: 0.01
+(1) L2 time: 0.02
+(1) Permutation time: 0.16
+(2) L1 size: 4349
+(2) L2 queries: 119
+(2) L2 collisions: 1
+(2) L1 time: 0.01
+(2) L2 time: 0.01
+(2) Permutation time: 0.17
+Total execution time: 0.52
+7.43user 2.15system 0:00.67elapsed 1424%CPU (0avgtext+0avgdata 32744maxresident)k
+0inputs+0outputs (0major+242829minor)pagefaults 0swaps
+
+=== Case 27x8383489x13 | 0 ===
+Ternary vector generation time: 0.39
+(1) L1 size: 34320
+(1) L2 queries: 120122
+(1) L2 collisions: 25
+(1) L1 time: 0.08
+(1) L2 time: 0.18
+(1) Permutation time: 0.42
+(2) L1 size: 34320
+(2) L2 queries: 86900
+(2) L2 collisions: 14
+(2) L1 time: 0.07
+(2) L2 time: 0.14
+(2) Permutation time: 0.39
+Total execution time: 1.21
+28.00user 2.90system 0:01.36elapsed 2257%CPU (0avgtext+0avgdata 42772maxresident)k
+0inputs+0outputs (0major+263210minor)pagefaults 0swaps
+
+=== Case 27x8383489x8 | 0 ===
+Ternary vector generation time: 0.20
+(1) L1 size: 4290
+(1) L2 queries: 6006
+(1) L2 collisions: 1
+(1) L1 time: 0.01
+(1) L2 time: 0.02
+(1) Permutation time: 0.17
+(2) L1 size: 4290
+(2) L2 queries: 417
+(2) L2 collisions: 1
+(2) L1 time: 0.02
+(2) L2 time: 0.01
+(2) Permutation time: 0.17
+Total execution time: 0.54
+7.61user 1.86system 0:00.70elapsed 1353%CPU (0avgtext+0avgdata 32220maxresident)k
+0inputs+0outputs (0major+241177minor)pagefaults 0swaps
+
+=== Case 28x2048x14 | 0 ===
+Ternary vector generation time: 0.40
+(1) L1 size: 123408
+(1) L2 queries: 123412
+(1) L2 collisions: 50
+(1) L1 time: 0.24
+(1) L2 time: 0.20
+(1) Permutation time: 0.62
+(2) L1 size: 123357
+(2) L2 queries: 99377
+(2) L2 collisions: 38
+(2) L1 time: 0.24
+(2) L2 time: 0.16
+(2) Permutation time: 0.61
+Total execution time: 1.64
+40.35user 3.18system 0:01.80elapsed 2410%CPU (0avgtext+0avgdata 55584maxresident)k
+0inputs+0outputs (0major+281868minor)pagefaults 0swaps
+
+=== Case 28x2048x8 | 0 ===
+Ternary vector generation time: 0.21
+(1) L1 size: 6177
+(1) L2 queries: 6171
+(1) L2 collisions: 0
+(1) L1 time: 0.02
+(1) L2 time: 0.02
+(1) Permutation time: 0.19
+(2) L1 size: 6186
+(2) L2 queries: 695
+(2) L2 collisions: 1
+(2) L1 time: 0.02
+(2) L2 time: 0.01
+(2) Permutation time: 0.18
+Total execution time: 0.57
+7.98user 2.22system 0:00.73elapsed 1384%CPU (0avgtext+0avgdata 32824maxresident)k
+0inputs+0outputs (0major+245854minor)pagefaults 0swaps
+
+=== Case 28x4096x14 | 0 ===
+Ternary vector generation time: 0.43
+(1) L1 size: 121783
+(1) L2 queries: 121764
+(1) L2 collisions: 48
+(1) L1 time: 0.28
+(1) L2 time: 0.19
+(1) Permutation time: 0.66
+(2) L1 size: 121734
+(2) L2 queries: 20332
+(2) L2 collisions: 9
+(2) L1 time: 0.25
+(2) L2 time: 0.05
+(2) Permutation time: 0.62
+Total execution time: 1.72
+41.53user 3.17system 0:01.90elapsed 2350%CPU (0avgtext+0avgdata 58740maxresident)k
+0inputs+0outputs (0major+281176minor)pagefaults 0swaps
+
+=== Case 28x4096x8 | 0 ===
+Ternary vector generation time: 0.22
+(1) L1 size: 6090
+(1) L2 queries: 6098
+(1) L2 collisions: 0
+(1) L1 time: 0.02
+(1) L2 time: 0.02
+(1) Permutation time: 0.19
+(2) L1 size: 6094
+(2) L2 queries: 795
+(2) L2 collisions: 1
+(2) L1 time: 0.02
+(2) L2 time: 0.01
+(2) Permutation time: 0.19
+Total execution time: 0.62
+8.52user 2.46system 0:00.80elapsed 1372%CPU (0avgtext+0avgdata 33188maxresident)k
+0inputs+0outputs (0major+242544minor)pagefaults 0swaps
+
+=== Case 28x8383489x14 | 0 ===
+Ternary vector generation time: 0.45
+(1) L1 size: 120120
+(1) L2 queries: 120121
+(1) L2 collisions: 45
+(1) L1 time: 0.26
+(1) L2 time: 0.19
+(1) Permutation time: 0.63
+(2) L1 size: 120121
+(2) L2 queries: 14055
+(2) L2 collisions: 9
+(2) L1 time: 0.28
+(2) L2 time: 0.04
+(2) Permutation time: 0.66
+Total execution time: 1.74
+41.89user 3.23system 0:01.92elapsed 2343%CPU (0avgtext+0avgdata 60416maxresident)k
+0inputs+0outputs (0major+280905minor)pagefaults 0swaps
+
+=== Case 28x8383489x8 | 0 ===
+Ternary vector generation time: 0.20
+(1) L1 size: 6006
+(1) L2 queries: 6006
+(1) L2 collisions: 0
+(1) L1 time: 0.02
+(1) L2 time: 0.02
+(1) Permutation time: 0.18
+(2) L1 size: 6006
+(2) L2 queries: 182
+(2) L2 collisions: 1
+(2) L1 time: 0.03
+(2) L2 time: 0.01
+(2) Permutation time: 0.20
+Total execution time: 0.58
+8.42user 2.42system 0:00.76elapsed 1414%CPU (0avgtext+0avgdata 32756maxresident)k
+0inputs+0outputs (0major+244362minor)pagefaults 0swaps
+
+=== Case 29x2048x14 | 0 ===
+Ternary vector generation time: 0.44
+(1) L1 size: 123649
+(1) L2 queries: 231856
+(1) L2 collisions: 56
+(1) L1 time: 0.26
+(1) L2 time: 0.34
+(1) Permutation time: 0.79
+(2) L1 size: 123669
+(2) L2 queries: 199438
+(2) L2 collisions: 54
+(2) L1 time: 0.27
+(2) L2 time: 0.29
+(2) Permutation time: 0.77
+Total execution time: 2.01
+56.66user 3.09system 0:02.19elapsed 2728%CPU (0avgtext+0avgdata 58208maxresident)k
+0inputs+0outputs (0major+286558minor)pagefaults 0swaps
+
+=== Case 29x2048x8 | 0 ===
+Ternary vector generation time: 0.19
+(1) L1 size: 6167
+(1) L2 queries: 8421
+(1) L2 collisions: 0
+(1) L1 time: 0.02
+(1) L2 time: 0.03
+(1) Permutation time: 0.18
+(2) L1 size: 6158
+(2) L2 queries: 3859
+(2) L2 collisions: 1
+(2) L1 time: 0.02
+(2) L2 time: 0.01
+(2) Permutation time: 0.18
+Total execution time: 0.54
+8.22user 2.59system 0:00.69elapsed 1549%CPU (0avgtext+0avgdata 33220maxresident)k
+0inputs+0outputs (0major+251805minor)pagefaults 0swaps
+
+=== Case 29x4096x14 | 0 ===
+Ternary vector generation time: 0.40
+(1) L1 size: 121884
+(1) L2 queries: 228460
+(1) L2 collisions: 55
+(1) L1 time: 0.22
+(1) L2 time: 0.32
+(1) Permutation time: 0.71
+(2) L1 size: 121880
+(2) L2 queries: 204822
+(2) L2 collisions: 56
+(2) L1 time: 0.25
+(2) L2 time: 0.29
+(2) Permutation time: 0.74
+Total execution time: 1.86
+53.29user 2.70system 0:02.02elapsed 2770%CPU (0avgtext+0avgdata 57668maxresident)k
+0inputs+0outputs (0major+290539minor)pagefaults 0swaps
+
+=== Case 29x4096x8 | 0 ===
+Ternary vector generation time: 0.19
+(1) L1 size: 6090
+(1) L2 queries: 8301
+(1) L2 collisions: 0
+(1) L1 time: 0.02
+(1) L2 time: 0.02
+(1) Permutation time: 0.17
+(2) L1 size: 6089
+(2) L2 queries: 2578
+(2) L2 collisions: 1
+(2) L1 time: 0.02
+(2) L2 time: 0.01
+(2) Permutation time: 0.18
+Total execution time: 0.55
+8.12user 2.39system 0:00.70elapsed 1486%CPU (0avgtext+0avgdata 33116maxresident)k
+0inputs+0outputs (0major+246295minor)pagefaults 0swaps
+
+=== Case 29x8383489x14 | 0 ===
+Ternary vector generation time: 0.40
+(1) L1 size: 120120
+(1) L2 queries: 225226
+(1) L2 collisions: 51
+(1) L1 time: 0.23
+(1) L2 time: 0.32
+(1) Permutation time: 0.72
+(2) L1 size: 120120
+(2) L2 queries: 17273
+(2) L2 collisions: 4
+(2) L1 time: 0.22
+(2) L2 time: 0.06
+(2) Permutation time: 0.69
+Total execution time: 1.81
+52.60user 2.99system 0:01.97elapsed 2819%CPU (0avgtext+0avgdata 69148maxresident)k
+0inputs+0outputs (0major+293607minor)pagefaults 0swaps
+
+=== Case 29x8383489x8 | 0 ===
+Ternary vector generation time: 0.18
+(1) L1 size: 6006
+(1) L2 queries: 8190
+(1) L2 collisions: 0
+(1) L1 time: 0.02
+(1) L2 time: 0.02
+(1) Permutation time: 0.18
+(2) L1 size: 6006
+(2) L2 queries: 7935
+(2) L2 collisions: 1
+(2) L1 time: 0.02
+(2) L2 time: 0.02
+(2) Permutation time: 0.18
+Total execution time: 0.55
+8.05user 2.80system 0:00.70elapsed 1541%CPU (0avgtext+0avgdata 33216maxresident)k
+0inputs+0outputs (0major+247986minor)pagefaults 0swaps
+
+=== Case 30x2048x15 | 0 ===
+Ternary vector generation time: 0.55
+(1) L1 size: 231984
+(1) L2 queries: 463984
+(1) L2 collisions: 94
+(1) L1 time: 0.40
+(1) L2 time: 0.62
+(1) Permutation time: 1.18
+(2) L1 size: 231859
+(2) L2 queries: 67961
+(2) L2 collisions: 17
+(2) L1 time: 0.42
+(2) L2 time: 0.15
+(2) Permutation time: 1.21
+Total execution time: 2.94
+97.23user 3.02system 0:03.10elapsed 3232%CPU (0avgtext+0avgdata 104504maxresident)k
+0inputs+0outputs (0major+318708minor)pagefaults 0swaps
+
+=== Case 30x2048x9 | 0 ===
+Ternary vector generation time: 0.20
+(1) L1 size: 8423
+(1) L2 queries: 30933
+(1) L2 collisions: 0
+(1) L1 time: 0.03
+(1) L2 time: 0.05
+(1) Permutation time: 0.22
+(2) L1 size: 8430
+(2) L2 queries: 547
+(2) L2 collisions: 1
+(2) L1 time: 0.02
+(2) L2 time: 0.01
+(2) Permutation time: 0.21
+Total execution time: 0.64
+11.85user 2.74system 0:00.79elapsed 1829%CPU (0avgtext+0avgdata 34000maxresident)k
+0inputs+0outputs (0major+252750minor)pagefaults 0swaps
+
+=== Case 30x4096x15 | 0 ===
+Ternary vector generation time: 0.51
+(1) L1 size: 228586
+(1) L2 queries: 457186
+(1) L2 collisions: 90
+(1) L1 time: 0.40
+(1) L2 time: 0.60
+(1) Permutation time: 1.16
+(2) L1 size: 228452
+(2) L2 queries: 62113
+(2) L2 collisions: 13
+(2) L1 time: 0.37
+(2) L2 time: 0.13
+(2) Permutation time: 1.13
+Total execution time: 2.81
+94.59user 3.06system 0:02.97elapsed 3288%CPU (0avgtext+0avgdata 103996maxresident)k
+0inputs+0outputs (0major+318632minor)pagefaults 0swaps
+
+=== Case 30x4096x9 | 0 ===
+Ternary vector generation time: 0.21
+(1) L1 size: 8329
+(1) L2 queries: 30430
+(1) L2 collisions: 0
+(1) L1 time: 0.02
+(1) L2 time: 0.05
+(1) Permutation time: 0.21
+(2) L1 size: 8315
+(2) L2 queries: 10679
+(2) L2 collisions: 1
+(2) L1 time: 0.02
+(2) L2 time: 0.03
+(2) Permutation time: 0.21
+Total execution time: 0.64
+12.01user 2.82system 0:00.79elapsed 1870%CPU (0avgtext+0avgdata 34540maxresident)k
+0inputs+0outputs (0major+254852minor)pagefaults 0swaps
+
+=== Case 30x8383489x15 | 0 ===
+Ternary vector generation time: 0.55
+(1) L1 size: 225228
+(1) L2 queries: 450451
+(1) L2 collisions: 85
+(1) L1 time: 0.41
+(1) L2 time: 0.61
+(1) Permutation time: 1.22
+(2) L1 size: 225226
+(2) L2 queries: 272784
+(2) L2 collisions: 49
+(2) L1 time: 0.37
+(2) L2 time: 0.40
+(2) Permutation time: 1.16
+Total execution time: 2.93
+97.39user 2.96system 0:03.08elapsed 3254%CPU (0avgtext+0avgdata 88140maxresident)k
+0inputs+0outputs (0major+312584minor)pagefaults 0swaps
+
+=== Case 30x8383489x9 | 0 ===
+Ternary vector generation time: 0.22
+(1) L1 size: 8190
+(1) L2 queries: 30030
+(1) L2 collisions: 0
+(1) L1 time: 0.03
+(1) L2 time: 0.05
+(1) Permutation time: 0.23
+(2) L1 size: 8190
+(2) L2 queries: 1833
+(2) L2 collisions: 1
+(2) L1 time: 0.03
+(2) L2 time: 0.02
+(2) Permutation time: 0.21
+Total execution time: 0.66
+12.20user 2.66system 0:00.81elapsed 1815%CPU (0avgtext+0avgdata 34852maxresident)k
+0inputs+0outputs (0major+255465minor)pagefaults 0swaps
+
+=== Case 31x2048x15 | 0 ===
+Ternary vector generation time: 0.53
+(1) L1 size: 232129
+(1) L2 queries: 928646
+(1) L2 collisions: 89
+(1) L1 time: 0.41
+(1) L2 time: 1.19
+(1) Permutation time: 1.81
+(2) L1 size: 232180
+(2) L2 queries: 78909
+(2) L2 collisions: 11
+(2) L1 time: 0.41
+(2) L2 time: 0.19
+(2) Permutation time: 1.82
+Total execution time: 4.16
+158.83user 3.13system 0:04.31elapsed 3750%CPU (0avgtext+0avgdata 135052maxresident)k
+0inputs+0outputs (0major+391696minor)pagefaults 0swaps
+
+=== Case 31x2048x9 | 0 ===
+Ternary vector generation time: 0.21
+(1) L1 size: 8438
+(1) L2 queries: 45052
+(1) L2 collisions: 0
+(1) L1 time: 0.03
+(1) L2 time: 0.07
+(1) Permutation time: 0.23
+(2) L1 size: 8445
+(2) L2 queries: 42094
+(2) L2 collisions: 1
+(2) L1 time: 0.02
+(2) L2 time: 0.06
+(2) Permutation time: 0.23
+Total execution time: 0.68
+13.79user 2.54system 0:00.82elapsed 1970%CPU (0avgtext+0avgdata 34436maxresident)k
+0inputs+0outputs (0major+258450minor)pagefaults 0swaps
+
+=== Case 31x4096x15 | 0 ===
+Ternary vector generation time: 0.58
+(1) L1 size: 228692
+(1) L2 queries: 914572
+(1) L2 collisions: 86
+(1) L1 time: 0.38
+(1) L2 time: 1.23
+(1) Permutation time: 1.81
+(2) L1 size: 228799
+(2) L2 queries: 61320
+(2) L2 collisions: 10
+(2) L1 time: 0.39
+(2) L2 time: 0.17
+(2) Permutation time: 1.82
+Total execution time: 4.21
+162.39user 3.36system 0:04.36elapsed 3796%CPU (0avgtext+0avgdata 149340maxresident)k
+0inputs+0outputs (0major+390251minor)pagefaults 0swaps
+
+=== Case 31x4096x9 | 0 ===
+Ternary vector generation time: 0.21
+(1) L1 size: 8302
+(1) L2 queries: 44373
+(1) L2 collisions: 0
+(1) L1 time: 0.03
+(1) L2 time: 0.07
+(1) Permutation time: 0.24
+(2) L1 size: 8314
+(2) L2 queries: 22655
+(2) L2 collisions: 1
+(2) L1 time: 0.03
+(2) L2 time: 0.04
+(2) Permutation time: 0.23
+Total execution time: 0.69
+13.84user 2.88system 0:00.84elapsed 1983%CPU (0avgtext+0avgdata 35392maxresident)k
+0inputs+0outputs (0major+258571minor)pagefaults 0swaps
+
+=== Case 31x8383489x15 | 0 ===
+Ternary vector generation time: 0.58
+(1) L1 size: 225227
+(1) L2 queries: 900906
+(1) L2 collisions: 87
+(1) L1 time: 0.38
+(1) L2 time: 1.23
+(1) Permutation time: 1.79
+(2) L1 size: 225227
+(2) L2 queries: 68454
+(2) L2 collisions: 9
+(2) L1 time: 0.40
+(2) L2 time: 0.19
+(2) Permutation time: 1.83
+Total execution time: 4.20
+161.51user 3.33system 0:04.35elapsed 3781%CPU (0avgtext+0avgdata 141496maxresident)k
+0inputs+0outputs (0major+389038minor)pagefaults 0swaps
+
+=== Case 31x8383489x9 | 0 ===
+Ternary vector generation time: 0.21
+(1) L1 size: 8190
+(1) L2 queries: 43681
+(1) L2 collisions: 0
+(1) L1 time: 0.03
+(1) L2 time: 0.07
+(1) Permutation time: 0.24
+(2) L1 size: 8190
+(2) L2 queries: 30488
+(2) L2 collisions: 1
+(2) L1 time: 0.03
+(2) L2 time: 0.06
+(2) Permutation time: 0.23
+Total execution time: 0.69
+14.02user 2.71system 0:00.84elapsed 1980%CPU (0avgtext+0avgdata 35000maxresident)k
+0inputs+0outputs (0major+257634minor)pagefaults 0swaps
+
+=== Case 32x2048x16 | 0 ===
+Ternary vector generation time: 0.73
+(1) L1 size: 929742
+(1) L2 queries: 929383
+(1) L2 collisions: 191
+(1) L1 time: 1.55
+(1) L2 time: 1.29
+(1) Permutation time: 3.08
+(2) L1 size: 929632
+(2) L2 queries: 499
+(2) L2 collisions: 1
+(2) L1 time: 1.62
+(2) L2 time: 0.11
+(2) Permutation time: 3.18
+Total execution time: 7.00
+249.26user 4.58system 0:07.16elapsed 3543%CPU (0avgtext+0avgdata 273672maxresident)k
+0inputs+0outputs (0major+532985minor)pagefaults 0swaps
+
+=== Case 32x2048x9 | 0 ===
+Ternary vector generation time: 0.20
+(1) L1 size: 11273
+(1) L2 queries: 45028
+(1) L2 collisions: 0
+(1) L1 time: 0.03
+(1) L2 time: 0.07
+(1) Permutation time: 0.24
+(2) L1 size: 11279
+(2) L2 queries: 44547
+(2) L2 collisions: 2
+(2) L1 time: 0.03
+(2) L2 time: 0.07
+(2) Permutation time: 0.23
+Total execution time: 0.68
+14.19user 2.64system 0:00.83elapsed 2010%CPU (0avgtext+0avgdata 35268maxresident)k
+0inputs+0outputs (0major+256868minor)pagefaults 0swaps
+
+=== Case 32x4096x16 | 0 ===
+Ternary vector generation time: 0.67
+(1) L1 size: 915108
+(1) L2 queries: 915182
+(1) L2 collisions: 190
+(1) L1 time: 1.53
+(1) L2 time: 1.41
+(1) Permutation time: 3.19
+(2) L1 size: 915177
+(2) L2 queries: 51113
+(2) L2 collisions: 12
+(2) L1 time: 1.69
+(2) L2 time: 0.15
+(2) Permutation time: 3.20
+Total execution time: 7.05
+236.78user 4.84system 0:07.21elapsed 3350%CPU (0avgtext+0avgdata 273956maxresident)k
+0inputs+0outputs (0major+561412minor)pagefaults 0swaps
+
+=== Case 32x4096x9 | 0 ===
+Ternary vector generation time: 0.21
+(1) L1 size: 11105
+(1) L2 queries: 44385
+(1) L2 collisions: 0
+(1) L1 time: 0.03
+(1) L2 time: 0.07
+(1) Permutation time: 0.25
+(2) L1 size: 11104
+(2) L2 queries: 43804
+(2) L2 collisions: 2
+(2) L1 time: 0.03
+(2) L2 time: 0.07
+(2) Permutation time: 0.23
+Total execution time: 0.70
+14.27user 2.73system 0:00.85elapsed 1989%CPU (0avgtext+0avgdata 34948maxresident)k
+0inputs+0outputs (0major+256448minor)pagefaults 0swaps
+
+=== Case 32x8383489x16 | 0 ===
+Ternary vector generation time: 0.68
+(1) L1 size: 900910
+(1) L2 queries: 900907
+(1) L2 collisions: 179
+(1) L1 time: 1.43
+(1) L2 time: 1.39
+(1) Permutation time: 3.11
+(2) L1 size: 900909
+(2) L2 queries: 68019
+(2) L2 collisions: 15
+(2) L1 time: 1.68
+(2) L2 time: 0.19
+(2) Permutation time: 3.23
+Total execution time: 7.02
+238.56user 5.49system 0:07.17elapsed 3400%CPU (0avgtext+0avgdata 264064maxresident)k
+0inputs+0outputs (0major+643769minor)pagefaults 0swaps
+
+=== Case 32x8383489x9 | 0 ===
+Ternary vector generation time: 0.21
+(1) L1 size: 10920
+(1) L2 queries: 43680
+(1) L2 collisions: 0
+(1) L1 time: 0.03
+(1) L2 time: 0.07
+(1) Permutation time: 0.26
+(2) L1 size: 10920
+(2) L2 queries: 22121
+(2) L2 collisions: 1
+(2) L1 time: 0.03
+(2) L2 time: 0.04
+(2) Permutation time: 0.23
+Total execution time: 0.70
+14.35user 2.58system 0:00.86elapsed 1967%CPU (0avgtext+0avgdata 35420maxresident)k
+0inputs+0outputs (0major+256333minor)pagefaults 0swaps
+
+=== Case 33x2048x16 | 0 ===
+Ternary vector generation time: 0.91
+(1) L1 size: 930092
+(1) L2 queries: 1757675
+(1) L2 collisions: 188
+(1) L1 time: 1.52
+(1) L2 time: 2.38
+(1) Permutation time: 4.17
+(2) L1 size: 930124
+(2) L2 queries: 68613
+(2) L2 collisions: 5
+(2) L1 time: 1.53
+(2) L2 time: 0.25
+(2) Permutation time: 4.25
+Total execution time: 9.33
+365.74user 5.25system 0:09.49elapsed 3905%CPU (0avgtext+0avgdata 339992maxresident)k
+0inputs+0outputs (0major+566597minor)pagefaults 0swaps
+
+=== Case 33x2048x9 | 0 ===
+Ternary vector generation time: 0.21
+(1) L1 size: 11290
+(1) L2 queries: 63811
+(1) L2 collisions: 0
+(1) L1 time: 0.04
+(1) L2 time: 0.10
+(1) Permutation time: 0.28
+(2) L1 size: 11284
+(2) L2 queries: 16299
+(2) L2 collisions: 1
+(2) L1 time: 0.03
+(2) L2 time: 0.05
+(2) Permutation time: 0.27
+Total execution time: 0.77
+17.14user 3.04system 0:00.92elapsed 2174%CPU (0avgtext+0avgdata 36592maxresident)k
+0inputs+0outputs (0major+261537minor)pagefaults 0swaps
+
+=== Case 33x4096x16 | 0 ===
+Ternary vector generation time: 0.85
+(1) L1 size: 915470
+(1) L2 queries: 1729397
+(1) L2 collisions: 178
+(1) L1 time: 1.48
+(1) L2 time: 2.62
+(1) Permutation time: 4.40
+(2) L1 size: 915396
+(2) L2 queries: 605604
+(2) L2 collisions: 65
+(2) L1 time: 1.58
+(2) L2 time: 0.96
+(2) Permutation time: 4.28
+Total execution time: 9.53
+368.64user 5.17system 0:09.68elapsed 3858%CPU (0avgtext+0avgdata 311300maxresident)k
+0inputs+0outputs (0major+576119minor)pagefaults 0swaps
+
+=== Case 33x4096x9 | 0 ===
+Ternary vector generation time: 0.28
+(1) L1 size: 11098
+(1) L2 queries: 62853
+(1) L2 collisions: 0
+(1) L1 time: 0.03
+(1) L2 time: 0.10
+(1) Permutation time: 0.29
+(2) L1 size: 11098
+(2) L2 queries: 47428
+(2) L2 collisions: 1
+(2) L1 time: 0.03
+(2) L2 time: 0.08
+(2) Permutation time: 0.26
+Total execution time: 0.83
+17.41user 2.60system 0:00.98elapsed 2028%CPU (0avgtext+0avgdata 35852maxresident)k
+0inputs+0outputs (0major+259084minor)pagefaults 0swaps
+
+=== Case 33x8383489x16 | 0 ===
+Ternary vector generation time: 0.86
+(1) L1 size: 900904
+(1) L2 queries: 1701717
+(1) L2 collisions: 175
+(1) L1 time: 1.48
+(1) L2 time: 2.85
+(1) Permutation time: 4.59
+(2) L1 size: 900907
+(2) L2 queries: 1643354
+(2) L2 collisions: 169
+(2) L1 time: 1.50
+(2) L2 time: 2.59
+(2) Permutation time: 4.42
+Total execution time: 9.87
+410.15user 5.56system 0:10.02elapsed 4146%CPU (0avgtext+0avgdata 226780maxresident)k
+0inputs+0outputs (0major+639760minor)pagefaults 0swaps
+
+=== Case 33x8383489x9 | 0 ===
+Ternary vector generation time: 0.21
+(1) L1 size: 10920
+(1) L2 queries: 61880
+(1) L2 collisions: 0
+(1) L1 time: 0.03
+(1) L2 time: 0.10
+(1) Permutation time: 0.26
+(2) L1 size: 10920
+(2) L2 queries: 56461
+(2) L2 collisions: 1
+(2) L1 time: 0.03
+(2) L2 time: 0.09
+(2) Permutation time: 0.26
+Total execution time: 0.74
+17.19user 2.75system 0:00.89elapsed 2226%CPU (0avgtext+0avgdata 35332maxresident)k
+0inputs+0outputs (0major+256086minor)pagefaults 0swaps
+
+=== Case 34x2048x10 | 0 ===
+Ternary vector generation time: 0.24
+(1) L1 size: 63923
+(1) L2 queries: 63895
+(1) L2 collisions: 0
+(1) L1 time: 0.14
+(1) L2 time: 0.10
+(1) Permutation time: 0.38
+(2) L1 size: 63922
+(2) L2 queries: 58560
+(2) L2 collisions: 2
+(2) L1 time: 0.13
+(2) L2 time: 0.10
+(2) Permutation time: 0.38
+Total execution time: 1.00
+24.01user 2.82system 0:01.15elapsed 2319%CPU (0avgtext+0avgdata 41036maxresident)k
+0inputs+0outputs (0major+274169minor)pagefaults 0swaps
+
+=== Case 34x2048x17 | 0 ===
+Ternary vector generation time: 1.36
+(1) L1 size: 1759213
+(1) L2 queries: 3166586
+(1) L2 collisions: 319
+(1) L1 time: 3.22
+(1) L2 time: 4.74
+(1) Permutation time: 8.30
+(2) L1 size: 1759224
+(2) L2 queries: 403321
+(2) L2 collisions: 47
+(2) L1 time: 3.45
+(2) L2 time: 0.88
+(2) Permutation time: 8.60
+Total execution time: 18.27
+720.81user 10.11system 0:18.43elapsed 3964%CPU (0avgtext+0avgdata 554644maxresident)k
+0inputs+0outputs (0major+1165565minor)pagefaults 0swaps
+
+=== Case 34x4096x10 | 0 ===
+Ternary vector generation time: 0.25
+(1) L1 size: 62902
+(1) L2 queries: 62929
+(1) L2 collisions: 0
+(1) L1 time: 0.13
+(1) L2 time: 0.10
+(1) Permutation time: 0.37
+(2) L1 size: 62918
+(2) L2 queries: 8147
+(2) L2 collisions: 1
+(2) L1 time: 0.12
+(2) L2 time: 0.03
+(2) Permutation time: 0.37
+Total execution time: 1.00
+23.61user 2.84system 0:01.16elapsed 2275%CPU (0avgtext+0avgdata 45300maxresident)k
+0inputs+0outputs (0major+274323minor)pagefaults 0swaps
+
+=== Case 34x4096x17 | 0 ===
+Ternary vector generation time: 1.35
+(1) L1 size: 1730293
+(1) L2 queries: 3114434
+(1) L2 collisions: 307
+(1) L1 time: 3.07
+(1) L2 time: 4.68
+(1) Permutation time: 8.12
+(2) L1 size: 1730273
+(2) L2 queries: 1594133
+(2) L2 collisions: 159
+(2) L1 time: 3.37
+(2) L2 time: 2.60
+(2) Permutation time: 8.46
+Total execution time: 17.94
+714.81user 9.87system 0:18.10elapsed 4002%CPU (0avgtext+0avgdata 481228maxresident)k
+0inputs+0outputs (0major+1032276minor)pagefaults 0swaps
+
+=== Case 34x8383489x10 | 0 ===
+Ternary vector generation time: 0.26
+(1) L1 size: 61880
+(1) L2 queries: 61880
+(1) L2 collisions: 0
+(1) L1 time: 0.13
+(1) L2 time: 0.10
+(1) Permutation time: 0.38
+(2) L1 size: 61881
+(2) L2 queries: 28110
+(2) L2 collisions: 2
+(2) L1 time: 0.12
+(2) L2 time: 0.05
+(2) Permutation time: 0.36
+Total execution time: 1.00
+23.86user 3.02system 0:01.15elapsed 2319%CPU (0avgtext+0avgdata 43140maxresident)k
+0inputs+0outputs (0major+272413minor)pagefaults 0swaps
+
+=== Case 34x8383489x17 | 0 ===
+Ternary vector generation time: 1.30
+(1) L1 size: 1701717
+(1) L2 queries: 3063090
+(1) L2 collisions: 303
+(1) L1 time: 3.04
+(1) L2 time: 4.74
+(1) Permutation time: 8.12
+(2) L1 size: 1701707
+(2) L2 queries: 236943
+(2) L2 collisions: 24
+(2) L1 time: 3.27
+(2) L2 time: 0.53
+(2) Permutation time: 8.56
+Total execution time: 17.99
+725.08user 10.07system 0:18.17elapsed 4045%CPU (0avgtext+0avgdata 562284maxresident)k
+0inputs+0outputs (0major+1162570minor)pagefaults 0swaps
+
+=== Case 35x2048x10 | 0 ===
+Ternary vector generation time: 0.26
+(1) L1 size: 64100
+(1) L2 queries: 88706
+(1) L2 collisions: 0
+(1) L1 time: 0.13
+(1) L2 time: 0.13
+(1) Permutation time: 0.41
+(2) L1 size: 64127
+(2) L2 queries: 59815
+(2) L2 collisions: 1
+(2) L1 time: 0.13
+(2) L2 time: 0.11
+(2) Permutation time: 0.42
+Total execution time: 1.09
+28.17user 2.56system 0:01.24elapsed 2470%CPU (0avgtext+0avgdata 43320maxresident)k
+0inputs+0outputs (0major+273970minor)pagefaults 0swaps
+
+=== Case 35x2048x17 | 0 ===
+Ternary vector generation time: 1.59
+(1) L1 size: 1760289
+(1) L2 queries: 6338804
+(1) L2 collisions: 317
+(1) L1 time: 3.24
+(1) L2 time: 9.91
+(1) Permutation time: 13.54
+(2) L1 size: 1760544
+(2) L2 queries: 5030068
+(2) L2 collisions: 254
+(2) L1 time: 3.44
+(2) L2 time: 8.28
+(2) Permutation time: 13.99
+Total execution time: 29.12
+1310.47user 12.54system 0:29.28elapsed 4517%CPU (0avgtext+0avgdata 524684maxresident)k
+0inputs+0outputs (0major+1242264minor)pagefaults 0swaps
+
+=== Case 35x4096x10 | 0 ===
+Ternary vector generation time: 0.26
+(1) L1 size: 62940
+(1) L2 queries: 87180
+(1) L2 collisions: 0
+(1) L1 time: 0.13
+(1) L2 time: 0.14
+(1) Permutation time: 0.42
+(2) L1 size: 62952
+(2) L2 queries: 29468
+(2) L2 collisions: 1
+(2) L1 time: 0.13
+(2) L2 time: 0.07
+(2) Permutation time: 0.42
+Total execution time: 1.11
+27.81user 3.14system 0:01.27elapsed 2437%CPU (0avgtext+0avgdata 45892maxresident)k
+0inputs+0outputs (0major+278514minor)pagefaults 0swaps
+
+=== Case 35x4096x17 | 0 ===
+Ternary vector generation time: 1.55
+(1) L1 size: 1731074
+(1) L2 queries: 6232182
+(1) L2 collisions: 306
+(1) L1 time: 3.23
+(1) L2 time: 9.67
+(1) Permutation time: 13.26
+(2) L1 size: 1731187
+(2) L2 queries: 2744091
+(2) L2 collisions: 132
+(2) L1 time: 3.35
+(2) L2 time: 4.56
+(2) Permutation time: 13.55
+Total execution time: 28.36
+1271.91user 11.41system 0:28.53elapsed 4497%CPU (0avgtext+0avgdata 669252maxresident)k
+0inputs+0outputs (0major+1279504minor)pagefaults 0swaps
+
+=== Case 35x8383489x10 | 0 ===
+Ternary vector generation time: 0.28
+(1) L1 size: 61881
+(1) L2 queries: 85680
+(1) L2 collisions: 0
+(1) L1 time: 0.13
+(1) L2 time: 0.14
+(1) Permutation time: 0.43
+(2) L1 size: 61881
+(2) L2 queries: 71469
+(2) L2 collisions: 1
+(2) L1 time: 0.14
+(2) L2 time: 0.12
+(2) Permutation time: 0.42
+Total execution time: 1.13
+28.75user 3.12system 0:01.30elapsed 2444%CPU (0avgtext+0avgdata 40980maxresident)k
+0inputs+0outputs (0major+276811minor)pagefaults 0swaps
+
+=== Case 35x8383489x17 | 0 ===
+Ternary vector generation time: 1.64
+(1) L1 size: 1701708
+(1) L2 queries: 6126178
+(1) L2 collisions: 291
+(1) L1 time: 3.23
+(1) L2 time: 9.79
+(1) Permutation time: 13.40
+(2) L1 size: 1701713
+(2) L2 queries: 1289276
+(2) L2 collisions: 59
+(2) L1 time: 3.36
+(2) L2 time: 2.55
+(2) Permutation time: 13.79
+Total execution time: 28.83
+1285.62user 12.46system 0:29.01elapsed 4473%CPU (0avgtext+0avgdata 777192maxresident)k
+0inputs+0outputs (2major+1329361minor)pagefaults 0swaps
+
+=== Case 36x2048x10 | 0 ===
+Ternary vector generation time: 0.27
+(1) L1 size: 88707
+(1) L2 queries: 88754
+(1) L2 collisions: 0
+(1) L1 time: 0.18
+(1) L2 time: 0.15
+(1) Permutation time: 0.47
+(2) L1 size: 88778
+(2) L2 queries: 2364
+(2) L2 collisions: 1
+(2) L1 time: 0.19
+(2) L2 time: 0.02
+(2) Permutation time: 0.49
+Total execution time: 1.23
+32.73user 3.07system 0:01.39elapsed 2566%CPU (0avgtext+0avgdata 52280maxresident)k
+0inputs+0outputs (0major+285978minor)pagefaults 0swaps
+
+=== Case 36x2048x18 | 0 ===
+Ternary vector generation time: 2.05
+(1) L1 size: 6345319
+(1) L2 queries: 6345007
+(1) L2 collisions: 593
+(1) L1 time: 12.51
+(1) L2 time: 10.42
+(1) Permutation time: 23.74
+(2) L1 size: 6346073
+(2) L2 queries: 6268188
+(2) L2 collisions: 622
+(2) L1 time: 12.85
+(2) L2 time: 10.36
+(2) Permutation time: 24.22
+Total execution time: 50.02
+1869.21user 35.21system 0:50.18elapsed 3795%CPU (0avgtext+0avgdata 1219324maxresident)k
+0inputs+0outputs (0major+2725676minor)pagefaults 0swaps
+
+=== Case 36x4096x10 | 0 ===
+Ternary vector generation time: 0.29
+(1) L1 size: 87183
+(1) L2 queries: 87157
+(1) L2 collisions: 0
+(1) L1 time: 0.17
+(1) L2 time: 0.14
+(1) Permutation time: 0.47
+(2) L1 size: 87232
+(2) L2 queries: 614
+(2) L2 collisions: 1
+(2) L1 time: 0.19
+(2) L2 time: 0.01
+(2) Permutation time: 0.48
+Total execution time: 1.24
+32.35user 3.03system 0:01.40elapsed 2518%CPU (0avgtext+0avgdata 47172maxresident)k
+0inputs+0outputs (0major+284054minor)pagefaults 0swaps
+
+=== Case 36x4096x18 | 0 ===
+Ternary vector generation time: 2.07
+(1) L1 size: 6234773
+(1) L2 queries: 6234516
+(1) L2 collisions: 577
+(1) L1 time: 12.85
+(1) L2 time: 10.35
+(1) Permutation time: 23.95
+(2) L1 size: 6234518
+(2) L2 queries: 5177735
+(2) L2 collisions: 507
+(2) L1 time: 12.30
+(2) L2 time: 9.66
+(2) Permutation time: 24.34
+Total execution time: 50.36
+1799.53user 35.22system 0:50.52elapsed 3631%CPU (0avgtext+0avgdata 1239980maxresident)k
+0inputs+0outputs (0major+2881154minor)pagefaults 0swaps
+
+=== Case 36x8383489x10 | 0 ===
+Ternary vector generation time: 0.25
+(1) L1 size: 85681
+(1) L2 queries: 85681
+(1) L2 collisions: 0
+(1) L1 time: 0.16
+(1) L2 time: 0.14
+(1) Permutation time: 0.45
+(2) L1 size: 85680
+(2) L2 queries: 60304
+(2) L2 collisions: 2
+(2) L1 time: 0.18
+(2) L2 time: 0.11
+(2) Permutation time: 0.47
+Total execution time: 1.17
+31.62user 2.75system 0:01.32elapsed 2589%CPU (0avgtext+0avgdata 43444maxresident)k
+0inputs+0outputs (0major+281465minor)pagefaults 0swaps
+
+=== Case 36x8383489x18 | 0 ===
+Ternary vector generation time: 2.13
+(1) L1 size: 6126174
+(1) L2 queries: 6126164
+(1) L2 collisions: 549
+(1) L1 time: 12.61
+(1) L2 time: 10.44
+(1) Permutation time: 23.79
+(2) L1 size: 6126166
+(2) L2 queries: 5054792
+(2) L2 collisions: 491
+(2) L1 time: 13.36
+(2) L2 time: 8.87
+(2) Permutation time: 24.51
+Total execution time: 50.43
+1896.69user 32.60system 0:50.60elapsed 3812%CPU (0avgtext+0avgdata 1229096maxresident)k
+0inputs+0outputs (0major+2796890minor)pagefaults 0swaps
+
+=== Case 37x2048x11 | 0 ===
+Ternary vector generation time: 0.39
+(1) L1 size: 88758
+(1) L2 queries: 562792
+(1) L2 collisions: 0
+(1) L1 time: 0.18
+(1) L2 time: 0.90
+(1) Permutation time: 1.23
+(2) L1 size: 88737
+(2) L2 queries: 31999
+(2) L2 collisions: 1
+(2) L1 time: 0.18
+(2) L2 time: 0.12
+(2) Permutation time: 1.25
+Total execution time: 2.87
+114.03user 3.35system 0:03.02elapsed 3876%CPU (0avgtext+0avgdata 87104maxresident)k
+0inputs+0outputs (0major+322263minor)pagefaults 0swaps
+
+=== Case 37x2048x18 | 0 ===
+Ternary vector generation time: 2.50
+(1) L1 size: 6351218
+(1) L2 queries: 12067539
+(1) L2 collisions: 529
+(1) L1 time: 12.94
+(1) L2 time: 20.08
+(1) Permutation time: 34.01
+(2) L1 size: 6350968
+(2) L2 queries: 4216122
+(2) L2 collisions: 177
+(2) L1 time: 12.70
+(2) L2 time: 8.43
+(2) Permutation time: 34.30
+Total execution time: 70.81
+2811.46user 38.07system 1:11.00elapsed 4012%CPU (0avgtext+0avgdata 1842804maxresident)k
+0inputs+0outputs (0major+3389035minor)pagefaults 0swaps
+
+=== Case 37x4096x11 | 0 ===
+Ternary vector generation time: 0.40
+(1) L1 size: 87119
+(1) L2 queries: 552469
+(1) L2 collisions: 0
+(1) L1 time: 0.17
+(1) L2 time: 0.86
+(1) Permutation time: 1.21
+(2) L1 size: 87173
+(2) L2 queries: 18890
+(2) L2 collisions: 1
+(2) L1 time: 0.20
+(2) L2 time: 0.10
+(2) Permutation time: 1.26
+Total execution time: 2.87
+111.80user 3.36system 0:03.02elapsed 3803%CPU (0avgtext+0avgdata 80844maxresident)k
+0inputs+0outputs (0major+321578minor)pagefaults 0swaps
+
+=== Case 37x4096x18 | 0 ===
+Ternary vector generation time: 2.52
+(1) L1 size: 6237666
+(1) L2 queries: 11852086
+(1) L2 collisions: 516
+(1) L1 time: 13.31
+(1) L2 time: 19.79
+(1) Permutation time: 34.00
+(2) L1 size: 6237422
+(2) L2 queries: 4101171
+(2) L2 collisions: 174
+(2) L1 time: 12.52
+(2) L2 time: 7.54
+(2) Permutation time: 32.97
+Total execution time: 69.50
+2838.62user 43.15system 1:09.68elapsed 4135%CPU (0avgtext+0avgdata 1747552maxresident)k
+0inputs+0outputs (0major+3463257minor)pagefaults 0swaps
+
+=== Case 37x8383489x11 | 0 ===
+Ternary vector generation time: 0.42
+(1) L1 size: 85680
+(1) L2 queries: 542643
+(1) L2 collisions: 0
+(1) L1 time: 0.16
+(1) L2 time: 0.90
+(1) Permutation time: 1.23
+(2) L1 size: 85680
+(2) L2 queries: 40498
+(2) L2 collisions: 1
+(2) L1 time: 0.18
+(2) L2 time: 0.12
+(2) Permutation time: 1.26
+Total execution time: 2.91
+115.44user 3.28system 0:03.07elapsed 3864%CPU (0avgtext+0avgdata 81672maxresident)k
+0inputs+0outputs (0major+322753minor)pagefaults 0swaps
+
+=== Case 37x8383489x18 | 0 ===
+Ternary vector generation time: 2.53
+(1) L1 size: 6126178
+(1) L2 queries: 11639714
+(1) L2 collisions: 503
+(1) L1 time: 12.84
+(1) L2 time: 19.65
+(1) Permutation time: 33.54
+(2) L1 size: 6126175
+(2) L2 queries: 1612943
+(2) L2 collisions: 75
+(2) L1 time: 12.67
+(2) L2 time: 3.69
+(2) Permutation time: 33.43
+Total execution time: 69.51
+2889.13user 36.27system 1:09.71elapsed 4196%CPU (0avgtext+0avgdata 1925188maxresident)k
+0inputs+0outputs (0major+3175147minor)pagefaults 0swaps
+
+=== Case 38x2048x11 | 0 ===
+Ternary vector generation time: 0.45
+(1) L1 size: 120735
+(1) L2 queries: 563188
+(1) L2 collisions: 0
+(1) L1 time: 0.23
+(1) L2 time: 0.92
+(1) Permutation time: 1.34
+(2) L1 size: 120655
+(2) L2 queries: 55735
+(2) L2 collisions: 1
+(2) L1 time: 0.26
+(2) L2 time: 0.13
+(2) Permutation time: 1.35
+Total execution time: 3.15
+121.40user 3.38system 0:03.31elapsed 3770%CPU (0avgtext+0avgdata 89160maxresident)k
+0inputs+0outputs (0major+329548minor)pagefaults 0swaps
+
+=== Case 38x2048x19 | 0 ===
+Ternary vector generation time: 4.63
+(1) L1 size: 12080081
+(1) L2 queries: 24158626
+(1) L2 collisions: 993
+(1) L1 time: 25.13
+(1) L2 time: 42.55
+(1) Permutation time: 69.50
+(2) L1 size: 12078672
+(2) L2 queries: 7447932
+(2) L2 collisions: 338
+(2) L1 time: 26.83
+(2) L2 time: 15.52
+(2) Permutation time: 71.84
+Total execution time: 145.98
+5885.24user 123.30system 2:26.17elapsed 4110%CPU (0avgtext+0avgdata 3585204maxresident)k
+0inputs+0outputs (0major+7410806minor)pagefaults 0swaps
+
+=== Case 38x4096x11 | 0 ===
+Ternary vector generation time: 0.45
+(1) L1 size: 118453
+(1) L2 queries: 552707
+(1) L2 collisions: 1
+(1) L1 time: 0.22
+(1) L2 time: 0.89
+(1) Permutation time: 1.29
+(2) L1 size: 118478
+(2) L2 queries: 225552
+(2) L2 collisions: 1
+(2) L1 time: 0.23
+(2) L2 time: 0.40
+(2) Permutation time: 1.30
+Total execution time: 3.04
+119.43user 4.11system 0:03.20elapsed 3858%CPU (0avgtext+0avgdata 77136maxresident)k
+0inputs+0outputs (0major+330647minor)pagefaults 0swaps
+
+=== Case 38x4096x19 | 0 ===
+Ternary vector generation time: 4.42
+(1) L1 size: 11857506
+(1) L2 queries: 23716291
+(1) L2 collisions: 964
+(1) L1 time: 22.86
+(1) L2 time: 41.47
+(1) Permutation time: 66.10
+(2) L1 size: 11857725
+(2) L2 queries: 13088491
+(2) L2 collisions: 606
+(2) L1 time: 25.75
+(2) L2 time: 25.46
+(2) Permutation time: 69.62
+Total execution time: 140.15
+5660.10user 104.38system 2:20.33elapsed 4107%CPU (0avgtext+0avgdata 3155296maxresident)k
+0inputs+0outputs (0major+7366084minor)pagefaults 0swaps
+
+=== Case 38x8383489x11 | 0 ===
+Ternary vector generation time: 0.41
+(1) L1 size: 116280
+(1) L2 queries: 542644
+(1) L2 collisions: 0
+(1) L1 time: 0.21
+(1) L2 time: 0.93
+(1) Permutation time: 1.29
+(2) L1 size: 116280
+(2) L2 queries: 203057
+(2) L2 collisions: 1
+(2) L1 time: 0.24
+(2) L2 time: 0.39
+(2) Permutation time: 1.33
+Total execution time: 3.03
+123.33user 3.04system 0:03.19elapsed 3951%CPU (0avgtext+0avgdata 80208maxresident)k
+0inputs+0outputs (0major+325652minor)pagefaults 0swaps
+
+=== Case 38x8383489x19 | 0 ===
+Ternary vector generation time: 4.43
+(1) L1 size: 11639746
+(1) L2 queries: 23279462
+(1) L2 collisions: 921
+(1) L1 time: 26.24
+(1) L2 time: 41.46
+(1) Permutation time: 69.53
+(2) L1 size: 11639744
+(2) L2 queries: 7725192
+(2) L2 collisions: 330
+(2) L1 time: 25.52
+(2) L2 time: 15.09
+(2) Permutation time: 68.85
+Total execution time: 142.82
+5665.11user 105.11system 2:23.00elapsed 4034%CPU (0avgtext+0avgdata 3391888maxresident)k
+0inputs+0outputs (0major+6063676minor)pagefaults 0swaps
+
+=== Case 39x2048x11 | 0 ===
+Ternary vector generation time: 0.43
+(1) L1 size: 120767
+(1) L2 queries: 805051
+(1) L2 collisions: 0
+(1) L1 time: 0.22
+(1) L2 time: 1.34
+(1) Permutation time: 1.71
+(2) L1 size: 120780
+(2) L2 queries: 277308
+(2) L2 collisions: 1
+(2) L1 time: 0.23
+(2) L2 time: 0.54
+(2) Permutation time: 1.78
+Total execution time: 3.92
+166.82user 4.17system 0:04.09elapsed 4173%CPU (0avgtext+0avgdata 95240maxresident)k
+0inputs+0outputs (0major+390607minor)pagefaults 0swaps
+
+=== Case 39x2048x19 | 0 ===
+Ternary vector generation time: 6.96
+(1) L1 size: 12090842
+(1) L2 queries: 48362993
+(1) L2 collisions: 1099
+(1) L1 time: 23.87
+(1) L2 time: 83.91
+(1) Permutation time: 109.68
+(2) L1 size: 12090176
+(2) L2 queries: 46814037
+(2) L2 collisions: 1040
+(2) L1 time: 24.15
+(2) L2 time: 82.30
+(2) Permutation time: 109.40
+Total execution time: 226.04
+10439.56user 188.77system 3:46.21elapsed 4698%CPU (0avgtext+0avgdata 3182232maxresident)k
+0inputs+0outputs (0major+11177363minor)pagefaults 0swaps
+
+=== Case 39x4096x11 | 0 ===
+Ternary vector generation time: 0.48
+(1) L1 size: 118496
+(1) L2 queries: 789844
+(1) L2 collisions: 0
+(1) L1 time: 0.22
+(1) L2 time: 1.33
+(1) Permutation time: 1.70
+(2) L1 size: 118510
+(2) L2 queries: 488619
+(2) L2 collisions: 1
+(2) L1 time: 0.25
+(2) L2 time: 0.90
+(2) Permutation time: 1.81
+Total execution time: 4.00
+168.36user 3.65system 0:04.16elapsed 4133%CPU (0avgtext+0avgdata 82644maxresident)k
+0inputs+0outputs (0major+392268minor)pagefaults 0swaps
+
+=== Case 39x4096x19 | 0 ===
+Ternary vector generation time: 6.87
+(1) L1 size: 11863081
+(1) L2 queries: 47453692
+(1) L2 collisions: 1050
+(1) L1 time: 26.64
+(1) L2 time: 83.47
+(1) Permutation time: 111.86
+(2) L1 size: 11862188
+(2) L2 queries: 38533893
+(2) L2 collisions: 860
+(2) L1 time: 26.54
+(2) L2 time: 71.47
+(2) Permutation time: 112.56
+Total execution time: 231.30
+10273.76user 185.89system 3:51.47elapsed 4518%CPU (0avgtext+0avgdata 3417192maxresident)k
+0inputs+0outputs (0major+9826237minor)pagefaults 0swaps
+
+=== Case 39x8383489x11 | 0 ===
+Ternary vector generation time: 0.42
+(1) L1 size: 116280
+(1) L2 queries: 775206
+(1) L2 collisions: 0
+(1) L1 time: 0.21
+(1) L2 time: 1.33
+(1) Permutation time: 1.69
+(2) L1 size: 116280
+(2) L2 queries: 273899
+(2) L2 collisions: 1
+(2) L1 time: 0.23
+(2) L2 time: 0.54
+(2) Permutation time: 1.75
+Total execution time: 3.87
+167.46user 3.64system 0:04.02elapsed 4248%CPU (0avgtext+0avgdata 97500maxresident)k
+0inputs+0outputs (0major+393842minor)pagefaults 0swaps
+
+=== Case 39x8383489x19 | 0 ===
+Ternary vector generation time: 6.93
+(1) L1 size: 11639759
+(1) L2 queries: 46558944
+(1) L2 collisions: 1016
+(1) L1 time: 25.35
+(1) L2 time: 83.33
+(1) Permutation time: 110.49
+(2) L1 size: 11639732
+(2) L2 queries: 40686369
+(2) L2 collisions: 884
+(2) L1 time: 22.82
+(2) L2 time: 75.45
+(2) Permutation time: 107.84
+Total execution time: 225.27
+10310.74user 177.70system 3:45.44elapsed 4652%CPU (0avgtext+0avgdata 3269532maxresident)k
+0inputs+0outputs (0major+10004980minor)pagefaults 0swaps
+
+=== Case 40x2048x12 | 0 ===
+Ternary vector generation time: 0.59
+(1) L1 size: 805805
+(1) L2 queries: 806075
+(1) L2 collisions: 0
+(1) L1 time: 1.44
+(1) L2 time: 1.40
+(1) Permutation time: 3.10
+(2) L1 size: 805726
+(2) L2 queries: 418401
+(2) L2 collisions: 3
+(2) L1 time: 1.55
+(2) L2 time: 0.76
+(2) Permutation time: 3.19
+Total execution time: 6.89
+272.13user 4.65system 0:07.05elapsed 3924%CPU (0avgtext+0avgdata 222572maxresident)k
+0inputs+0outputs (0major+586768minor)pagefaults 0swaps
+
+=== Case 40x2048x20 | 0 ===
+Ternary vector generation time: 10.68
+(1) L1 size: 48408238
+(1) L2 queries: 48414312
+(1) L2 collisions: 2119
+(1) L1 time: 99.44
+(1) L2 time: 95.89
+(1) Permutation time: 202.92
+(2) L1 size: 48407581
+(2) L2 queries: 8125685
+(2) L2 collisions: 362
+(2) L1 time: 94.86
+(2) L2 time: 18.52
+(2) Permutation time: 197.47
+Total execution time: 411.08
+15115.50user 451.76system 6:51.27elapsed 3785%CPU (0avgtext+0avgdata 11021032maxresident)k
+0inputs+0outputs (0major+29974757minor)pagefaults 0swaps
+
+=== Case 40x4096x12 | 0 ===
+Ternary vector generation time: 0.67
+(1) L1 size: 790524
+(1) L2 queries: 790604
+(1) L2 collisions: 0
+(1) L1 time: 1.44
+(1) L2 time: 1.45
+(1) Permutation time: 3.16
+(2) L1 size: 790423
+(2) L2 queries: 137570
+(2) L2 collisions: 1
+(2) L1 time: 1.54
+(2) L2 time: 0.34
+(2) Permutation time: 3.31
+Total execution time: 7.13
+285.21user 4.89system 0:07.32elapsed 3962%CPU (0avgtext+0avgdata 239688maxresident)k
+0inputs+0outputs (0major+596287minor)pagefaults 0swaps
+
+=== Case 40x4096x20 | 0 ===
+Ternary vector generation time: 10.71
+(1) L1 size: 47475512
+(1) L2 queries: 47477616
+(1) L2 collisions: 2048
+(1) L1 time: 103.03
+(1) L2 time: 92.02
+(1) Permutation time: 202.47
+(2) L1 size: 47476869
+(2) L2 queries: 12328600
+(2) L2 collisions: 535
+(2) L1 time: 96.25
+(2) L2 time: 32.59
+(2) Permutation time: 196.39
+Total execution time: 409.58
+14817.50user 482.46system 6:49.77elapsed 3733%CPU (0avgtext+0avgdata 10759084maxresident)k
+0inputs+0outputs (0major+29722333minor)pagefaults 0swaps
+
+=== Case 40x8383489x12 | 0 ===
+Ternary vector generation time: 0.69
+(1) L1 size: 775205
+(1) L2 queries: 775210
+(1) L2 collisions: 0
+(1) L1 time: 1.34
+(1) L2 time: 1.38
+(1) Permutation time: 2.96
+(2) L1 size: 775205
+(2) L2 queries: 421715
+(2) L2 collisions: 1
+(2) L1 time: 1.42
+(2) L2 time: 0.84
+(2) Permutation time: 3.15
+Total execution time: 6.80
+270.53user 4.79system 0:06.99elapsed 3936%CPU (0avgtext+0avgdata 222360maxresident)k
+0inputs+0outputs (0major+577599minor)pagefaults 0swaps
+
+=== Case 40x8383489x20 | 0 ===
+Ternary vector generation time: 10.69
+(1) L1 size: 46558943
+(1) L2 queries: 46558973
+(1) L2 collisions: 1967
+(1) L1 time: 99.08
+(1) L2 time: 93.05
+(1) Permutation time: 198.10
+(2) L1 size: 46558976
+(2) L2 queries: 11837651
+(2) L2 collisions: 512
+(2) L1 time: 99.16
+(2) L2 time: 31.35
+(2) Permutation time: 198.91
+Total execution time: 407.70
+14870.97user 469.71system 6:47.89elapsed 3760%CPU (0avgtext+0avgdata 10691912maxresident)k
+0inputs+0outputs (0major+22338836minor)pagefaults 0swaps
+
