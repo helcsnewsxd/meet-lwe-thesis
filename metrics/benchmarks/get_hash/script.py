@@ -7,7 +7,7 @@ import pandas as pd
 from tqdm import tqdm
 
 # Odlyzko's modules
-path = os.path.abspath(os.path.join(os.getcwd(), "../../src/"))
+path = os.path.abspath(os.path.join(os.getcwd(), "../../../src/"))
 sys.path.append(path)
 import odlyzko
 import custom_hash
