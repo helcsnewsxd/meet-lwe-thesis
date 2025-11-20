@@ -2,3 +2,4 @@ numpy
 tqdm
 plotly
 pandas
+py-cpuinfo
