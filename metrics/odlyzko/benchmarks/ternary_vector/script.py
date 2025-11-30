@@ -1,19 +1,20 @@
 import sys
 import os
 import time
+import argparse
 import itertools
 import numpy as np
 import pandas as pd
 from tqdm import tqdm
 
 # Odlyzko's modules
-path = os.path.abspath(os.path.join(os.getcwd(), "../../../../src/"))
+path = os.path.join(os.path.dirname(__file__), "..", "..", "..", "..", "src")
 sys.path.append(path)
 import util
 
 
-def main(rng):
-    n_list = list(range(3, 41))
+def main(filename):
+    n_list = list(range(3, 45))
     w_list = [0.3, 0.5]
 
     cases = list(itertools.product(n_list, w_list, [0, 1]))
@@ -57,13 +58,28 @@ def main(rng):
     pbar.close()
 
     df_getTernary = pd.DataFrame(
-        results, columns=["n", "wr", "w", "half", "tv0", "tv1", "time0", "time1"]
+        results,
+        columns=["n", "wr", "w", "half", "tv0", "tv1", "time0", "time1"],  # type: ignore
     )
-    df_getTernary.to_csv("data.txt", index=False)
+
+    output_file = os.path.join(os.path.dirname(__file__), filename)
+    df_getTernary.to_csv(output_file, index=False)
 
 
 if __name__ == "__main__":
-    # Numpy random
-    rng = np.random.default_rng(426156122622990717980293229455)
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=None,
+        help="Seed for the random number generator",
+    )
+    parser.add_argument(
+        "--filename",
+        type=str,
+        default="data.txt",
+        help="Output filename",
+    )
+    args = parser.parse_args()
 
-    main(rng)
+    main(args.filename)

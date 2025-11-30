@@ -1,21 +1,14 @@
 import os
-
-# Without parallelism
-os.environ["OMP_NUM_THREADS"] = "1"
-os.environ["OPENBLAS_NUM_THREADS"] = "1"
-os.environ["MKL_NUM_THREADS"] = "1"
-os.environ["VECLIB_MAXIMUM_THREADS"] = "1"
-os.environ["NUMEXPR_NUM_THREADS"] = "1"
-
 import sys
 import time
+import argparse
 import cpuinfo
 import multiprocessing
 import numpy as np
 from tqdm import tqdm
 
 # Odlyzko's modules
-path = os.path.abspath(os.path.join(os.getcwd(), "../../../../src/"))
+path = os.path.join(os.path.dirname(__file__), "..", "..", "..", "..", "src")
 sys.path.append(path)
 
 
@@ -33,7 +26,7 @@ def time_function(f, repeat=10, pbar=None):
     return np.median(t)
 
 
-def get_performance(vector_sz, matrix_sz, int_low, int_high, repeat):
+def get_performance(rng, vector_sz, matrix_sz, int_low, int_high, repeat):
     total = (len(vector_sz) * 3 + len(matrix_sz) * 3) * repeat
     pbar = tqdm(total=total, desc="Benchmarking", unit="op")
 
@@ -100,37 +93,42 @@ def get_performance(vector_sz, matrix_sz, int_low, int_high, repeat):
     return results
 
 
-def show_results(results, title, int_low, int_high, vector_sz, matrix_sz, repeat):
+def show_results(
+    results, title, int_low, int_high, vector_sz, matrix_sz, repeat, filename
+):
+    file = os.path.join(os.path.dirname(__file__), filename)
+    f = open(file, "w")
+
     sz = 70
-    line = "=" * sz
-    line2 = "-" * sz
+    line = "=" * sz + "\n"
+    line2 = "-" * sz + "\n"
 
     # CPU info
     cpu = cpuinfo.get_cpu_info()["brand_raw"]
     cpu_count = multiprocessing.cpu_count()
 
-    # Print information
+    # print information
     def kv(key, value):
-        print(f"{key:<15}: {value:>53}")
+        f.write(f"{key:<15}: {value:>53}\n")
 
     # Benchmark information (header)
-    print(line)
-    print(f"{title:^{sz}}")
-    print(line)
+    f.write(line)
+    f.write(f"{title:^{sz}}\n")
+    f.write(line)
     kv("CPU", cpu)
     kv("Cores", cpu_count)
     kv("Integer Range", f"[{int_low}, {int_high})")
     kv("Vector Sizes", ", ".join(map(str, vector_sz)))
     kv("Matrix Sizes", ", ".join(f"{m}x{k}x{n}" for m, k, n in matrix_sz))
     kv("Repetitions", repeat)
-    print(line2)
+    f.write(line2)
 
     # Benchmark results
     op_col, iops_col, time_col = 30, 20, 20
-    print(f"{'Operation':<{op_col}}{'GIOPS':>{iops_col}}{'Time (s)':>{time_col}}")
+    f.write(f"{'Operation':<{op_col}}{'GIOPS':>{iops_col}}{'Time (s)':>{time_col}}\n")
 
     def kv2(op, iops, t):
-        print(f"{op:<{op_col}}{iops:>{iops_col}.2f}{t:>{time_col}.6f}")
+        f.write(f"{op:<{op_col}}{iops:>{iops_col}.2f}{t:>{time_col}.6f}\n")
 
     total_ops, total_iops, total_time = 0.0, 0.0, 0.0
     for name, (ops, t) in results.items():
@@ -139,25 +137,25 @@ def show_results(results, title, int_low, int_high, vector_sz, matrix_sz, repeat
         total_iops += ops / t
         kv2(name, (ops / t) / 1e9, t)
 
-    print(line2)
+    f.write(line2)
 
     # Final result (our GIOPS approximation)
-    print(
-        f"{'Total':<{op_col}}{(total_ops / total_time) / 1e9:>{iops_col}.2f}{total_time:>{time_col}.6f}"
+    f.write(
+        f"{'Total':<{op_col}}{(total_ops / total_time) / 1e9:>{iops_col}.2f}{total_time:>{time_col}.6f}\n"
     )
-    print(
-        f"{'Normalized GIOPS':<{op_col}}{(total_iops / len(results)) / 1e9:>{iops_col}.2f}"
+    f.write(
+        f"{'Normalized GIOPS':<{op_col}}{(total_iops / len(results)) / 1e9:>{iops_col}.2f}\n"
     )
-    print(line)
+    f.write(line)
 
 
-def main(rng):
+def main(rng, filename):
     vector_sz = [1_000_000, 2_000_000, 5_000_000]
     matrix_sz = [(256, 256, 256), (512, 512, 512), (1024, 512, 512)]
     int_low, int_high = 0, 10_000
     repeat = 20
 
-    results = get_performance(vector_sz, matrix_sz, int_low, int_high, repeat)
+    results = get_performance(rng, vector_sz, matrix_sz, int_low, int_high, repeat)
     show_results(
         results,
         "Numpy Integer Operations Benchmark",
@@ -166,11 +164,27 @@ def main(rng):
         vector_sz,
         matrix_sz,
         repeat,
+        filename,
     )
 
 
 if __name__ == "__main__":
-    # Numpy random
-    rng = np.random.default_rng(426156122622990717980293229455)
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=None,
+        help="Seed for the random number generator",
+    )
+    parser.add_argument(
+        "--filename",
+        type=str,
+        default="data.txt",
+        help="Output filename",
+    )
+    args = parser.parse_args()
 
-    main(rng)
+    # Numpy random with optional seed
+    rng = np.random.default_rng(args.seed)
+
+    main(rng, args.filename)
