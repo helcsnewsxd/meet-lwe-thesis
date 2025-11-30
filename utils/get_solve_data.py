@@ -89,6 +89,30 @@ def is_ternary(q: int, x: npt.NDArray[np.int32]) -> bool:
     return True
 
 
+def get_time() -> str:
+    """
+    Get 'time' binary path in the system
+
+    Return
+    ------
+    time_bin: str
+        'time' binary path
+
+    Raises
+    ------
+    RuntimeError:
+        If 'time' binary not found in the system
+    """
+    time_bin = subprocess.run(
+        ["which", "time"], capture_output=True, text=True
+    ).stdout.strip()
+
+    if time_bin == "":
+        raise RuntimeError("Not found 'time' binary in the system. Please install it.")
+
+    return time_bin
+
+
 def main(
     file: str,
     flags: str | None,
@@ -109,6 +133,7 @@ def main(
 
     to_review = []
     metric_file = open(f"{file_output}", "w") if file_output else None
+    time_bin = get_time()
     with tqdm(total=len(tests), desc="Metric instances", unit="LWE instance") as pbar:
         correct, wrong, without = 0, 0, 0
         for _, d, c in tests:
@@ -117,7 +142,7 @@ def main(
 
                 res = subprocess.run(
                     [
-                        "/usr/bin/time",
+                        time_bin,
                         "python3",
                         file,
                         f"{dir_root}/{d}/{c}-public.txt",
