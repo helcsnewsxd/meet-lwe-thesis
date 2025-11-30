@@ -1,4 +1,3 @@
-import time
 import itertools
 import logging
 import multiprocessing as mp
@@ -35,7 +34,7 @@ def init_worker(dim: int, w: int, prod: List[Tuple[int, ...]]):
     GLOBAL_WORKER["prod"] = prod
 
 
-def try_different_signs(idx: Tuple[int, ...]) -> Tuple[npt.NDArray[np.int8], float]:
+def try_different_signs(idx: Tuple[int, ...]) -> npt.NDArray[np.int8]:
     """
     Given an index list of positions with non-zero values, construct all
     possibilities (for -1, 1 combinations).
@@ -47,22 +46,20 @@ def try_different_signs(idx: Tuple[int, ...]) -> Tuple[npt.NDArray[np.int8], flo
 
     Returns
     -------
-    arr: Tuple[npt.NDArray[np.int8], float]
-        All possible combinations and time needed to create them
+    arr: npt.NDArray[np.int8]
+        All possible combinations
 
     Note
     ----
     Another parameters as size or weight are shared using GLOBAL_WORKER variable for
     each worker in the parallelization.
     """
-    start = time.perf_counter()
     arr = np.zeros(shape=(GLOBAL_WORKER["pot"], GLOBAL_WORKER["dim"]), dtype=np.int8)
     i = 0
     for sign in GLOBAL_WORKER["prod"]:
         arr[i, idx] = sign
         i += 1
-    elapsed = time.perf_counter() - start
-    return arr, elapsed
+    return arr
 
 
 def get_ternary_vectors(
@@ -70,8 +67,7 @@ def get_ternary_vectors(
     w: int,
     LOG: Literal["DEBUG", "PBAR", "INFO"] | None = None,
     dst: int | None = None,
-    return_time: bool = False,
-) -> Tuple[npt.NDArray[np.int8], float] | npt.NDArray[np.int8]:
+) -> npt.NDArray[np.int8]:
     """
     Constructs all ternary vector possibilities of size "dim" with "w" weight (i.e.,
     positions different to zero: -1 or 1).
@@ -88,25 +84,18 @@ def get_ternary_vectors(
     dst: int | None
         If we want to specify quantity of -1 (and, therefore, also of +1).
         Default None
-    return_time: bool
-        If we want to return total time (without pool overhead) to generate our
-        ternary vectors.
-        Default False.
 
     Returns
     -------
-    tv: Tuple[npt.NDArray[np.int8], float] | npt.NDArray[np.int8]
+    tv: npt.NDArray[np.int8]
         List of all ternary vectors with size dim and weight w.
         It will have same quantity of -1 as of +1 if required.
-
-        And time needed to create them.
     """
 
     logging.info(
         f"Started ternary vector generation: ({dim}, {w}) with {mp.cpu_count()} CPUs"
     )
 
-    total_time = time.perf_counter()
     if dst is not None:
         qnt = [dst, w - dst]
 
@@ -126,26 +115,21 @@ def get_ternary_vectors(
     combs = list(itertools.combinations(range(dim), w))
     tv = np.zeros(shape=(sz, dim), dtype=np.int8)
 
-    total_time = time.perf_counter() - total_time
-
     pbar = (
         tqdm(total=sz, desc="Ternary vector generation", unit="vector")
         if LOG in ["DEBUG", "PBAR"]
         else None
     )
     pool = mp.Pool(mp.cpu_count(), initializer=init_worker, initargs=(dim, w, prod))
-    chunksize = 1_000
+    chunksize = max(1000, len(combs) // (mp.cpu_count() * 10))
 
     qnt = 0
-    for res, t in pool.imap_unordered(try_different_signs, combs, chunksize=chunksize):
+    for res in pool.imap_unordered(try_different_signs, combs, chunksize=chunksize):
         if pbar:
             pbar.update(pot)
 
         tv[qnt * pot : (qnt + 1) * pot, :] = res
-        total_time += t
         qnt += 1
 
     logging.info("Ternary vector generation finished")
-    if return_time:
-        return tv, total_time
     return tv

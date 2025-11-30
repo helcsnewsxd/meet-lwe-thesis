@@ -225,7 +225,7 @@ def get_secret(
     global LOG
 
     cpus = mp.cpu_count()
-    chunksize = max(100, len(tv[0]) // (cpus * 10))
+    chunksize = max(1000, len(tv[0]) // (cpus * 10))
 
     l1_size, l2_queries, l2_collisions = 0, 0, 0
 
@@ -269,7 +269,7 @@ def get_secret(
             pbar.close()
 
     # Check list L2 in L1
-    chunksize = max(100, len(tv[1]) // (cpus * 10))
+    chunksize = max(1000, len(tv[1]) // (cpus * 10))
     rs = None
     with mp.Pool(
         cpus,
