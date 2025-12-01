@@ -46,6 +46,7 @@ if [[ "$SLURM_FLAG" -eq 1 ]]; then
 	conda activate meet-lwe-thesis
 
 	module load gcc spack-config parallel
+	export PARALLEL_SKIP_CITATION=1
 else
 	export PYENV_ROOT="$HOME/.pyenv"
 	export PATH="$PYENV_ROOT/bin:$PATH"

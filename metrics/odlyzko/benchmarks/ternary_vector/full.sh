@@ -57,21 +57,45 @@ log_info "Running benchmarks..."
 
 # Util function
 total=$((${#n_list[@]} * ${#wr_list[@]} * ${#half[@]}))
+last_filled=-1
+start_time=$(date +%s)
+
+fmt_time() {
+	local t=$1
+	printf "%02d:%02d:%02d" $((t / 3600)) $((t % 3600 / 60)) $((t % 60))
+}
 
 progress_bar() {
 	local progress=$1
 	local total=$2
-	local parameters=$3
-	local width=60
+	local width=130
 
 	local filled=$((progress * width / total))
+	if [[ $filled -eq $last_filled && $progress -ne $total ]]; then
+		return
+	fi
+	last_filled=$filled
+
 	local empty=$((width - filled))
+
+	# Time calculations
+	local now=$(date +%s)
+	local elapsed=$((now - start_time))
+
+	if ((progress > 0)); then
+		local eta=$((elapsed * (total - progress) / progress))
+	else
+		local eta=0
+	fi
+
+	local elapsed_str=$(fmt_time "$elapsed")
+	local eta_str=$(fmt_time "$eta")
 
 	printf "\r["
 	printf "%${filled}s" | tr " " "#"
 	printf "%${empty}s" | tr " " "-"
-	printf "] %d/%d" "$progress" "$total"
-	printf " %s" "$parameters"
+	printf "] %d/%d  elapsed %s  ETA %s  %s" \
+		"$progress" "$total" "$elapsed_str" "$eta_str"
 }
 
 # Header
@@ -79,6 +103,8 @@ echo "n,wr,w,half,tv0,tv1,time0,time1" >"$OUTPUT_FILE"
 
 # Create parameter list and run benchmarks sequentially
 i=1
+start_time=$(date +%s)
+progress_bar 0 $total ""
 for n in "${n_list[@]}"; do
 	for wr in "${wr_list[@]}"; do
 		for h in "${half[@]}"; do
@@ -88,7 +114,7 @@ for n in "${n_list[@]}"; do
 				--half "$h" \
 				>>"$OUTPUT_FILE"
 
-			progress_bar $i $total "n=$n, wr=$wr, half=$h"
+			progress_bar $i $total
 			i=$((i + 1))
 		done
 	done

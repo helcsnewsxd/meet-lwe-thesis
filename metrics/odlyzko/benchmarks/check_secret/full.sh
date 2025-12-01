@@ -40,7 +40,7 @@ OUTPUT_FILE="$SCRIPT_DIR/$FILENAME"
 # ---------------------------------------------------------
 
 cnt_test=100
-n_list=$(seq 3 100)
+n_list=($(seq 3 1000))
 q_list=(2048 4096 8383489)
 
 NPROC=$(getconf _NPROCESSORS_ONLN)
@@ -54,20 +54,72 @@ log_info "Saving results to: $OUTPUT_FILE"
 
 log_info "Running benchmarks..."
 
+# Util function
+total=$((${#n_list[@]} * ${#q_list[@]}))
+last_filled=-1
+start_time=$(date +%s)
+
+fmt_time() {
+	local t=$1
+	printf "%02d:%02d:%02d" $((t / 3600)) $((t % 3600 / 60)) $((t % 60))
+}
+
+progress_bar() {
+	local progress=$1
+	local total=$2
+	local width=130
+
+	local filled=$((progress * width / total))
+	if [[ $filled -eq $last_filled && $progress -ne $total ]]; then
+		return
+	fi
+	last_filled=$filled
+
+	local empty=$((width - filled))
+
+	# Time calculations
+	local now=$(date +%s)
+	local elapsed=$((now - start_time))
+
+	if ((progress > 0)); then
+		local eta=$((elapsed * (total - progress) / progress))
+	else
+		local eta=0
+	fi
+
+	local elapsed_str=$(fmt_time "$elapsed")
+	local eta_str=$(fmt_time "$eta")
+
+	printf "\r["
+	printf "%${filled}s" | tr " " "#"
+	printf "%${empty}s" | tr " " "-"
+	printf "] %d/%d  elapsed %s  ETA %s  %s" \
+		"$progress" "$total" "$elapsed_str" "$eta_str"
+}
+
 # Header
 echo "n,q,runtime" >"$OUTPUT_FILE"
 
 # Create parameter list on the fly and pipe to parallel
+i=1
+start_time=$(date +%s)
+progress_bar 0 $total ""
 {
-	for n in $n_list; do
+	for n in ${n_list[@]}; do
 		for q in "${q_list[@]}"; do
 			echo "$n $q"
 		done
 	done
-} | parallel --colsep ' ' --bar -j "$NPROC" \
-	python3 "$SCRIPT_DIR/one.py" -n {1} -q {2} --cnt_test "$cnt_test" --seed "$SEED" \
-	>>"$OUTPUT_FILE"
+} | parallel --line-buffer --colsep ' ' -j "$NPROC" \
+	python3 "$SCRIPT_DIR/one.py" -n {1} -q {2} --cnt_test "$cnt_test" --seed "$SEED" |
+	while IFS= read -r line; do
+		echo "$line" >>"$OUTPUT_FILE"
 
+		progress_bar $i $total ""
+		i=$((i + 1))
+	done
+
+echo ""
 log_success "Raw results saved."
 
 # ---------------------------------------------------------
