@@ -45,7 +45,7 @@ if [[ "$SLURM_FLAG" -eq 1 ]]; then
 	source ~/miniconda3/etc/profile.d/conda.sh
 	conda activate meet-lwe-thesis
 
-	module load gcc spack-config
+	module load gcc spack-config parallel
 else
 	export PYENV_ROOT="$HOME/.pyenv"
 	export PATH="$PYENV_ROOT/bin:$PATH"
@@ -82,10 +82,11 @@ echo "---------------------------------------------------------"
 log_info "Running benchmarks"
 
 for benchmark_dir in metrics/"$ALGORITHM"/benchmarks/*; do
-	benchmark_script="${benchmark_dir}/script.py"
+	benchmark_script="${benchmark_dir}/full.sh"
 	if [[ -f "$benchmark_script" ]]; then
 		log_info "Executing benchmark script: $benchmark_script with seed 426156122622990717980293229455"
-		python3 "$benchmark_script" --filename "data-${COMPUTER}.txt" --seed 426156122622990717980293229455
+		chmod +x "$benchmark_script"
+		"$benchmark_script" "data-${COMPUTER}.txt" 426156122622990717980293229455
 		log_success "Finished benchmark script: $benchmark_script"
 		echo "---------------------------------------------------------"
 	else
