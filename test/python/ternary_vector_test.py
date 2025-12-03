@@ -57,6 +57,111 @@ def test_is_ternary_vector_invalid_random():
     assert tv.is_ternary(x, q) is np.False_
 
 
+# === Compression and Decompression Tests ===
+@pytest.mark.parametrize(
+    "x",
+    [
+        (np.array([0, -1, 1, 0, -1], dtype=np.int8)),
+        (np.array([-1, -1, -1, -1, -1], dtype=np.int8)),
+        (np.array([1, 1, 1, 1, 1], dtype=np.int8)),
+        (np.array([0, 0, 0, 0, 0], dtype=np.int8)),
+    ],
+)
+def test_compress(x):
+    rep = tv.compress(x)
+
+    assert isinstance(rep, tuple)
+    assert len(rep) == 2
+    for pos in rep:
+        assert isinstance(pos, int)
+        assert pos >= 0
+        assert pos >> x.shape[0] == 0
+    for i in range(x.shape[0]):
+        if x[i] == -1:
+            assert rep[0] & (1 << i)
+            assert not (rep[1] & (1 << i))
+        elif x[i] == 1:
+            assert rep[1] & (1 << i)
+            assert not (rep[0] & (1 << i))
+        else:
+            assert not (rep[0] & (1 << i))
+            assert not (rep[1] & (1 << i))
+
+
+@pytest.mark.repeat(10)
+def test_compress_random():
+    n = np.random.randint(1, 100)
+    x = np.random.choice([-1, 0, 1], size=n).astype(np.int8)
+
+    rep = tv.compress(x)
+
+    assert isinstance(rep, tuple)
+    assert len(rep) == 2
+    for pos in rep:
+        assert isinstance(pos, int)
+        assert pos >= 0
+        assert pos >> x.shape[0] == 0
+    for i in range(x.shape[0]):
+        if x[i] == -1:
+            assert rep[0] & (1 << i)
+            assert not (rep[1] & (1 << i))
+        elif x[i] == 1:
+            assert rep[1] & (1 << i)
+            assert not (rep[0] & (1 << i))
+        else:
+            assert not (rep[0] & (1 << i))
+            assert not (rep[1] & (1 << i))
+
+
+@pytest.mark.parametrize(
+    "rep, n",
+    [
+        ([0b10101, 0b01010], 5),
+        ([0b11100, 0b00011], 5),
+        ([0b00000, 0b00000], 5),
+        ([0b11111, 0b11111], 5),
+    ],
+)
+def test_decompress(rep, n):
+    v = tv.decompress(rep, n)
+
+    assert v.shape == (n,)
+    for i in range(n):
+        if rep[0] & (1 << i):
+            assert v[i] == -1
+        elif rep[1] & (1 << i):
+            assert v[i] == 1
+        else:
+            assert v[i] == 0
+
+
+@pytest.mark.repeat(10)
+def test_decompress_random():
+    n = np.random.randint(1, 60)
+    rep_neg = np.random.randint(0, 1 << n)
+    rep_pos = np.random.randint(0, 1 << n) & ~rep_neg
+    rep = (rep_neg, rep_pos)
+
+    v = tv.decompress(rep, n)
+
+    assert v.shape == (n,)
+    for i in range(n):
+        if rep[0] & (1 << i):
+            assert v[i] == -1
+        elif rep[1] & (1 << i):
+            assert v[i] == 1
+        else:
+            assert v[i] == 0
+
+
+@pytest.mark.repeat(10)
+def test_compress_decompress_inverse():
+    n = np.random.randint(1, 500)
+    v = np.random.choice([-1, 0, 1], size=n).astype(np.int8)
+
+    assert np.array_equal(tv.decompress(tv.compress(v), n), v)
+
+
 # === Get Random Ternary Vector Tests ===
 @pytest.mark.parametrize(
     "n, w, is_balanced",

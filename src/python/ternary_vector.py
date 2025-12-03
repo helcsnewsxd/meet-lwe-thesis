@@ -26,6 +26,56 @@ def is_ternary(x: npt.NDArray[np.int32], q: int) -> np.bool:
     return np.all(np.isin(x, [-1, 0, 1, q - 1]))
 
 
+def compress(v: npt.NDArray[np.int8]) -> Tuple[int, int]:
+    """
+    Compress a ternary vector into a tuple of two integers representing
+    negative and positive positions.
+
+    Parameters
+    ----------
+    v: npt.NDArray[np.int8]
+        Vector to compress.
+
+    Returns
+    -------
+    pos: Tuple[int, int]
+        Positions of negative and positive entries.
+    """
+
+    negative_positions = sum(1 << i for i in map(int, np.flatnonzero(v == -1)))
+    positive_positions = sum(1 << i for i in map(int, np.flatnonzero(v == 1)))
+    return negative_positions, positive_positions
+
+
+def decompress(rep: Tuple[int, int], n: int) -> npt.NDArray[np.int8]:
+    """
+    Decompress a tuple of two integers representing negative and positive
+    positions into a ternary vector.
+
+    Parameters
+    ----------
+    rep: Tuple[int, int]
+        Compressed representation of the vector.
+    n: int
+        Vector length.
+
+    Returns
+    -------
+    v: npt.NDArray[np.int8]
+        Vector of shape (n,).
+    """
+
+    negative_positions, positive_positions = rep
+
+    v = np.zeros(shape=(n,), dtype=np.int8)
+    for i in range(n):
+        if negative_positions & (1 << i):
+            v[i] = -1
+        elif positive_positions & (1 << i):
+            v[i] = 1
+    return v
+
+
 # === Get random ternary vector ===
 def get_random(
     n: int, w: int, rng: np.random.Generator, is_balanced: bool = False

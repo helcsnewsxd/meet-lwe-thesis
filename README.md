@@ -82,5 +82,5 @@ For this algorithm, we'll consider the following:
       the counter. This way, each CPU can independently generate and process its
       assigned half-vectors without contention.
   - Also, we use a compact representation for ternary vectors, storing each one
-    using 2 integers representing one the non-zero positions and the other the
-    distribution of +1 and -1 in those positions.
+    using 2 integers representing one the negative positions and the other the
+    positive ones.
