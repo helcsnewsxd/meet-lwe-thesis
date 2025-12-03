@@ -1,0 +1,6 @@
+numpy~=2.3.0
+more_itertools~=10.8.0
+
+pytest~=9.0.0
+pytest-repeat~=0.9.4
+
