@@ -28,14 +28,20 @@ All experiments were executed on the following machines:
   - SO: Linux rome07.rome.ccad.unc.edu.ar 4.18.0-553.40.1.el8_10.x86_64 #1 SMP
     Thu Feb 13 13:28:49 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
 
-## Odlyzko's MitM attack considerations
+Also, Python version used was 3.13.7
+
+## Odlyzko's MitM attack
+
+### Considerations
 
 For this algorithm, we'll consider the following:
 
 - Each LWE instance is randomly generated from a tuple (n, q, w, is_balanced)
   where:
   - n is the dimension of the secret key and also of matrix A (it's square).
+    - We assume n is a 64-bit integer.
   - q is the modulus.
+    - We assume this is a 32-bit integer.
   - w is the Hamming weight of the secret key.
   - is_balanced indicates if the secret key is balanced (i.e., equal number of
     +1 and -1). However, since n isn't always even, we consider
@@ -59,3 +65,22 @@ For this algorithm, we'll consider the following:
 - Metric calculation will be done with
   $n \in [1, 44), w_r \in \{0.1, 0.3, 0.5, 0.7, 0.9\}, q \in \{2048, 8383489\}$,
   and correctness testing with $n \leq 12$
+
+### Optimizations
+
+- Ternary vector memory usage and runtime:
+  - Instead of generating all possible half-vectors and storing them in memory,
+    we generate them on-the-fly using a counter that represents the current
+    half-vector in lexicographical order. This reduces memory usage
+    significantly, especially for larger dimensions.
+    - For balanced ternary vectors, to iterate binary vectors of specific
+      weight, we use Gosper's hack. See following references:
+      [1](https://graphics.stanford.edu/~seander/bithacks.html#NextBitPermutation),
+      [2](https://read.seas.harvard.edu/~kohler/class/cs207-s12/lec12.html).
+    - To allow full CPU utilization, we distribute the generated on-the-fly
+      half-vectors into different CPUs by assigning each CPU a specific range of
+      the counter. This way, each CPU can independently generate and process its
+      assigned half-vectors without contention.
+  - Also, we use a compact representation for ternary vectors, storing each one
+    using 2 integers representing one the non-zero positions and the other the
+    distribution of +1 and -1 in those positions.

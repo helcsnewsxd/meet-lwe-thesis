@@ -8,3 +8,6 @@
 **/*.blg
 
 proposal/Propuesta\ de\ Tesis*
+
+.python-version
+**/__pycache__/
