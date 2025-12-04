@@ -24,7 +24,7 @@ def test_is_ternary_vector_valid(x, q):
     assert tv.is_ternary(x, q) is np.True_
 
 
-@pytest.mark.repeat(10)
+@pytest.mark.repeat(100)
 def test_is_ternary_vector_valid_random():
     n = np.random.randint(1, 100)
     q = np.random.randint(2, 256)
@@ -45,7 +45,7 @@ def test_is_ternary_vector_invalid(x, q):
     assert tv.is_ternary(x, q) is np.False_
 
 
-@pytest.mark.repeat(10)
+@pytest.mark.repeat(100)
 def test_is_ternary_vector_invalid_random():
     n = np.random.randint(1, 100)
     q = np.random.randint(2, 256)
@@ -88,7 +88,7 @@ def test_compress(x):
             assert not (rep[1] & (1 << i))
 
 
-@pytest.mark.repeat(10)
+@pytest.mark.repeat(100)
 def test_compress_random():
     n = np.random.randint(1, 100)
     x = np.random.choice([-1, 0, 1], size=n).astype(np.int8)
@@ -135,7 +135,7 @@ def test_decompress(rep, n):
             assert v[i] == 0
 
 
-@pytest.mark.repeat(10)
+@pytest.mark.repeat(100)
 def test_decompress_random():
     n = np.random.randint(1, 60)
     rep_neg = np.random.randint(0, 1 << n)
@@ -154,12 +154,145 @@ def test_decompress_random():
             assert v[i] == 0
 
 
-@pytest.mark.repeat(10)
+@pytest.mark.repeat(100)
 def test_compress_decompress_inverse():
     n = np.random.randint(1, 500)
     v = np.random.choice([-1, 0, 1], size=n).astype(np.int8)
 
     assert np.array_equal(tv.decompress(tv.compress(v), n), v)
+
+
+# === Combination Tests ===
+def check_combination(p, v, is_balanced):
+    n = v.shape[0]
+    w = np.count_nonzero(v)
+    fst, _ = v[p[: n // 2]], v[p[n // 2 :]]
+
+    condition = np.count_nonzero(fst) == w // 2
+    if is_balanced:
+        condition = condition and np.sum(fst == -1) == (w // 2) // 2
+
+    return condition
+
+
+@pytest.mark.parametrize(
+    "v, is_balanced",
+    [
+        (np.array([1, -1, 0, 0], dtype=np.int8), False),
+        (np.array([1, -1, 0, 1, -1, 0], dtype=np.int8), True),
+        (np.array([1, 1, -1, 0, 0, 0], dtype=np.int8), False),
+        (np.array([0, 0, 1, -1, 1, -1, 0, 0], dtype=np.int8), True),
+    ],
+)
+def test_get_good_combinations(v, is_balanced):
+    n = v.shape[0]
+    w = np.count_nonzero(v)
+    iter = tv.get_good_combinations(v, is_balanced)
+
+    assert isinstance(iter, Iterable)
+    combinations = set()
+    for p in iter:
+        combinations.add(tuple(p))
+        assert p.shape == (n,)
+        assert p.dtype == np.intp
+        assert check_combination(p, v, is_balanced)
+
+    expected_qnt = (
+        comb(w // 2, (w // 2) // 2)
+        * comb((w + 1) // 2, (w // 2 + 1) // 2)
+        * comb(n - w, n // 2 - w // 2)
+        if is_balanced
+        else comb(w, w // 2) * comb(n - w, n // 2 - w // 2)
+    )
+    assert len(combinations) == expected_qnt
+
+
+@pytest.mark.repeat(100)
+def test_get_good_combinations_random():
+    n = np.random.randint(2, 8)
+    w = np.random.randint(2, n + 1)
+    is_balanced = np.random.choice([True, False])
+    v = tv.get_random(n, w, np.random.default_rng(), is_balanced)
+
+    iter = tv.get_good_combinations(v, is_balanced)
+
+    assert isinstance(iter, Iterable)
+    combinations = set()
+    for p in iter:
+        combinations.add(tuple(p))
+        assert p.shape == (n,)
+        assert p.dtype == np.intp
+        assert check_combination(p, v, is_balanced)
+
+    expected_qnt = (
+        comb(w // 2, (w // 2) // 2)
+        * comb((w + 1) // 2, (w // 2 + 1) // 2)
+        * comb(n - w, n // 2 - w // 2)
+        if is_balanced
+        else comb(w, w // 2) * comb(n - w, n // 2 - w // 2)
+    )
+    assert len(combinations) == expected_qnt
+
+
+@pytest.mark.parametrize(
+    "v, is_balanced",
+    [
+        (np.array([1, -1, 0, 0], dtype=np.int8), False),
+        (np.array([1, -1, 0, 1, -1, 0], dtype=np.int8), True),
+        (np.array([1, 1, -1, 0, 0, 0], dtype=np.int8), False),
+        (np.array([0, 0, 1, -1, 1, -1, 0, 0], dtype=np.int8), True),
+    ],
+)
+def test_get_bad_combinations(v, is_balanced):
+    n = v.shape[0]
+    w = np.count_nonzero(v)
+    iter = tv.get_bad_combinations(v, is_balanced)
+
+    assert isinstance(iter, Iterable)
+    combinations = set()
+    for p in iter:
+        combinations.add(tuple(p))
+        assert p.shape == (n,)
+        assert p.dtype == np.intp
+        assert (sorted(p) == np.arange(n)).all()
+        assert not check_combination(p, v, is_balanced)
+
+    expected_qnt = comb(n, n // 2) - (
+        comb(w // 2, (w // 2) // 2)
+        * comb((w + 1) // 2, (w // 2 + 1) // 2)
+        * comb(n - w, n // 2 - w // 2)
+        if is_balanced
+        else comb(w, w // 2) * comb(n - w, n // 2 - w // 2)
+    )
+    assert len(combinations) == expected_qnt
+
+
+@pytest.mark.repeat(100)
+def test_get_bad_combinations_random():
+    n = np.random.randint(2, 8)
+    w = np.random.randint(2, n + 1)
+    is_balanced = np.random.choice([True, False])
+    v = tv.get_random(n, w, np.random.default_rng(), is_balanced)
+
+    iter = tv.get_bad_combinations(v, is_balanced)
+
+    assert isinstance(iter, Iterable)
+    combinations = set()
+    for p in iter:
+        combinations.add(tuple(p))
+        assert p.shape == (n,)
+        assert p.dtype == np.intp
+        assert (sorted(p) == np.arange(n)).all()
+        assert not check_combination(p, v, is_balanced)
+
+    expected_qnt = comb(n, n // 2) - (
+        comb(w // 2, (w // 2) // 2)
+        * comb((w + 1) // 2, (w // 2 + 1) // 2)
+        * comb(n - w, n // 2 - w // 2)
+        if is_balanced
+        else comb(w, w // 2) * comb(n - w, n // 2 - w // 2)
+    )
+    assert len(combinations) == expected_qnt
 
 
 # === Get Random Ternary Vector Tests ===
@@ -184,7 +317,7 @@ def test_get_random_ternary_vector(n, w, is_balanced):
         assert np.sum(v == 1) == (w + 1) // 2
 
 
-@pytest.mark.repeat(10)
+@pytest.mark.repeat(100)
 def test_get_random_ternary_vector_random():
     n = np.random.randint(1, 100)
     w = np.random.randint(1, n + 1)
@@ -228,7 +361,7 @@ def test_get_all_ternary_vectors(n, w, is_balanced):
             assert np.sum(v == 1) == (w + 1) // 2
 
 
-@pytest.mark.repeat(10)
+@pytest.mark.repeat(100)
 def test_get_all_ternary_vectors_random():
     n = np.random.randint(1, 10)
     w = np.random.randint(1, n + 1)
@@ -286,7 +419,7 @@ def test_get_all_ternary_vectors_distributed(d, n, w, is_balanced):
     assert len(tv_set) == expected_total
 
 
-@pytest.mark.repeat(10)
+@pytest.mark.repeat(100)
 def test_get_all_ternary_vectors_distributed_random():
     d = np.random.randint(2, 16)
     n = np.random.randint(1, 10)

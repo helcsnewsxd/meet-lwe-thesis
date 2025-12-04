@@ -76,6 +76,126 @@ def decompress(rep: Tuple[int, int], n: int) -> npt.NDArray[np.int8]:
     return v
 
 
+# === Permutation utilities ===
+def get_good_combinations(
+    v: npt.NDArray[np.int8], is_balanced: bool = False
+) -> Iterator[npt.NDArray[np.intp]]:
+    """
+    Generate all good combinations of a ternary vector `v` of length `n`.
+    By good combinations, we mean those that split `v` into two halves
+    with equal weight `w//2` and, if `is_balanced` is True, with non-zero
+    values equally distributed.
+
+    Parameters
+    ----------
+    v: npt.NDArray[np.int8]
+        Ternary vector to permute.
+    is_balanced: bool, optional
+        If True, the generated combinations will have w//2 quantity of -1
+
+    Returns
+    -------
+    P: Iterator[npt.NDArray[np.intp]]
+        Iterator of permutation indices of shape (n,).
+    """
+
+    n = v.shape[0]
+
+    full_idx = np.arange(n)
+    non_zero_positions = np.nonzero(v)[0]
+    zero_positions = np.setdiff1d(full_idx, non_zero_positions)
+
+    w = non_zero_positions.shape[0]
+
+    if is_balanced:
+        # w//2 non-zero values with (w//2)//2 negative ones
+        negative_positions = np.where(v == -1)[0]
+        positive_positions = np.where(v == 1)[0]
+        first_half_iterator = itertools.product(
+            itertools.combinations(negative_positions, (w // 2) // 2),
+            itertools.combinations(positive_positions, (w // 2 + 1) // 2),
+            itertools.combinations(zero_positions, n // 2 - w // 2),
+        )
+    else:
+        # w//2 non-zero values with arbitrary negative ones
+        first_half_iterator = itertools.product(
+            itertools.combinations(non_zero_positions, w // 2),
+            itertools.combinations(zero_positions, n // 2 - w // 2),
+        )
+
+    for fst_it in first_half_iterator:
+        fst = np.array(tuple(itertools.chain(*fst_it)), dtype=np.intp)
+
+        snd = np.setdiff1d(full_idx, fst)
+        yield np.concatenate((fst, snd))
+
+
+def get_bad_combinations(
+    v: npt.NDArray[np.int8], is_balanced: bool = False
+) -> Iterator[npt.NDArray[np.intp]]:
+    """
+    Generate all bad combinations of a ternary vector `v` of length `n`.
+    By bad combinations, we mean those that do not split `v` into two halves
+    with equal weight `w//2` or, if `is_balanced` is True,
+    those that do not have non-zero values equally distributed.
+
+    Parameters
+    ----------
+    v: npt.NDArray[np.int8]
+        Vector to permute.
+    is_balanced: bool, optional
+        If True, the generated permutations will have w//2 quantity of -1
+
+    Returns
+    -------
+    P: Iterator[npt.NDArray[np.intp]]
+        Iterator of permutation indices of shape (n,).
+    """
+
+    n = v.shape[0]
+
+    full_idx = np.arange(n)
+    non_zero_positions = np.nonzero(v)[0]
+    zero_positions = np.setdiff1d(full_idx, non_zero_positions)
+
+    w = non_zero_positions.shape[0]
+
+    # Wrong first-half weight (k != w//2)
+    first_half_iterator = map(
+        lambda k: []
+        if k == w // 2
+        else itertools.product(
+            itertools.combinations(non_zero_positions, k),
+            itertools.combinations(zero_positions, n // 2 - k),
+        ),
+        np.arange(min(w, n // 2) + 1),
+    )
+
+    # Good first-half weight (k == w//2) but wrong quantity of negative ones (g != k//2)
+    balanced_iterator = []
+    if is_balanced:
+        k = w // 2
+        negative_positions = np.where(v == -1)[0]
+        positive_positions = np.where(v == 1)[0]
+
+        balanced_iterator = map(
+            lambda g: []
+            if g == k // 2
+            else itertools.product(
+                itertools.combinations(negative_positions, g),
+                itertools.combinations(positive_positions, k - g),
+                itertools.combinations(zero_positions, n // 2 - k),
+            ),
+            np.arange(k + 1),
+        )
+
+    for iterator in [balanced_iterator, first_half_iterator]:
+        for fst_it in itertools.chain.from_iterable(iterator):
+            fst = np.array(tuple(itertools.chain(*fst_it)), dtype=np.intp)
+            snd = np.setdiff1d(full_idx, fst)
+            yield np.concatenate((fst, snd))
+
+
 # === Get random ternary vector ===
 def get_random(
     n: int, w: int, rng: np.random.Generator, is_balanced: bool = False
