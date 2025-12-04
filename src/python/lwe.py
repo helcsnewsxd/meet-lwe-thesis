@@ -64,24 +64,20 @@ def read(
     if private_file:
         with open(private_file, "r") as f:
             e = np.loadtxt(f, dtype=np.int8, max_rows=n)
-            f = f.readline()
+            f.readline()
 
             s = np.loadtxt(f, dtype=np.int8, max_rows=n)
             private_data = (e, s)
 
     # Permutation file
     if permutation_file:
-        range_list = np.arange(n, dtype=np.intp)
         with open(permutation_file, "r") as f:
             qnt = int(f.readline())
             f.readline()
 
-            permutation_list = np.ndarray(shape=(qnt, n), dtype=np.intp)
+            permutation_list = np.zeros(shape=(qnt, n), dtype=np.intp)
             for i in range(qnt):
-                perm = np.loadtxt(f, dtype=np.intp, max_rows=n)
-                permutation_list[i, :] = np.setdiff1d(
-                    range_list, perm, assume_unique=True
-                )
+                permutation_list[i] = np.loadtxt(f, dtype=np.intp, max_rows=n)
                 f.readline()
 
             permutation_data = permutation_list
@@ -113,14 +109,6 @@ def write(
     -------
     None
     """
-
-    for file, _ in [public_data, private_data, permutation_data]:
-        if file is None:
-            continue
-
-        base_dir = os.path.dirname(file)
-        if not os.path.isdir(base_dir):
-            raise NotADirectoryError(f"File {file} isn't into a valid directory")
 
     # Public data
     public_file, (n, w, q, A, b) = public_data

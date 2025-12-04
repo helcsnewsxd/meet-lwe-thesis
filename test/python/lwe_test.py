@@ -6,7 +6,66 @@ import numpy as np
 
 path = os.path.join(os.path.dirname(__file__), "..", "..", "src", "python")
 sys.path.append(path)
-import lwe
+import lwe  # noqa: E402
+
+
+# === Read/Write tests ===
+@pytest.mark.repeat(100)
+@pytest.mark.parametrize(
+    "has_private, has_permutation",
+    [(True, True), (True, False), (False, True), (False, False)],
+)
+def test_read_write(tmp_path, has_private, has_permutation):
+    dir = tmp_path / "lwe_read_write_test"
+    dir.mkdir()
+    assert dir.exists() and dir.is_dir()
+
+    # Random data
+    n = np.random.randint(6, 10)
+    w = np.random.randint(2, n + 1)
+    q = np.random.randint(7, 20)
+    A = np.random.randint(0, q, size=(n, n)).astype(np.int32)
+    b = np.random.randint(0, q, size=n).astype(np.int32)
+    e = np.random.choice([-1, 0, 1], size=n).astype(np.int8)
+    s = np.random.choice([-1, 0, 1], size=n).astype(np.int8)
+    permutations = np.random.randint(0, n, size=(3, n)).astype(np.intp)
+
+    public_data = (n, w, np.int32(q), A, b)
+    private_data = (e, s)
+    permutation_data = permutations
+
+    # Checks
+    lwe.write(
+        (dir / "public.txt", public_data),
+        (dir / "private.txt", private_data) if has_private else None,
+        (dir / "permutation.txt", permutation_data) if has_permutation else None,
+    )
+    public_data_read, private_data_read, permutation_data_read = lwe.read(
+        dir / "public.txt",
+        dir / "private.txt" if has_private else None,
+        dir / "permutation.txt" if has_permutation else None,
+    )
+
+    assert len(public_data_read) == 5
+    assert public_data_read[0] == n
+    assert public_data_read[1] == w
+    assert public_data_read[2] == q
+    assert np.array_equal(public_data_read[3], A)
+    assert np.array_equal(public_data_read[4], b)
+
+    if has_private:
+        assert private_data_read is not None
+        assert len(private_data_read) == 2
+        assert np.array_equal(private_data_read[0], e)
+        assert np.array_equal(private_data_read[1], s)
+    else:
+        assert private_data_read is None
+
+    if has_permutation:
+        assert permutation_data_read is not None
+        assert np.array_equal(permutation_data_read, permutations)
+    else:
+        assert permutation_data_read is None
 
 
 # === Random LWE instance generation tests ===
@@ -90,7 +149,7 @@ def test_get_random_randomized():
     rng = np.random.default_rng()
 
     public_data, private_data, permutation_data = lwe.get_random(
-        n, w, q, rng, is_balanced, qnt_combinations
+        n, w, np.int32(q), rng, is_balanced, qnt_combinations
     )
 
     # Check LWE instance
@@ -185,7 +244,7 @@ def test_is_valid_secret_random():
     else:
         b = np.random.randint(0, q, size=n).astype(np.int32)
 
-    is_valid = lwe.is_valid_secret(A, b, s, q)
+    is_valid = lwe.is_valid_secret(A, b, s, np.int32(q))
 
     if np.all(np.isin((A @ s - b) % q, [-1, 0, 1, q - 1])):
         assert is_valid
