@@ -11,6 +11,16 @@ import hash_utility as hu  # noqa: E402
 
 
 # === Compress Binary Tests ===
+def check_compress_binary(v, rep):
+    assert isinstance(rep, int)
+    for i in range(v.shape[0]):
+        if v[i]:
+            assert rep & (1 << i)
+        else:
+            assert not (rep & (1 << i))
+    assert rep >> v.shape[0] == 0
+
+
 @pytest.mark.parametrize(
     "v",
     [
@@ -22,14 +32,7 @@ import hash_utility as hu  # noqa: E402
 )
 def test_compress_binary(v):
     rep = hu.compress_binary(v)
-
-    assert isinstance(rep, int)
-    for i in range(v.shape[0]):
-        if v[i]:
-            assert rep & (1 << i)
-        else:
-            assert not (rep & (1 << i))
-    assert rep >> v.shape[0] == 0
+    check_compress_binary(v, rep)
 
 
 @pytest.mark.repeat(100)
@@ -39,16 +42,33 @@ def test_compress_binary_random():
 
     rep = hu.compress_binary(v)
 
-    assert isinstance(rep, int)
-    for i in range(v.shape[0]):
-        if v[i]:
-            assert rep & (1 << i)
-        else:
-            assert not (rep & (1 << i))
-    assert rep >> v.shape[0] == 0
+    check_compress_binary(v, rep)
 
 
 # === Listed Half-Section Hashing Tests ===
+def check_listed_half_section_hashes(x, q, hashes):
+    assert isinstance(hashes, Iterable)
+    qnt = [[0, 0] for _ in x]
+    total = 0
+    for h in hashes:
+        total += 1
+        assert isinstance(h, int)
+        for i in range(x.shape[0]):
+            qnt[i][h & (1 << i) > 0] += 1
+
+    b = 0
+    for i in range(x.shape[0]):
+        if 0 <= x[i] < q // 2 - 1:
+            assert qnt[i][0] == total and qnt[i][1] == 0
+        elif q // 2 <= x[i] < q - 1:
+            assert qnt[i][0] == 0 and qnt[i][1] == total
+        else:
+            b += 1
+            assert qnt[i][0] == total // 2 and qnt[i][1] == total // 2
+
+    assert total == 2**b
+
+
 @pytest.mark.parametrize(
     "x, q",
     [
@@ -61,27 +81,7 @@ def test_compress_binary_random():
 )
 def test_listed_half_section(x, q):
     hashes = hu.listed_half_section(x, q)
-
-    assert isinstance(hashes, Iterable)
-    qnt = [[0, 0] for _ in x]
-    total = 0
-    for h in hashes:
-        total += 1
-        assert isinstance(h, int)
-        for i in range(x.shape[0]):
-            qnt[i][h & (1 << i) > 0] += 1
-
-    b = 0
-    for i in range(x.shape[0]):
-        if 0 <= x[i] < q // 2 - 1:
-            assert qnt[i][0] == total and qnt[i][1] == 0
-        elif q // 2 <= x[i] < q - 1:
-            assert qnt[i][0] == 0 and qnt[i][1] == total
-        else:
-            b += 1
-            assert qnt[i][0] == total // 2 and qnt[i][1] == total // 2
-
-    assert total == 2**b
+    check_listed_half_section_hashes(x, q, hashes)
 
 
 @pytest.mark.repeat(100)
@@ -91,24 +91,4 @@ def test_listed_half_section_random():
     x = np.random.randint(0, q, size=n).astype(np.int32)
 
     hashes = hu.listed_half_section(x, np.int32(q))
-
-    assert isinstance(hashes, Iterable)
-    qnt = [[0, 0] for _ in x]
-    total = 0
-    for h in hashes:
-        total += 1
-        assert isinstance(h, int)
-        for i in range(x.shape[0]):
-            qnt[i][h & (1 << i) > 0] += 1
-
-    b = 0
-    for i in range(x.shape[0]):
-        if 0 <= x[i] < q // 2 - 1:
-            assert qnt[i][0] == total and qnt[i][1] == 0
-        elif q // 2 <= x[i] < q - 1:
-            assert qnt[i][0] == 0 and qnt[i][1] == total
-        else:
-            b += 1
-            assert qnt[i][0] == total // 2 and qnt[i][1] == total // 2
-
-    assert total == 2**b
+    check_listed_half_section_hashes(x, q, hashes)

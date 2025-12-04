@@ -81,21 +81,9 @@ def check_combination(p, v, is_balanced):
     return condition
 
 
-@pytest.mark.parametrize(
-    "n,w,q,is_balanced,qnt_combinations",
-    [
-        (4, 2, np.int32(7), False, (2, 4)),
-        (5, 3, np.int32(11), True, (4, 3)),
-        (6, 4, np.int32(13), False, (5, 4)),
-        (7, 3, np.int32(17), True, (6, 5)),
-    ],
-)
-def test_get_random(n, w, q, is_balanced, qnt_combinations):
-    rng = np.random.default_rng()
-    public_data, private_data, permutation_data = lwe.get_random(
-        n, w, q, rng, is_balanced, qnt_combinations
-    )
-
+def check_get_random(
+    n, w, q, is_balanced, qnt_combinations, public_data, private_data, permutation_data
+):
     # Check LWE instance
     n_out, w_out, q_out, A, b = public_data
     e, s = private_data
@@ -134,6 +122,32 @@ def test_get_random(n, w, q, is_balanced, qnt_combinations):
             else:
                 assert check_combination(p, s, is_balanced)
         assert len(combination) == permutations[i].shape[0]
+
+
+@pytest.mark.parametrize(
+    "n,w,q,is_balanced,qnt_combinations",
+    [
+        (4, 2, np.int32(7), False, (2, 4)),
+        (5, 3, np.int32(11), True, (4, 3)),
+        (6, 4, np.int32(13), False, (5, 4)),
+        (7, 3, np.int32(17), True, (6, 5)),
+    ],
+)
+def test_get_random(n, w, q, is_balanced, qnt_combinations):
+    rng = np.random.default_rng()
+    public_data, private_data, permutation_data = lwe.get_random(
+        n, w, q, rng, is_balanced, qnt_combinations
+    )
+    check_get_random(
+        n,
+        w,
+        q,
+        is_balanced,
+        qnt_combinations,
+        public_data,
+        private_data,
+        permutation_data,
+    )
 
 
 @pytest.mark.repeat(100)
@@ -151,48 +165,26 @@ def test_get_random_randomized():
     public_data, private_data, permutation_data = lwe.get_random(
         n, w, np.int32(q), rng, is_balanced, qnt_combinations
     )
-
-    # Check LWE instance
-    n_out, w_out, q_out, A, b = public_data
-    e, s = private_data
-    permutations = permutation_data
-
-    assert n_out == n
-    assert w_out == w
-    assert q_out == q
-    assert A.shape == (n, n)
-    assert b.shape == (n,)
-    assert e.shape == (n,)
-    assert s.shape == (n,)
-    assert np.issubdtype(A.dtype, np.int32)
-    assert np.issubdtype(b.dtype, np.int32)
-    assert np.issubdtype(e.dtype, np.int8)
-    assert np.issubdtype(s.dtype, np.int8)
-    assert np.all(A >= 0) and np.all(A < q)
-    assert np.all(b >= 0) and np.all(b < q)
-    assert np.all(np.isin(e, [-1, 0, 1]))
-    assert np.all(np.isin(s, [-1, 0, 1]))
-    assert np.sum(s != 0) == w
-    assert np.array_equal((A @ s - e) % q, b)
-
-    # Check permutation data
-    assert len(permutations) == 2
-    for i in range(2):
-        assert permutations[i].shape[0] <= qnt_combinations[i]
-        assert permutations[i].shape[0] == 0 or permutations[i].shape[1] == n
-        assert np.issubdtype(permutations[i].dtype, np.intp)
-        combination = set()
-        for p in permutations[i]:
-            combination.add(tuple(p))
-            assert set(p) == set(range(n))
-            if i == 0:
-                assert not check_combination(p, s, is_balanced)
-            else:
-                assert check_combination(p, s, is_balanced)
-        assert len(combination) == permutations[i].shape[0]
+    check_get_random(
+        n,
+        w,
+        np.int32(q),
+        is_balanced,
+        qnt_combinations,
+        public_data,
+        private_data,
+        permutation_data,
+    )
 
 
 # === Is Valid Secret tests ===
+def check_is_valid_secret(A, b, s, q, is_valid):
+    if np.all(np.isin((A @ s - b) % q, [-1, 0, 1, q - 1])):
+        assert is_valid
+    else:
+        assert not is_valid
+
+
 @pytest.mark.parametrize(
     "A,b,s,q",
     [
@@ -224,11 +216,7 @@ def test_get_random_randomized():
 )
 def test_is_valid_secret(A, b, s, q):
     is_valid = lwe.is_valid_secret(A, b, s, q)
-
-    if np.all(np.isin((A @ s - b) % q, [-1, 0, 1, q - 1])):
-        assert is_valid
-    else:
-        assert not is_valid
+    check_is_valid_secret(A, b, s, q, is_valid)
 
 
 @pytest.mark.repeat(100)
@@ -245,8 +233,4 @@ def test_is_valid_secret_random():
         b = np.random.randint(0, q, size=n).astype(np.int32)
 
     is_valid = lwe.is_valid_secret(A, b, s, np.int32(q))
-
-    if np.all(np.isin((A @ s - b) % q, [-1, 0, 1, q - 1])):
-        assert is_valid
-    else:
-        assert not is_valid
+    check_is_valid_secret(A, b, s, np.int32(q), is_valid)
