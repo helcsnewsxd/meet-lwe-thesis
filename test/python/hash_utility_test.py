@@ -32,7 +32,7 @@ def test_compress_binary(v):
     assert rep >> v.shape[0] == 0
 
 
-@pytest.mark.repeat(10)
+@pytest.mark.repeat(100)
 def test_compress_binary_random():
     n = np.random.randint(1, 100)
     v = np.random.choice([0, 1], size=n).astype(np.bool_)
@@ -84,7 +84,7 @@ def test_listed_half_section(x, q):
     assert total == 2**b
 
 
-@pytest.mark.repeat(10)
+@pytest.mark.repeat(100)
 def test_listed_half_section_random():
     n = np.random.randint(1, 10)
     q = np.random.randint(4, 20)
