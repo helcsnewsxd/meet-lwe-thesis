@@ -20,11 +20,13 @@ import ternary_vector as tv  # noqa: E402
         (np.array([-1, 0, 1, 0, 30], dtype=np.int8), 31),
     ],
 )
+@pytest.mark.dependency(name="is_ternary_valid")
 def test_is_ternary_vector_valid(x, q):
     assert tv.is_ternary(x, q) is np.True_
 
 
 @pytest.mark.repeat(100)
+@pytest.mark.dependency(name="is_ternary_valid_RND", depends=["is_ternary_valid"])
 def test_is_ternary_vector_valid_random():
     n = np.random.randint(1, 100)
     q = np.random.randint(2, 256)
@@ -41,11 +43,13 @@ def test_is_ternary_vector_valid_random():
         (np.array([30, 0, -2, 0, 30], dtype=np.int8), 31),
     ],
 )
+@pytest.mark.dependency(name="is_ternary_invalid")
 def test_is_ternary_vector_invalid(x, q):
     assert tv.is_ternary(x, q) is np.False_
 
 
 @pytest.mark.repeat(100)
+@pytest.mark.dependency(name="is_ternary_invalid_RND", depends=["is_ternary_invalid"])
 def test_is_ternary_vector_invalid_random():
     n = np.random.randint(1, 100)
     q = np.random.randint(2, 256)
@@ -86,12 +90,14 @@ def check_compress(x, rep):
         (np.array([0, 0, 0, 0, 0], dtype=np.int8)),
     ],
 )
+@pytest.mark.dependency(name="ternary_compress")
 def test_compress(x):
     rep = tv.compress(x)
     check_compress(x, rep)
 
 
 @pytest.mark.repeat(100)
+@pytest.mark.dependency(name="ternary_compress_RND", depends=["ternary_compress"])
 def test_compress_random():
     n = np.random.randint(1, 100)
     x = np.random.choice([-1, 0, 1], size=n).astype(np.int8)
@@ -120,12 +126,14 @@ def check_decompress(rep, n, v):
         ([0b11111, 0b11111], 5),
     ],
 )
+@pytest.mark.dependency(name="ternary_decompress")
 def test_decompress(rep, n):
     v = tv.decompress(rep, n)
     check_decompress(rep, n, v)
 
 
 @pytest.mark.repeat(100)
+@pytest.mark.dependency(name="ternary_decompress_RND", depends=["ternary_decompress"])
 def test_decompress_random():
     n = np.random.randint(1, 60)
     rep_neg = np.random.randint(0, 1 << n)
@@ -137,6 +145,10 @@ def test_decompress_random():
 
 
 @pytest.mark.repeat(100)
+@pytest.mark.dependency(
+    name="ternary_compress_decompress",
+    depends=["ternary_compress_RND", "ternary_decompress_RND"],
+)
 def test_compress_decompress_inverse():
     n = np.random.randint(1, 500)
     v = np.random.choice([-1, 0, 1], size=n).astype(np.int8)
@@ -187,12 +199,14 @@ def check_get_good_combinations(v, is_balanced, iter):
         (np.array([0, 0, 1, -1, 1, -1, 0, 0], dtype=np.int8), True),
     ],
 )
+@pytest.mark.dependency(name="ternary_good_combs")
 def test_get_good_combinations(v, is_balanced):
     iter = tv.get_good_combinations(v, is_balanced)
     check_get_good_combinations(v, is_balanced, iter)
 
 
 @pytest.mark.repeat(100)
+@pytest.mark.dependency(name="ternary_good_combs_RND", depends=["ternary_good_combs"])
 def test_get_good_combinations_random():
     n = np.random.randint(2, 8)
     w = np.random.randint(2, n + 1)
@@ -235,12 +249,14 @@ def check_get_bad_combinations(v, is_balanced, iter):
         (np.array([0, 0, 1, -1, 1, -1, 0, 0], dtype=np.int8), True),
     ],
 )
+@pytest.mark.dependency(name="ternary_bad_combs")
 def test_get_bad_combinations(v, is_balanced):
     iter = tv.get_bad_combinations(v, is_balanced)
     check_get_bad_combinations(v, is_balanced, iter)
 
 
 @pytest.mark.repeat(100)
+@pytest.mark.dependency(name="ternary_bad_combs_RND", depends=["ternary_bad_combs"])
 def test_get_bad_combinations_random():
     n = np.random.randint(2, 8)
     w = np.random.randint(2, n + 1)
@@ -270,6 +286,7 @@ def check_get_random_ternary_vector(n, w, is_balanced, v):
         (25, 13, True),
     ],
 )
+@pytest.mark.dependency(name="ternary_random")
 def test_get_random_ternary_vector(n, w, is_balanced):
     rng = np.random.default_rng()
     v = tv.get_random(n, w, rng, is_balanced)
@@ -277,6 +294,7 @@ def test_get_random_ternary_vector(n, w, is_balanced):
 
 
 @pytest.mark.repeat(100)
+@pytest.mark.dependency(name="ternary_random_RND", depends=["ternary_random"])
 def test_get_random_ternary_vector_random():
     n = np.random.randint(1, 100)
     w = np.random.randint(1, n + 1)
@@ -307,12 +325,14 @@ def check_get_all_ternary_vectors(n, w, is_balanced, vectors):
         (8, 5, True),
     ],
 )
+@pytest.mark.dependency(name="all_ternary")
 def test_get_all_ternary_vectors(n, w, is_balanced):
     vectors = list(tv.get_all(n, w, is_balanced))
     check_get_all_ternary_vectors(n, w, is_balanced, vectors)
 
 
 @pytest.mark.repeat(100)
+@pytest.mark.dependency(name="all_ternary_RND", depends=["all_ternary"])
 def test_get_all_ternary_vectors_random():
     n = np.random.randint(1, 10)
     w = np.random.randint(1, n + 1)
@@ -351,12 +371,16 @@ def check_get_all_distributed(d, n, w, is_balanced, iterators):
         (5, 8, 5, True),
     ],
 )
+@pytest.mark.dependency(name="all_ternary_distributed", depends=["all_ternary_RND"])
 def test_get_all_ternary_vectors_distributed(d, n, w, is_balanced):
     iterators = tv.get_all_distributed(d, n, w, is_balanced)
     check_get_all_distributed(d, n, w, is_balanced, iterators)
 
 
 @pytest.mark.repeat(100)
+@pytest.mark.dependency(
+    name="all_ternary_distributed_RND", depends=["all_ternary_distributed"]
+)
 def test_get_all_ternary_vectors_distributed_random():
     d = np.random.randint(2, 16)
     n = np.random.randint(1, 10)

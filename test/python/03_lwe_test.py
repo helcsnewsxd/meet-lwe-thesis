@@ -15,6 +15,7 @@ import lwe  # noqa: E402
     "has_private, has_permutation",
     [(True, True), (True, False), (False, True), (False, False)],
 )
+@pytest.mark.dependency(name="lwe_read_write")
 def test_read_write(tmp_path, has_private, has_permutation):
     dir = tmp_path / "lwe_read_write_test"
     dir.mkdir()
@@ -133,6 +134,15 @@ def check_get_random(
         (7, 3, np.int32(17), True, (6, 5)),
     ],
 )
+@pytest.mark.dependency(
+    name="lwe_random",
+    depends=[
+        "ternary_random",
+        "ternary_good_combs_RND",
+        "ternary_bad_combs_RND",
+    ],
+    scope="session",
+)
 def test_get_random(n, w, q, is_balanced, qnt_combinations):
     rng = np.random.default_rng()
     public_data, private_data, permutation_data = lwe.get_random(
@@ -151,6 +161,7 @@ def test_get_random(n, w, q, is_balanced, qnt_combinations):
 
 
 @pytest.mark.repeat(100)
+@pytest.mark.dependency(name="lwe_random_RND", depends=["lwe_random"])
 def test_get_random_randomized():
     n = np.random.randint(6, 10)
     w = np.random.randint(2, n + 1)
@@ -214,12 +225,18 @@ def check_is_valid_secret(A, b, s, q, is_valid):
         ),
     ],
 )
+@pytest.mark.dependency(
+    name="lwe_s_valid",
+    depends=["is_ternary_valid_RND"],
+    scope="session",
+)
 def test_is_valid_secret(A, b, s, q):
     is_valid = lwe.is_valid_secret(A, b, s, q)
     check_is_valid_secret(A, b, s, q, is_valid)
 
 
 @pytest.mark.repeat(100)
+@pytest.mark.dependency(name="lwe_s_valid_RND", depends=["lwe_s_valid"])
 def test_is_valid_secret_random():
     n = np.random.randint(4, 8)
     A = np.random.randint(0, 20, size=(n, n)).astype(np.int32)
