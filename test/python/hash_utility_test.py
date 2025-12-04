@@ -7,7 +7,7 @@ from collections.abc import Iterable
 
 path = os.path.join(os.path.dirname(__file__), "..", "..", "src", "python")
 sys.path.append(path)
-import hash_utility as hu
+import hash_utility as hu  # noqa: E402
 
 
 # === Compress Binary Tests ===
@@ -90,7 +90,7 @@ def test_listed_half_section_random():
     q = np.random.randint(4, 20)
     x = np.random.randint(0, q, size=n).astype(np.int32)
 
-    hashes = hu.listed_half_section(x, q)
+    hashes = hu.listed_half_section(x, np.int32(q))
 
     assert isinstance(hashes, Iterable)
     qnt = [[0, 0] for _ in x]

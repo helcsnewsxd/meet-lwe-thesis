@@ -8,7 +8,7 @@ from collections.abc import Iterable
 
 path = os.path.join(os.path.dirname(__file__), "..", "..", "src", "python")
 sys.path.append(path)
-import ternary_vector as tv
+import ternary_vector as tv  # noqa: E402
 
 
 # === Is Ternary Vector Tests ===
@@ -30,7 +30,7 @@ def test_is_ternary_vector_valid_random():
     q = np.random.randint(2, 256)
     x = np.random.choice([q - 1, 0, 1], size=n).astype(np.int32)
 
-    assert tv.is_ternary(x, q) is np.True_
+    assert tv.is_ternary(x, np.int32(q)) is np.True_
 
 
 @pytest.mark.parametrize(
@@ -54,7 +54,7 @@ def test_is_ternary_vector_invalid_random():
     idx = np.random.randint(0, n)
     x[idx] = -q
 
-    assert tv.is_ternary(x, q) is np.False_
+    assert tv.is_ternary(x, np.int32(q)) is np.False_
 
 
 # === Compression and Decompression Tests ===
@@ -282,7 +282,7 @@ def test_get_bad_combinations_random():
         combinations.add(tuple(p))
         assert p.shape == (n,)
         assert p.dtype == np.intp
-        assert (sorted(p) == np.arange(n)).all()
+        assert np.all(sorted(p) == np.arange(n))
         assert not check_combination(p, v, is_balanced)
 
     expected_qnt = comb(n, n // 2) - (
