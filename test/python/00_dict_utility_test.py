@@ -17,13 +17,14 @@ def test_int_list_dict_append_and_query():
 
     for i in range(5):
         assert my_dict.query(i) == []
-        my_dict.append(i, 10)
-        assert my_dict.query(i) == [10]
-        my_dict.append(i, 20)
-        assert my_dict.query(i) == [10, 20]
+        my_dict.append(i, (10, 15))
+        assert my_dict.query(i) == [(10, 15)]
+        my_dict.append(i, (20, 25))
+        assert my_dict.query(i) == [(10, 15), (20, 25)]
 
     for i in range(5):
-        assert my_dict.query(i) == [10, 20]
+        assert my_dict.query(i + 10) == []
+        assert my_dict.query(i) == [(10, 15), (20, 25)]
 
 
 @pytest.mark.repeat(100)
@@ -31,7 +32,7 @@ def test_int_list_dict_append_and_query():
 def test_int_list_dict_append_and_query_random():
     my_dict = dict_utility.IntListDict()
     keys = map(lambda x: int(x), np.random.randint(0, 100, size=200))
-    values = map(lambda x: int(x), np.random.randint(0, 1000, size=200))
+    values = map(lambda x: tuple(x), np.random.randint(0, 1000, size=(200, 2)))
 
     reference = dict()
 
@@ -49,8 +50,8 @@ def test_distributed_dict_append_and_query():
     for i in range(5):
         my_dict = dict_utility.IntListDict()
         for j in range(3):
-            my_dict.append(i, i * 10 + j)
-            my_dict.append(100, i * 100 + j)
+            my_dict.append(i, (i * 10 + j, i * 10 + j + 5))
+            my_dict.append(100, (i * 100 + j, i * 100 + j + 5))
         my_dist_dict.append(my_dict)
 
     for i in range(5):
@@ -58,9 +59,9 @@ def test_distributed_dict_append_and_query():
         assert isinstance(iter, Iterable)
 
         values = list(iter)
-        assert values == [i * 10 + j for j in range(3)]
+        assert values == [(i * 10 + j, i * 10 + j + 5) for j in range(3)]
     assert list(my_dist_dict.query_lazy(100)) == [
-        i * 100 + j for i in range(5) for j in range(3)
+        (i * 100 + j, i * 100 + j + 5) for i in range(5) for j in range(3)
     ]
 
     for j in range(10, 15):
@@ -77,7 +78,7 @@ def test_distributed_dict_append_and_query_random():
     for _ in range(num_dicts):
         my_dict = dict_utility.IntListDict()
         keys = map(lambda x: int(x), np.random.randint(0, 100, size=200))
-        values = map(lambda x: int(x), np.random.randint(0, 1000, size=200))
+        values = map(lambda x: tuple(x), np.random.randint(0, 1000, size=(200, 2)))
         for k, v in zip(keys, values):
             my_dict.append(k, v)
             reference.setdefault(k, []).append(v)

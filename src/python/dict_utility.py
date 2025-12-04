@@ -1,16 +1,16 @@
-from typing import List, Iterator
+from typing import List, Iterator, Tuple
 
 
 class IntListDict:
     """
-    Custom dictionary that maps integers to lists of integers.
-    If a key has only one value, it stores it as an integer for memory efficiency.
+    Custom dictionary that maps integers to lists of tuples of integers.
+    If a key has only one value, it stores it as a tuple for memory efficiency.
     """
 
     def __init__(self) -> None:
         self.dict = dict()
 
-    def append(self, key: int, value: int) -> None:
+    def append(self, key: int, value: Tuple[int, int]) -> None:
         """
         Append a value to the list of values for the given key.
 
@@ -18,7 +18,7 @@ class IntListDict:
         ----------
         key: int
             Key to append the value to.
-        value: int
+        value: Tuple[int, int]
             Value to append.
 
         Returns
@@ -29,12 +29,12 @@ class IntListDict:
         v = self.dict.get(key)
         if v is None:
             self.dict[key] = value
-        elif isinstance(v, int):
+        elif isinstance(v, tuple):
             self.dict[key] = [v, value]
         else:
             v.append(value)
 
-    def query(self, key: int) -> List[int]:
+    def query(self, key: int) -> List[Tuple[int, int]]:
         """
         Query the list of values for the given key.
 
@@ -45,14 +45,14 @@ class IntListDict:
 
         Returns
         -------
-        v: List[int]
+        v: List[Tuple[int, int]]
             List of values for the given key.
         """
 
         v = self.dict.get(key)
         if v is None:
             return []
-        elif isinstance(v, int):
+        elif isinstance(v, tuple):
             return [v]
         return v
 
@@ -81,7 +81,7 @@ class DistributedDict:
 
         self.dict_list.append(d)
 
-    def query_lazy(self, key: int) -> Iterator[int]:
+    def query_lazy(self, key: int) -> Iterator[Tuple[int, int]]:
         """
         Query the list of values for the given key across all IntListDicts lazily.
 
@@ -92,7 +92,7 @@ class DistributedDict:
 
         Returns
         -------
-        iter: Iterator[int]
+        iter: Iterator[Tuple[int, int]]
             Iterator over the values for the given key.
         """
 
