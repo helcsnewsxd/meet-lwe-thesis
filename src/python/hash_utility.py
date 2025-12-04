@@ -24,7 +24,7 @@ def compress_binary(v: npt.NDArray[np.bool_]) -> int:
 
 
 # === Hash functions ===
-def listed_half_section(x: npt.NDArray[np.int32], q: int) -> Iterator[int]:
+def listed_half_section(x: npt.NDArray[np.int32], q: np.int32) -> Iterator[int]:
     """
     Hash an integer vector into multiple binary vectors using the
     proposed listed half-section hashing scheme from

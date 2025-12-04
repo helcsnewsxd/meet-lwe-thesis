@@ -6,7 +6,7 @@ from typing import Iterator, Tuple, List
 
 
 # === Little utils ===
-def is_ternary(x: npt.NDArray[np.int32], q: int) -> np.bool:
+def is_ternary(x: npt.NDArray[np.int32], q: np.int32) -> np.bool:
     """
     Check if the input vector is a ternary vector in the set {-1, 0, 1}.
 
@@ -23,7 +23,7 @@ def is_ternary(x: npt.NDArray[np.int32], q: int) -> np.bool:
         Boolean indicating if the vector is ternary.
     """
 
-    return np.all(np.isin(x, [-1, 0, 1, q - 1]))
+    return np.all(np.isin(x, [-1, 0, 1, int(q) - 1]))
 
 
 def compress(v: npt.NDArray[np.int8]) -> Tuple[int, int]:
