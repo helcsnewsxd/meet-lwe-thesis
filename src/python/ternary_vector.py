@@ -144,23 +144,17 @@ def get_all(
         Vector iterator of shape (n,).
     """
 
-    def get_negative_values() -> Iterator[npt.NDArray[np.int8] | Tuple[int, ...]]:
-        if is_balanced:
-            for idx in map(list, itertools.combinations(range(w), w // 2)):
-                v = np.ones(shape=(w,), dtype=np.int8)
-                v[idx] = -1
-                yield v
-        else:
-            yield from itertools.product([-1, 1], repeat=w)
+    def balanced_list(negative_weight: int) -> Iterator[Tuple[int, ...]]:
+        return more_itertools.distinct_permutations(
+            [-1] * negative_weight + [1] * (w - negative_weight) + [0] * (n - w)
+        )
 
-    # 1. Choose w different non-zero positions
-    for weighted_positions in map(list, itertools.combinations(range(n), w)):
-        # 2. Generate all +/-1 combinations for those positions
-        for negative_values in map(list, get_negative_values()):
-            # 3. Create the ternary vector
-            v = np.zeros(shape=(n,), dtype=np.int8)
-            v[weighted_positions] = negative_values
-            yield v
+    iterator = (
+        balanced_list(w // 2)
+        if is_balanced
+        else itertools.chain.from_iterable(map(balanced_list, range(w + 1)))
+    )
+    return map(lambda x: np.array(x, np.int8), iterator)
 
 
 def get_all_distributed(
