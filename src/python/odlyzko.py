@@ -1,0 +1,162 @@
+import itertools
+import numpy as np
+import numpy.typing as npt
+import multiprocessing as mp
+from typing import Tuple, Iterator, List
+
+import lwe
+import dict_utility
+import hash_utility
+import ternary_vector
+
+GLOBAL_WORKER = {}
+
+
+def init_worker(
+    n: int,
+    w: int,
+    q: np.int32,
+    A: npt.NDArray[np.int32],
+    Ai: Tuple[npt.NDArray[np.int32], npt.NDArray[np.int32]],
+    b: npt.NDArray[np.int32],
+    is_balanced: bool,
+    iterator_list: List[Iterator[npt.NDArray[np.int8]]],
+    L1: dict_utility.DistributedDict | None = None,
+) -> None:
+    GLOBAL_WORKER["n"] = n
+    GLOBAL_WORKER["w"] = w
+    GLOBAL_WORKER["q"] = q
+    GLOBAL_WORKER["A"] = A
+    GLOBAL_WORKER["Ai"] = Ai
+    GLOBAL_WORKER["b"] = b
+    GLOBAL_WORKER["is_balanced"] = is_balanced
+    for i in range(len(iterator_list)):
+        GLOBAL_WORKER[f"iterator{i}"] = iterator_list[i]
+    GLOBAL_WORKER["L1"] = L1
+
+
+def construct_L1(i: int) -> dict_utility.IntListDict:
+    q = GLOBAL_WORKER["q"]
+    Ai0 = GLOBAL_WORKER["Ai"][0]
+    iter = GLOBAL_WORKER[f"iterator{i}"]
+
+    my_dict = dict_utility.IntListDict()
+    for s in iter:
+        for h in hash_utility.listed_half_section((Ai0 @ s) % q, q):
+            my_dict.append(h, ternary_vector.compress(s))
+
+    return my_dict
+
+
+def check_half_guess(i: int) -> npt.NDArray[np.int8] | None:
+    n = GLOBAL_WORKER["n"]
+    q = GLOBAL_WORKER["q"]
+    b = GLOBAL_WORKER["b"]
+    A = GLOBAL_WORKER["A"]
+    Ai1 = GLOBAL_WORKER["Ai"][1]
+    iter = GLOBAL_WORKER[f"iterator{i}"]
+    L1 = GLOBAL_WORKER["L1"]
+
+    for s2 in iter:
+        print(f"~{s2}~", end=" ")
+        for h in hash_utility.listed_half_section((b - Ai1 @ s2) % q, q):
+            print(h, end=" ")
+            for rep_s1 in L1.query_lazy(h):
+                print(f"({rep_s1})", end=" ")
+                s1 = ternary_vector.decompress(rep_s1, n // 2)
+                s = np.concatenate((s1, s2))
+                print(f"[{s}]", end=" ")
+                if lwe.is_valid_secret(A, b, s, q):
+                    return s
+    return None
+
+
+def get_secret(
+    n: int,
+    w: int,
+    q: np.int32,
+    A: npt.NDArray[np.int32],
+    Ai: Tuple[npt.NDArray[np.int32], npt.NDArray[np.int32]],
+    b: npt.NDArray[np.int32],
+    is_balanced: bool = False,
+) -> npt.NDArray[np.int8] | None:
+    cpu_count = mp.cpu_count()
+
+    # Construct list L1
+    L1 = dict_utility.DistributedDict()
+    iterator_list_L1 = ternary_vector.get_all_distributed(
+        cpu_count, n // 2, w // 2, (w // 2) // 2 if is_balanced else None
+    )
+    with mp.Pool(
+        cpu_count,
+        initializer=init_worker,
+        initargs=(n, w, q, A, Ai, b, is_balanced, iterator_list_L1),
+    ) as pool:
+        for d in pool.imap_unordered(construct_L1, range(cpu_count), chunksize=1):
+            L1.append(d)
+
+    print(len(L1.dict_list))
+    for i in range(len(L1.dict_list)):
+        print(len(L1.dict_list[i].dict), end=" ")
+    print()
+    for i in range(len(L1.dict_list)):
+        print(L1.dict_list[i].dict, end=" ")
+    print()
+
+    # Check L2 against L1
+    realS = None
+    iterator_list_L2 = ternary_vector.get_all_distributed(
+        cpu_count,
+        (n + 1) // 2,
+        (w + 1) // 2,
+        (w // 2 + 1) // 2 if is_balanced else None,
+    )
+    with mp.Pool(
+        cpu_count,
+        initializer=init_worker,
+        initargs=(n, w, q, A, Ai, b, is_balanced, iterator_list_L2, L1),
+    ) as pool:
+        for s in pool.imap_unordered(check_half_guess, range(cpu_count), chunksize=1):
+            if s is not None:
+                realS = s
+                break
+
+        pool.close()
+        pool.join()
+
+    return realS
+
+
+def attack(
+    public_values: Tuple[
+        int, int, np.int32, npt.NDArray[np.int32], npt.NDArray[np.int32]
+    ],
+    is_balanced: bool = False,
+    permutations: npt.NDArray[np.intp] | None = None,
+):
+    n, w, q, A, b = public_values
+
+    # Permutations to iterate
+    nlist = np.arange(n, dtype=np.intp)
+    iterator = (
+        permutations
+        if permutations is not None
+        else map(
+            lambda x: np.concatenate(x, np.setdiff1d(nlist, x, assume_unique=True)),
+            itertools.combinations(nlist, n // 2),
+        )
+    )
+
+    realS = None
+    for P in iterator:
+        nwA = A[:, P]
+        Ai = (nwA[:, : n // 2], nwA[:, n // 2 :])
+
+        s = get_secret(n, w, q, nwA, Ai, b, is_balanced)
+        if s is not None:
+            realS = np.zeros(shape=(n,), dtype=np.int8)
+            realS[P[: n // 2]] = s[: n // 2]
+            realS[P[n // 2 :]] = s[n // 2 :]
+            break
+
+    return realS
