@@ -242,7 +242,7 @@ def get_random(
 
 # === Get ternary vectors list ===
 def get_all(
-    n: int, w: int, is_balanced: bool = False
+    n: int, w: int, qnt_negative: int | None = None
 ) -> Iterator[npt.NDArray[np.int8]]:
     """
     Generate all ternary vectors of length `n` with `w` non-zero entries.
@@ -253,10 +253,10 @@ def get_all(
         Vector length.
     w: int
         Vector weight (number of non-zero entries).
-    is_balanced: bool, optional
-        If True, the generated vectors will have w//2 quantity of -1.
-        Otherwise, all combinations of -1 and +1 are generated.
-        Default is False.
+    qnt_negative: int | None, optional
+        Quantity of negative entries (-1) in the generated vectors.
+        If None, all combinations of -1 and +1 are generated.
+        Default is None.
 
     Returns
     -------
@@ -270,15 +270,15 @@ def get_all(
         )
 
     iterator = (
-        balanced_list(w // 2)
-        if is_balanced
+        balanced_list(qnt_negative)
+        if qnt_negative is not None
         else itertools.chain.from_iterable(map(balanced_list, range(w + 1)))
     )
     return map(lambda x: np.array(x, np.int8), iterator)
 
 
 def get_all_distributed(
-    d: int, n: int, w: int, is_balanced: bool = False
+    d: int, n: int, w: int, qnt_negative: int | None = None
 ) -> List[Iterator[npt.NDArray[np.int8]]]:
     """
     Generate all ternary vectors of length `n` with `w` non-zero entries,
@@ -292,10 +292,10 @@ def get_all_distributed(
         Vector length.
     w: int
         Vector weight (number of non-zero entries).
-    is_balanced: bool, optional
-        If True, the generated vectors will have w//2 quantity of -1.
-        Otherwise, all combinations of -1 and +1 are generated.
-        Default is False.
+    qnt_negative: int | None, optional
+        Quantity of negative entries (-1) in the generated vectors.
+        If None, all combinations of -1 and +1 are generated.
+        Default is None.
 
     Returns
     -------
@@ -303,4 +303,4 @@ def get_all_distributed(
         List of vector iterators of shape (n,).
     """
 
-    return more_itertools.distribute(d, get_all(n, w, is_balanced))
+    return more_itertools.distribute(d, get_all(n, w, qnt_negative))
