@@ -30,6 +30,23 @@ All experiments were executed on the following machines:
 
 Also, Python version used was 3.13.7
 
+## Utils
+
+### LWE instance generation
+
+To generate LWE instances, we use the script
+[instance_generator.py](./utils/instance_generator.py), executed as follows:
+
+```sh
+➜   python3 utils/instance_generator.py instances/unbalanced -n {1..50} \
+    -wr 0.{1..9} -q 2048 4096 8383489 --qnt_combinations 1 1 \
+    --qnt_instances 10 --seed 426156122622990717980293229455
+
+➜   python3 utils/instance_generator.py instances/balanced -n {1..50} \
+-wr 0.{1..9} -q 2048 4096 8383489 --qnt_combinations 1 1 \
+--qnt_instances 10 --seed 426156122622990717980293229455 --balanced
+```
+
 ## Odlyzko's MitM attack
 
 ### Considerations
@@ -84,3 +101,8 @@ For this algorithm, we'll consider the following:
   - Also, we use a compact representation for ternary vectors, storing each one
     using 2 integers representing one the negative positions and the other the
     positive ones.
+- L1 list dictionary:
+  - Instead of having one dictionary and merging all sub-dictionaries from each
+    CPU, we have a distributed data-structure where each CPU has its own
+    dictionary and, therefore, we can avoid the merging step getting a
+    constant-time factor in queries.
