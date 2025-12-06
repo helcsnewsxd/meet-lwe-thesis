@@ -3,24 +3,7 @@ import numpy as np
 import numpy.typing as npt
 from typing import Iterator
 
-
-# === Utilities ===
-def compress_binary(v: npt.NDArray[np.bool_]) -> int:
-    """
-    Compress a binary vector into an integer representation.
-
-    Parameters
-    ----------
-    v: npt.NDArray[np.int8]
-        Vector to compress.
-
-    Returns
-    -------
-    x: int
-        Compressed integer representation of the vector.
-    """
-
-    return sum(1 << i for i in map(int, np.flatnonzero(v)))
+import binary_vector
 
 
 # === Hash functions ===
@@ -57,4 +40,4 @@ def listed_half_section(x: npt.NDArray[np.int32], q: np.int32) -> Iterator[int]:
     ]
 
     hash_list = itertools.product(*hash_values)
-    return map(lambda v: compress_binary(np.array(v, dtype=np.bool_)), hash_list)
+    return map(lambda v: binary_vector.compress(np.array(v, dtype=np.bool_)), hash_list)
