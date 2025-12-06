@@ -111,23 +111,30 @@ def get_good_combinations(
         # w//2 non-zero values with (w//2)//2 negative ones
         negative_positions = np.where(v == -1)[0]
         positive_positions = np.where(v == 1)[0]
-        first_half_iterator = itertools.product(
-            itertools.combinations(negative_positions, (w // 2) // 2),
-            itertools.combinations(positive_positions, (w // 2 + 1) // 2),
-            itertools.combinations(zero_positions, n // 2 - w // 2),
-        )
+
+        for neg_part in itertools.combinations(negative_positions, (w // 2) // 2):
+            for pos_part in itertools.combinations(
+                positive_positions, (w // 2 + 1) // 2
+            ):
+                for zero_part in itertools.combinations(
+                    zero_positions, n // 2 - w // 2
+                ):
+                    fst = np.array(
+                        tuple(itertools.chain(neg_part, pos_part, zero_part)),
+                        dtype=np.intp,
+                    )
+                    snd = np.setdiff1d(full_idx, fst)
+                    yield np.concatenate((fst, snd))
     else:
         # w//2 non-zero values with arbitrary negative ones
-        first_half_iterator = itertools.product(
-            itertools.combinations(non_zero_positions, w // 2),
-            itertools.combinations(zero_positions, n // 2 - w // 2),
-        )
-
-    for fst_it in first_half_iterator:
-        fst = np.array(tuple(itertools.chain(*fst_it)), dtype=np.intp)
-
-        snd = np.setdiff1d(full_idx, fst)
-        yield np.concatenate((fst, snd))
+        for non_zero_part in itertools.combinations(non_zero_positions, w // 2):
+            for zero_part in itertools.combinations(zero_positions, n // 2 - w // 2):
+                fst = np.array(
+                    tuple(itertools.chain(non_zero_part, zero_part)),
+                    dtype=np.intp,
+                )
+                snd = np.setdiff1d(full_idx, fst)
+                yield np.concatenate((fst, snd))
 
 
 def get_bad_combinations(
@@ -161,39 +168,37 @@ def get_bad_combinations(
     w = non_zero_positions.shape[0]
 
     # Wrong first-half weight (k != w//2)
-    first_half_iterator = map(
-        lambda k: []
-        if k == w // 2
-        else itertools.product(
-            itertools.combinations(non_zero_positions, k),
-            itertools.combinations(zero_positions, n // 2 - k),
-        ),
-        np.arange(min(w, n // 2) + 1),
-    )
+    for k in range(min(w, n // 2) + 1):
+        if k == w // 2:
+            continue
+
+        for zero_part in itertools.combinations(zero_positions, n // 2 - k):
+            for non_zero_part in itertools.combinations(non_zero_positions, k):
+                fst = np.array(
+                    tuple(itertools.chain(non_zero_part, zero_part)),
+                    dtype=np.intp,
+                )
+                snd = np.setdiff1d(full_idx, fst)
+                yield np.concatenate((fst, snd))
 
     # Good first-half weight (k == w//2) but wrong quantity of negative ones (g != k//2)
-    balanced_iterator = []
     if is_balanced:
         k = w // 2
         negative_positions = np.where(v == -1)[0]
         positive_positions = np.where(v == 1)[0]
 
-        balanced_iterator = map(
-            lambda g: []
-            if g == k // 2
-            else itertools.product(
-                itertools.combinations(negative_positions, g),
-                itertools.combinations(positive_positions, k - g),
-                itertools.combinations(zero_positions, n // 2 - k),
-            ),
-            np.arange(k + 1),
-        )
-
-    for iterator in [balanced_iterator, first_half_iterator]:
-        for fst_it in itertools.chain.from_iterable(iterator):
-            fst = np.array(tuple(itertools.chain(*fst_it)), dtype=np.intp)
-            snd = np.setdiff1d(full_idx, fst)
-            yield np.concatenate((fst, snd))
+        for g in range(k + 1):
+            if g == k // 2:
+                continue
+            for neg_part in itertools.combinations(negative_positions, g):
+                for pos_part in itertools.combinations(positive_positions, k - g):
+                    for zero_part in itertools.combinations(zero_positions, n // 2 - k):
+                        fst = np.array(
+                            tuple(itertools.chain(neg_part, pos_part, zero_part)),
+                            dtype=np.intp,
+                        )
+                        snd = np.setdiff1d(full_idx, fst)
+                        yield np.concatenate((fst, snd))
 
 
 # === Get random ternary vector ===
