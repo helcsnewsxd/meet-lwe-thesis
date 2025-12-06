@@ -23,6 +23,36 @@ def init_worker(
     iterator_list: List[Iterator[npt.NDArray[np.int8]]],
     L1: dict_utility.DistributedDict | None = None,
 ) -> None:
+    """
+    Initialize global variables for worker processes.
+
+    Parameters
+    ----------
+    n: int
+        Value of n (dimension of the secret).
+    w: int
+        Secret vector weight (quantity of non-zero entries).
+    q: np.int32
+        Modulus.
+    A: npt.NDArray[np.int32]
+        Public matrix A.
+    Ai: Tuple[npt.NDArray[np.int32], npt.NDArray[np.int32]]
+        Each half of the public matrix A.
+    b: npt.NDArray[np.int32]
+        Result vector b.
+    is_balanced: bool
+        Indicates if the secret is balanced.
+    iterator_list: List[Iterator[npt.NDArray[np.int8]]]
+        Iterators for generating secret halves for each worker.
+    L1: dict_utility.DistributedDict | None, optional
+        List L1 for checking guesses (only for the second phase).
+        Default is None.
+
+    Returns
+    -------
+    None
+    """
+
     GLOBAL_WORKER["n"] = n
     GLOBAL_WORKER["w"] = w
     GLOBAL_WORKER["q"] = q
@@ -36,6 +66,20 @@ def init_worker(
 
 
 def construct_L1(i: int) -> dict_utility.IntListDict:
+    """
+    List L1 construction for the Odlyzko attack.
+
+    Parameters
+    ----------
+    i: int
+        CPU index (indicates which iterator to use).
+
+    Returns
+    -------
+    dict: dict_utility.IntListDict
+        Sublist of L1 constructed by this worker.
+    """
+
     q = GLOBAL_WORKER["q"]
     Ai0 = GLOBAL_WORKER["Ai"][0]
     iter = GLOBAL_WORKER[f"iterator{i}"]
@@ -49,6 +93,20 @@ def construct_L1(i: int) -> dict_utility.IntListDict:
 
 
 def check_half_guess(i: int) -> npt.NDArray[np.int8] | None:
+    """
+    Half-secret guessing and checking against L1 for the Odlyzko attack.
+
+    Parameters
+    ----------
+    i: int
+        CPU index (indicates which iterator to use).
+
+    Returns
+    -------
+    secret: npt.NDArray[np.int8] | None
+        Secret vector if found, otherwise None.
+    """
+
     n = GLOBAL_WORKER["n"]
     q = GLOBAL_WORKER["q"]
     b = GLOBAL_WORKER["b"]
@@ -58,14 +116,10 @@ def check_half_guess(i: int) -> npt.NDArray[np.int8] | None:
     L1 = GLOBAL_WORKER["L1"]
 
     for s2 in iter:
-        print(f"~{s2}~", end=" ")
         for h in hash_utility.listed_half_section((b - Ai1 @ s2) % q, q):
-            print(h, end=" ")
             for rep_s1 in L1.query_lazy(h):
-                print(f"({rep_s1})", end=" ")
                 s1 = ternary_vector.decompress(rep_s1, n // 2)
                 s = np.concatenate((s1, s2))
-                print(f"[{s}]", end=" ")
                 if lwe.is_valid_secret(A, b, s, q):
                     return s
     return None
@@ -80,6 +134,32 @@ def get_secret(
     b: npt.NDArray[np.int32],
     is_balanced: bool = False,
 ) -> npt.NDArray[np.int8] | None:
+    """
+    Solve LWE instance using the Odlyzko attack, for a given ordering of columns.
+
+    Parameters
+    ----------
+    n: int
+        Value of n (dimension of the secret).
+    w: int
+        Weight of the secret vector (quantity of non-zero entries).
+    q: np.int32
+        Modulus.
+    A: npt.NDArray[np.int32]
+        Public matrix A.
+    Ai: Tuple[npt.NDArray[np.int32], npt.NDArray[np.int32]]
+        Each half of the public matrix A.
+    b: npt.NDArray[np.int32]
+        Result vector b.
+    is_balanced: bool, optional
+        Indicates if the secret is balanced (default is False).
+
+    Returns
+    -------
+    secret: npt.NDArray[np.int8] | None
+        Secret vector if found, otherwise None.
+    """
+
     cpu_count = mp.cpu_count()
 
     # Construct list L1
@@ -94,14 +174,6 @@ def get_secret(
     ) as pool:
         for d in pool.imap_unordered(construct_L1, range(cpu_count), chunksize=1):
             L1.append(d)
-
-    print(len(L1.dict_list))
-    for i in range(len(L1.dict_list)):
-        print(len(L1.dict_list[i].dict), end=" ")
-    print()
-    for i in range(len(L1.dict_list)):
-        print(L1.dict_list[i].dict, end=" ")
-    print()
 
     # Check L2 against L1
     realS = None
@@ -133,7 +205,25 @@ def attack(
     ],
     is_balanced: bool = False,
     permutations: npt.NDArray[np.intp] | None = None,
-):
+) -> npt.NDArray[np.int8] | None:
+    """
+    Odlyzko attack to solve LWE instance.
+
+    Parameters
+    ----------
+    public_values: Tuple[int, int, np.int32, npt.NDArray[np.int32], npt.NDArray[np.int32]]
+        Public values (n, w, q, A, b).
+    is_balanced: bool, optional
+        Indicates if the secret is balanced (default is False).
+    permutations: npt.NDArray[np.intp] | None, optional
+        Permutations to iterate (default is None, which means all combinations).
+
+    Returns
+    -------
+    secret: npt.NDArray[np.int8] | None
+        Secret vector if found, otherwise None.
+    """
+
     n, w, q, A, b = public_values
 
     # Permutations to iterate
