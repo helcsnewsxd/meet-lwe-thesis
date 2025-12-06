@@ -10,43 +10,6 @@ sys.path.append(path)
 import hash_utility as hu  # noqa: E402
 
 
-# === Compress Binary Tests ===
-def check_compress_binary(v, rep):
-    assert isinstance(rep, int)
-    for i in range(v.shape[0]):
-        if v[i]:
-            assert rep & (1 << i)
-        else:
-            assert not (rep & (1 << i))
-    assert rep >> v.shape[0] == 0
-
-
-@pytest.mark.parametrize(
-    "v",
-    [
-        np.array([0, 1, 0, 1], dtype=np.bool_),
-        np.array([0, 0, 0, 0], dtype=np.bool_),
-        np.array([1, 1, 1, 1], dtype=np.bool_),
-        np.array([0, 1, 0, 1, 1, 0], dtype=np.bool_),
-    ],
-)
-@pytest.mark.dependency(name="binary_compress")
-def test_compress_binary(v):
-    rep = hu.compress_binary(v)
-    check_compress_binary(v, rep)
-
-
-@pytest.mark.repeat(100)
-@pytest.mark.dependency(name="binary_compress_RND", depends=["binary_compress"])
-def test_compress_binary_random():
-    n = np.random.randint(1, 100)
-    v = np.random.choice([0, 1], size=n).astype(np.bool_)
-
-    rep = hu.compress_binary(v)
-
-    check_compress_binary(v, rep)
-
-
 # === Listed Half-Section Hashing Tests ===
 def check_listed_half_section_hashes(x, q, hashes):
     assert isinstance(hashes, Iterable)
@@ -81,7 +44,9 @@ def check_listed_half_section_hashes(x, q, hashes):
         (np.array([15, 15, 15, 15], dtype=np.int32), 16),
     ],
 )
-@pytest.mark.dependency(name="odlyzko_hashing", depends=["binary_compress_RND"])
+@pytest.mark.dependency(
+    name="odlyzko_hashing", depends=["binary_compress_RND"], scope="session"
+)
 def test_listed_half_section(x, q):
     hashes = hu.listed_half_section(x, q)
     check_listed_half_section_hashes(x, q, hashes)
