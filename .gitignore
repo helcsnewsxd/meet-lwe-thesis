@@ -7,7 +7,9 @@
 **/*.bbl
 **/*.blg
 
-thesis/material
+proposal/Propuesta\ de\ Tesis*
 
 .python-version
-**/__pycache__
+**/__pycache__/
+
+**/lwe.egg-info

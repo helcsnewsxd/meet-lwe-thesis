@@ -1,0 +1,128 @@
+#!/bin/bash
+#SBATCH --job-name=algorithm_metric
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=emanuel.nicolas.herrador@unc.edu.ar
+#SBATCH --partition=multi
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=64
+
+set -euo pipefail
+
+# ---------------------------------------------------------
+# Pretty logging
+# ---------------------------------------------------------
+
+GREEN="\033[1;32m"
+BLUE="\033[1;34m"
+YELLOW="\033[1;33m"
+RESET="\033[0m"
+
+log_info() { echo -e "${BLUE}[INFO]${RESET} $1"; }
+log_success() { echo -e "${GREEN}[OK]${RESET} $1"; }
+log_warn() { echo -e "${YELLOW}[WARN]${RESET} $1"; }
+
+# ---------------------------------------------------------
+# Argument parsing
+# ---------------------------------------------------------
+
+if [[ $# -lt 2 ]]; then
+	echo "Use: sbatch run.sh <ALGORITHM> <CASE> <COMPUTER> [SLURM_FLAG]"
+	exit 1
+fi
+
+ALGORITHM="$1"
+CASE="$2"
+COMPUTER="$3"
+SLURM_FLAG="${4:-0}"
+
+if [[ "${CASE}" != "balanced" && "${CASE}" != "unbalanced" ]]; then
+	log_warn "CASE must be either 'balanced' or 'unbalanced'"
+	exit 1
+fi
+
+# ---------------------------------------------------------
+# Environment setup
+# ---------------------------------------------------------
+
+log_info "Activating python 3.13.7 environment and time binary"
+
+if [[ "$SLURM_FLAG" -eq 1 ]]; then
+	source ~/miniconda3/etc/profile.d/conda.sh
+	conda activate meet-lwe-thesis
+
+	module load gcc spack-config
+else
+	export PYENV_ROOT="$HOME/.pyenv"
+	export PATH="$PYENV_ROOT/bin:$PATH"
+	eval "$(pyenv init -)"
+	eval "$(pyenv virtualenv-init -)"
+
+	pyenv activate meet-lwe
+fi
+
+python3 --version
+
+log_success "Environment setup done"
+echo "---------------------------------------------------------"
+
+# ---------------------------------------------------------
+# Setting up Numpy threading to use only one thread
+# ---------------------------------------------------------
+
+log_info "Setting up Numpy threading to use only one thread"
+
+export OMP_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+export NUMEXPR_NUM_THREADS=1
+export BLIS_NUM_THREADS=1
+
+log_success "Numpy threading setup done"
+echo "---------------------------------------------------------"
+
+# ---------------------------------------------------------
+# Function to run one scenario
+# ---------------------------------------------------------
+
+run_case() {
+	local title="$1"
+	local instance_dir="$2"
+	local extra_flags="$3"
+	local metric_out="$4"
+
+	log_info "Running: ${title}"
+
+	python3 utils/metric_data.py \
+		"${ALGORITHM}" \
+		"${instance_dir}" \
+		--has_permutations \
+		${extra_flags} \
+		--metric_file "${metric_out}"
+
+	log_success "${title} complete"
+	echo "---------------------------------------------------------"
+}
+
+# ---------------------------------------------------------
+# Run cases
+# ---------------------------------------------------------
+
+if [[ "${CASE}" == "balanced" ]]; then
+	run_case \
+		"Balanced case" \
+		"instances/balanced" \
+		'--flags=--balanced' \
+		"results/${ALGORITHM}/balanced-${COMPUTER}.txt"
+elif [[ "${CASE}" == "unbalanced" ]]; then
+	run_case \
+		"Unbalanced case" \
+		"instances/unbalanced" \
+		"" \
+		"results/${ALGORITHM}/unbalanced-${COMPUTER}.txt"
+else
+	log_warn "Unknown CASE: ${CASE}"
+	exit 1
+fi
+
+log_success "All tasks completed successfully."
