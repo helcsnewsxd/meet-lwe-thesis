@@ -32,7 +32,7 @@ def test_int_list_dict_append_and_query_random():
 
     reference = dict()
 
-    for k, v in zip(keys, values):
+    for k, v in zip(keys, values, strict=True):
         my_dict.append(k, v)
         reference.setdefault(k, []).append(v)
 
@@ -75,7 +75,7 @@ def test_distributed_dict_append_and_query_random():
         my_dict = dict_utility.IntListDict()
         keys = map(lambda x: int(x), np.random.randint(0, 100, size=200))
         values = map(lambda x: tuple(x), np.random.randint(0, 1000, size=(200, 2)))
-        for k, v in zip(keys, values):
+        for k, v in zip(keys, values, strict=True):
             my_dict.append(k, v)
             reference.setdefault(k, []).append(v)
         my_dist_dict.append(my_dict)

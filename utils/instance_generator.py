@@ -52,7 +52,8 @@ def main(
             )
 
         logging.info(
-            f"Generated {qnt_instances} instances for n={n}, wr={wr}, q={q} in {instance_dir}"
+            f"Generated {qnt_instances} instances for n={n}, wr={wr},"
+            f"q={q} in {instance_dir}"
         )
 
 

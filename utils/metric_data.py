@@ -103,7 +103,11 @@ def main(
                                 )
                             )
                             fout.write(
-                                f"{''.join(line + '\n' for line in stderr.splitlines()[-2:])}\n"
+                                f"{
+                                    ''.join(
+                                        line + '\n' for line in stderr.splitlines()[-2:]
+                                    )
+                                }\n"
                             )
 
                             fout.flush()
@@ -127,7 +131,8 @@ def main(
                 pbar.update(1)
 
     print(
-        f"Test summary:\n\tcorrect = {correct}\n\twrong = {wrong}\n\twithout = {without}"
+        f"Test summary:\n\tcorrect = {correct}\n\t"
+        f"wrong = {wrong}\n\twithout = {without}"
     )
 
 
