@@ -4,7 +4,7 @@ import numpy as np
 import numpy.typing as npt
 from typing import Tuple
 
-import ternary_vector
+from . import ternary_vector
 
 
 # === Save/Load Functions ===
@@ -98,9 +98,11 @@ def write(
 
     Parameters
     ----------
-    public_data : Tuple[str, Tuple[int, int, np.int32, npt.NDArray[np.int32], npt.NDArray[np.int32]]]
+    public_data : Tuple[str, Tuple[int, int, np.int32, npt.NDArray[np.int32],
+                        npt.NDArray[np.int32]]]
         Path to the public file and public data (n, w, q, A, b).
-    private_data : Tuple[str, Tuple[npt.NDArray[np.int8], npt.NDArray[np.int8]]] | None, optional
+    private_data : Tuple[str, Tuple[npt.NDArray[np.int8], npt.NDArray[np.int8]]]
+                   | None, optional
         Path to the private file and private data (e, s) (default is None).
     permutation_data : Tuple[str, npt.NDArray[np.intp]] | None, optional
         Path to the permutation file and permutation data (default is None).

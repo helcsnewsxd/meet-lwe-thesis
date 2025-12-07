@@ -1,13 +1,9 @@
 import pytest
 
-import os
-import sys
 import numpy as np
 from collections.abc import Iterable
 
-path = os.path.join(os.path.dirname(__file__), "..", "..", "src", "python")
-sys.path.append(path)
-import dict_utility  # noqa: E402
+from lwe import dict_utility
 
 
 # === IntListDict Tests ===

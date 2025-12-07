@@ -11,3 +11,5 @@ proposal/Propuesta\ de\ Tesis*
 
 .python-version
 **/__pycache__/
+
+**/lwe.egg-info

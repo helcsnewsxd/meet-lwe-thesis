@@ -1,13 +1,9 @@
 import pytest
 
-import os
-import sys
 import math
 import numpy as np
 
-path = os.path.join(os.path.dirname(__file__), "..", "..", "src", "python")
-sys.path.append(path)
-import binary_vector as bv  # noqa: E402
+from lwe import binary_vector as bv
 
 
 # === Compress Binary Tests ===

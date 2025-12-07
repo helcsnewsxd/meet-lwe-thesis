@@ -5,9 +5,7 @@ import subprocess
 import numpy as np
 from tqdm import tqdm
 
-path = os.path.join(os.path.dirname(__file__), "..", "src", "python")
-sys.path.append(path)
-import lwe  # noqa: E402
+from lwe import lwe
 
 
 def get_time() -> str:
@@ -20,17 +18,13 @@ def get_time() -> str:
 
 
 def main(
-    algorithm_path: str,
+    algorithm: str,
     flags: str | None,
     has_permutations: bool,
     dir: str,
     metric_file: str | None,
 ):
-    if not (os.path.exists(algorithm_path) and os.path.isfile(algorithm_path)):
-        raise ValueError(
-            f"Algorithm path '{algorithm_path}' does not exist or is not a file"
-        )
-    elif not (os.path.exists(dir) and os.path.isdir(dir)):
+    if not (os.path.exists(dir) and os.path.isdir(dir)):
         raise ValueError(f"Directory '{dir}' does not exist or is not a directory")
 
     # Gather test cases
@@ -66,8 +60,9 @@ def main(
                 res = subprocess.run(
                     [
                         time_bin,
-                        "python3",
-                        algorithm_path,
+                        sys.executable,
+                        "-m",
+                        f"lwe.{algorithm}",
                         public_file,
                     ]
                     + (flags.split(" ") if flags is not None else [])
@@ -139,9 +134,7 @@ def main(
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="LWE Metric Tool")
 
-    parser.add_argument(
-        "algorithm_path", type=str, help="Path to the LWE algorithm script"
-    )
+    parser.add_argument("algorithm", type=str, help="LWE algorithm module to attack")
     parser.add_argument("dir", type=str, help="Directory containing LWE test cases")
     parser.add_argument(
         "--flags",
@@ -163,7 +156,7 @@ if __name__ == "__main__":
 
     args = parser.parse_args()
     main(
-        args.algorithm_path,
+        args.algorithm,
         args.flags,
         args.has_permutations,
         args.dir,

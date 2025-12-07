@@ -5,7 +5,7 @@ import numpy as np
 import numpy.typing as npt
 from typing import Iterator, Tuple, List
 
-import binary_vector
+from . import binary_vector
 
 
 # === Little utils ===

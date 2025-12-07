@@ -1,4 +1,0 @@
-{
-  "include": ["src/python", "test"],
-  "extraPaths": ["src/python"]
-}

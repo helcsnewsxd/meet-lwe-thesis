@@ -9,10 +9,7 @@ import multiprocessing as mp
 from pympler import asizeof
 from typing import Tuple
 
-import lwe
-import dict_utility
-import hash_utility
-import ternary_vector
+from . import lwe, dict_utility, hash_utility, ternary_vector
 
 GLOBAL_WORKER = {}
 
@@ -233,7 +230,9 @@ def get_secret(
         )
         logging.info(f"DATA -> L1 hashes stored per worker: {l1_hashes:.2f}")
         logging.info(
-            f"DATA -> L1 hashes stored (total): {len(set(x for d in L1.dict_list for x in d.dict.keys()))}"
+            f"DATA -> L1 hashes stored (total): {
+                len(set(x for d in L1.dict_list for x in d.dict))
+            }"
         )
         logging.info(f"DATA -> L1 size: {asizeof.asizeof(L1)} bytes")
         logging.info(f"DATA -> L1 constructed in {l1_time:.20f} seconds")
@@ -298,7 +297,8 @@ def attack(
 
     Parameters
     ----------
-    public_values: Tuple[int, int, np.int32, npt.NDArray[np.int32], npt.NDArray[np.int32]]
+    public_values: Tuple[int, int, np.int32, npt.NDArray[np.int32],
+                         npt.NDArray[np.int32]]
         Public values (n, w, q, A, b).
     is_balanced: bool, optional
         Indicates if the secret is balanced (default is False).
@@ -325,8 +325,7 @@ def attack(
     )
 
     realS = None
-    idx = 0
-    for P in iterator:
+    for idx, P in enumerate(iterator):
         logging.info(f"DATA -> Current permutation number: {idx}")
         logging.info(f"Trying permutation: {P}")
 
@@ -339,8 +338,6 @@ def attack(
             realS[P[: n // 2]] = s[: n // 2]
             realS[P[n // 2 :]] = s[n // 2 :]
             break
-
-        idx += 1
 
     logging.info(
         f"Secret recovery completed: {realS if realS is not None else 'Failed'}"

@@ -94,7 +94,7 @@ run_case() {
 	log_info "Running: ${title}"
 
 	python3 utils/metric_data.py \
-		"src/python/${ALGORITHM}.py" \
+		"${ALGORITHM}" \
 		"${instance_dir}" \
 		--has_permutations \
 		${extra_flags} \

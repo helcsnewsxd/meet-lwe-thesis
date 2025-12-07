@@ -1,14 +1,11 @@
 import os
-import sys
 import logging
 import argparse
 import itertools
 import numpy as np
 from typing import List, Tuple
 
-path = os.path.join(os.path.dirname(__file__), "..", "src", "python")
-sys.path.append(path)
-import lwe  # noqa: E402
+from lwe import lwe
 
 
 def main(

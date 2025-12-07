@@ -48,7 +48,8 @@ def ctz(b: int) -> int:
 
 def next_weighted(b: int) -> int:
     """
-    Gosper's Hack to get the next integer with the same weight (number of 1s in binary representation).
+    Gosper's Hack to get the next integer with the same weight (number of 1s in binary
+    representation).
 
     Parameters
     ----------

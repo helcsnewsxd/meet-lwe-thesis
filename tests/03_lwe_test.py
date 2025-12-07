@@ -1,12 +1,8 @@
 import pytest
 
-import os
-import sys
 import numpy as np
 
-path = os.path.join(os.path.dirname(__file__), "..", "..", "src", "python")
-sys.path.append(path)
-import lwe  # noqa: E402
+from lwe import lwe
 
 
 # === Read/Write tests ===

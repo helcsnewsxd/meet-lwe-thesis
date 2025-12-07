@@ -1,14 +1,10 @@
 import pytest
 
-import os
-import sys
 import numpy as np
 from math import comb
 from collections.abc import Iterable
 
-path = os.path.join(os.path.dirname(__file__), "..", "..", "src", "python")
-sys.path.append(path)
-import ternary_vector as tv  # noqa: E402
+from lwe import ternary_vector as tv
 
 
 # === Is Ternary Vector Tests ===

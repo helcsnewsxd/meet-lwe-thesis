@@ -1,13 +1,9 @@
 import pytest
 
-import os
-import sys
 import numpy as np
 from collections.abc import Iterable
 
-path = os.path.join(os.path.dirname(__file__), "..", "..", "src", "python")
-sys.path.append(path)
-import hash_utility as hu  # noqa: E402
+from lwe import hash_utility as hu
 
 
 # === Listed Half-Section Hashing Tests ===
