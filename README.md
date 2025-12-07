@@ -40,11 +40,11 @@ To generate LWE instances, we use the script
 ```sh
 ➜   python3 utils/instance_generator.py instances/unbalanced -n {2..50} \
     -wr 0.{1..9} -q 2048 4096 8383489 --qnt_combinations 1 1 \
-    --qnt_instances 10 --seed 426156122622990717980293229455
+    --qnt_instances 1 --seed 426156122622990717980293229455
 
 ➜   python3 utils/instance_generator.py instances/balanced -n {2..50} \
 -wr 0.{1..9} -q 2048 4096 8383489 --qnt_combinations 1 1 \
---qnt_instances 10 --seed 426156122622990717980293229455 --balanced
+--qnt_instances 1 --seed 426156122622990717980293229455 --balanced
 ```
 
 ## Odlyzko's MitM attack

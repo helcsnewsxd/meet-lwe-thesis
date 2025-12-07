@@ -1,6 +1,7 @@
 numpy~=2.3.0
 more_itertools~=10.8.0
 tqdm~=4.67.1
+pympler~=1.1
 
 pytest~=9.0.0
 pytest-repeat~=0.9.4

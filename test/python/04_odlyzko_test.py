@@ -53,9 +53,7 @@ def test_attack(is_balanced):
     q = np.int32(100)
     rng = np.random.default_rng()
 
-    public_data, private_data, permutation_data = lwe.get_random(
-        n, w, q, rng, is_balanced, (1, 1)
-    )
+    public_data, private_data, _ = lwe.get_random(n, w, q, rng, is_balanced, (1, 1))
 
     s = odlyzko.attack(public_data, is_balanced, None)
     assert s is not None

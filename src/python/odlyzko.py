@@ -6,6 +6,7 @@ import itertools
 import numpy as np
 import numpy.typing as npt
 import multiprocessing as mp
+from pympler import asizeof
 from typing import Tuple
 
 import lwe
@@ -68,7 +69,7 @@ def init_worker(
     GLOBAL_WORKER["L1"] = L1
 
 
-def construct_L1(i: int) -> dict_utility.IntListDict:
+def construct_L1(i: int) -> Tuple[dict_utility.IntListDict, Tuple[int, int, int]]:
     """
     List L1 construction for the Odlyzko attack.
 
@@ -79,8 +80,10 @@ def construct_L1(i: int) -> dict_utility.IntListDict:
 
     Returns
     -------
-    dict: dict_utility.IntListDict
+    dict: Tuple[dict_utility.IntListDict, Tuple[int, int, int]]
         Sublist of L1 constructed by this worker.
+        Metrics tuple containing (ID of the worker, number of ternary vectors processed,
+        amount of hashes stored).
     """
 
     n = GLOBAL_WORKER["n"]
@@ -91,6 +94,7 @@ def construct_L1(i: int) -> dict_utility.IntListDict:
     range_size = GLOBAL_WORKER["range_size"]
 
     my_dict = dict_utility.IntListDict()
+    tv = 0
     for s in ternary_vector.get_from_range(
         n // 2,
         w // 2,
@@ -98,13 +102,17 @@ def construct_L1(i: int) -> dict_utility.IntListDict:
         i * range_size,
         range_size,
     ):
+        tv += 1
         for h in hash_utility.listed_half_section((Ai0 @ s) % q, q):
             my_dict.append(h, ternary_vector.compress(s))
 
-    return my_dict
+    hashes = len(my_dict.dict)
+    return my_dict, (i, tv, hashes)
 
 
-def check_half_guess(i: int) -> npt.NDArray[np.int8] | None:
+def check_half_guess(
+    i: int,
+) -> Tuple[npt.NDArray[np.int8] | None, Tuple[int, int, int, int]]:
     """
     Half-secret guessing and checking against L1 for the Odlyzko attack.
 
@@ -115,8 +123,10 @@ def check_half_guess(i: int) -> npt.NDArray[np.int8] | None:
 
     Returns
     -------
-    secret: npt.NDArray[np.int8] | None
+    (secret, metrics): Tuple[npt.NDArray[np.int8] | None, Tuple[int, int, int, int]]
         Secret vector if found, otherwise None.
+        Metrics tuple containing (ID of the worker, number of ternary vectors
+        processed, number of queries made, number of collisions found).
     """
 
     n = GLOBAL_WORKER["n"]
@@ -129,6 +139,8 @@ def check_half_guess(i: int) -> npt.NDArray[np.int8] | None:
     is_balanced = GLOBAL_WORKER["is_balanced"]
     L1 = GLOBAL_WORKER["L1"]
 
+    tv, queries, collisions = 0, 0, 0
+
     for s2 in ternary_vector.get_from_range(
         (n + 1) // 2,
         (w + 1) // 2,
@@ -136,13 +148,22 @@ def check_half_guess(i: int) -> npt.NDArray[np.int8] | None:
         i * range_size,
         range_size,
     ):
+        tv += 1
         for h in hash_utility.listed_half_section((b - Ai1 @ s2) % q, q):
+            queries += 1
+
+            count_collision = False
             for rep_s1 in L1.query_lazy(h):
+                if not count_collision:
+                    collisions += 1
+                    count_collision = True
+
                 s1 = ternary_vector.decompress(rep_s1, n // 2)
                 s = np.concatenate((s1, s2))
                 if lwe.is_valid_secret(A, b, s, q):
-                    return s
-    return None
+                    return s, (i, tv, queries, collisions)
+
+    return None, (i, tv, queries, collisions)
 
 
 def get_secret(
@@ -193,11 +214,29 @@ def get_secret(
         initializer=init_worker,
         initargs=(n, w, q, A, Ai, b, is_balanced, L1_range_size),
     ) as pool:
+        l1_tv, l1_hashes = 0, 0
         start = time.time()
-        for d in pool.imap_unordered(construct_L1, range(cpu_count), chunksize=1):
+        for d, (_, tv, hashes) in pool.imap_unordered(
+            construct_L1, range(cpu_count), chunksize=1
+        ):
+            l1_tv += tv
+            l1_hashes += hashes
             L1.append(d)
-        elapsed = time.time() - start
-        logging.info(f"L1 constructed in {elapsed:.2f} seconds")
+        l1_time = time.time() - start
+        l1_tv_per_worker = l1_tv / cpu_count
+        l1_hashes /= cpu_count
+
+        logging.info(f"DATA -> L1 ternary vectors processed (total): {l1_tv}")
+        logging.info(f"DATA -> L1 range size per worker: {L1_range_size}")
+        logging.info(
+            f"DATA -> L1 ternary vectors processed per worker: {l1_tv_per_worker:.2f}"
+        )
+        logging.info(f"DATA -> L1 hashes stored per worker: {l1_hashes:.2f}")
+        logging.info(
+            f"DATA -> L1 hashes stored (total): {len(set(x for d in L1.dict_list for x in d.dict.keys()))}"
+        )
+        logging.info(f"DATA -> L1 size: {asizeof.asizeof(L1)} bytes")
+        logging.info(f"DATA -> L1 constructed in {l1_time:.20f} seconds")
 
     # Check L2 against L1
     realS = None
@@ -212,15 +251,35 @@ def get_secret(
         initializer=init_worker,
         initargs=(n, w, q, A, Ai, b, is_balanced, L2_range_size, L1),
     ) as pool:
+        l2_tv, l2_queries, l2_collisions = 0, 0, 0
         start = time.time()
-        for s in pool.imap_unordered(check_half_guess, range(cpu_count), chunksize=1):
+        for s, (_, tv, queries, collisions) in pool.imap_unordered(
+            check_half_guess, range(cpu_count), chunksize=1
+        ):
+            l2_tv += tv
+            l2_queries += queries
+            l2_collisions += collisions
             if s is not None:
                 realS = s
                 pool.terminate()
                 break
-        elapsed = time.time() - start
-        logging.info(f"L2 checked in {elapsed:.2f} seconds")
+        l2_time = time.time() - start
+        l2_tv_per_worker = l2_tv / cpu_count
+        l2_queries_per_worker = l2_queries / cpu_count
+        l2_collisions_per_worker = l2_collisions / cpu_count
 
+        logging.info(f"DATA -> L2 ternary vectors processed (total): {l2_tv}")
+        logging.info(f"DATA -> L2 range size per worker: {L2_range_size}")
+        logging.info(
+            f"DATA -> L2 ternary vectors processed per worker: {l2_tv_per_worker:.2f}"
+        )
+        logging.info(f"DATA -> L2 queries made (total): {l2_queries}")
+        logging.info(f"DATA -> L2 queries made per worker: {l2_queries_per_worker:.2f}")
+        logging.info(f"DATA -> L2 collisions found (total): {l2_collisions}")
+        logging.info(
+            f"DATA -> L2 collisions found per worker: {l2_collisions_per_worker:.2f}"
+        )
+        logging.info(f"DATA -> L2 checked in {l2_time:.20f} seconds")
         pool.close()
         pool.join()
 
@@ -266,8 +325,11 @@ def attack(
     )
 
     realS = None
+    idx = 0
     for P in iterator:
+        logging.info(f"DATA -> Current permutation number: {idx}")
         logging.info(f"Trying permutation: {P}")
+
         nwA = A[:, P]
         Ai = (nwA[:, : n // 2], nwA[:, n // 2 :])
 
@@ -278,6 +340,11 @@ def attack(
             realS[P[n // 2 :]] = s[n // 2 :]
             break
 
+        idx += 1
+
+    logging.info(
+        f"Secret recovery completed: {realS if realS is not None else 'Failed'}"
+    )
     return realS
 
 
@@ -311,4 +378,7 @@ if __name__ == "__main__":
     secret = attack(
         public_data, is_balanced=args.balanced, permutations=permutation_data
     )
-    print(f"Recovered secret: {secret}")
+    if secret is not None:
+        print("Recovered secret:", secret)
+    else:
+        print("Failed to recover the secret.")
