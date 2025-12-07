@@ -1,8 +1,12 @@
+import math
+import time
+import logging
+import argparse
 import itertools
 import numpy as np
 import numpy.typing as npt
 import multiprocessing as mp
-from typing import Tuple, Iterator, List
+from typing import Tuple
 
 import lwe
 import dict_utility
@@ -20,7 +24,7 @@ def init_worker(
     Ai: Tuple[npt.NDArray[np.int32], npt.NDArray[np.int32]],
     b: npt.NDArray[np.int32],
     is_balanced: bool,
-    iterator_list: List[Iterator[npt.NDArray[np.int8]]],
+    range_size: int,
     L1: dict_utility.DistributedDict | None = None,
 ) -> None:
     """
@@ -42,8 +46,8 @@ def init_worker(
         Result vector b.
     is_balanced: bool
         Indicates if the secret is balanced.
-    iterator_list: List[Iterator[npt.NDArray[np.int8]]]
-        Iterators for generating secret halves for each worker.
+    range_size: int
+        Batch size for each worker's iterator.
     L1: dict_utility.DistributedDict | None, optional
         List L1 for checking guesses (only for the second phase).
         Default is None.
@@ -60,8 +64,7 @@ def init_worker(
     GLOBAL_WORKER["Ai"] = Ai
     GLOBAL_WORKER["b"] = b
     GLOBAL_WORKER["is_balanced"] = is_balanced
-    for i in range(len(iterator_list)):
-        GLOBAL_WORKER[f"iterator{i}"] = iterator_list[i]
+    GLOBAL_WORKER["range_size"] = range_size
     GLOBAL_WORKER["L1"] = L1
 
 
@@ -80,12 +83,21 @@ def construct_L1(i: int) -> dict_utility.IntListDict:
         Sublist of L1 constructed by this worker.
     """
 
+    n = GLOBAL_WORKER["n"]
+    w = GLOBAL_WORKER["w"]
     q = GLOBAL_WORKER["q"]
     Ai0 = GLOBAL_WORKER["Ai"][0]
-    iter = GLOBAL_WORKER[f"iterator{i}"]
+    is_balanced = GLOBAL_WORKER["is_balanced"]
+    range_size = GLOBAL_WORKER["range_size"]
 
     my_dict = dict_utility.IntListDict()
-    for s in iter:
+    for s in ternary_vector.get_from_range(
+        n // 2,
+        w // 2,
+        (w // 2) // 2 if is_balanced else None,
+        i * range_size,
+        range_size,
+    ):
         for h in hash_utility.listed_half_section((Ai0 @ s) % q, q):
             my_dict.append(h, ternary_vector.compress(s))
 
@@ -108,14 +120,22 @@ def check_half_guess(i: int) -> npt.NDArray[np.int8] | None:
     """
 
     n = GLOBAL_WORKER["n"]
+    w = GLOBAL_WORKER["w"]
     q = GLOBAL_WORKER["q"]
     b = GLOBAL_WORKER["b"]
     A = GLOBAL_WORKER["A"]
     Ai1 = GLOBAL_WORKER["Ai"][1]
-    iter = GLOBAL_WORKER[f"iterator{i}"]
+    range_size = GLOBAL_WORKER["range_size"]
+    is_balanced = GLOBAL_WORKER["is_balanced"]
     L1 = GLOBAL_WORKER["L1"]
 
-    for s2 in iter:
+    for s2 in ternary_vector.get_from_range(
+        (n + 1) // 2,
+        (w + 1) // 2,
+        (w // 2 + 1) // 2 if is_balanced else None,
+        i * range_size,
+        range_size,
+    ):
         for h in hash_utility.listed_half_section((b - Ai1 @ s2) % q, q):
             for rep_s1 in L1.query_lazy(h):
                 s1 = ternary_vector.decompress(rep_s1, n // 2)
@@ -164,34 +184,42 @@ def get_secret(
 
     # Construct list L1
     L1 = dict_utility.DistributedDict()
-    iterator_list_L1 = ternary_vector.get_all_distributed(
-        cpu_count, n // 2, w // 2, (w // 2) // 2 if is_balanced else None
+    L1_size = math.comb(n // 2, w // 2) * (
+        math.comb(w // 2, (w // 2) // 2) if is_balanced else 2 ** (w // 2)
     )
+    L1_range_size = (L1_size + cpu_count - 1) // cpu_count
     with mp.Pool(
         cpu_count,
         initializer=init_worker,
-        initargs=(n, w, q, A, Ai, b, is_balanced, iterator_list_L1),
+        initargs=(n, w, q, A, Ai, b, is_balanced, L1_range_size),
     ) as pool:
+        start = time.time()
         for d in pool.imap_unordered(construct_L1, range(cpu_count), chunksize=1):
             L1.append(d)
+        elapsed = time.time() - start
+        logging.info(f"L1 constructed in {elapsed:.2f} seconds")
 
     # Check L2 against L1
     realS = None
-    iterator_list_L2 = ternary_vector.get_all_distributed(
-        cpu_count,
-        (n + 1) // 2,
-        (w + 1) // 2,
-        (w // 2 + 1) // 2 if is_balanced else None,
+    L2_size = math.comb((n + 1) // 2, (w + 1) // 2) * (
+        math.comb((w + 1) // 2, (w // 2 + 1) // 2)
+        if is_balanced
+        else 2 ** ((w + 1) // 2)
     )
+    L2_range_size = (L2_size + cpu_count - 1) // cpu_count
     with mp.Pool(
         cpu_count,
         initializer=init_worker,
-        initargs=(n, w, q, A, Ai, b, is_balanced, iterator_list_L2, L1),
+        initargs=(n, w, q, A, Ai, b, is_balanced, L2_range_size, L1),
     ) as pool:
+        start = time.time()
         for s in pool.imap_unordered(check_half_guess, range(cpu_count), chunksize=1):
             if s is not None:
                 realS = s
+                pool.terminate()
                 break
+        elapsed = time.time() - start
+        logging.info(f"L2 checked in {elapsed:.2f} seconds")
 
         pool.close()
         pool.join()
@@ -239,6 +267,7 @@ def attack(
 
     realS = None
     for P in iterator:
+        logging.info(f"Trying permutation: {P}")
         nwA = A[:, P]
         Ai = (nwA[:, : n // 2], nwA[:, n // 2 :])
 
@@ -250,3 +279,36 @@ def attack(
             break
 
     return realS
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Odlyzko Attack on LWE")
+
+    parser.add_argument(
+        "path", type=str, help="Path to the LWE instance file (public parameters)"
+    )
+    parser.add_argument(
+        "--balanced", action="store_true", help="Indicates if the secret is balanced"
+    )
+    parser.add_argument(
+        "--permutation_path",
+        type=str,
+        default=None,
+        help="Path to the permutation file (optional)",
+    )
+
+    args = parser.parse_args()
+
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s [%(levelname)s] %(message)s",
+        datefmt="%H:%M:%S",
+    )
+
+    public_data, _, permutation_data = lwe.read(
+        args.path, permutation_file=args.permutation_path
+    )
+    secret = attack(
+        public_data, is_balanced=args.balanced, permutations=permutation_data
+    )
+    print(f"Recovered secret: {secret}")

@@ -11,6 +11,16 @@ import lwe, odlyzko  # noqa: E402
 
 @pytest.mark.repeat(100)
 @pytest.mark.parametrize("is_balanced", [True, False])
+@pytest.mark.dependency(
+    name="odlyzko_fixed_attack",
+    depends=[
+        "IntListDict_RND",
+        "odlyzko_hashing_RND",
+        "ternary_compress_decompress",
+        "lwe_s_valid_RND",
+    ],
+    scope="session",
+)
 def test_get_secret_random(is_balanced):
     n = np.random.randint(4, 12)
     w = np.random.randint(1, n)
