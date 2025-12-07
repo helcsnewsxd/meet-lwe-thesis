@@ -260,7 +260,7 @@ def attack(
         permutations
         if permutations is not None
         else map(
-            lambda x: np.concatenate(x, np.setdiff1d(nlist, x, assume_unique=True)),
+            lambda x: np.concatenate((x, np.setdiff1d(nlist, x, assume_unique=True))),
             itertools.combinations(nlist, n // 2),
         )
     )
