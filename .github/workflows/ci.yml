@@ -50,7 +50,7 @@ jobs:
 
       - name: Lint with Ruff
         run: |
-          ruff check --format=github --target-version=py313 .
+          ruff check -- --format=github --target-version=py313 .
         continue-on-error: true
 
       - name: Static type check (mypy)
@@ -62,7 +62,7 @@ jobs:
           pytest tests \
             --maxfail=1 \
             --disable-warnings \
-            --cov=python \
+            --cov=lwe \
             --cov-report=xml \
             --cov-report=term-missing
 
