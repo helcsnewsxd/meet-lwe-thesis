@@ -1,8 +1,11 @@
+import math
 import itertools
 import more_itertools
 import numpy as np
 import numpy.typing as npt
 from typing import Iterator, Tuple, List
+
+import binary_vector
 
 
 # === Little utils ===
@@ -42,8 +45,8 @@ def compress(v: npt.NDArray[np.int8]) -> Tuple[int, int]:
         Positions of negative and positive entries.
     """
 
-    negative_positions = sum(1 << i for i in map(int, np.flatnonzero(v == -1)))
-    positive_positions = sum(1 << i for i in map(int, np.flatnonzero(v == 1)))
+    negative_positions = binary_vector.compress(v == -1)
+    positive_positions = binary_vector.compress(v == 1)
     return negative_positions, positive_positions
 
 
@@ -73,6 +76,21 @@ def decompress(rep: Tuple[int, int], n: int) -> npt.NDArray[np.int8]:
             v[i] = -1
         elif positive_positions & (1 << i):
             v[i] = 1
+    return v
+
+
+def decompress_v2(rep: Tuple[int, int], n: int) -> npt.NDArray[np.int8]:
+    negative_positions, positive_positions = rep
+
+    v = np.zeros(shape=(n,), dtype=np.int8)
+    pos_idx = 0
+    for i in range(n):
+        if negative_positions & (1 << i):
+            v[i] = -1
+        else:
+            if positive_positions & (1 << pos_idx):
+                v[i] = 1
+            pos_idx += 1
     return v
 
 
@@ -246,6 +264,66 @@ def get_random(
 
 
 # === Get ternary vectors list ===
+def get_from_range(
+    n: int,
+    w: int,
+    qnt_negative: int | None = None,
+    start: int = 0,
+    max_to_get: int | None = None,
+) -> Iterator[npt.NDArray[np.int8]]:
+    total = math.comb(n, w) * (
+        math.comb(w, qnt_negative) if qnt_negative is not None else 2**w
+    )
+    if start >= total:
+        return
+
+    # 1. Search ith ternary vector
+    ## 1.1 Get quantity of negative values (isn't necessary binSearch 'cause
+    ## LWE W parameter is small)
+    i = start
+    neg_range = [qnt_negative] if qnt_negative is not None else list(range(w + 1))
+    jneg = 0
+    for j, k in enumerate(neg_range):
+        c = math.comb(n, k) * math.comb(n - k, w - k)
+        if i < c:
+            jneg = j
+            break
+        i -= c
+
+    ## 1.2 Get number of binary permutation for negative and positive position
+    ## representations
+    qnt_positive_vectors = math.comb(n - neg_range[jneg], w - neg_range[jneg])
+    neg_perm_idx = i // qnt_positive_vectors
+    pos_perm_idx = i - neg_perm_idx * qnt_positive_vectors
+
+    ## 1.3 Get binary permutations with specific indexes
+    neg_perm = binary_vector.get_weighted_ith(neg_perm_idx, n, neg_range[jneg])
+    pos_perm = binary_vector.get_weighted_ith(
+        pos_perm_idx, n - neg_range[jneg], w - neg_range[jneg]
+    )
+
+    # 2. Iterate and yield ternary vectors
+    if max_to_get is None:
+        max_to_get = total
+    assert max_to_get is not None
+
+    for j in range(jneg, len(neg_range)):
+        k = neg_range[j]
+        if j > jneg:
+            neg_perm = (1 << k) - 1
+            pos_perm = (1 << (w - k)) - 1
+
+        limit, limit_pos = 1 << n, 1 << (n - k)
+        while max_to_get > 0 and (neg_perm & limit) == 0:
+            yield decompress_v2((neg_perm, pos_perm), n)
+            max_to_get -= 1
+
+            pos_perm = binary_vector.next_weighted(pos_perm)
+            if (pos_perm & limit_pos) != 0:
+                pos_perm = (1 << (w - k)) - 1
+                neg_perm = binary_vector.next_weighted(neg_perm)
+
+
 def get_all(
     n: int, w: int, qnt_negative: int | None = None
 ) -> Iterator[npt.NDArray[np.int8]]:

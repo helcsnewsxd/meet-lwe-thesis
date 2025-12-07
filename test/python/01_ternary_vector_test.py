@@ -156,6 +156,47 @@ def test_compress_decompress_inverse():
     assert np.array_equal(tv.decompress(tv.compress(v), n), v)
 
 
+def check_decompress_v2(rep, n, v):
+    assert v.shape == (n,)
+    qnt = 0
+    for i in range(n):
+        if rep[0] & (1 << i):
+            assert v[i] == -1
+        elif rep[1] & (1 << qnt):
+            assert v[i] == 1
+            qnt += 1
+        else:
+            assert v[i] == 0
+            qnt += 1
+
+
+@pytest.mark.parametrize(
+    "rep, n",
+    [
+        ([0b10101, 0b11], 5),
+        ([0b11100, 0b11], 5),
+        ([0b00000, 0b10100], 5),
+        ([0b11111, 0b0], 5),
+    ],
+)
+@pytest.mark.dependency(name="ternary_decompress2")
+def test_decompress_v2(rep, n):
+    v = tv.decompress_v2(rep, n)
+    check_decompress_v2(rep, n, v)
+
+
+@pytest.mark.repeat(100)
+@pytest.mark.dependency(name="ternary_decompress2_RND", depends=["ternary_decompress2"])
+def test_decompress_v2_random():
+    n = np.random.randint(1, 20)
+    rep_neg = np.random.randint(0, 1 << n)
+    rep_pos = np.random.randint(0, 1 << (n - rep_neg.bit_count()))
+    rep = (rep_neg, rep_pos)
+
+    v = tv.decompress_v2(rep, n)
+    check_decompress_v2(rep, n, v)
+
+
 # === Combination Tests ===
 def check_combination(p, v, is_balanced):
     n = v.shape[0]
@@ -303,6 +344,72 @@ def test_get_random_ternary_vector_random():
     rng = np.random.default_rng()
     v = tv.get_random(n, w, rng, is_balanced)
     check_get_random_ternary_vector(n, w, is_balanced, v)
+
+
+# === Get From Range Tests ===
+@pytest.mark.parametrize(
+    "n, w, qnt_negative, div",
+    [
+        (4, 2, None, 2),
+        (4, 2, 1, 2),
+        (5, 3, None, 3),
+        (5, 3, 2, 3),
+        (6, 4, None, 4),
+        (6, 4, 2, 4),
+    ],
+)
+@pytest.mark.dependency(
+    name="get_from_range",
+    depends=[
+        "ternary_decompress2_RND",
+        "binary_get_weighted_ith_RND",
+        "binary_next_weighted_RND",
+    ],
+    scope="session",
+)
+def test_get_from_range(n, w, qnt_negative, div):
+    # Full
+    vectors = list(tv.get_from_range(n, w, qnt_negative, 0, None))
+    check_get_all_ternary_vectors(n, w, qnt_negative, vectors)
+
+    # In ranges
+    total = comb(n, w) * (comb(w, qnt_negative) if qnt_negative is not None else 2**w)
+    range_size = (total + div - 1) // div
+
+    vectors = []
+    for i in range(div):
+        act_vectors = list(
+            tv.get_from_range(n, w, qnt_negative, i * range_size, range_size)
+        )
+        vectors.extend(act_vectors)
+
+    check_get_all_ternary_vectors(n, w, qnt_negative, vectors)
+
+
+@pytest.mark.repeat(100)
+@pytest.mark.dependency(name="get_from_range_RND", depends=["get_from_range"])
+def test_get_from_range_random():
+    n = np.random.randint(1, 10)
+    w = np.random.randint(1, n + 1)
+    qnt_negative = None if np.random.random() < 0.5 else np.random.randint(0, w + 1)
+    div = np.random.randint(2, 10)
+
+    # Full
+    vectors = list(tv.get_from_range(n, w, qnt_negative, 0, None))
+    check_get_all_ternary_vectors(n, w, qnt_negative, vectors)
+
+    # In ranges
+    total = comb(n, w) * (comb(w, qnt_negative) if qnt_negative is not None else 2**w)
+    range_size = (total + div - 1) // div
+
+    vectors = []
+    for i in range(div):
+        act_vectors = list(
+            tv.get_from_range(n, w, qnt_negative, i * range_size, range_size)
+        )
+        vectors.extend(act_vectors)
+
+    check_get_all_ternary_vectors(n, w, qnt_negative, vectors)
 
 
 # === Get All Ternary Vectors Tests ===
