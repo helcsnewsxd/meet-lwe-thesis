@@ -38,14 +38,28 @@ To generate LWE instances, we use the script
 [instance_generator.py](./utils/instance_generator.py), executed as follows:
 
 ```sh
-➜   python3 utils/instance_generator.py instances/unbalanced -n {2..50} \
-    -wr 0.{1..9} -q 2048 4096 8383489 --qnt_combinations 1 1 \
-    --qnt_instances 1 --seed 426156122622990717980293229455
+python3 utils/instance_generator.py instances/unbalanced -n {2..50} \
+  -wr 0.{1..9} -q 2048 4096 8383489 --qnt_combinations 1 1 \
+  --qnt_instances 1 --seed 426156122622990717980293229455
 
-➜   python3 utils/instance_generator.py instances/balanced -n {2..50} \
--wr 0.{1..9} -q 2048 4096 8383489 --qnt_combinations 1 1 \
---qnt_instances 1 --seed 426156122622990717980293229455 --balanced
+python3 utils/instance_generator.py instances/balanced -n {2..50} \
+  -wr 0.{1..9} -q 2048 4096 8383489 --qnt_combinations 1 1 \
+  --qnt_instances 1 --seed 426156122622990717980293229455 --balanced
 ```
+
+### LWE metric execution
+
+To execute LWE instances to get runtime and memory usage metrics, we use the
+script [metric_execute.sh](./utils/metric_execute.sh), executed in Serafin (with
+SLURM) as follows:
+
+```sh
+sbatch utils/metric_execute.sh odlyzko balanced serafin 1
+
+sbatch utils/metric_execute.sh odlyzko unbalanced serafin 1
+```
+
+It will create the output files in the `results/odlyzko/` folder.
 
 ## Odlyzko's MitM attack
 
@@ -80,8 +94,8 @@ For this algorithm, we'll consider the following:
   avoid specific cores to avoid hyperthreading issues and get more consistent
   results.
 - Metric calculation will be done with
-  $n \in [2, 44), w_r \in \{0.1, 0.3, 0.5, 0.7, 0.9\}, q \in \{2048, 8383489\}$,
-  and correctness testing with $n \leq 12$
+  $n \in [2, 51), w_r \in \{0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9\}$,
+  $q \in \{2048, 4096, 8383489\}$, and correctness testing with $n \leq 12$
 
 ### Optimizations
 
@@ -106,3 +120,5 @@ For this algorithm, we'll consider the following:
     CPU, we have a distributed data-structure where each CPU has its own
     dictionary and, therefore, we can avoid the merging step getting a
     constant-time factor in queries.
+    - L1 building is better but L2 querying is worse, since we have to query all
+      dictionaries.
