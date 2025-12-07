@@ -80,6 +80,25 @@ def decompress(rep: Tuple[int, int], n: int) -> npt.NDArray[np.int8]:
 
 
 def decompress_v2(rep: Tuple[int, int], n: int) -> npt.NDArray[np.int8]:
+    """
+    Decompress a tuple of two integers representing negative and positive
+    positions into a ternary vector.
+    This version assumes that positive positions are stored
+    in a compacted manner.
+
+    Parameters
+    ----------
+    rep: Tuple[int, int]
+        Representation of the vector.
+    n: int
+        Size of the vector.
+
+    Returns
+    -------
+    v: npt.NDArray[np.int8]
+        Vector of shape (n,).
+    """
+
     negative_positions, positive_positions = rep
 
     v = np.zeros(shape=(n,), dtype=np.int8)
@@ -271,6 +290,26 @@ def get_from_range(
     start: int = 0,
     max_to_get: int | None = None,
 ) -> Iterator[npt.NDArray[np.int8]]:
+    """
+    Generate ternary vectors of length `n` with `w` non-zero entries,
+    starting from a specific index and yielding a specific quantity of vectors.
+
+    Parameters
+    ----------
+    n: int
+        Vector length.
+    w: int
+        Vector weight (number of non-zero entries).
+    qnt_negative: int | None, optional
+        Quantity of negative entries (-1) in the generated vectors
+        (default is None).
+    start: int, optional
+        Starting index for vector generation (default is 0).
+    max_to_get: int | None, optional
+        Quantity of vectors to generate (default is None,
+        meaning all of them that are after start).
+    """
+
     total = math.comb(n, w) * (
         math.comb(w, qnt_negative) if qnt_negative is not None else 2**w
     )
