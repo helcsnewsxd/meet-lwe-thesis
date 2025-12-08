@@ -27,17 +27,22 @@ log_warn() { echo -e "${YELLOW}[WARN]${RESET} $1"; }
 # ---------------------------------------------------------
 
 if [[ $# -lt 2 ]]; then
-	echo "Use: sbatch run.sh <ALGORITHM> <CASE> <COMPUTER> [SLURM_FLAG]"
+	echo "Use: sbatch run.sh <ALGORITHM> <CASE> <COMPUTER> <FULL_LOG> [SLURM_FLAG]"
 	exit 1
 fi
 
 ALGORITHM="$1"
 CASE="$2"
 COMPUTER="$3"
-SLURM_FLAG="${4:-0}"
+FULL_LOG="$4"
+SLURM_FLAG="${5:-0}"
 
 if [[ "${CASE}" != "balanced" && "${CASE}" != "unbalanced" ]]; then
 	log_warn "CASE must be either 'balanced' or 'unbalanced'"
+	exit 1
+fi
+if [[ "${FULL_LOG}" != 0 && "${FULL_LOG}" != 1 ]]; then
+	log_warn "FULL_LOG must be either 0 or 1"
 	exit 1
 fi
 
@@ -51,7 +56,9 @@ if [[ "$SLURM_FLAG" -eq 1 ]]; then
 	source ~/miniconda3/etc/profile.d/conda.sh
 	conda activate meet-lwe-thesis
 
+	source ~/spack/share/spack/setup-env.sh
 	module load gcc spack-config
+	spack load time
 else
 	export PYENV_ROOT="$HOME/.pyenv"
 	export PATH="$PYENV_ROOT/bin:$PATH"
@@ -97,7 +104,7 @@ run_case() {
 		"${ALGORITHM}" \
 		"${instance_dir}" \
 		--has_permutations \
-		${extra_flags} \
+		"${extra_flags}" \
 		--metric_file "${metric_out}"
 
 	log_success "${title} complete"
@@ -108,21 +115,28 @@ run_case() {
 # Run cases
 # ---------------------------------------------------------
 
-if [[ "${CASE}" == "balanced" ]]; then
-	run_case \
-		"Balanced case" \
-		"instances/balanced" \
-		'--flags=--balanced' \
-		"results/${ALGORITHM}/balanced-${COMPUTER}.txt"
-elif [[ "${CASE}" == "unbalanced" ]]; then
-	run_case \
-		"Unbalanced case" \
-		"instances/unbalanced" \
-		"" \
-		"results/${ALGORITHM}/unbalanced-${COMPUTER}.txt"
-else
+LOG_LEVEL="--log partial"
+[[ "$FULL_LOG" -eq 1 ]] && LOG_LEVEL="--log full"
+
+case "${CASE}" in
+balanced)
+	FLAGS="--flags=--balanced $LOG_LEVEL"
+	INSTANCE_DIR="instances/balanced"
+	METRIC_OUT="results/${ALGORITHM}/balanced-${COMPUTER}.txt"
+	TITLE="Balanced case"
+	;;
+unbalanced)
+	FLAGS="--flags=$LOG_LEVEL"
+	INSTANCE_DIR="instances/unbalanced"
+	METRIC_OUT="results/${ALGORITHM}/unbalanced-${COMPUTER}.txt"
+	TITLE="Unbalanced case"
+	;;
+*)
 	log_warn "Unknown CASE: ${CASE}"
 	exit 1
-fi
+	;;
+esac
+
+run_case "$TITLE" "$INSTANCE_DIR" "$FLAGS" "$METRIC_OUT"
 
 log_success "All tasks completed successfully."
