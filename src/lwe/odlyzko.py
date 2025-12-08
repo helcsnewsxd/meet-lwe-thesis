@@ -229,12 +229,15 @@ def get_secret(
             f"DATA -> L1 ternary vectors processed per worker: {l1_tv_per_worker:.2f}"
         )
         logging.info(f"DATA -> L1 hashes stored per worker: {l1_hashes:.2f}")
-        logging.info(
-            f"DATA -> L1 hashes stored (total): {
-                len(set(x for d in L1.dict_list for x in d.dict))
-            }"
-        )
-        logging.info(f"DATA -> L1 size: {asizeof.asizeof(L1)} bytes")
+
+        if logging.getLogger().isEnabledFor(logging.DEBUG):
+            logging.debug(
+                f"DATA -> L1 hashes stored (total): {
+                    len(set(x for d in L1.dict_list for x in d.dict))
+                }"
+            )
+            logging.debug(f"DATA -> L1 size: {asizeof.asizeof(L1)} bytes")
+
         logging.info(f"DATA -> L1 constructed in {l1_time:.20f} seconds")
 
     # Check L2 against L1
@@ -327,7 +330,6 @@ def attack(
     realS = None
     for idx, P in enumerate(iterator):
         logging.info(f"DATA -> Current permutation number: {idx}")
-        logging.info(f"Trying permutation: {P}")
 
         nwA = A[:, P]
         Ai = (nwA[:, : n // 2], nwA[:, n // 2 :])
@@ -360,11 +362,22 @@ if __name__ == "__main__":
         default=None,
         help="Path to the permutation file (optional)",
     )
+    parser.add_argument("--log", type=str, default=None, help="Log level")
 
     args = parser.parse_args()
 
+    if args.log not in [None, "partial", "full"]:
+        raise ValueError("Invalid log level. Choose from None, 'partial', or 'full'.")
+
+    log_level = (
+        logging.WARNING
+        if args.log is None
+        else logging.INFO
+        if args.log == "partial"
+        else logging.DEBUG
+    )
     logging.basicConfig(
-        level=logging.INFO,
+        level=log_level,
         format="%(asctime)s [%(levelname)s] %(message)s",
         datefmt="%H:%M:%S",
     )
