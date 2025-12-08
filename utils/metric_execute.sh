@@ -56,9 +56,9 @@ if [[ "$SLURM_FLAG" -eq 1 ]]; then
 	source ~/miniconda3/etc/profile.d/conda.sh
 	conda activate meet-lwe-thesis
 
-	source ~/spack/share/spack/setup-env.sh
+	# source ~/spack/share/spack/setup-env.sh
 	module load gcc spack-config
-	spack load time
+	# spack load time
 else
 	export PYENV_ROOT="$HOME/.pyenv"
 	export PATH="$PYENV_ROOT/bin:$PATH"
