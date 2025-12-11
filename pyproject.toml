@@ -6,14 +6,15 @@ build-backend = "setuptools.build_meta"
 name = "lwe"
 version = "0.1.0"
 description = "LWE + Odlyzko + Meet-LWE implementation"
-authors = [{name = "Emanuel Nicolás Herrador"}]
+authors = [{ name = "Emanuel Nicolás Herrador" }]
 requires-python = ">=3.13"
 # Runtime dependencies
 dependencies = [
   "numpy~=2.3.0",
   "more_itertools~=10.8.0",
   "tqdm~=4.67.0",
-  "pympler~=1.1"
+  "pympler~=1.1",
+  "mmh3~=5.2.0",
 ]
 
 # Optional dependencies for development
@@ -22,7 +23,7 @@ dev = ["pytest~=9.0.0", "pytest-repeat~=0.9.0", "pytest-dependency~=0.6.0"]
 
 # Package configuration
 [tool.setuptools]
-package-dir = {"" = "src"}
+package-dir = { "" = "src" }
 
 [tool.setuptools.packages.find]
 where = ["src"]

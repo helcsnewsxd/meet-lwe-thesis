@@ -24,6 +24,7 @@ def init_worker(
     is_balanced: bool,
     range_size: int,
     L1: dict_utility.DistributedDict | None = None,
+    filter_params: Tuple[int, float] | None = None,
 ) -> None:
     """
     Initialize global variables for worker processes.
@@ -49,6 +50,9 @@ def init_worker(
     L1: dict_utility.DistributedDict | None, optional
         List L1 for checking guesses (only for the second phase).
         Default is None.
+    filter_params: Tuple[int, float] | None, optional
+        Parameters for high-level filter in L1 list
+        Default is None.
 
     Returns
     -------
@@ -64,9 +68,12 @@ def init_worker(
     GLOBAL_WORKER["is_balanced"] = is_balanced
     GLOBAL_WORKER["range_size"] = range_size
     GLOBAL_WORKER["L1"] = L1
+    GLOBAL_WORKER["filter_params"] = filter_params
 
 
-def construct_L1(i: int) -> Tuple[dict_utility.IntListDict, Tuple[int, int, int]]:
+def construct_L1(
+    i: int,
+) -> Tuple[dict_utility.IntListDict, Tuple[int, int, int]]:
     """
     List L1 construction for the Odlyzko attack.
 
@@ -89,8 +96,12 @@ def construct_L1(i: int) -> Tuple[dict_utility.IntListDict, Tuple[int, int, int]
     Ai0 = GLOBAL_WORKER["Ai"][0]
     is_balanced = GLOBAL_WORKER["is_balanced"]
     range_size = GLOBAL_WORKER["range_size"]
+    filter_params = GLOBAL_WORKER["filter_params"]
 
-    my_dict = dict_utility.IntListDict()
+    filter = None
+    if filter_params is not None:
+        filter = dict_utility.BloomFilter.from_probability(*filter_params)
+    my_dict = dict_utility.IntListDict(filter)
     tv = 0
     for s in ternary_vector.get_from_range(
         n // 2,
@@ -171,6 +182,7 @@ def get_secret(
     Ai: Tuple[npt.NDArray[np.int32], npt.NDArray[np.int32]],
     b: npt.NDArray[np.int32],
     is_balanced: bool = False,
+    filter_prob: float | None = None,
 ) -> npt.NDArray[np.int8] | None:
     """
     Solve LWE instance using the Odlyzko attack, for a given ordering of columns.
@@ -191,6 +203,9 @@ def get_secret(
         Result vector b.
     is_balanced: bool, optional
         Indicates if the secret is balanced (default is False).
+    filter_prob: float | None, optional
+        Indicates if query uses filtering and its false-positive probability.
+        (Default is None)
 
     Returns
     -------
@@ -201,15 +216,30 @@ def get_secret(
     cpu_count = mp.cpu_count()
 
     # Construct list L1
-    L1 = dict_utility.DistributedDict()
     L1_size = math.comb(n // 2, w // 2) * (
         math.comb(w // 2, (w // 2) // 2) if is_balanced else 2 ** (w // 2)
     )
     L1_range_size = (L1_size + cpu_count - 1) // cpu_count
+
+    L1_filter = None
+    if filter_prob is not None:
+        L1_filter = dict_utility.BloomFilter.from_probability(L1_size, filter_prob)
+    L1 = dict_utility.DistributedDict(L1_filter)
     with mp.Pool(
         cpu_count,
         initializer=init_worker,
-        initargs=(n, w, q, A, Ai, b, is_balanced, L1_range_size),
+        initargs=(
+            n,
+            w,
+            q,
+            A,
+            Ai,
+            b,
+            is_balanced,
+            L1_range_size,
+            None,
+            (L1_size, filter_prob) if filter_prob is not None else None,
+        ),
     ) as pool:
         l1_tv, l1_hashes = 0, 0
         start = time.time()
@@ -229,7 +259,8 @@ def get_secret(
             f"DATA -> L1 ternary vectors processed per worker: {l1_tv_per_worker:.2f}"
         )
         logging.info(f"DATA -> L1 hashes stored per worker: {l1_hashes:.2f}")
-
+        if L1_filter is not None:
+            logging.info(f"DATA -> L1 filter parameters: {L1_filter.m}, {L1_filter.k}")
         if logging.getLogger().isEnabledFor(logging.DEBUG):
             logging.debug(
                 f"DATA -> L1 hashes stored (total): {
@@ -251,7 +282,7 @@ def get_secret(
     with mp.Pool(
         cpu_count,
         initializer=init_worker,
-        initargs=(n, w, q, A, Ai, b, is_balanced, L2_range_size, L1),
+        initargs=(n, w, q, A, Ai, b, is_balanced, L2_range_size, L1, None),
     ) as pool:
         l2_tv, l2_queries, l2_collisions = 0, 0, 0
         start = time.time()
@@ -294,6 +325,7 @@ def attack(
     ],
     is_balanced: bool = False,
     permutations: npt.NDArray[np.intp] | None = None,
+    filter_prob: float | None = None,
 ) -> npt.NDArray[np.int8] | None:
     """
     Odlyzko attack to solve LWE instance.
@@ -307,6 +339,9 @@ def attack(
         Indicates if the secret is balanced (default is False).
     permutations: npt.NDArray[np.intp] | None, optional
         Permutations to iterate (default is None, which means all combinations).
+    filter_prob: float | None, optional
+        Indicates if L2 querying uses filtering in L1 list and its probability for
+        false-positive (default None).
 
     Returns
     -------
@@ -334,7 +369,7 @@ def attack(
         nwA = A[:, P]
         Ai = (nwA[:, : n // 2], nwA[:, n // 2 :])
 
-        s = get_secret(n, w, q, nwA, Ai, b, is_balanced)
+        s = get_secret(n, w, q, nwA, Ai, b, is_balanced, filter_prob)
         if s is not None:
             realS = np.zeros(shape=(n,), dtype=np.int8)
             realS[P[: n // 2]] = s[: n // 2]
@@ -362,6 +397,12 @@ if __name__ == "__main__":
         default=None,
         help="Path to the permutation file (optional)",
     )
+    parser.add_argument(
+        "--filter",
+        type=float,
+        default=None,
+        help="Indicates if query uses a probabilistic filter and its FP probability",
+    )
     parser.add_argument("--log", type=str, default=None, help="Log level")
 
     args = parser.parse_args()
@@ -386,7 +427,10 @@ if __name__ == "__main__":
         args.path, permutation_file=args.permutation_path
     )
     secret = attack(
-        public_data, is_balanced=args.balanced, permutations=permutation_data
+        public_data,
+        is_balanced=args.balanced,
+        permutations=permutation_data,
+        filter_prob=args.filter,
     )
     if secret is not None:
         print("Recovered secret:", secret)
