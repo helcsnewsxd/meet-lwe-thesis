@@ -65,7 +65,7 @@ def main(
                         f"lwe.{algorithm}",
                         public_file,
                     ]
-                    + (flags.split(" ") if flags is not None else [])
+                    + (flags.strip().split(" ") if flags is not None else [])
                     + (
                         ["--permutation_path", permutation_file]
                         if has_permutations

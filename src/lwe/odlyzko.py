@@ -259,8 +259,11 @@ def get_secret(
             f"DATA -> L1 ternary vectors processed per worker: {l1_tv_per_worker:.2f}"
         )
         logging.info(f"DATA -> L1 hashes stored per worker: {l1_hashes:.2f}")
+
         if L1_filter is not None:
             logging.info(f"DATA -> L1 filter parameters: {L1_filter.m}, {L1_filter.k}")
+            logging.info(f"DATA -> L1 filter size: {asizeof.asizeof(L1_filter)} bytes")
+
         if logging.getLogger().isEnabledFor(logging.DEBUG):
             logging.debug(
                 f"DATA -> L1 hashes stored (total): {

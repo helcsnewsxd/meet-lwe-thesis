@@ -27,15 +27,16 @@ log_warn() { echo -e "${YELLOW}[WARN]${RESET} $1"; }
 # ---------------------------------------------------------
 
 if [[ $# -lt 2 ]]; then
-	echo "Use: sbatch run.sh <ALGORITHM> <CASE> <COMPUTER> <FULL_LOG> [SLURM_FLAG]"
+	echo "Use: sbatch run.sh <ALGORITHM> <CASE> <FILTER> <COMPUTER> <FULL_LOG> [SLURM_FLAG]"
 	exit 1
 fi
 
 ALGORITHM="$1"
 CASE="$2"
-COMPUTER="$3"
-FULL_LOG="$4"
-SLURM_FLAG="${5:-0}"
+FILTER="$3"
+COMPUTER="$4"
+FULL_LOG="$5"
+SLURM_FLAG="${6:-0}"
 
 if [[ "${CASE}" != "balanced" && "${CASE}" != "unbalanced" ]]; then
 	log_warn "CASE must be either 'balanced' or 'unbalanced'"
@@ -44,6 +45,14 @@ fi
 if [[ "${FULL_LOG}" != 0 && "${FULL_LOG}" != 1 ]]; then
 	log_warn "FULL_LOG must be either 0 or 1"
 	exit 1
+fi
+if [[ "$(echo "$FILTER < 0 || $FILTER > 1" | bc)" -eq 1 ]]; then
+	log_warn "FILTER must be a float between 0 and 1"
+	exit 1
+elif [[ "$(echo "$FILTER == 0" | bc)" -eq 1 ]]; then
+	FILTER=""
+else
+	FILTER="--filter=${FILTER}"
 fi
 
 # ---------------------------------------------------------
@@ -120,13 +129,13 @@ LOG_LEVEL="--log partial"
 
 case "${CASE}" in
 balanced)
-	FLAGS="--flags=--balanced $LOG_LEVEL"
+	FLAGS="--flags=--balanced $LOG_LEVEL $FILTER"
 	INSTANCE_DIR="instances/balanced"
 	METRIC_OUT="results/${ALGORITHM}/balanced-${COMPUTER}.txt"
 	TITLE="Balanced case"
 	;;
 unbalanced)
-	FLAGS="--flags=$LOG_LEVEL"
+	FLAGS="--flags=$LOG_LEVEL $FILTER"
 	INSTANCE_DIR="instances/unbalanced"
 	METRIC_OUT="results/${ALGORITHM}/unbalanced-${COMPUTER}.txt"
 	TITLE="Unbalanced case"
