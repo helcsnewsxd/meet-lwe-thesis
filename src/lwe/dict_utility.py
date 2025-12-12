@@ -2,8 +2,7 @@ from __future__ import annotations
 
 import math
 import mmh3
-import numpy as np
-import numpy.typing as npt
+from bitarray import bitarray
 from typing import List, Iterator, Tuple
 
 # === Dictionaries ===
@@ -139,9 +138,7 @@ class BloomFilter:
     Kirsch–Mitzenmacher optimization is used for hashing.
     """
 
-    def __init__(
-        self, n: int, m: int, k: int, S: npt.NDArray[np.uint8] | None = None
-    ) -> None:
+    def __init__(self, n: int, m: int, k: int, S: bitarray | None = None) -> None:
         """
         Initialize the Bloom filter.
 
@@ -153,7 +150,7 @@ class BloomFilter:
             Size of the bit array.
         k: int
             Number of hash functions.
-        S: npt.NDArray[np.uint8] | None
+        S: bitarray | None
             Optional pre-allocated bit array.
         """
         self.n = n
@@ -162,7 +159,8 @@ class BloomFilter:
         if S is not None:
             self.S = S
         else:
-            self.S = np.zeros(shape=(m,), dtype=np.uint8)
+            self.S = bitarray(m)
+            self.S.setall(0)
 
     @classmethod
     def from_probability(cls, n: int, p: float) -> BloomFilter:
@@ -263,9 +261,10 @@ class BloomFilter:
             Integer to add.
         """
         h = self._hash(v)
-        self.S[h] = 1
+        for hi in h:
+            self.S[hi] = 1
 
-    def query(self, v: int) -> np.bool_:
+    def query(self, v: int) -> bool:
         """
         Check if an element is in the Bloom filter.
 
@@ -276,13 +275,13 @@ class BloomFilter:
 
         Returns
         -------
-        np.bool_
+        bool
             True if the element is in the filter, False otherwise.
         """
         h = self._hash(v)
-        return self.S[h].all()
+        return all(self.S[hi] == 1 for hi in h)
 
-    def query_hash(self, h: List[int]) -> np.bool_:
+    def query_hash(self, h: List[int]) -> bool:
         """
         Check if a set of hash values is in the Bloom filter.
 
@@ -296,4 +295,4 @@ class BloomFilter:
         np.bool_
             True if the hash values are in the filter, False otherwise.
         """
-        return self.S[h].all()
+        return all(self.S[hi] == 1 for hi in h)

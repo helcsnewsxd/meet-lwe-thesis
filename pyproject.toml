@@ -15,6 +15,7 @@ dependencies = [
   "tqdm~=4.67.0",
   "pympler~=1.1",
   "mmh3~=5.2.0",
+  "bitarray~=3.8.0",
 ]
 
 # Optional dependencies for development
