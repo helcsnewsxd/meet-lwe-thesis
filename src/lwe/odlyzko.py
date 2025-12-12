@@ -1,4 +1,3 @@
-import math
 import time
 import logging
 import argparse
@@ -9,7 +8,7 @@ import multiprocessing as mp
 from pympler import asizeof
 from typing import Tuple
 
-from . import lwe, dict_utility, hash_utility, ternary_vector
+from . import lwe, dict_utility, hash_utility, ternary_vector, binomial
 
 GLOBAL_WORKER = {}
 
@@ -216,8 +215,8 @@ def get_secret(
     cpu_count = mp.cpu_count()
 
     # Construct list L1
-    L1_size = math.comb(n // 2, w // 2) * (
-        math.comb(w // 2, (w // 2) // 2) if is_balanced else 2 ** (w // 2)
+    L1_size = binomial.get(n // 2, w // 2) * (
+        binomial.get(w // 2, (w // 2) // 2) if is_balanced else 2 ** (w // 2)
     )
     L1_range_size = (L1_size + cpu_count - 1) // cpu_count
 
@@ -276,8 +275,8 @@ def get_secret(
 
     # Check L2 against L1
     realS = None
-    L2_size = math.comb((n + 1) // 2, (w + 1) // 2) * (
-        math.comb((w + 1) // 2, (w // 2 + 1) // 2)
+    L2_size = binomial.get((n + 1) // 2, (w + 1) // 2) * (
+        binomial.get((w + 1) // 2, (w // 2 + 1) // 2)
         if is_balanced
         else 2 ** ((w + 1) // 2)
     )
@@ -353,6 +352,9 @@ def attack(
     """
 
     n, w, q, A, b = public_values
+
+    # Precompute binomials
+    binomial.precompute(n)
 
     # Permutations to iterate
     nlist = np.arange(n, dtype=np.intp)

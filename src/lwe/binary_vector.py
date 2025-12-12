@@ -1,6 +1,7 @@
-import math
 import numpy as np
 import numpy.typing as npt
+
+from . import binomial
 
 # === Compression and Decompression ===
 
@@ -62,8 +63,15 @@ def next_weighted(b: int) -> int:
         Next integer with the same weight.
     """
 
-    t = b | (b - 1)
-    w = (t + 1) | (((~t & -~t) - 1) >> (ctz(b) + 1))
+    # Version that requires CTZ
+    # t = b | (b - 1)
+    # w = (t + 1) | (((~t & -~t) - 1) >> (ctz(b) + 1))
+
+    if b == 0:
+        return -1
+
+    t = (b | (b - 1)) + 1
+    w = t | ((((t & -t) // (b & -b)) >> 1) - 1)
     return w
 
 
@@ -93,7 +101,7 @@ def get_weighted_ith(i: int, n: int, w: int) -> int:
             break
 
         # Can we put a 1?
-        c = math.comb(n - pos - 1, w)
+        c = binomial.get(n - pos - 1, w)
         if i < c:
             b = 0
         else:

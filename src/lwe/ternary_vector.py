@@ -1,11 +1,10 @@
-import math
 import itertools
 import more_itertools
 import numpy as np
 import numpy.typing as npt
 from typing import Iterator, Tuple, List
 
-from . import binary_vector
+from . import binary_vector, binomial
 
 
 # === Little utils ===
@@ -310,8 +309,8 @@ def get_from_range(
         meaning all of them that are after start).
     """
 
-    total = math.comb(n, w) * (
-        math.comb(w, qnt_negative) if qnt_negative is not None else 2**w
+    total = binomial.get(n, w) * (
+        binomial.get(w, qnt_negative) if qnt_negative is not None else 2**w
     )
     if start >= total:
         return
@@ -323,7 +322,7 @@ def get_from_range(
     neg_range = [qnt_negative] if qnt_negative is not None else list(range(w + 1))
     jneg = 0
     for j, k in enumerate(neg_range):
-        c = math.comb(n, k) * math.comb(n - k, w - k)
+        c = binomial.get(n, k) * binomial.get(n - k, w - k)
         if i < c:
             jneg = j
             break
@@ -331,7 +330,7 @@ def get_from_range(
 
     ## 1.2 Get number of binary permutation for negative and positive position
     ## representations
-    qnt_positive_vectors = math.comb(n - neg_range[jneg], w - neg_range[jneg])
+    qnt_positive_vectors = binomial.get(n - neg_range[jneg], w - neg_range[jneg])
     neg_perm_idx = i // qnt_positive_vectors
     pos_perm_idx = i - neg_perm_idx * qnt_positive_vectors
 
