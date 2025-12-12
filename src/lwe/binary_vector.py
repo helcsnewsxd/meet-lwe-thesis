@@ -1,5 +1,6 @@
 import numpy as np
 import numpy.typing as npt
+from typing import Tuple
 
 from . import binomial
 
@@ -22,6 +23,27 @@ def compress(v: npt.NDArray[np.bool_]) -> int:
     """
 
     return sum(1 << i for i in map(int, np.flatnonzero(v)))
+
+
+def compress_v2(v: Tuple[bool]) -> int:
+    """
+    Compress a binary vector into an integer representation.
+
+    Parameters
+    ----------
+    v: Tuple[bool]
+        Vector to compress.
+
+    Returns
+    -------
+    x: int
+        Compressed integer representation of the vector.
+    """
+
+    r = 0
+    for b in v[::-1]:
+        r = (r << 1) + b
+    return r
 
 
 # === Weighted Utilities ===

@@ -34,10 +34,14 @@ def listed_half_section(x: npt.NDArray[np.int32], q: np.int32) -> Iterator[int]:
     Results are compressed into integer representations.
     """
 
-    hash_values = [
-        [0] if 0 <= xi < q // 2 - 1 else [1] if q // 2 <= xi < q - 1 else [0, 1]
-        for xi in x
-    ]
+    hash_values = []
+    for xi in x:
+        if 0 <= xi < q // 2 - 1:
+            hash_values.append((0,))
+        elif q // 2 <= xi < q - 1:
+            hash_values.append((1,))
+        else:
+            hash_values.append((0, 1))
 
-    hash_list = itertools.product(*hash_values)
-    return map(lambda v: binary_vector.compress(np.array(v, dtype=np.bool_)), hash_list)
+    for v in itertools.product(*hash_values):
+        yield binary_vector.compress_v2(v)

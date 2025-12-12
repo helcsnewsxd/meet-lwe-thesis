@@ -2,6 +2,7 @@ import pytest
 
 import math
 import numpy as np
+from typing import Tuple
 
 from lwe import binary_vector as bv
 
@@ -9,12 +10,20 @@ from lwe import binary_vector as bv
 # === Compress Binary Tests ===
 def check_compress(v, rep):
     assert isinstance(rep, int)
-    for i in range(v.shape[0]):
-        if v[i]:
-            assert rep & (1 << i)
-        else:
-            assert not (rep & (1 << i))
-    assert rep >> v.shape[0] == 0
+    if isinstance(v, np.ndarray):
+        for i in range(v.shape[0]):
+            if v[i]:
+                assert rep & (1 << i)
+            else:
+                assert not (rep & (1 << i))
+        assert rep >> v.shape[0] == 0
+    else:
+        for i in range(len(v)):
+            if v[i]:
+                assert rep & (1 << i)
+            else:
+                assert not (rep & (1 << i))
+        assert rep >> len(v) == 0
 
 
 @pytest.mark.parametrize(
@@ -39,6 +48,27 @@ def test_compress_random():
     v = np.random.choice([0, 1], size=n).astype(np.bool_)
 
     rep = bv.compress(v)
+
+    check_compress(v, rep)
+
+
+@pytest.mark.parametrize(
+    "v",
+    [(0, 1, 0, 1), (1, 0, 0, 0), (1, 1, 1, 1), (0, 1, 0, 1, 1, 0)],
+)
+@pytest.mark.dependency(name="binary_compress_v2")
+def test_compress_v2(v):
+    rep = bv.compress_v2(v)
+    check_compress(v, rep)
+
+
+@pytest.mark.repeat(100)
+@pytest.mark.dependency(name="binary_compress_v2_RND", depends=["binary_compress_v2"])
+def test_compress_v2_random():
+    n = np.random.randint(1, 100)
+    v = tuple(bool(x) for x in np.random.choice([0, 1], size=n))
+
+    rep = bv.compress_v2(v)  # type: ignore
 
     check_compress(v, rep)
 
