@@ -6,7 +6,7 @@ import numpy as np
 import numpy.typing as npt
 import multiprocessing as mp
 from pympler import asizeof
-from typing import Tuple
+from typing import Tuple, Iterable
 
 from . import lwe, dict_utility, hash_utility, ternary_vector, binomial
 
@@ -324,6 +324,16 @@ def get_secret(
     return realS
 
 
+def get_random_permutations(
+    n: int, rng: np.random.Generator
+) -> Iterable[npt.NDArray[np.intp]]:
+    nlist = np.arange(n, dtype=np.intp)
+    while True:
+        fst_half = rng.choice(nlist, size=n // 2, replace=False)
+        second_half = np.setdiff1d(nlist, fst_half, assume_unique=True)
+        yield np.concatenate((fst_half, second_half))
+
+
 def attack(
     public_values: Tuple[
         int, int, np.int32, npt.NDArray[np.int32], npt.NDArray[np.int32]
@@ -331,6 +341,7 @@ def attack(
     is_balanced: bool = False,
     permutations: npt.NDArray[np.intp] | None = None,
     filter_prob: float | None = None,
+    rng: np.random.Generator | None = None,
 ) -> npt.NDArray[np.int8] | None:
     """
     Odlyzko attack to solve LWE instance.
@@ -347,6 +358,8 @@ def attack(
     filter_prob: float | None, optional
         Indicates if L2 querying uses filtering in L1 list and its probability for
         false-positive (default None).
+    rng: np.random.Generator | None, optional
+        Random generator for permutation generation (default is None).
 
     Returns
     -------
@@ -368,8 +381,11 @@ def attack(
             lambda x: np.concatenate((x, np.setdiff1d(nlist, x, assume_unique=True))),
             itertools.combinations(nlist, n // 2),
         )
+        if rng is None
+        else get_random_permutations(n, rng)
     )
 
+    # Iteration
     realS = None
     for idx, P in enumerate(iterator):
         logging.info(f"DATA -> Current permutation number: {idx}")
@@ -411,12 +427,20 @@ if __name__ == "__main__":
         default=None,
         help="Indicates if query uses a probabilistic filter and its FP probability",
     )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=None,
+        help="Random seed for permutation generation (optional)",
+    )
     parser.add_argument("--log", type=str, default=None, help="Log level")
 
     args = parser.parse_args()
 
     if args.log not in [None, "partial", "full"]:
         raise ValueError("Invalid log level. Choose from None, 'partial', or 'full'.")
+
+    rng = np.random.default_rng(args.seed) if args.seed is not None else None
 
     log_level = (
         logging.WARNING
@@ -439,6 +463,7 @@ if __name__ == "__main__":
         is_balanced=args.balanced,
         permutations=permutation_data,
         filter_prob=args.filter,
+        rng=rng,
     )
     if secret is not None:
         print("Recovered secret:", secret)
