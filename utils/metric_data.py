@@ -72,7 +72,6 @@ def main(
                         else []
                     ),
                     capture_output=True,
-                    start_new_session=True,
                     text=True,
                     check=True,
                 )
