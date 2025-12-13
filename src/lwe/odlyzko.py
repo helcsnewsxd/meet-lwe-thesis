@@ -261,9 +261,12 @@ def get_secret(
 
         if L1_filter is not None:
             logging.info(f"DATA -> L1 filter parameters: {L1_filter.m}, {L1_filter.k}")
-            logging.info(f"DATA -> L1 filter size: {asizeof.asizeof(L1_filter)} bytes")
 
         if logging.getLogger().isEnabledFor(logging.DEBUG):
+            if L1_filter is not None:
+                logging.debug(
+                    f"DATA -> L1 filter size: {asizeof.asizeof(L1_filter)} bytes"
+                )
             logging.debug(
                 f"DATA -> L1 hashes stored (total): {
                     len(set(x for d in L1.dict_list for x in d.dict))
