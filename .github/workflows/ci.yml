@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.13"]
+        python-version: ["3.14"]
 
     steps:
       - name: Checkout
@@ -29,7 +29,7 @@ jobs:
           path: ~/.cache/pip
           key:
             pip-${{ runner.os }}-${{ matrix.python-version }}-${{
-            hashFiles('**/pyproject.toml') }}
+            hashFiles('python/**/pyproject.toml') }}
           restore-keys: |
             pip-${{ runner.os }}-
 
@@ -43,21 +43,25 @@ jobs:
           python -m pip install --upgrade pip setuptools wheel build
 
       - name: Install project & dependencies
+        working-directory: python
         run: |
           pip install -e .
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
           pip install pytest pytest-cov pytest-repeat pytest-dependency coverage ruff mypy
 
       - name: Lint with Ruff
+        working-directory: python
         run: |
           ruff check --output-format=github --target-version=py313 .
         continue-on-error: true
 
       - name: Static type check (mypy)
+        working-directory: python
         run: |
           mypy src || true
 
       - name: Run tests
+        working-directory: python
         run: |
           pytest tests \
             --maxfail=1 \
@@ -73,4 +77,5 @@ jobs:
           path: coverage.xml
 
       - name: Build project
+        working-directory: python
         run: python -m build

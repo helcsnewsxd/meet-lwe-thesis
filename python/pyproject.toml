@@ -7,7 +7,7 @@ name = "lwe"
 version = "0.1.0"
 description = "LWE + Odlyzko + Meet-LWE implementation"
 authors = [{ name = "Emanuel Nicolás Herrador" }]
-requires-python = ">=3.13"
+requires-python = ">=3.14"
 # Runtime dependencies
 dependencies = [
   "numpy~=2.3.0",
@@ -49,6 +49,7 @@ indent-style = "space"
 
 # Mypy configuration
 [tool.mypy]
+files = ["src/lwe"]
 python_version = "3.13"
 ignore_missing_imports = true
 warn_unused_ignores = true

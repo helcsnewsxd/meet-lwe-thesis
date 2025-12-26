@@ -4,6 +4,7 @@ import numpy as np
 from math import comb
 from collections.abc import Iterable
 
+from lwe import binomial
 from lwe import ternary_vector as tv
 
 
@@ -364,6 +365,8 @@ def test_get_random_ternary_vector_random():
     scope="session",
 )
 def test_get_from_range(n, w, qnt_negative, div):
+    binomial.precompute(n)
+
     # Full
     vectors = list(tv.get_from_range(n, w, qnt_negative, 0, None))
     check_get_all_ternary_vectors(n, w, qnt_negative, vectors)
@@ -389,6 +392,8 @@ def test_get_from_range_random():
     w = np.random.randint(1, n + 1)
     qnt_negative = None if np.random.random() < 0.5 else np.random.randint(0, w + 1)
     div = np.random.randint(2, 10)
+
+    binomial.precompute(n)
 
     # Full
     vectors = list(tv.get_from_range(n, w, qnt_negative, 0, None))

@@ -69,6 +69,9 @@ def init_worker(
     GLOBAL_WORKER["L1"] = L1
     GLOBAL_WORKER["filter_params"] = filter_params
 
+    # Precompute binomials
+    binomial.precompute(n)
+
 
 def construct_L1(
     i: int,

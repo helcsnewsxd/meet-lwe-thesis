@@ -14,7 +14,7 @@ def precompute(n: int) -> None:
 
 def get(n: int, k: int) -> int:
     if not binomial_table or n >= len(binomial_table):
-        raise ValueError("Binomial table not precomputed for this n")
+        raise ValueError(f"Binomial table not precomputed for this n: {n}")
     elif k < 0 or k > n:
         return 0
     if k > n // 2:

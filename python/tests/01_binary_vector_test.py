@@ -4,6 +4,7 @@ import math
 import numpy as np
 from typing import Tuple
 
+from lwe import binomial
 from lwe import binary_vector as bv
 
 
@@ -108,7 +109,9 @@ def check_next_weighted(b, nb):
 
 
 @pytest.mark.parametrize("b", [0b0011, 0b0101, 0b0110, 0b1001, 0b1010, 0b1100, 0b1110])
-@pytest.mark.dependency(name="binary_next_weighted", depends=["ctz"])
+@pytest.mark.dependency(
+    name="binary_next_weighted", depends=["ctz", "Binomial_RND"], scope="session"
+)
 def test_next_weighted(b):
     nb = bv.next_weighted(b)
     check_next_weighted(b, nb)
@@ -143,6 +146,7 @@ def check_get_weighted_ith(i, n, w, b):
 )
 @pytest.mark.dependency(name="binary_get_weighted_ith")
 def test_get_weighted_ith(i, n, w):
+    binomial.precompute(n)
     b = bv.get_weighted_ith(i, n, w)
     check_get_weighted_ith(i, n, w, b)
 
@@ -156,5 +160,6 @@ def test_get_weighted_ith_random():
     w = np.random.randint(0, n + 1)
     i = np.random.randint(0, math.comb(n, w))
 
+    binomial.precompute(n)
     b = bv.get_weighted_ith(i, n, w)
     check_get_weighted_ith(i, n, w, b)
