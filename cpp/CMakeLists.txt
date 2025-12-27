@@ -19,6 +19,7 @@ add_library(
     lwe_lwe
     source/lwe.cpp
     source/odlyzko_attack.cpp
+    source/binomial.cpp
 )
 add_library(lwe::lwe ALIAS lwe_lwe)
 

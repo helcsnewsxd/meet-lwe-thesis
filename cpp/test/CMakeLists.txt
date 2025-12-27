@@ -27,6 +27,16 @@ target_compile_features(lwe_test PRIVATE cxx_std_20)
 
 catch_discover_tests(lwe_test)
 
+add_executable(binomial_test source/binomial_test.cpp)
+target_link_libraries(
+    binomial_test PRIVATE
+    lwe::lwe
+    Catch2::Catch2WithMain
+)
+target_compile_features(binomial_test PRIVATE cxx_std_20)
+
+catch_discover_tests(binomial_test)
+
 # ---- End-of-file commands ----
 
 add_folders(Test)
