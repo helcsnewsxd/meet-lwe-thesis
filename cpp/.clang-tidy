@@ -16,6 +16,7 @@ Checks: "*,\
   -readability-identifier-length,\
   -portability-avoid-pragma-once"
 WarningsAsErrors: ""
+HeaderFilterRegex: "^(?!.*include/).*$"
 CheckOptions:
   - key: "bugprone-argument-comment.StrictMode"
     value: "true"

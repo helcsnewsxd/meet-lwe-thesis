@@ -20,6 +20,8 @@ add_library(
     source/lwe.cpp
     source/odlyzko_attack.cpp
     source/binomial.cpp
+    source/dict.cpp
+    source/internal/MurmurHash3.cpp
 )
 add_library(lwe::lwe ALIAS lwe_lwe)
 
@@ -57,12 +59,14 @@ target_include_directories(
     "\$<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/export>"
 )
 
-target_compile_features(lwe_lwe PUBLIC cxx_std_20)
+target_compile_features(lwe_lwe PUBLIC cxx_std_23)
 
 find_package(fmt REQUIRED)
 find_package(Eigen3 REQUIRED)
+find_package(absl REQUIRED)
 target_link_libraries(lwe_lwe PRIVATE fmt::fmt)
 target_link_libraries(lwe_lwe PUBLIC Eigen3::Eigen)
+target_link_libraries(lwe_lwe PUBLIC absl::flat_hash_map absl::flat_hash_set)
 
 # ---- Install rules ----
 

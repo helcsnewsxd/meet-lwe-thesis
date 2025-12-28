@@ -9,6 +9,10 @@
     {
       "name": "eigen3",
       "version>=": "3.4.0"
+    },
+    {
+      "name": "abseil",
+      "version>=": "20240116.2"
     }
   ],
   "default-features": [],

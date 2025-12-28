@@ -1,0 +1,289 @@
+#pragma once
+
+#include <cstdint>
+#include <optional>
+#include <vector>
+
+#include <absl/container/flat_hash_map.h>
+
+using u32 = std::uint32_t;
+using u64 = std::uint64_t;
+using pu32 = std::pair<u32, u32>;
+using pu64 = std::pair<u64, u64>;
+using vu32 = std::vector<u32>;
+using vu64 = std::vector<u64>;
+using vpu64 = std::vector<pu64>;
+
+/** @namespace dict
+ * @brief Provides data structures and algorithms for a dictionary mapping
+ * integers to lists of integers, with optional Bloom filter support for
+ * efficient membership testing.
+ */
+namespace dict
+{
+// === Bloom Filter ===
+
+/** @struct bloom_filter_config
+ * @brief Configuration parameters for the Bloom filter.
+ *
+ * This structure holds the configuration parameters for initializing a Bloom
+ * filter, including the expected number of elements and the desired false
+ * positive probability.
+ */
+struct bloom_filter_config
+{
+  u32 element_qnt;
+  double false_positive_probability;
+};
+
+/** @class bloom_filter
+ * @brief Implements a Bloom filter for probabilistic membership testing.
+ *
+ * The Bloom filter uses multiple hash functions to map elements to a bit array,
+ * allowing for efficient membership queries with a configurable false positive
+ * rate.
+ */
+class bloom_filter
+{
+public:
+  /** @brief Constructs a Bloom filter with the specified configuration.
+   * @param config The configuration parameters for the Bloom filter.
+   *
+   * Initializes the Bloom filter based on the provided configuration,
+   * calculating the optimal size of the bit array and the number of hash
+   * functions to use.
+   *
+   * @note m_hash_qnt is minimized to achieve the desired false positive
+   * rate with less quantity of hash functions.
+   */
+  explicit bloom_filter(const bloom_filter_config& config);
+
+  /** @brief Hashes a key to obtain multiple hash values.
+   * @param key The key to be hashed.
+   * @return A vector of hash values corresponding to the key.
+   *
+   * Computes multiple hash values for the given key, which are used to set
+   * bits in the Bloom filter's bit array.
+   *
+   * @note Kirsch-Mitzenmacher optimization is used with MurmurHash3 as base
+   * hash function.
+   */
+  auto hash(const u64& key) const -> vu32;
+
+  /** @brief Merges another Bloom filter into this one.
+   * @param other The other Bloom filter to merge.
+   *
+   * Combines the bit arrays of this Bloom filter and another Bloom filter
+   * using a bitwise OR operation.
+   *
+   * @note Both Bloom filters must have the same configuration.
+   */
+  auto merge(const bloom_filter& other) -> void;
+
+  /** @brief Adds a key to the Bloom filter.
+   * @param key The key to be added.
+   *
+   * Hashes the key and sets the corresponding bits in the Bloom filter's bit
+   * array.
+   */
+  auto add(const u64& key) -> void;
+
+  /** @brief Checks if a key is possibly in the Bloom filter.
+   * @param key The key to check.
+   * @return True if the key is possibly in the filter, false if definitely not.
+   *
+   * Hashes the key and checks if all corresponding bits in the Bloom filter's
+   * bit array are set.
+   */
+  auto contains(const u64& key) const -> bool;
+
+  /** @brief Checks if multiple hash values are possibly in the Bloom filter.
+   * @param hashes The hash values to check.
+   * @return True if all hash positions are set, false if any is not.
+   *
+   * Checks if all bits corresponding to the provided hash values are set in
+   * the Bloom filter's bit array.
+   */
+  auto contains(const vu32& hashes) const -> bool;
+
+private:
+  u32 m_element_qnt;
+  u32 m_hash_size;
+  u32 m_hash_arr_size;
+  u32 m_hash_qnt;
+  vu64 m_hash_arr;
+
+  /** @brief Computes the position in the bit array for a given index.
+   * @param idx The index to compute the position for.
+   * @return A pair representing the position in the bit array.
+   *
+   * Calculates the position in the bit array corresponding to the given
+   * index, returning a pair of values representing the array index and bit
+   * position within that index.
+   */
+  static auto get_position(const u32& idx) -> pu32
+  {
+    return {idx / 64, idx % 64};  // NOLINT
+  }
+};
+
+// === Int to List Dict ===
+
+/** @struct dict_entry
+ * @brief Represents an entry in the integer-to-list dictionary.
+ *
+ * This structure holds the state of the entry, a single value, and a list of
+ * values associated with a key in the dictionary.
+ */
+struct dict_entry
+{
+  std::uint8_t state = 0;
+  pu64 value;
+  vpu64 value_list;
+
+  /** @brief Retrieves the list of values associated with the entry.
+   * @return A vector of pairs representing the values.
+   *
+   * Returns the list of values based on the current state of the entry.
+   * If the state indicates no values, an empty vector is returned. If there
+   * is a single value, it is returned in a vector. If there are multiple
+   * values, the entire list is returned.
+   */
+  auto get_values() const -> vpu64;
+
+  /** @brief Inserts a new value into the entry.
+   * @param new_value The new value to insert.
+   * @return The updated state of the entry after insertion.
+   *
+   * Inserts a new value into the entry, updating the state accordingly.
+   * If the entry was empty, the new value is set as the single value.
+   * If there was already a single value, it is moved to the list along with
+   * the new value. If there are already multiple values, the new value is
+   * simply added to the list.
+   */
+  auto insert(const pu64& new_value) -> std::uint8_t;
+};
+
+/** @class int_list_dict
+ * @brief Implements a dictionary mapping integers to lists of integer pairs.
+ *
+ * The dictionary supports insertion and querying of integer keys, with each
+ * key mapping to a list of integer pairs. An optional Bloom filter can be
+ * used for efficient membership testing.
+ *
+ * @note The dictionary uses an absl::flat_hash_map for efficient storage
+ * with average O(1) time complexity for insertions and lookups, using standard
+ * hashing for u64 keys.
+ */
+class int_list_dict
+{
+public:
+  /** @brief Constructs an empty integer-to-list dictionary. */
+  explicit int_list_dict();
+
+  /** @brief Constructs an integer-to-list dictionary with a Bloom filter.
+   * @param config The configuration parameters for the Bloom filter.
+   *
+   * Initializes the dictionary and creates a Bloom filter based on the
+   * provided configuration.
+   */
+  explicit int_list_dict(const bloom_filter_config& config);
+
+  /** @brief Retrieves the Bloom filter associated with the dictionary.
+   * @return An optional reference to the Bloom filter.
+   *
+   * Returns the Bloom filter if it exists, wrapped in an std::optional.
+   */
+  auto get_bloom_filter() const -> const std::optional<bloom_filter>&
+  {
+    return m_bloom_filter;
+  }
+
+  /** @brief Reserves space in the dictionary for a specified number of entries.
+   * @param size The number of entries to reserve space for.
+   *
+   * Pre-allocates space in the underlying hash map to optimize performance
+   * for the expected number of entries.
+   */
+  auto reserve(const u32& size) -> void;
+
+  /** @brief Inserts a key-value pair into the dictionary.
+   * @param key The key to insert.
+   * @param value The value pair to associate with the key.
+   *
+   * Inserts the specified key and value pair into the dictionary. If a Bloom
+   * filter is present and this is the first insertion for the key, the key is
+   * added to the Bloom filter.
+   */
+  auto insert(const u64& key, const pu64& value) -> void;
+
+  /** @brief Queries the dictionary for values associated with a key.
+   * @param key The key to query.
+   * @param hashes Optional precomputed hash values for the key.
+   * @return A vector of pairs representing the values associated with the key.
+   *
+   * Queries the dictionary for the specified key. If a Bloom filter is
+   * present, it first checks for membership using either the provided hash
+   * values or by hashing the key. If the key is not present in the Bloom
+   * filter, an empty vector is returned. Otherwise, the values associated
+   * with the key are returned.
+   */
+  auto query(const u64& key, const vu32& hashes = {}) const -> vpu64;
+
+private:
+  std::optional<bloom_filter> m_bloom_filter;
+  absl::flat_hash_map<u64, dict_entry, std::hash<u64>> m_dict;
+};
+
+// === Distributed Dict ===
+
+/** @class distributed_dict
+ * @brief Implements a distributed dictionary composed of multiple local
+ * integer-to-list dictionaries.
+ *
+ * The distributed dictionary allows for the insertion of local dictionaries
+ * and querying across all local dictionaries. An optional Bloom filter can
+ * be used for efficient membership testing across the distributed structure.
+ */
+class distributed_dict
+{
+public:
+  /** @brief Constructs an empty distributed dictionary. */
+  explicit distributed_dict();
+
+  /** @brief Constructs a distributed dictionary with a Bloom filter.
+   * @param config The configuration parameters for the Bloom filter.
+   *
+   * Initializes the distributed dictionary and creates a Bloom filter based
+   * on the provided configuration.
+   */
+  explicit distributed_dict(const bloom_filter_config& config);
+
+  /** @brief Inserts a local integer-to-list dictionary into the distributed
+   * dictionary.
+   * @param local_dict The local integer-to-list dictionary to insert.
+   *
+   * Merges the provided local dictionary into the distributed dictionary.
+   * If a Bloom filter is present, it merges the local dictionary's Bloom
+   * Filter into the distributed Bloom filter.
+   */
+  auto insert(const int_list_dict& local_dict) -> void;
+
+  /** @brief Queries the distributed dictionary for values associated with a
+   * key.
+   * @param key The key to query.
+   * @return A vector of pairs representing the values associated with the key.
+   *
+   * Queries each local dictionary in the distributed dictionary for the
+   * specified key and aggregates the results into a single vector of values.
+   * If a Bloom filter is present, it first checks for membership before
+   * querying each local dictionary.
+   */
+  auto query(const u64& key) const -> vpu64;
+
+private:
+  std::optional<bloom_filter> m_bloom_filter;
+  std::vector<int_list_dict> m_dicts;
+};
+
+}  // namespace dict
