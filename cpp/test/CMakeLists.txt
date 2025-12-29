@@ -53,6 +53,15 @@ target_link_libraries(
 target_compile_features(binary_test PRIVATE cxx_std_23)
 catch_discover_tests(binary_test)
 
+add_executable(ternary_test source/ternary_test.cpp)
+target_link_libraries(
+    ternary_test PRIVATE
+    lwe::lwe
+    Catch2::Catch2WithMain
+)
+target_compile_features(ternary_test PRIVATE cxx_std_23)
+catch_discover_tests(ternary_test)
+
 # ---- End-of-file commands ----
 
 add_folders(Test)

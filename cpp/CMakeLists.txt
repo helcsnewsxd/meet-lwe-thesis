@@ -22,6 +22,7 @@ add_library(
     source/binomial.cpp
     source/dict.cpp
     source/binary.cpp
+    source/ternary.cpp
     source/internal/MurmurHash3.cpp
 )
 add_library(lwe::lwe ALIAS lwe_lwe)
