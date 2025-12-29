@@ -12,7 +12,9 @@ using pu64 = std::pair<u64, u64>;
 using vu32 = std::vector<u32>;
 
 using i8 = std::int8_t;
+using i32 = std::int32_t;
 using vi8 = std::vector<i8>;
+using vi32 = std::vector<i32>;
 
 /** @brief Namespace for ternary vector operations.
  *  @note Maximum length supported is 64.
@@ -22,12 +24,14 @@ namespace ternary
 
 /** @brief Checks if a ternary vector representation is valid.
  * @param vec The ternary vector to check.
+ * @param mod The modulus for the vector elements.
  * @return True if the vector is a valid ternary representation, false
  * otherwise.
  *
- * A valid ternary vector contains only the values -1, 0, and 1.
+ * A valid ternary vector contains only the values -1, 0, and 1 given the
+ * modulus.
  */
-auto is_ternary(const vi8& vec) -> bool;
+auto is_ternary(const vi32& vec, i32 mod = 0) -> bool;
 
 /** @brief Compresses a ternary vector into a pair of 64-bit integers.
  * @param vec The ternary vector to compress.

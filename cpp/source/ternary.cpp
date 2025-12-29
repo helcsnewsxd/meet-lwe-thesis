@@ -10,10 +10,12 @@
 namespace ternary
 {
 
-auto is_ternary(const vi8& vec) -> bool
+auto is_ternary(const vi32& vec, i32 mod) -> bool
 {
   return std::ranges::all_of(
-      vec, [](i8 v) -> bool { return v == -1 || v == 0 || v == 1; });
+      vec,
+      [&mod](i32 v) -> bool
+      { return v == -1 || v == 0 || v == 1 || v == mod - 1; });
 }
 
 auto compress(const vi8& vec) -> pu64

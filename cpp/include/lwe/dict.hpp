@@ -32,7 +32,7 @@ namespace dict
  */
 struct bloom_filter_config
 {
-  u32 element_qnt;
+  u64 element_qnt;
   double false_positive_probability;
 };
 
@@ -107,7 +107,7 @@ public:
   auto contains(const vu32& hashes) const -> bool;
 
 private:
-  u32 m_element_qnt;
+  u64 m_element_qnt;
   u32 m_hash_size;
   u32 m_hash_arr_size;
   u32 m_hash_qnt;
@@ -205,7 +205,7 @@ public:
    * Pre-allocates space in the underlying hash map to optimize performance
    * for the expected number of entries.
    */
-  auto reserve(const u32& size) -> void;
+  auto reserve(const u64& size) -> void;
 
   /** @brief Inserts a key-value pair into the dictionary.
    * @param key The key to insert.

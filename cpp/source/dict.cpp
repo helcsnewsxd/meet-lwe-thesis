@@ -128,7 +128,7 @@ int_list_dict::int_list_dict(const bloom_filter_config& config)
 {
 }
 
-auto int_list_dict::reserve(const u32& size) -> void
+auto int_list_dict::reserve(const u64& size) -> void
 {
   m_dict.reserve(size);
 }

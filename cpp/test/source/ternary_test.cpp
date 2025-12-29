@@ -16,7 +16,7 @@ TEST_CASE("Is Ternary", "[ternary][is_ternary][fixed]")
 {
   SECTION("Valid")
   {
-    std::vector<vi8> test_list = {
+    std::vector<vi32> test_list = {
         {0, -1, -1}, {1, -1, 0, -1, 1}, {-1, 0, 1, 0, -1}};
     for (const auto& test_vec : test_list) {
       REQUIRE(ternary::is_ternary(test_vec) == true);
@@ -25,7 +25,7 @@ TEST_CASE("Is Ternary", "[ternary][is_ternary][fixed]")
 
   SECTION("Invalid")
   {
-    std::vector<vi8> test_list = {
+    std::vector<vi32> test_list = {
         {0, 1, 3}, {1, 2, 0, -1, 1}, {30, 0, -1, 0, 30}};
     for (const auto& test_vec : test_list) {
       REQUIRE(ternary::is_ternary(test_vec) == false);
@@ -40,11 +40,11 @@ TEST_CASE("Is Ternary Random", "[ternary][is_ternary][random]")
 
   std::mt19937 rng(std::random_device {}());
   std::uniform_int_distribution<u32> dist_length(1, max_length);
-  std::uniform_int_distribution<i8> dist_value(-1, 1);
+  std::uniform_int_distribution<i32> dist_value(-1, 1);
 
   for (u32 _ = 0; _ < test_cases; _++) {
     u32 length = dist_length(rng);
-    vi8 vec(length, 0);
+    vi32 vec(length, 0);
 
     // Fill with ternary values
     for (u32 i = 0; i < length; i++) {

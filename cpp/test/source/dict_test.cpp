@@ -12,15 +12,15 @@
 // === Bloom Filter ===
 TEST_CASE("Bloom Filter", "[dict][filter][random]")
 {
-  constexpr u32 max_elem_qnt = 100'000;
+  constexpr u64 max_elem_qnt = 100'000;
   constexpr u32 max_val = 10'000'000;
 
   std::mt19937 rng(std::random_device {}());
-  std::uniform_int_distribution<u32> dist_elem_qnt(1, max_elem_qnt);
+  std::uniform_int_distribution<u64> dist_elem_qnt(1, max_elem_qnt);
   std::uniform_int_distribution<u32> dist_val(0, max_val);
   std::uniform_real_distribution<double> dist_prob(0, 1);
 
-  const u32 n = dist_elem_qnt(rng);
+  const u64 n = dist_elem_qnt(rng);
   const double p = dist_prob(rng);
   dict::bloom_filter filter(
       {.element_qnt = n, .false_positive_probability = p});
@@ -117,16 +117,15 @@ TEST_CASE("Int List Dict & Bloom Filter Random",
           "[dict][int_list_dict][bloom_filter][random]")
 {
   constexpr u32 test_qnt = 100;
-  constexpr u32 max_qnt = 200;
+  constexpr u64 max_qnt = 200;
   constexpr u32 max_val = 1000;
 
   std::mt19937 rng(std::random_device {}());
-  std::uniform_int_distribution<u32> dist_qnt(1, max_qnt);
+  std::uniform_int_distribution<u64> dist_qnt(1, max_qnt);
   std::uniform_int_distribution<u32> dist_val(0, max_val);
 
   for (u32 _ = 0; _ < test_qnt; _++) {
-    const u32 n = dist_qnt(rng);
-
+    const u64 n = dist_qnt(rng);
     dict::bloom_filter_config bf_config {.element_qnt = max_qnt,
                                          .false_positive_probability = 0.05};
     dict::int_list_dict my_dict(bf_config);
