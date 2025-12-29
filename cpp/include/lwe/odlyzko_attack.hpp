@@ -1,6 +1,5 @@
 #pragma once
 
-#include <Eigen/Dense>
 #include "lwe/lwe_export.hpp"
 
 namespace lwe {
@@ -15,7 +14,6 @@ public:
 private:
   int dimension_;
   int modulus_;
-  Eigen::MatrixXd matrix_;
 };
 
 } // namespace lwe

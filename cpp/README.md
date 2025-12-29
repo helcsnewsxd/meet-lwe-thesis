@@ -10,7 +10,7 @@ This C++ implementation provides efficient algorithms for:
 - **Odlyzko's Meet-in-the-Middle attack** on LWE
 - **Meet-LWE attack** variations
 
-The library uses Eigen for linear algebra operations and is designed for performance benchmarking and research purposes.
+The library is designed for performance benchmarking and research purposes.
 
 ## Building and installing
 

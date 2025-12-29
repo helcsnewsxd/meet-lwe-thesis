@@ -23,7 +23,7 @@ target_link_libraries(
     lwe::lwe
     Catch2::Catch2WithMain
 )
-target_compile_features(lwe_test PRIVATE cxx_std_20)
+target_compile_features(lwe_test PRIVATE cxx_std_23)
 catch_discover_tests(lwe_test)
 
 add_executable(binomial_test source/binomial_test.cpp)
@@ -32,7 +32,7 @@ target_link_libraries(
     lwe::lwe
     Catch2::Catch2WithMain
 )
-target_compile_features(binomial_test PRIVATE cxx_std_20)
+target_compile_features(binomial_test PRIVATE cxx_std_23)
 catch_discover_tests(binomial_test)
 
 add_executable(dict_test source/dict_test.cpp)
@@ -41,8 +41,17 @@ target_link_libraries(
     lwe::lwe
     Catch2::Catch2WithMain
 )
-target_compile_features(dict_test PRIVATE cxx_std_20)
+target_compile_features(dict_test PRIVATE cxx_std_23)
 catch_discover_tests(dict_test)
+
+add_executable(binary_test source/binary_test.cpp)
+target_link_libraries(
+    binary_test PRIVATE
+    lwe::lwe
+    Catch2::Catch2WithMain
+)
+target_compile_features(binary_test PRIVATE cxx_std_23)
+catch_discover_tests(binary_test)
 
 # ---- End-of-file commands ----
 

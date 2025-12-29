@@ -6,8 +6,6 @@ namespace lwe {
 OdlyzkoAttack::OdlyzkoAttack(int dimension, int modulus)
     : dimension_(dimension), modulus_(modulus)
 {
-  // Inicializar matriz
-  matrix_ = Eigen::MatrixXd::Zero(dimension, dimension);
   fmt::print("Odlyzko attack initialized: dim={}, mod={}\n", dimension, modulus);
 }
 

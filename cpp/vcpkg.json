@@ -7,10 +7,6 @@
       "version>=": "11.0.2#1"
     },
     {
-      "name": "eigen3",
-      "version>=": "3.4.0"
-    },
-    {
       "name": "abseil",
       "version>=": "20240116.2"
     }
