@@ -88,10 +88,14 @@ auto read_private_file(std::string_view private_path, lwe::lwe_data& data)
   std::vector<i8> sec(data.length);
 
   for (u32 i = 0; i < data.length; ++i) {
-    private_file >> err[i];
+    int temp = 0;
+    private_file >> temp;
+    err[i] = static_cast<i8>(temp);
   }
   for (u32 i = 0; i < data.length; ++i) {
-    private_file >> sec[i];
+    int temp = 0;
+    private_file >> temp;
+    sec[i] = static_cast<i8>(temp);
   }
 
   data.error = matrix::vector<i8>(err);
