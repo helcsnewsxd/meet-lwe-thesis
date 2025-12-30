@@ -26,11 +26,35 @@ struct instance_test
   bool is_balanced {};
 };
 
+auto find_test_data_dir() -> std::optional<fs::path>
+{
+  fs::path current = fs::current_path();
+  
+  for (int i = 0; i < 5; ++i) {
+    fs::path candidate = current / "test" / "lwe_instances";
+    if (fs::exists(candidate) && fs::is_directory(candidate)) {
+      return candidate;
+    }
+    if (current == current.parent_path()) {
+      break;
+    }
+    current = current.parent_path();
+  }
+  
+  return std::nullopt;
+}
+
 auto get_test_instances(const std::string& base_path, bool is_balanced)
     -> std::vector<instance_test>
 {
   std::vector<instance_test> instances;
-  const fs::path instances_path = fs::path(base_path);
+  
+  auto test_data_root = find_test_data_dir();
+  if (!test_data_root.has_value()) {
+    return instances;
+  }
+  
+  const fs::path instances_path = test_data_root.value() / base_path;
 
   if (!fs::exists(instances_path) || !fs::is_directory(instances_path)) {
     return instances;
@@ -94,7 +118,7 @@ auto run_odlyzko_test(const instance_test& test,
 TEST_CASE("Odlyzko Balanced Without Permutation Without Filter",
           "[odlyzko][balanced][no-permutation][no-filter]")
 {
-  auto instances = get_test_instances("test/lwe_instances/balanced",
+  auto instances = get_test_instances("balanced",
                                       /*is_balanced=*/true);
 
   REQUIRE(!instances.empty());
@@ -112,7 +136,7 @@ TEST_CASE("Odlyzko Balanced Without Permutation Without Filter",
 TEST_CASE("Odlyzko Balanced Without Permutation With Filter",
           "[odlyzko][balanced][no-permutation][filter]")
 {
-  auto instances = get_test_instances("test/lwe_instances/balanced",
+  auto instances = get_test_instances("balanced",
                                       /*is_balanced=*/true);
 
   REQUIRE(!instances.empty());
@@ -130,7 +154,7 @@ TEST_CASE("Odlyzko Balanced Without Permutation With Filter",
 TEST_CASE("Odlyzko Balanced With Permutation Without Filter",
           "[odlyzko][balanced][permutation][no-filter]")
 {
-  auto instances = get_test_instances("test/lwe_instances/balanced",
+  auto instances = get_test_instances("balanced",
                                       /*is_balanced=*/true);
 
   REQUIRE(!instances.empty());
@@ -148,7 +172,7 @@ TEST_CASE("Odlyzko Balanced With Permutation Without Filter",
 TEST_CASE("Odlyzko Balanced With Permutation With Filter",
           "[odlyzko][balanced][permutation][filter]")
 {
-  auto instances = get_test_instances("test/lwe_instances/balanced",
+  auto instances = get_test_instances("balanced",
                                       /*is_balanced=*/true);
 
   REQUIRE(!instances.empty());
@@ -166,7 +190,7 @@ TEST_CASE("Odlyzko Balanced With Permutation With Filter",
 TEST_CASE("Odlyzko Unbalanced Without Permutation Without Filter",
           "[odlyzko][unbalanced][no-permutation][no-filter]")
 {
-  auto instances = get_test_instances("test/lwe_instances/unbalanced",
+  auto instances = get_test_instances("unbalanced",
                                       /*is_balanced=*/false);
 
   REQUIRE(!instances.empty());
@@ -184,7 +208,7 @@ TEST_CASE("Odlyzko Unbalanced Without Permutation Without Filter",
 TEST_CASE("Odlyzko Unbalanced Without Permutation With Filter",
           "[odlyzko][unbalanced][no-permutation][filter]")
 {
-  auto instances = get_test_instances("test/lwe_instances/unbalanced",
+  auto instances = get_test_instances("unbalanced",
                                       /*is_balanced=*/false);
 
   REQUIRE(!instances.empty());
@@ -202,7 +226,7 @@ TEST_CASE("Odlyzko Unbalanced Without Permutation With Filter",
 TEST_CASE("Odlyzko Unbalanced With Permutation Without Filter",
           "[odlyzko][unbalanced][permutation][no-filter]")
 {
-  auto instances = get_test_instances("test/lwe_instances/unbalanced",
+  auto instances = get_test_instances("unbalanced",
                                       /*is_balanced=*/false);
 
   REQUIRE(!instances.empty());
@@ -220,7 +244,7 @@ TEST_CASE("Odlyzko Unbalanced With Permutation Without Filter",
 TEST_CASE("Odlyzko Unbalanced With Permutation With Filter",
           "[odlyzko][unbalanced][permutation][filter]")
 {
-  auto instances = get_test_instances("test/lwe_instances/unbalanced",
+  auto instances = get_test_instances("unbalanced",
                                       /*is_balanced=*/false);
 
   REQUIRE(!instances.empty());
