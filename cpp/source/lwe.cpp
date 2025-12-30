@@ -74,17 +74,48 @@ auto read_permutation_file(std::string_view permutation_path,
     data.permutations.value()[i] = perm;
   }
 }
+
+auto read_private_file(std::string_view private_path, lwe::lwe_data& data)
+    -> void
+{
+  std::ifstream private_file((std::string(private_path)));
+  if (!private_file.is_open()) {
+    throw std::runtime_error("Failed to open file: "
+                             + std::string(private_path));
+  }
+
+  std::vector<i8> err(data.length);
+  std::vector<i8> sec(data.length);
+
+  for (u32 i = 0; i < data.length; ++i) {
+    private_file >> err[i];
+  }
+  for (u32 i = 0; i < data.length; ++i) {
+    private_file >> sec[i];
+  }
+
+  data.error = matrix::vector<i8>(err);
+  data.secret = matrix::vector<i8>(sec);
+
+  private_file.close();
+}
+
 }  // namespace
 
 namespace lwe
 {
 
 auto read(std::string_view public_path,
-          std::optional<std::string_view> permutation_path) -> lwe_data
+          // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+          std::optional<std::string_view> permutation_path,
+          std::optional<std::string_view> private_path) -> lwe_data
 {
   check_file(public_path);
   if (permutation_path.has_value()) {
     check_file(permutation_path.value());
+  }
+  if (private_path.has_value()) {
+    check_file(private_path.value());
   }
 
   lwe_data data;
@@ -95,6 +126,11 @@ auto read(std::string_view public_path,
   // Permutation file
   if (permutation_path.has_value()) {
     read_permutation_file(permutation_path.value(), data);
+  }
+
+  // Private file
+  if (private_path.has_value()) {
+    read_private_file(private_path.value(), data);
   }
 
   return data;
