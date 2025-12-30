@@ -18,12 +18,13 @@ include(cmake/variables.cmake)
 add_library(
     lwe_lwe
     source/lwe.cpp
-    source/odlyzko_attack.cpp
     source/binomial.cpp
     source/dict.cpp
     source/binary.cpp
     source/ternary.cpp
     source/hash.cpp
+    source/lwe.cpp
+    source/odlyzko.cpp
     source/internal/MurmurHash3.cpp
 )
 add_library(lwe::lwe ALIAS lwe_lwe)
@@ -66,8 +67,10 @@ target_compile_features(lwe_lwe PUBLIC cxx_std_23)
 
 find_package(fmt REQUIRED)
 find_package(absl REQUIRED)
+find_package(OpenMP REQUIRED)
 target_link_libraries(lwe_lwe PRIVATE fmt::fmt)
 target_link_libraries(lwe_lwe PUBLIC absl::flat_hash_map absl::flat_hash_set)
+target_link_libraries(lwe_lwe PUBLIC OpenMP::OpenMP_CXX)
 
 # ---- Install rules ----
 
