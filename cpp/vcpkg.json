@@ -4,11 +4,15 @@
   "dependencies": [
     {
       "name": "fmt",
-      "version>=": "11.0.2#1"
+      "version>=": "12.1.0"
     },
     {
       "name": "abseil",
-      "version>=": "20240116.2"
+      "version>=": "20250814.1"
+    },
+    {
+      "name": "cli11",
+      "version>=": "2.6.1"
     }
   ],
   "default-features": [],

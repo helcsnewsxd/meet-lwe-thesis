@@ -13,9 +13,9 @@ endif()
 
 # ---- Executables ----
 
-add_executable(lwe_attack lwe_attack.cpp)
-target_link_libraries(lwe_attack PRIVATE lwe::lwe)
-target_compile_features(lwe_attack PRIVATE cxx_std_20)
+add_executable(odlyzko odlyzko.cpp)
+target_link_libraries(odlyzko PRIVATE lwe::lwe)
+target_compile_features(odlyzko PRIVATE cxx_std_20)
 
 # ---- End-of-file commands ----
 
