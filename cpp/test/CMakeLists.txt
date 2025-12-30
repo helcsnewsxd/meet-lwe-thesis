@@ -17,15 +17,6 @@ include(Catch)
 
 # ---- Tests ----
 
-add_executable(lwe_test source/lwe_test.cpp)
-target_link_libraries(
-    lwe_test PRIVATE
-    lwe::lwe
-    Catch2::Catch2WithMain
-)
-target_compile_features(lwe_test PRIVATE cxx_std_23)
-catch_discover_tests(lwe_test)
-
 add_executable(binomial_test source/binomial_test.cpp)
 target_link_libraries(
     binomial_test PRIVATE
@@ -70,6 +61,15 @@ target_link_libraries(
 )
 target_compile_features(hash_test PRIVATE cxx_std_23)
 catch_discover_tests(hash_test)
+
+add_executable(matrix_test source/matrix_test.cpp)
+target_link_libraries(
+    matrix_test PRIVATE
+    lwe::lwe
+    Catch2::Catch2WithMain
+)
+target_compile_features(matrix_test PRIVATE cxx_std_23)
+catch_discover_tests(matrix_test)
 
 # ---- End-of-file commands ----
 
