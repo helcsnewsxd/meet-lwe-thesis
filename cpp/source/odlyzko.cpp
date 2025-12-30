@@ -99,7 +99,8 @@ auto check_half_guess(
     u64 range_size,
     bool is_balanced,
     const binomial::binomial& binom,
-    const dict::distributed_dict& l1) -> std::optional<vi8>
+    const dict::distributed_dict& l1,
+    const std::atomic<bool>& stop) -> std::optional<vi8>
 {
   for (const auto& s2 : ternary::get_from_range(
            (n + 1) / 2,
@@ -109,10 +110,18 @@ auto check_half_guess(
            cpu_idx * range_size,
            range_size))
   {
+    if (stop.load()) {
+      return std::nullopt;
+    }
+
     const matrix::vector<i8> s2_vec(s2);
     const std::vector<i32> x2 =
         b.substract_mod(a2.mul_mod<i8>(s2_vec, q), q).get_vector();
     for (auto h : hash::listed_half_section(x2, q)) {
+      if (stop.load()) {
+        return std::nullopt;
+      }
+
       for (auto rep_s1 : l1.query(h)) {
         vi8 s = ternary::decompress(rep_s1, n / 2);
         s.insert(s.end(), s2.begin(), s2.end());
@@ -158,7 +167,9 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
              .false_positive_probability = filter_probability.value()})
       : dict::distributed_dict();
 
-  for (u32 cpu_idx = 0; cpu_idx < cpu_count; ++cpu_idx) {
+#pragma omp parallel
+  {
+    const u32 cpu_idx = static_cast<u32>(omp_get_thread_num());
     const dict::int_list_dict local_dict = construct_l1(cpu_idx,
                                                         n,
                                                         w,
@@ -169,7 +180,10 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
                                                         l1_range_size,
                                                         filter_probability,
                                                         binom);
-    l1_dict.insert(local_dict);
+#pragma omp critical
+    {
+      l1_dict.insert(local_dict);
+    }
   }
 
   // Check l2 against l1
@@ -178,7 +192,12 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
                      : (1ULL << ((w + 1) / 2)));
   const u64 l2_range_size = (l2_size + cpu_count - 1) / cpu_count;
 
-  for (u32 cpu_idx = 0; cpu_idx < cpu_count; ++cpu_idx) {
+  std::optional<vi8> result = std::nullopt;
+  std::atomic<bool> stop(false);
+#pragma omp parallel
+  {
+    const u32 cpu_idx = static_cast<u32>(omp_get_thread_num());
+
     std::optional<vi8> s = check_half_guess(cpu_idx,
                                             n,
                                             w,
@@ -189,14 +208,16 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
                                             l2_range_size,
                                             is_balanced,
                                             binom,
-                                            l1_dict);
+                                            l1_dict,
+                                            stop);
     if (s.has_value()) {
-      return s;
+      stop.store(true);
+      result = s;
     }
   }
 
-  return std::nullopt;
-}
+  return result;
+}  // namespace lwe::odlyzko
 
 auto attack(const lwe_data& data,
             bool is_balanced,
