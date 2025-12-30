@@ -91,6 +91,21 @@
       }
     },
     {
+      "name": "release-optimized",
+      "description": "Maximum optimization for production release builds with native CPU tuning, LTO, and aggressive optimizations",
+      "inherits": "ci-std",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CXX_FLAGS": "-O3 -march=native -mtune=native -funroll-loops -flto -fno-fat-lto-objects -DNDEBUG",
+        "CMAKE_EXE_LINKER_FLAGS": "-flto -fuse-linker-plugin",
+        "CMAKE_SHARED_LINKER_FLAGS": "-flto -fuse-linker-plugin",
+        "CMAKE_INTERPROCEDURAL_OPTIMIZATION": "ON",
+        "lwe_DEVELOPER_MODE": "ON"
+      }
+    },
+    {
       "name": "ci-darwin",
       "inherits": ["flags-appleclang", "ci-std"],
       "generator": "Xcode",
