@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <generator>
 #include <optional>
 #include <random>
@@ -8,6 +9,7 @@
 
 #include "lwe/odlyzko.hpp"
 
+#include <fmt/core.h>
 #include <omp.h>
 
 #include "lwe/binomial.hpp"
@@ -51,6 +53,13 @@ private:
   std::vector<u32> m_current;
 };
 
+struct construct_l1_result
+{
+  dict::int_list_dict my_dict;
+  u64 qnt_ternary_vectors = 0;
+  u64 qnt_elements = 0;
+};
+
 auto construct_l1(
     u64 cpu_idx,
     u32 n,
@@ -61,14 +70,16 @@ auto construct_l1(
     u64 list_size,  // NOLINT(bugprone-easily-swappable-parameters)
     u64 range_size,
     std::optional<double> filter_probability,
-    const binomial::binomial& binom) -> dict::int_list_dict
+    const binomial::binomial& binom) -> construct_l1_result
+
 {
-  dict::int_list_dict my_dict = (filter_probability.has_value())
+  construct_l1_result res;
+  res.my_dict = (filter_probability.has_value())
       ? dict::int_list_dict(
             {.element_qnt = list_size,
              .false_positive_probability = filter_probability.value()})
       : dict::int_list_dict();
-  my_dict.reserve(list_size);
+  res.my_dict.reserve(list_size);
 
   for (const auto& s : ternary::get_from_range(
            n / 2,
@@ -78,15 +89,27 @@ auto construct_l1(
            cpu_idx * range_size,
            range_size))
   {
+    res.qnt_ternary_vectors++;
+
     const matrix::vector<i8> s_vec(s);
     const std::vector<i32> x = a1.mul_mod<i8>(s_vec, q).get_vector();
     for (auto h : hash::listed_half_section(x, q)) {
-      my_dict.insert(h, ternary::compress(s));
+      res.my_dict.insert(h, ternary::compress(s));
     }
   }
 
-  return my_dict;
+  res.qnt_elements = res.my_dict.size();
+
+  return res;
 }
+
+struct check_half_guess_result
+{
+  std::optional<vi8> s;
+  u64 qnt_ternary_vectors = 0;
+  u64 qnt_queries = 0;
+  u64 qnt_collisions = 0;
+};
 
 auto check_half_guess(
     u64 cpu_idx,  // NOLINT(bugprone-easily-swappable-parameters)
@@ -100,8 +123,10 @@ auto check_half_guess(
     bool is_balanced,
     const binomial::binomial& binom,
     const dict::distributed_dict& l1,
-    const std::atomic<bool>& stop) -> std::optional<vi8>
+    const std::atomic<bool>& stop) -> check_half_guess_result
 {
+  check_half_guess_result res;
+
   for (const auto& s2 : ternary::get_from_range(
            (n + 1) / 2,
            (w + 1) / 2,
@@ -110,19 +135,30 @@ auto check_half_guess(
            cpu_idx * range_size,
            range_size))
   {
+    res.qnt_ternary_vectors++;
+
     if (stop.load()) {
-      return std::nullopt;
+      return res;
     }
 
     const matrix::vector<i8> s2_vec(s2);
     const std::vector<i32> x2 =
         b.substract_mod(a2.mul_mod<i8>(s2_vec, q), q).get_vector();
+
     for (auto h : hash::listed_half_section(x2, q)) {
+      res.qnt_queries++;
+
       if (stop.load()) {
-        return std::nullopt;
+        return res;
       }
 
+      bool counted_collision = false;
       for (auto rep_s1 : l1.query(h)) {
+        if (!counted_collision) {
+          res.qnt_collisions++;
+          counted_collision = true;
+        }
+
         vi8 s = ternary::decompress(rep_s1, n / 2);
         s.insert(s.end(), s2.begin(), s2.end());
 
@@ -130,13 +166,13 @@ auto check_half_guess(
                                          .substract_mod(b, q)
                                          .get_vector();
         if (ternary::is_ternary(err, q)) {
-          return s;
+          res.s = s;
+          return res;
         }
       }
     }
   }
-
-  return std::nullopt;
+  return res;
 }
 }  // namespace
 
@@ -155,6 +191,7 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
 {
   // omp_get_max_threads();
   const u64 cpu_count = static_cast<u64>(omp_get_num_procs());
+  fmt::print("Using {} threads\n", cpu_count);
 
   // Build list L1
   const u64 l1_size = binom.get(n / 2, w / 2)
@@ -167,24 +204,56 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
              .false_positive_probability = filter_probability.value()})
       : dict::distributed_dict();
 
-#pragma omp parallel
+  u64 l1_ternary_vectors = 0;
+  u64 l1_elements = 0;
+
+  auto l1_start_time = std::chrono::high_resolution_clock::now();
+#pragma omp parallel default(none) shared(n, \
+                                              w, \
+                                              q, \
+                                              a_parts, \
+                                              is_balanced, \
+                                              l1_size, \
+                                              l1_range_size, \
+                                              filter_probability, \
+                                              binom, \
+                                              l1_dict, \
+                                              l1_ternary_vectors, \
+                                              l1_elements)
   {
     const u32 cpu_idx = static_cast<u32>(omp_get_thread_num());
-    const dict::int_list_dict local_dict = construct_l1(cpu_idx,
-                                                        n,
-                                                        w,
-                                                        q,
-                                                        a_parts[0],
-                                                        is_balanced,
-                                                        l1_size,
-                                                        l1_range_size,
-                                                        filter_probability,
-                                                        binom);
+    construct_l1_result res = construct_l1(cpu_idx,
+                                           n,
+                                           w,
+                                           q,
+                                           a_parts[0],
+                                           is_balanced,
+                                           l1_size,
+                                           l1_range_size,
+                                           filter_probability,
+                                           binom);
+
 #pragma omp critical
     {
-      l1_dict.insert(local_dict);
+      l1_ternary_vectors += res.qnt_ternary_vectors;
+      l1_elements += res.qnt_elements;
+      l1_dict.insert(res.my_dict);
     }
   }
+
+  auto l1_end_time = std::chrono::high_resolution_clock::now();
+  std::chrono::duration<double> l1_duration = l1_end_time - l1_start_time;
+
+  fmt::print("L1 construction metrics:\n");
+  fmt::print("  Range size per worker: {}\n", l1_range_size);
+  fmt::print("  Ternary vectors generated: {}\n", l1_ternary_vectors);
+  fmt::print(
+      "  Ternary vectors per worker: {:.2f}\n",
+      static_cast<double>(l1_ternary_vectors) / static_cast<double>(cpu_count));
+  fmt::print("  Elements stored: {}\n", l1_elements);
+  fmt::print("  Elements per worker: {:.2f}\n",
+             static_cast<double>(l1_elements) / static_cast<double>(cpu_count));
+  fmt::print("  Time taken (s): {:.2f}\n", l1_duration.count());
 
   // Check l2 against l1
   const u64 l2_size = binom.get((n + 1) / 2, (w + 1) / 2)
@@ -194,30 +263,74 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
 
   std::optional<vi8> result = std::nullopt;
   std::atomic<bool> stop(false);
-#pragma omp parallel
+  u64 l2_ternary_vectors = 0;
+  u64 l2_queries = 0;
+  u64 l2_collisions = 0;
+  auto l2_start_time = std::chrono::high_resolution_clock::now();
+#pragma omp parallel default(none) shared(n, \
+                                              w, \
+                                              q, \
+                                              b, \
+                                              a, \
+                                              a_parts, \
+                                              l2_range_size, \
+                                              is_balanced, \
+                                              binom, \
+                                              l1_dict, \
+                                              stop, \
+                                              result, \
+                                              l2_ternary_vectors, \
+                                              l2_queries, \
+                                              l2_collisions)
   {
     const u32 cpu_idx = static_cast<u32>(omp_get_thread_num());
 
-    std::optional<vi8> s = check_half_guess(cpu_idx,
-                                            n,
-                                            w,
-                                            q,
-                                            b,
-                                            a,
-                                            a_parts[1],
-                                            l2_range_size,
-                                            is_balanced,
-                                            binom,
-                                            l1_dict,
-                                            stop);
-    if (s.has_value()) {
-      stop.store(true);
-      result = s;
+    check_half_guess_result res = check_half_guess(cpu_idx,
+                                                   n,
+                                                   w,
+                                                   q,
+                                                   b,
+                                                   a,
+                                                   a_parts[1],
+                                                   l2_range_size,
+                                                   is_balanced,
+                                                   binom,
+                                                   l1_dict,
+                                                   stop);
+
+#pragma omp critical
+    {
+      l2_ternary_vectors += res.qnt_ternary_vectors;
+      l2_queries += res.qnt_queries;
+      l2_collisions += res.qnt_collisions;
+
+      if (res.s.has_value()) {
+        stop.store(true);
+        result = res.s;
+      }
     }
   }
 
+  auto l2_end_time = std::chrono::high_resolution_clock::now();
+  std::chrono::duration<double> l2_duration = l2_end_time - l2_start_time;
+
+  fmt::print("L2 checking metrics:\n");
+  fmt::print("  Range size per worker: {}\n", l2_range_size);
+  fmt::print("  Ternary vectors generated: {}\n", l2_ternary_vectors);
+  fmt::print(
+      "  Ternary vectors per worker: {:.2f}\n",
+      static_cast<double>(l2_ternary_vectors) / static_cast<double>(cpu_count));
+  fmt::print("  Queries performed: {}\n", l2_queries);
+  fmt::print("  Queries per worker: {:.2f}\n",
+             static_cast<double>(l2_queries) / static_cast<double>(cpu_count));
+  fmt::print("  Collisions found: {}\n", l2_collisions);
+  fmt::print(
+      "  Collisions per worker: {:.2f}\n",
+      static_cast<double>(l2_collisions) / static_cast<double>(cpu_count));
+  fmt::print("  Time taken (s): {:.2f}\n", l2_duration.count());
+
   return result;
-}  // namespace lwe::odlyzko
+}
 
 auto attack(const lwe_data& data,
             bool is_balanced,
@@ -277,6 +390,7 @@ auto attack(const lwe_data& data,
   u32 idx = 0;
   if (data.permutations.has_value()) {
     for (const auto& perm : data.permutations.value()) {
+      fmt::print("=== Trying permutation {} ===\n", idx);
       real_s = f(perm);
       if (real_s.has_value()) {
         break;
@@ -285,6 +399,7 @@ auto attack(const lwe_data& data,
     }
   } else {
     for (const auto& perm : random_permutation(data.length, seed).get()) {
+      fmt::print("Trying permutation {}\n", idx);
       real_s = f(perm);
       if (real_s.has_value()) {
         break;

@@ -230,6 +230,14 @@ public:
    */
   auto query(const u64& key, const vu32& hashes = {}) const -> vpu64;
 
+  /** @brief Returns the number of entries in the dictionary.
+   * @return The size of the dictionary.
+   *
+   * Returns the total number of key-value entries currently stored in the
+   * dictionary.
+   */
+  auto size() const -> u64 { return static_cast<u64>(m_dict.size()); }
+
 private:
   std::optional<bloom_filter> m_bloom_filter;
   absl::flat_hash_map<u64, dict_entry, std::hash<u64>> m_dict;
