@@ -51,7 +51,7 @@ directory for CMake to automatically locate and use vcpkg.
 The project uses the following dependencies (automatically installed via vcpkg):
 
 - **fmt** (≥12.1.0): Fast and safe formatting library
-- **abseil** (≥20250814.1): Google's C++ library (provides high-performance hash
+- **gtl** (≥1.2.0): Greg's Template Library (provides high-performance hash
   maps/sets)
 - **cli11** (≥2.6.1): Command-line interface parser
 - **OpenMP**: Parallel computing library

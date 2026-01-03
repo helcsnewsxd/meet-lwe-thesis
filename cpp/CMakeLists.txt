@@ -66,11 +66,11 @@ target_include_directories(
 target_compile_features(lwe_lwe PUBLIC cxx_std_23)
 
 find_package(fmt REQUIRED)
-find_package(absl REQUIRED)
+find_path(GTL_INCLUDE_DIRS "gtl/phmap.hpp" REQUIRED)
 find_package(OpenMP REQUIRED)
 find_package(CLI11 REQUIRED)
 target_link_libraries(lwe_lwe PRIVATE fmt::fmt)
-target_link_libraries(lwe_lwe PUBLIC absl::flat_hash_map absl::flat_hash_set)
+target_include_directories(lwe_lwe SYSTEM PRIVATE ${GTL_INCLUDE_DIRS})
 target_link_libraries(lwe_lwe PUBLIC OpenMP::OpenMP_CXX)
 target_link_libraries(lwe_lwe PUBLIC CLI11::CLI11)
 

@@ -4,7 +4,7 @@
 #include <optional>
 #include <vector>
 
-#include <absl/container/flat_hash_map.h>
+#include <gtl/phmap.hpp>
 
 using u32 = std::uint32_t;
 using u64 = std::uint64_t;
@@ -171,7 +171,7 @@ struct dict_entry
  * key mapping to a list of integer pairs. An optional Bloom filter can be
  * used for efficient membership testing.
  *
- * @note The dictionary uses an absl::flat_hash_map for efficient storage
+ * @note The dictionary uses a gtl::flat_hash_map for efficient storage
  * with average O(1) time complexity for insertions and lookups, using standard
  * hashing for u64 keys.
  */
@@ -240,7 +240,7 @@ public:
 
 private:
   std::optional<bloom_filter> m_bloom_filter;
-  absl::flat_hash_map<u64, dict_entry, std::hash<u64>> m_dict;
+  gtl::node_hash_map<u64, dict_entry, std::hash<u64>> m_dict;
 };
 
 // === Distributed Dict ===
