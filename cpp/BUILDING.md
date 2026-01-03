@@ -1,27 +1,123 @@
 # Building with CMake
 
+## Prerequisites
+
+Before building, ensure you have:
+
+- **CMake** 3.14 or higher
+- **C++23 compatible compiler**:
+  - GCC 11 or newer
+  - Clang 14 or newer
+  - MSVC 2022 or newer
+- **vcpkg** package manager installed and configured
+
+### Setting up vcpkg
+
+vcpkg is required to manage dependencies. If not already installed:
+
+1. **Clone vcpkg**:
+
+   ```sh
+   git clone https://github.com/microsoft/vcpkg.git
+   cd vcpkg
+   ```
+
+2. **Bootstrap vcpkg**:
+
+   ```sh
+   # Linux/macOS
+   ./bootstrap-vcpkg.sh
+
+   # Windows
+   .\bootstrap-vcpkg.bat
+   ```
+
+3. **Set environment variable**:
+
+   ```sh
+   # Linux/macOS (add to ~/.bashrc or ~/.zshrc for persistence)
+   export VCPKG_ROOT=/path/to/vcpkg
+
+   # Windows (PowerShell)
+   $env:VCPKG_ROOT="C:\path\to\vcpkg"
+   # Or set permanently via System Properties > Environment Variables
+   ```
+
+The `VCPKG_ROOT` environment variable must point to your vcpkg installation
+directory for CMake to automatically locate and use vcpkg.
+
 ## Dependencies
 
-For a list of dependencies, please refer to [vcpkg.json](vcpkg.json).
+The project uses the following dependencies (automatically installed via vcpkg):
+
+- **fmt** (≥12.1.0): Fast and safe formatting library
+- **abseil** (≥20250814.1): Google's C++ library (provides high-performance hash
+  maps/sets)
+- **cli11** (≥2.6.1): Command-line interface parser
+- **OpenMP**: Parallel computing library
+- **Catch2** (≥3.7.1): Modern C++ testing framework (only for
+  development/testing)
+
+For the complete dependency specification, see [vcpkg.json](vcpkg.json).
 
 ## Build
 
-This project doesn't require any special command-line flags to build to keep
-things simple.
+### Standard Release Build
 
-Here are the steps for building in release mode with a single-configuration
-generator, like the Unix Makefiles one:
+For a basic release build with a single-configuration generator (Unix
+Makefiles):
 
 ```sh
-cmake -S . -B build -D CMAKE_BUILD_TYPE=Release
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake
 cmake --build build
 ```
 
-Here are the steps for building in release mode with a multi-configuration
-generator, like the Visual Studio ones:
+The executable will be located at `build/apps/odlyzko`.
+
+### Developer Build with Tests
+
+To build the project with tests enabled:
 
 ```sh
-cmake -S . -B build
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake \
+  -Dlwe_DEVELOPER_MODE=ON \
+  -DVCPKG_MANIFEST_FEATURES=test
+cmake --build build
+```
+
+This will build the `odlyzko` executable and test executables in `build/test/`.
+
+### Using CMake Presets
+
+The project includes several CMake presets for common configurations:
+
+```sh
+# Ubuntu/Linux build with tests and static analysis
+cmake --preset=ci-ubuntu
+cmake --build build
+
+# High-performance optimized release (native CPU tuning, LTO)
+cmake --preset=release-optimized
+cmake --build build/release
+
+# Coverage build (for code coverage analysis)
+cmake --preset=ci-coverage
+cmake --build build/coverage
+
+# Sanitizer build (for memory/undefined behavior detection)
+cmake --preset=ci-sanitize
+cmake --build build/sanitize
+```
+
+### Multi-Configuration Generators
+
+For multi-configuration generators like Visual Studio or Xcode:
+
+```sh
+cmake -S . -B build \
+  -DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake
 cmake --build build --config Release
 ```
 
@@ -29,13 +125,83 @@ cmake --build build --config Release
 
 Note that MSVC by default is not standards compliant and you need to pass some
 flags to make it behave properly. See the `flags-msvc` preset in the
-[CMakePresets.json](CMakePresets.json) file for the flags and with what
-variable to provide them to CMake during configuration.
+[CMakePresets.json](CMakePresets.json) file for the flags and with what variable
+to provide them to CMake during configuration.
 
 ### Building on Apple Silicon
 
 CMake supports building on Apple Silicon properly since 3.20.1. Make sure you
 have the [latest version][1] installed.
+
+## Running Tests
+
+After building in developer mode with tests enabled, you can run the test suite:
+
+### Run All Tests
+
+```sh
+# Run all tests
+ctest --test-dir build
+
+# Run with verbose output
+ctest --test-dir build --verbose
+
+# Run tests in parallel (faster)
+ctest --test-dir build -j $(nproc)
+```
+
+### Run Individual Tests
+
+```sh
+# Run specific test executables
+./build/test/binary_test
+./build/test/binomial_test
+./build/test/dict_test
+./build/test/hash_test
+./build/test/matrix_test
+./build/test/odlyzko_test
+./build/test/ternary_test
+```
+
+### Run with Catch2 Options
+
+Test executables use Catch2, which provides additional options:
+
+```sh
+# List all test cases
+./build/test/binomial_test --list-tests
+
+# Run specific test by name
+./build/test/binomial_test "Test case name"
+
+# Run with detailed output
+./build/test/binomial_test -s
+```
+
+## Running the Odlyzko Attack Executable
+
+After building, the `odlyzko` executable will be available:
+
+```sh
+# Basic usage
+./build/apps/odlyzko <instance_path>
+
+# With options
+./build/apps/odlyzko <instance_path> --balanced --filter_probability 0.01 \
+    --seed 42
+
+# With permutation file
+./build/apps/odlyzko <instance_path> --permutation_path <perm_path>
+```
+
+### Command-line Options
+
+- `<instance_path>`: Path to LWE instance file (required)
+- `--permutation_path <path>`: Path to permutation file (optional)
+- `--balanced`: Flag for balanced secrets (default: false)
+- `--filter_probability <value>`: Bloom filter false positive rate, 0.0-1.0
+  (optional)
+- `--seed <value>`: Random seed for reproducibility (optional)
 
 ## Install
 
@@ -65,8 +231,8 @@ cmake --install build --config Release
 This project exports a CMake package to be used with the [`find_package`][3]
 command of CMake:
 
-* Package name: `lwe`
-* Target name: `lwe::lwe`
+- Package name: `lwe`
+- Target name: `lwe::lwe`
 
 Example usage:
 
@@ -82,9 +248,9 @@ target_link_libraries(
 
 ### Note to packagers
 
-The `CMAKE_INSTALL_INCLUDEDIR` is set to a path other than just `include` if
-the project is configured as a top level project to avoid indirectly including
-other libraries when installed to a common prefix. Please review the
+The `CMAKE_INSTALL_INCLUDEDIR` is set to a path other than just `include` if the
+project is configured as a top level project to avoid indirectly including other
+libraries when installed to a common prefix. Please review the
 [install-rules.cmake](cmake/install-rules.cmake) file for the full set of
 install rules.
 

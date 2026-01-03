@@ -102,8 +102,7 @@
         "CMAKE_EXE_LINKER_FLAGS": "-flto -fuse-linker-plugin",
         "CMAKE_SHARED_LINKER_FLAGS": "-flto -fuse-linker-plugin",
         "CMAKE_INTERPROCEDURAL_OPTIMIZATION": "ON",
-        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
-        "lwe_DEVELOPER_MODE": "ON"
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
       }
     },
     {

@@ -80,6 +80,10 @@ if(NOT CMAKE_SKIP_INSTALL_RULES)
   include(cmake/install-rules.cmake)
 endif()
 
+# ---- Applications ----
+
+add_subdirectory(apps)
+
 # ---- Developer mode ----
 
 if(NOT lwe_DEVELOPER_MODE)
