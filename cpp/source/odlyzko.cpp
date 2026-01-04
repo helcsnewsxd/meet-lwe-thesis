@@ -1,6 +1,8 @@
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <chrono>
+#include <exception>
 #include <generator>
 #include <optional>
 #include <random>
@@ -9,8 +11,8 @@
 
 #include "lwe/odlyzko.hpp"
 
-#include <fmt/core.h>
 #include <omp.h>
+#include <spdlog/spdlog.h>
 
 #include "lwe/binomial.hpp"
 #include "lwe/dict.hpp"
@@ -191,7 +193,7 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
 {
   // omp_get_max_threads();
   const u64 cpu_count = static_cast<u64>(omp_get_num_procs());
-  fmt::print("Using {} threads\n", cpu_count);
+  spdlog::debug("Using {} threads", cpu_count);
 
   // Build list L1
   const u64 l1_size = binom.get(n / 2, w / 2)
@@ -208,6 +210,7 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
   u64 l1_elements = 0;
 
   auto l1_start_time = std::chrono::high_resolution_clock::now();
+  std::exception_ptr eptr = nullptr;
 #pragma omp parallel default(none) shared(n, \
                                               w, \
                                               q, \
@@ -219,41 +222,54 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
                                               binom, \
                                               l1_dict, \
                                               l1_ternary_vectors, \
-                                              l1_elements)
+                                              l1_elements, \
+                                              eptr)
   {
-    const u32 cpu_idx = static_cast<u32>(omp_get_thread_num());
-    construct_l1_result res = construct_l1(cpu_idx,
-                                           n,
-                                           w,
-                                           q,
-                                           a_parts[0],
-                                           is_balanced,
-                                           l1_size,
-                                           l1_range_size,
-                                           filter_probability,
-                                           binom);
+    try {
+      const u32 cpu_idx = static_cast<u32>(omp_get_thread_num());
+      const construct_l1_result res = construct_l1(cpu_idx,
+                                                   n,
+                                                   w,
+                                                   q,
+                                                   a_parts[0],
+                                                   is_balanced,
+                                                   l1_size,
+                                                   l1_range_size,
+                                                   filter_probability,
+                                                   binom);
 
 #pragma omp critical
-    {
-      l1_ternary_vectors += res.qnt_ternary_vectors;
-      l1_elements += res.qnt_elements;
-      l1_dict.insert(res.my_dict);
+      {
+        l1_ternary_vectors += res.qnt_ternary_vectors;
+        l1_elements += res.qnt_elements;
+        l1_dict.insert(res.my_dict);
+      }
+    } catch (...) {
+#pragma omp critical
+      if (!eptr) {
+        eptr = std::current_exception();
+      }
     }
   }
 
-  auto l1_end_time = std::chrono::high_resolution_clock::now();
-  std::chrono::duration<double> l1_duration = l1_end_time - l1_start_time;
+  if (eptr) {
+    std::rethrow_exception(eptr);
+  }
 
-  fmt::print("L1 construction metrics:\n");
-  fmt::print("  Range size per worker: {}\n", l1_range_size);
-  fmt::print("  Ternary vectors generated: {}\n", l1_ternary_vectors);
-  fmt::print(
-      "  Ternary vectors per worker: {:.2f}\n",
+  auto l1_end_time = std::chrono::high_resolution_clock::now();
+  const std::chrono::duration<double> l1_duration = l1_end_time - l1_start_time;
+
+  spdlog::debug("L1 construction metrics:");
+  spdlog::debug("  Range size per worker: {}", l1_range_size);
+  spdlog::debug("  Ternary vectors generated: {}", l1_ternary_vectors);
+  spdlog::debug(
+      "  Ternary vectors per worker: {:.2f}",
       static_cast<double>(l1_ternary_vectors) / static_cast<double>(cpu_count));
-  fmt::print("  Elements stored: {}\n", l1_elements);
-  fmt::print("  Elements per worker: {:.2f}\n",
-             static_cast<double>(l1_elements) / static_cast<double>(cpu_count));
-  fmt::print("  Time taken (s): {:.2f}\n", l1_duration.count());
+  spdlog::debug("  Elements stored: {}", l1_elements);
+  spdlog::debug(
+      "  Elements per worker: {:.2f}",
+      static_cast<double>(l1_elements) / static_cast<double>(cpu_count));
+  spdlog::debug("  Time taken (s): {:.2f}", l1_duration.count());
 
   // Check l2 against l1
   const u64 l2_size = binom.get((n + 1) / 2, (w + 1) / 2)
@@ -267,6 +283,7 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
   u64 l2_queries = 0;
   u64 l2_collisions = 0;
   auto l2_start_time = std::chrono::high_resolution_clock::now();
+  eptr = nullptr;
 #pragma omp parallel default(none) shared(n, \
                                               w, \
                                               q, \
@@ -281,53 +298,65 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
                                               result, \
                                               l2_ternary_vectors, \
                                               l2_queries, \
-                                              l2_collisions)
+                                              l2_collisions, \
+                                              eptr)
   {
-    const u32 cpu_idx = static_cast<u32>(omp_get_thread_num());
+    try {
+      const u32 cpu_idx = static_cast<u32>(omp_get_thread_num());
 
-    check_half_guess_result res = check_half_guess(cpu_idx,
-                                                   n,
-                                                   w,
-                                                   q,
-                                                   b,
-                                                   a,
-                                                   a_parts[1],
-                                                   l2_range_size,
-                                                   is_balanced,
-                                                   binom,
-                                                   l1_dict,
-                                                   stop);
+      const check_half_guess_result res = check_half_guess(cpu_idx,
+                                                           n,
+                                                           w,
+                                                           q,
+                                                           b,
+                                                           a,
+                                                           a_parts[1],
+                                                           l2_range_size,
+                                                           is_balanced,
+                                                           binom,
+                                                           l1_dict,
+                                                           stop);
 
 #pragma omp critical
-    {
-      l2_ternary_vectors += res.qnt_ternary_vectors;
-      l2_queries += res.qnt_queries;
-      l2_collisions += res.qnt_collisions;
+      {
+        l2_ternary_vectors += res.qnt_ternary_vectors;
+        l2_queries += res.qnt_queries;
+        l2_collisions += res.qnt_collisions;
 
-      if (res.s.has_value()) {
-        stop.store(true);
-        result = res.s;
+        if (res.s.has_value()) {
+          stop.store(true);
+          result = res.s;
+        }
+      }
+    } catch (...) {
+      if (!eptr) {
+        eptr = std::current_exception();
       }
     }
   }
 
-  auto l2_end_time = std::chrono::high_resolution_clock::now();
-  std::chrono::duration<double> l2_duration = l2_end_time - l2_start_time;
+  if (eptr) {
+    std::rethrow_exception(eptr);
+  }
 
-  fmt::print("L2 checking metrics:\n");
-  fmt::print("  Range size per worker: {}\n", l2_range_size);
-  fmt::print("  Ternary vectors generated: {}\n", l2_ternary_vectors);
-  fmt::print(
-      "  Ternary vectors per worker: {:.2f}\n",
+  auto l2_end_time = std::chrono::high_resolution_clock::now();
+  const std::chrono::duration<double> l2_duration = l2_end_time - l2_start_time;
+
+  spdlog::debug("L2 checking metrics:");
+  spdlog::debug("  Range size per worker: {}", l2_range_size);
+  spdlog::debug("  Ternary vectors generated: {}", l2_ternary_vectors);
+  spdlog::debug(
+      "  Ternary vectors per worker: {:.2f}",
       static_cast<double>(l2_ternary_vectors) / static_cast<double>(cpu_count));
-  fmt::print("  Queries performed: {}\n", l2_queries);
-  fmt::print("  Queries per worker: {:.2f}\n",
-             static_cast<double>(l2_queries) / static_cast<double>(cpu_count));
-  fmt::print("  Collisions found: {}\n", l2_collisions);
-  fmt::print(
-      "  Collisions per worker: {:.2f}\n",
+  spdlog::debug("  Queries performed: {}", l2_queries);
+  spdlog::debug(
+      "  Queries per worker: {:.2f}",
+      static_cast<double>(l2_queries) / static_cast<double>(cpu_count));
+  spdlog::debug("  Collisions found: {}", l2_collisions);
+  spdlog::debug(
+      "  Collisions per worker: {:.2f}",
       static_cast<double>(l2_collisions) / static_cast<double>(cpu_count));
-  fmt::print("  Time taken (s): {:.2f}\n", l2_duration.count());
+  spdlog::debug("  Time taken (s): {:.2f}", l2_duration.count());
 
   return result;
 }
@@ -390,7 +419,7 @@ auto attack(const lwe_data& data,
   u32 idx = 0;
   if (data.permutations.has_value()) {
     for (const auto& perm : data.permutations.value()) {
-      fmt::print("=== Trying permutation {} ===\n", idx);
+      spdlog::debug("=== Trying permutation {} ===", idx);
       real_s = f(perm);
       if (real_s.has_value()) {
         break;
@@ -399,7 +428,7 @@ auto attack(const lwe_data& data,
     }
   } else {
     for (const auto& perm : random_permutation(data.length, seed).get()) {
-      fmt::print("Trying permutation {}\n", idx);
+      spdlog::debug("Trying permutation {}", idx);
       real_s = f(perm);
       if (real_s.has_value()) {
         break;

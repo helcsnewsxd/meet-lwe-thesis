@@ -1,9 +1,16 @@
 #include <cstdint>
+#include <cstdlib>
+#include <exception>
+#include <optional>
+#include <string>
 #include <string_view>
+#include <vector>
 
 #include "lwe/odlyzko.hpp"
 
 #include <fmt/core.h>
+#include <spdlog/common.h>
+#include <spdlog/spdlog.h>
 
 #include "CLI/CLI.hpp"
 #include "lwe/lwe.hpp"
@@ -41,32 +48,50 @@ auto main(int argc, char* argv[]) -> int
                  "Seed for random number generation to ensure reproducibility "
                  "(optional)");
 
+  bool log_debug = false;
+  app.add_flag(
+      "--debug", log_debug, "Enable debug logging for detailed output");
+
   // --- Parsing and checking ---
   CLI11_PARSE(app, argc, argv);
 
   if (public_path.empty()) {
+    // NOLINTNEXTLINE(misc-include-cleaner)
     fmt::print("LWE instance path is required and cannot be empty.\n");
     return EXIT_FAILURE;
   }
   if (filter_probability.has_value()) {
-    if (filter_probability.value() < 0.0 || filter_probability.value() > 1.0) {
+    const double fp = *filter_probability;
+    if (fp < 0.0 || fp > 1.0) {
+      // NOLINTNEXTLINE(misc-include-cleaner)
       fmt::print("Filter probability must be between 0 and 1.\n");
       return EXIT_FAILURE;
     }
   }
+  if (log_debug) {
+    spdlog::set_level(spdlog::level::debug);
+    spdlog::set_pattern("[%^%l%$] %v");
+  }
 
   // --- Read parameters and Attack ---
-  lwe::lwe_data data = lwe::read(public_path, permutation_path);
-  std::optional<std::vector<std::int8_t>> secret =
-      lwe::odlyzko::attack(data, is_balanced, filter_probability, seed);
-
-  if (secret.has_value()) {
-    fmt::print("Secret recovered successfully:\n");
-    for (const auto& val : secret.value()) {
-      fmt::print("{} ", static_cast<int>(val));
+  try {
+    const lwe::lwe_data data = lwe::read(public_path, permutation_path);
+    std::optional<std::vector<std::int8_t>> secret =
+        lwe::odlyzko::attack(data, is_balanced, filter_probability, seed);
+    if (secret.has_value()) {
+      std::string line = "Secret recovered successfully: ";
+      for (const auto& val : secret.value()) {
+        line += std::to_string(static_cast<int>(val)) + " ";
+      }
+      // NOLINTNEXTLINE(misc-include-cleaner)
+      fmt::print("{}\n", line);
+    } else {
+      // NOLINTNEXTLINE(misc-include-cleaner)
+      fmt::print("Failed to recover the secret.\n");
     }
-    fmt::print("\n");
-  } else {
-    fmt::print("Failed to recover the secret.\n");
+  } catch (const std::exception& e) {
+    // NOLINTNEXTLINE(misc-include-cleaner)
+    fmt::print("An error occurred: {}\n", e.what());
+    return EXIT_FAILURE;
   }
 }
