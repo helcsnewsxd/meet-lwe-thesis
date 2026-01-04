@@ -188,7 +188,7 @@ After building, the `odlyzko` executable will be available:
 
 # With options
 ./build/apps/odlyzko <instance_path> --balanced --filter_probability 0.01 \
-    --seed 42
+    --seed 42 --debug
 
 # With permutation file
 ./build/apps/odlyzko <instance_path> --permutation_path <perm_path>
@@ -196,12 +196,13 @@ After building, the `odlyzko` executable will be available:
 
 ### Command-line Options
 
-- `<instance_path>`: Path to LWE instance file (required)
+- `path`: Path to LWE instance file (required)
 - `--permutation_path <path>`: Path to permutation file (optional)
 - `--balanced`: Flag for balanced secrets (default: false)
 - `--filter_probability <value>`: Bloom filter false positive rate, 0.0-1.0
   (optional)
 - `--seed <value>`: Random seed for reproducibility (optional)
+- `--debug`: Enable debug logging for detailed output
 
 ## Install
 

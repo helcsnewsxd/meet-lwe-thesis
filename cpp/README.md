@@ -52,7 +52,7 @@ Dependencies are managed via vcpkg and will be automatically installed during
 the CMake configuration step. The required dependencies are:
 
 - **fmt** (≥12.1.0): Formatting library
-- **abseil** (≥20250814.1): Google's C++ library collection (hash maps and sets)
+- **gtl** (≥1.2.0): Greg's Template Library (high-performance hash maps and sets)
 - **cli11** (≥2.6.1): Command-line parsing
 - **OpenMP**: Parallel computing
 - **Catch2** (≥3.7.1): Testing framework (only for development mode)
@@ -106,8 +106,7 @@ The `odlyzko` executable implements the attack:
 
 ### Arguments
 
-- `instance_path` (required): Path to LWE instance file containing public
-  parameters
+- `path` (required): Path to LWE instance file containing public parameters
 
 ### Options
 
@@ -115,8 +114,9 @@ The `odlyzko` executable implements the attack:
 - `--balanced`: Flag indicating if the secret is balanced (default: false)
 - `--filter_probability <value>`: False positive probability for Bloom filter
   (0.0-1.0, optional)
-- `--seed <value>`: Seed for random permutation generation for reproducibility
+- `--seed <value>`: Seed for random number generation to ensure reproducibility
   (optional)
+- `--debug`: Enable debug logging for detailed output
 
 ### Example
 
@@ -127,8 +127,11 @@ The `odlyzko` executable implements the attack:
 # Attack with balanced secret and Bloom filter
 ./build/apps/odlyzko instances/example.txt --balanced --filter_probability 0.01
 
-# Attack with seed for random permutation generation with reproducibility
+# Attack with seed for reproducibility
 ./build/apps/odlyzko instances/example.txt --seed 42
+
+# Attack with debug logging
+./build/apps/odlyzko instances/example.txt --debug
 ```
 
 ## Running Tests
