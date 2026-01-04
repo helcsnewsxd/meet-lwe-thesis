@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <mutex>
 #include <optional>
 #include <vector>
 
@@ -241,6 +242,91 @@ public:
 private:
   std::optional<bloom_filter> m_bloom_filter;
   gtl::node_hash_map<u64, dict_entry, std::hash<u64>> m_dict;
+};
+
+// === Parallel birthday paradox dict ===
+/* @class parallel_bday_dict
+ * @brief Implements a parallel dictionary using the birthday paradox
+ * technique.
+ *
+ * The parallel birthday paradox dictionary distributes entries across multiple
+ * local integer-to-list dictionaries based on hash values, allowing for
+ * concurrent insertions and queries. An optional Bloom filter can be used for
+ * efficient membership testing.
+ */
+class parallel_bday_dict
+{
+public:
+  /* @brief Constructs a parallel birthday paradox dictionary.
+   * @param qnt_processes The number of processes to distribute entries across.
+   * @param collision_probability The desired collision probability.
+   *
+   * Initializes the parallel dictionary with the specified number of
+   * processes, creating local dictionaries and mutexes for each process.
+   */
+  explicit parallel_bday_dict(const u64& qnt_processes,
+                              const double& collision_probability);
+
+  /* @brief Constructs a parallel birthday paradox dictionary with a Bloom
+   * filter.
+   * @param qnt_processes The number of processes to distribute entries across.
+   * @param collision_probability The desired collision probability.
+   * @param config The configuration parameters for the Bloom filter.
+   *
+   * Initializes the parallel dictionary with the specified number of
+   * processes and creates a Bloom filter based on the provided configuration.
+   */
+  explicit parallel_bday_dict(const u64& qnt_processes,
+                              const double& collision_probability,
+                              const bloom_filter_config& config);
+
+  /* @brief Inserts a key-value pair into the parallel dictionary.
+   * @param key The key to insert.
+   * @param value The value pair to associate with the key.
+   *
+   * Inserts the specified key and value pair into the appropriate local
+   * dictionary based on the hash of the key. Uses mutexes to ensure thread
+   * safety during insertions.
+   */
+  auto insert(const u64& key, const pu64& value) -> void;
+
+  /* @brief Queries the parallel dictionary for values associated with a key.
+   * @param key The key to query.
+   * @return A vector of pairs representing the values associated with the key.
+   *
+   * Queries the appropriate local dictionary for the specified key based on
+   * the hash of the key, returning the associated values.
+   */
+  auto query(const u64& key) const -> vpu64;
+
+  /* @brief Returns the size of the parallel dictionary.
+   * @return The size of the dictionary.
+   *
+   * Returns the size of the parallel dictionary, which is determined by
+   * the number of local dictionaries.
+   */
+  auto get_size() const -> u64 { return m_size; }
+
+  /* @brief Returns the total quantity of entries across all local dictionaries.
+   * @return The total number of entries.
+   *
+   * Computes and returns the total number of key-value entries stored across
+   * all local dictionaries in the parallel structure.
+   */
+  auto get_total_qnt() const -> u64
+  {
+    u64 total = 0;
+    for (const auto& dict : m_dicts) {
+      total += dict.size();
+    }
+    return total;
+  }
+
+private:
+  u64 m_qnt_processes;
+  u64 m_size;
+  std::vector<std::mutex> m_mutexes;
+  std::vector<int_list_dict> m_dicts;
 };
 
 // === Distributed Dict ===

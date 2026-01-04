@@ -13,6 +13,10 @@
     {
       "name": "cli11",
       "version>=": "2.6.1"
+    },
+    {
+      "name": "spdlog",
+      "version>=": "1.16.0"
     }
   ],
   "default-features": [],

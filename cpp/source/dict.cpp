@@ -202,4 +202,44 @@ auto distributed_dict::query(const u64& key) const -> vpu64
 
   return values;
 }
+
+// Parallel birthday paradox dict
+parallel_bday_dict::parallel_bday_dict(const u64& qnt_processes,
+                                       const double& collision_probability)
+    : m_qnt_processes(qnt_processes)
+    , m_size(1ULL << static_cast<u64>(std::ceil(std::log2(
+                 static_cast<double>(qnt_processes * (qnt_processes - 1))
+                 / (2 * -std::log(1 - collision_probability))))))
+    , m_mutexes(m_size)
+    , m_dicts(m_size, int_list_dict())
+{
+}
+
+parallel_bday_dict::parallel_bday_dict(const u64& qnt_processes,
+                                       const double& collision_probability,
+                                       const bloom_filter_config& config)
+    : m_qnt_processes(qnt_processes)
+    , m_size(1ULL << static_cast<u64>(std::ceil(std::log2(
+                 static_cast<double>(qnt_processes * (qnt_processes - 1))
+                 / (2 * -std::log(1 - collision_probability))))))
+    , m_mutexes(m_size)
+    , m_dicts(m_size, int_list_dict(config))
+{
+}
+
+auto parallel_bday_dict::insert(const u64& key, const pu64& value) -> void
+{
+  const u64 dict_idx = key & (m_size - 1);
+
+  m_mutexes[dict_idx].lock();
+  m_dicts[dict_idx].insert(key, value);
+  m_mutexes[dict_idx].unlock();
+}
+
+auto parallel_bday_dict::query(const u64& key) const -> vpu64
+{
+  const u64 dict_idx = key & (m_size - 1);
+  return m_dicts[dict_idx].query(key);
+}
+
 }  // namespace dict

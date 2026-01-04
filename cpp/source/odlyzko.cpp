@@ -6,6 +6,7 @@
 #include <generator>
 #include <optional>
 #include <random>
+#include <thread>
 #include <utility>
 #include <vector>
 
@@ -57,31 +58,21 @@ private:
 
 struct construct_l1_result
 {
-  dict::int_list_dict my_dict;
   u64 qnt_ternary_vectors = 0;
-  u64 qnt_elements = 0;
+  u64 qnt_hashes = 0;
 };
 
-auto construct_l1(
-    u64 cpu_idx,
-    u32 n,
-    u32 w,  // NOLINT(bugprone-easily-swappable-parameters)
-    i32 q,
-    const matrix::matrix<i32>& a1,
-    bool is_balanced,
-    u64 list_size,  // NOLINT(bugprone-easily-swappable-parameters)
-    u64 range_size,
-    std::optional<double> filter_probability,
-    const binomial::binomial& binom) -> construct_l1_result
-
+auto construct_l1(u64 cpu_idx,
+                  u32 n,
+                  u32 w,  // NOLINT(bugprone-easily-swappable-parameters)
+                  i32 q,
+                  const matrix::matrix<i32>& a1,
+                  bool is_balanced,
+                  u64 range_size,
+                  dict::parallel_bday_dict& l1_dict,
+                  const binomial::binomial& binom) -> construct_l1_result
 {
   construct_l1_result res;
-  res.my_dict = (filter_probability.has_value())
-      ? dict::int_list_dict(
-            {.element_qnt = list_size,
-             .false_positive_probability = filter_probability.value()})
-      : dict::int_list_dict();
-  res.my_dict.reserve(list_size);
 
   for (const auto& s : ternary::get_from_range(
            n / 2,
@@ -96,11 +87,10 @@ auto construct_l1(
     const matrix::vector<i8> s_vec(s);
     const std::vector<i32> x = a1.mul_mod<i8>(s_vec, q).get_vector();
     for (auto h : hash::listed_half_section(x, q)) {
-      res.my_dict.insert(h, ternary::compress(s));
+      res.qnt_hashes++;
+      l1_dict.insert(h, ternary::compress(s));
     }
   }
-
-  res.qnt_elements = res.my_dict.size();
 
   return res;
 }
@@ -124,7 +114,7 @@ auto check_half_guess(
     u64 range_size,
     bool is_balanced,
     const binomial::binomial& binom,
-    const dict::distributed_dict& l1,
+    const dict::parallel_bday_dict& l1,
     const std::atomic<bool>& stop) -> check_half_guess_result
 {
   check_half_guess_result res;
@@ -188,10 +178,10 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
                 const std::array<matrix::matrix<i32>, 2>& a_parts,
                 const matrix::vector<i32>& b,
                 const binomial::binomial& binom,
+                const double& collision_probability,
                 bool is_balanced,
                 std::optional<double> filter_probability) -> std::optional<vi8>
 {
-  // omp_get_max_threads();
   const u64 cpu_count = static_cast<u64>(omp_get_num_procs());
   spdlog::debug("Using {} threads", cpu_count);
 
@@ -200,14 +190,16 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
       * (is_balanced ? binom.get(w / 2, (w / 2) / 2) : (1ULL << (w / 2)));
   const u64 l1_range_size = (l1_size + cpu_count - 1) / cpu_count;
 
-  dict::distributed_dict l1_dict = (filter_probability.has_value())
-      ? dict::distributed_dict(
-            {.element_qnt = l1_size,
+  dict::parallel_bday_dict l1_dict = (filter_probability.has_value())
+      ? dict::parallel_bday_dict(
+            cpu_count,
+            collision_probability,
+            {.element_qnt = l1_range_size,
              .false_positive_probability = filter_probability.value()})
-      : dict::distributed_dict();
+      : dict::parallel_bday_dict(cpu_count, collision_probability);
 
   u64 l1_ternary_vectors = 0;
-  u64 l1_elements = 0;
+  u64 l1_hashes = 0;
 
   auto l1_start_time = std::chrono::high_resolution_clock::now();
   std::exception_ptr eptr = nullptr;
@@ -216,13 +208,11 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
                                               q, \
                                               a_parts, \
                                               is_balanced, \
-                                              l1_size, \
                                               l1_range_size, \
-                                              filter_probability, \
                                               binom, \
                                               l1_dict, \
                                               l1_ternary_vectors, \
-                                              l1_elements, \
+                                              l1_hashes, \
                                               eptr)
   {
     try {
@@ -233,16 +223,14 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
                                                    q,
                                                    a_parts[0],
                                                    is_balanced,
-                                                   l1_size,
                                                    l1_range_size,
-                                                   filter_probability,
+                                                   l1_dict,
                                                    binom);
 
 #pragma omp critical
       {
         l1_ternary_vectors += res.qnt_ternary_vectors;
-        l1_elements += res.qnt_elements;
-        l1_dict.insert(res.my_dict);
+        l1_hashes += res.qnt_hashes;
       }
     } catch (...) {
 #pragma omp critical
@@ -265,10 +253,15 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
   spdlog::debug(
       "  Ternary vectors per worker: {:.2f}",
       static_cast<double>(l1_ternary_vectors) / static_cast<double>(cpu_count));
-  spdlog::debug("  Elements stored: {}", l1_elements);
+  spdlog::debug("  Total hashes: {}", l1_hashes);
   spdlog::debug(
-      "  Elements per worker: {:.2f}",
-      static_cast<double>(l1_elements) / static_cast<double>(cpu_count));
+      "  Hashes per worker: {:.2f}",
+      static_cast<double>(l1_hashes) / static_cast<double>(cpu_count));
+  spdlog::debug("  Size of L1 vector of dictionaries: {}", l1_dict.get_size());
+  spdlog::debug("  Quantity of L1 entries: {}", l1_dict.get_total_qnt());
+  spdlog::debug("  Quantity of L1 entries per worker: {:.2f}",
+                static_cast<double>(l1_dict.get_total_qnt())
+                    / static_cast<double>(cpu_count));
   spdlog::debug("  Time taken (s): {:.2f}", l1_duration.count());
 
   // Check l2 against l1
@@ -358,10 +351,14 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
       static_cast<double>(l2_collisions) / static_cast<double>(cpu_count));
   spdlog::debug("  Time taken (s): {:.2f}", l2_duration.count());
 
+  // Cleanup L1 in background
+  std::thread([l1 = std::move(l1_dict)]() mutable -> void {}).detach();
+
   return result;
 }
 
 auto attack(const lwe_data& data,
+            const double& collision_probability,
             bool is_balanced,
             std::optional<double> filter_probability,
             std::optional<u32> seed) -> std::optional<vi8>
@@ -371,7 +368,11 @@ auto attack(const lwe_data& data,
 
   // Permutations to iterate
   std::optional<vi8> real_s = std::nullopt;
-  auto f = [&data, &binom, &is_balanced, &filter_probability](
+  auto f = [&data,
+            &binom,
+            &is_balanced,
+            &filter_probability,
+            &collision_probability](
                const std::vector<u32>& perm) -> std::optional<vi8>
   {
     // Permute columns and divide A into A1 and A2
@@ -402,6 +403,7 @@ auto attack(const lwe_data& data,
                    {matrix::matrix<i32>(a1), matrix::matrix<i32>(a2)},
                    data.b,
                    binom,
+                   collision_probability,
                    is_balanced,
                    filter_probability);
     if (s.has_value()) {

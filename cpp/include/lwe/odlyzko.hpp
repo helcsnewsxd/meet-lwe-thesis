@@ -23,6 +23,7 @@ namespace lwe::odlyzko
  * @param a_parts The partitioned public matrix for the attack.
  * @param b The vector of LWE samples.
  * @param binom The binomial distribution used for error sampling.
+ * @param collision_probability The target collision probability for the
  * @param is_balanced Indicates if the secret is balanced.
  * @param filter_probability Optional probability for filtering during the
  * attack (used in L1 list query).
@@ -36,6 +37,7 @@ auto get_secret(u32 n,
                 const std::array<matrix::matrix<i32>, 2>& a_parts,
                 const matrix::vector<i32>& b,
                 const binomial::binomial& binom,
+                const double& collision_probability,
                 bool is_balanced = false,
                 std::optional<double> filter_probability = std::nullopt)
     -> std::optional<vi8>;
@@ -43,6 +45,7 @@ auto get_secret(u32 n,
 /* @brief Performs Odlyzko's LWE attack on the provided LWE data.
  *
  * @param data The LWE data containing parameters and samples.
+ * @param collision_probability The target collision probability for the attack.
  * @param is_balanced Indicates if the secret is balanced.
  * @param filter_probability Optional probability for filtering during the
  * attack (used in L1 list query).
@@ -52,6 +55,7 @@ auto get_secret(u32 n,
  * successful; std::nullopt otherwise.
  */
 LWE_EXPORT auto attack(const lwe_data& data,
+                       const double& collision_probability,
                        bool is_balanced = false,
                        std::optional<double> filter_probability = std::nullopt,
                        std::optional<u32> seed = std::nullopt)

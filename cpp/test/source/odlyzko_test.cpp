@@ -29,7 +29,7 @@ struct instance_test
 auto find_test_data_dir() -> std::optional<fs::path>
 {
   fs::path current = fs::current_path();
-  
+
   for (int i = 0; i < 5; ++i) {
     fs::path candidate = current / "test" / "lwe_instances";
     if (fs::exists(candidate) && fs::is_directory(candidate)) {
@@ -40,7 +40,7 @@ auto find_test_data_dir() -> std::optional<fs::path>
     }
     current = current.parent_path();
   }
-  
+
   return std::nullopt;
 }
 
@@ -48,12 +48,12 @@ auto get_test_instances(const std::string& base_path, bool is_balanced)
     -> std::vector<instance_test>
 {
   std::vector<instance_test> instances;
-  
+
   auto test_data_root = find_test_data_dir();
   if (!test_data_root.has_value()) {
     return instances;
   }
-  
+
   const fs::path instances_path = test_data_root.value() / base_path;
 
   if (!fs::exists(instances_path) || !fs::is_directory(instances_path)) {
@@ -97,7 +97,7 @@ auto run_odlyzko_test(const instance_test& test,
   }
 
   auto result = lwe::odlyzko::attack(
-      data, test.is_balanced, filter_probability, std::nullopt);
+      data, 0.5, test.is_balanced, filter_probability, std::nullopt);
 
   REQUIRE(result.has_value());
 
