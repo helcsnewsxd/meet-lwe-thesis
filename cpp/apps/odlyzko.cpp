@@ -15,6 +15,18 @@
 #include "CLI/CLI.hpp"
 #include "lwe/lwe.hpp"
 
+/* @brief Main function for Odlyzko's LWE attack application.
+ *
+ * This application implements Odlyzko's attack on LWE instances. It reads
+ * public parameters from a specified file, optionally reads a permutation
+ * file, and attempts to recover the secret vector using the provided
+ * parameters.
+ *
+ * @param argc The number of command-line arguments.
+ * @param argv The array of command-line argument strings.
+ * @return EXIT_SUCCESS if the attack completes successfully, otherwise
+ *         EXIT_FAILURE.
+ */
 auto main(int argc, char* argv[]) -> int
 {
   // === Parsing ===

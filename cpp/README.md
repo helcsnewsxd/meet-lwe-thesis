@@ -1,17 +1,17 @@
 # LWE Library
 
-Implementation of Odlyzko's Meet-in-the-Middle attack on the Learning With
-Errors (LWE) problem.
+Implementation of combinatorial attacks on the Learning With Errors (LWE)
+problem.
 
 This project is part of a computer science thesis at FaMAF, Universidad Nacional
 de Córdoba.
 
 ## About
 
-This C++ library provides an efficient implementation of **Odlyzko's
-Meet-in-the-Middle attack** on LWE instances. The attack recovers the secret
-vector from a given LWE instance by splitting it into two halves and searching
-for matches in a dictionary-based approach.
+This C++ library provides efficient implementations of **combinatorial attacks**
+on LWE instances, including Odlyzko's Meet-in-the-Middle, Howgrave-Graham, and
+Meet-LWE attacks. These attacks recover the secret vector from a given LWE
+instance using dictionary-based approaches and combinatorial techniques.
 
 ### Features
 

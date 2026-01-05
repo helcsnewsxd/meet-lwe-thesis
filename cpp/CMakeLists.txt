@@ -5,7 +5,7 @@ include(cmake/prelude.cmake)
 project(
     lwe
     VERSION 0.1.0
-    DESCRIPTION "LWE module containing Odlyzko's MitM and Meet-LWE attacks"
+    DESCRIPTION "LWE module containing combinatorial attacks (Odlyzko, Howgrave-Graham, Meet-LWE)"
     HOMEPAGE_URL "https://github.com/helcsnewsxd/meet-lwe-thesis/tree/main"
     LANGUAGES CXX
 )
