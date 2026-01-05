@@ -1,6 +1,5 @@
-DOXYFILE = 'Doxyfile'
+PROJECT_NAME = "@PROJECT_NAME@"
+PROJECT_VERSION = "@PROJECT_VERSION@"
+PROJECT_BRIEF = "@PROJECT_DESCRIPTION@"
 
-LINKS_NAVBAR1 = [
-    (None, 'pages', [(None, 'about')]),
-    (None, 'namespaces', []),
-]
+DOXYFILE = "Doxyfile"

@@ -90,7 +90,7 @@ auto main(int argc, char* argv[]) -> int
   try {
     const lwe::lwe_data data = lwe::read(public_path, permutation_path);
     std::optional<std::vector<std::int8_t>> secret = lwe::odlyzko::attack(
-        data, is_balanced, collision_probability, filter_probability, seed);
+        data, is_balanced, filter_probability, collision_probability, seed);
     if (secret.has_value()) {
       std::string line = "Secret recovered successfully: ";
       for (const auto& val : secret.value()) {

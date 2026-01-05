@@ -173,12 +173,11 @@ and tools.
 
 ## Author
 
-**helcsnewsxd** - FaMAF, UNC
+Emanuel Nicolás Herrador - FaMAF, Universidad Nacional de Córdoba
 
 ## License
 
-<!--
-Please go to https://choosealicense.com/licenses/ and choose a license that
-fits your needs. The recommended license for a project of this type is the
-Boost Software License 1.0.
--->
+This project is licensed under the MIT License - see the [LICENSE](../LICENSE)
+file for details.
+
+Copyright (c) 2025 Emanuel Nicolás Herrador

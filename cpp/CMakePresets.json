@@ -184,7 +184,10 @@
         "vcpkg",
         "cppcheck",
         "dev-mode"
-      ]
+      ],
+      "cacheVariables": {
+        "BUILD_MCSS_DOCS": "ON"
+      }
     },
     {
       "name": "ci-windows",

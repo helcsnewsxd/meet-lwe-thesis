@@ -199,3 +199,43 @@ jobs:
     - name: Test
       working-directory: cpp/build
       run: ctest --output-on-failure --no-tests=error -C Release -j 2
+
+  cpp-docs:
+    needs: [cpp-lint]
+    runs-on: ubuntu-24.04
+    
+    permissions:
+      contents: write
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install Doxygen
+      run: sudo apt-get install doxygen graphviz -y -q
+
+    - name: Install vcpkg
+      uses: friendlyanon/setup-vcpkg@v1
+      with: { committish: "${{ env.VCPKG_COMMIT }}" }
+
+    - name: Configure
+      working-directory: cpp
+      run: cmake --preset=ci-ubuntu
+
+    - name: Build documentation
+      working-directory: cpp
+      run: cmake --build build --target docs
+
+    - name: Upload documentation artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: cpp-documentation
+        path: cpp/build/docs/html/
+        retention-days: 30
+
+    - name: Deploy to GitHub Pages
+      if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+      uses: peaceiris/actions-gh-pages@v4
+      with:
+        github_token: ${{ secrets.GITHUB_TOKEN }}
+        publish_dir: cpp/build/docs/html
+        destination_dir: docs/cpp
