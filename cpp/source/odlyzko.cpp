@@ -6,6 +6,7 @@
 #include <generator>
 #include <optional>
 #include <random>
+#include <stdexcept>
 #include <thread>
 #include <utility>
 #include <vector>
@@ -56,23 +57,75 @@ private:
   std::vector<u32> m_current;
 };
 
+struct custom_dict
+{
+  std::optional<dict::distributed_dict> dist_dict = std::nullopt;
+  std::optional<dict::parallel_bday_dict> bday_dict = std::nullopt;
+
+  auto query(const u64& key) const -> std::vector<std::pair<u64, u64>>
+  {
+    if (dist_dict.has_value()) {
+      return dist_dict->query(key);
+    }
+    if (bday_dict.has_value()) {
+      return bday_dict->query(key);
+    }
+    throw std::runtime_error("No dictionary initialized for querying");
+  }
+
+  auto get_size() const -> u64
+  {
+    if (dist_dict.has_value()) {
+      return dist_dict->get_size();
+    }
+    if (bday_dict.has_value()) {
+      return bday_dict->get_size();
+    }
+    throw std::runtime_error("No dictionary initialized for size retrieval");
+  }
+
+  auto get_total_qnt() const -> u64
+  {
+    if (dist_dict.has_value()) {
+      return dist_dict->get_total_qnt();
+    }
+    if (bday_dict.has_value()) {
+      return bday_dict->get_total_qnt();
+    }
+    throw std::runtime_error(
+        "No dictionary initialized for total quantity retrieval");
+  }
+};
+
 struct construct_l1_result
 {
+  std::optional<dict::int_list_dict> my_dict = std::nullopt;
   u64 qnt_ternary_vectors = 0;
   u64 qnt_hashes = 0;
 };
 
-auto construct_l1(u64 cpu_idx,
-                  u32 n,
-                  u32 w,  // NOLINT(bugprone-easily-swappable-parameters)
-                  i32 q,
-                  const matrix::matrix<i32>& a1,
-                  bool is_balanced,
-                  u64 range_size,
-                  dict::parallel_bday_dict& l1_dict,
-                  const binomial::binomial& binom) -> construct_l1_result
+auto construct_l1(
+    u64 cpu_idx,
+    u32 n,
+    u32 w,  // NOLINT(bugprone-easily-swappable-parameters)
+    i32 q,
+    const matrix::matrix<i32>& a1,
+    bool is_balanced,
+    u64 list_size,  // NOLINT(bugprone-easily-swappable-parameters)
+    u64 range_size,
+    const std::optional<double>& filter_probability,
+    custom_dict& l1_dict,
+    const binomial::binomial& binom) -> construct_l1_result
 {
   construct_l1_result res;
+
+  if (l1_dict.dist_dict.has_value()) {
+    res.my_dict = (filter_probability.has_value())
+        ? dict::int_list_dict(
+              {.element_qnt = list_size,
+               .false_positive_probability = filter_probability.value()})
+        : dict::int_list_dict();
+  }
 
   for (const auto& s : ternary::get_from_range(
            n / 2,
@@ -88,7 +141,14 @@ auto construct_l1(u64 cpu_idx,
     const std::vector<i32> x = a1.mul_mod<i8>(s_vec, q).get_vector();
     for (auto h : hash::listed_half_section(x, q)) {
       res.qnt_hashes++;
-      l1_dict.insert(h, ternary::compress(s));
+
+      if (l1_dict.dist_dict.has_value()) {
+        res.my_dict->insert(h, ternary::compress(s));
+      } else if (l1_dict.bday_dict.has_value()) {
+        l1_dict.bday_dict->insert(h, ternary::compress(s));
+      } else {
+        throw std::runtime_error("No dictionary initialized for insertion");
+      }
     }
   }
 
@@ -114,7 +174,7 @@ auto check_half_guess(
     u64 range_size,
     bool is_balanced,
     const binomial::binomial& binom,
-    const dict::parallel_bday_dict& l1,
+    const custom_dict& l1,
     const std::atomic<bool>& stop) -> check_half_guess_result
 {
   check_half_guess_result res;
@@ -169,8 +229,8 @@ auto check_half_guess(
 }  // namespace
 
 namespace lwe::odlyzko
-{
 
+{
 auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
                 u32 w,  // NOLINT(bugprone-easily-swappable-parameters)
                 i32 q,
@@ -178,9 +238,11 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
                 const std::array<matrix::matrix<i32>, 2>& a_parts,
                 const matrix::vector<i32>& b,
                 const binomial::binomial& binom,
-                const double& collision_probability,
                 bool is_balanced,
-                std::optional<double> filter_probability) -> std::optional<vi8>
+                // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+                std::optional<double> filter_probability,
+                std::optional<double> collision_probability)
+    -> std::optional<vi8>
 {
   const u64 cpu_count = static_cast<u64>(omp_get_num_procs());
   spdlog::debug("Using {} threads", cpu_count);
@@ -190,13 +252,27 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
       * (is_balanced ? binom.get(w / 2, (w / 2) / 2) : (1ULL << (w / 2)));
   const u64 l1_range_size = (l1_size + cpu_count - 1) / cpu_count;
 
-  dict::parallel_bday_dict l1_dict = (filter_probability.has_value())
-      ? dict::parallel_bday_dict(
-            cpu_count,
-            collision_probability,
-            {.element_qnt = l1_range_size,
-             .false_positive_probability = filter_probability.value()})
-      : dict::parallel_bday_dict(cpu_count, collision_probability);
+  custom_dict l1_dict;
+  if (collision_probability.has_value()) {
+    if (filter_probability.has_value()) {
+      l1_dict.bday_dict = dict::parallel_bday_dict(
+          cpu_count,
+          collision_probability.value(),
+          {.element_qnt = l1_range_size,
+           .false_positive_probability = filter_probability.value()});
+    } else {
+      l1_dict.bday_dict =
+          dict::parallel_bday_dict(cpu_count, collision_probability.value());
+    }
+  } else {
+    if (filter_probability.has_value()) {
+      l1_dict.dist_dict = dict::distributed_dict(
+          {.element_qnt = l1_size,
+           .false_positive_probability = filter_probability.value()});
+    } else {
+      l1_dict.dist_dict = dict::distributed_dict();
+    }
+  }
 
   u64 l1_ternary_vectors = 0;
   u64 l1_hashes = 0;
@@ -208,11 +284,13 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
                                               q, \
                                               a_parts, \
                                               is_balanced, \
+                                              l1_size, \
                                               l1_range_size, \
                                               binom, \
                                               l1_dict, \
                                               l1_ternary_vectors, \
                                               l1_hashes, \
+                                              filter_probability, \
                                               eptr)
   {
     try {
@@ -223,7 +301,9 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
                                                    q,
                                                    a_parts[0],
                                                    is_balanced,
+                                                   l1_size,
                                                    l1_range_size,
+                                                   filter_probability,
                                                    l1_dict,
                                                    binom);
 
@@ -231,6 +311,10 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
       {
         l1_ternary_vectors += res.qnt_ternary_vectors;
         l1_hashes += res.qnt_hashes;
+
+        if (res.my_dict.has_value() && l1_dict.dist_dict.has_value()) {
+          l1_dict.dist_dict->insert(res.my_dict.value());
+        }
       }
     } catch (...) {
 #pragma omp critical
@@ -358,9 +442,10 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
 }
 
 auto attack(const lwe_data& data,
-            const double& collision_probability,
             bool is_balanced,
+            // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
             std::optional<double> filter_probability,
+            std::optional<double> collision_probability,
             std::optional<u32> seed) -> std::optional<vi8>
 {
   // Precompute binomials
@@ -403,9 +488,9 @@ auto attack(const lwe_data& data,
                    {matrix::matrix<i32>(a1), matrix::matrix<i32>(a2)},
                    data.b,
                    binom,
-                   collision_probability,
                    is_balanced,
-                   filter_probability);
+                   filter_probability,
+                   collision_probability);
     if (s.has_value()) {
       vi8 act_s(data.length);
       for (u32 j = 0; j < data.length; j++) {

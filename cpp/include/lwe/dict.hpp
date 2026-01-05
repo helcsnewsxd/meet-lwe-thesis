@@ -375,6 +375,29 @@ public:
    */
   auto query(const u64& key) const -> vpu64;
 
+  /* @brief Returns the size of the distributed dictionary.
+   * @return The size of the dictionary.
+   *
+   * Returns the size of the distributed dictionary, which is determined by
+   * the number of local dictionaries.
+   */
+  auto get_size() const -> u64 { return static_cast<u64>(m_dicts.size()); }
+
+  /* @brief Returns the total quantity of entries across all local dictionaries.
+   * @return The total number of entries.
+   *
+   * Computes and returns the total number of key-value entries stored across
+   * all local dictionaries in the distributed structure.
+   */
+  auto get_total_qnt() const -> u64
+  {
+    u64 total = 0;
+    for (const auto& dict : m_dicts) {
+      total += dict.size();
+    }
+    return total;
+  }
+
 private:
   std::optional<bloom_filter> m_bloom_filter;
   std::vector<int_list_dict> m_dicts;

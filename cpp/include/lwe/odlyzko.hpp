@@ -37,9 +37,9 @@ auto get_secret(u32 n,
                 const std::array<matrix::matrix<i32>, 2>& a_parts,
                 const matrix::vector<i32>& b,
                 const binomial::binomial& binom,
-                const double& collision_probability,
                 bool is_balanced = false,
-                std::optional<double> filter_probability = std::nullopt)
+                std::optional<double> filter_probability = std::nullopt,
+                std::optional<double> collision_probability = std::nullopt)
     -> std::optional<vi8>;
 
 /* @brief Performs Odlyzko's LWE attack on the provided LWE data.
@@ -54,10 +54,10 @@ auto get_secret(u32 n,
  * @return An optional vector containing the recovered secret if the attack is
  * successful; std::nullopt otherwise.
  */
-LWE_EXPORT auto attack(const lwe_data& data,
-                       const double& collision_probability,
-                       bool is_balanced = false,
-                       std::optional<double> filter_probability = std::nullopt,
-                       std::optional<u32> seed = std::nullopt)
-    -> std::optional<vi8>;
+LWE_EXPORT auto attack(
+    const lwe_data& data,
+    bool is_balanced = false,
+    std::optional<double> filter_probability = std::nullopt,
+    std::optional<double> collision_probability = std::nullopt,
+    std::optional<u32> seed = std::nullopt) -> std::optional<vi8>;
 }  // namespace lwe::odlyzko

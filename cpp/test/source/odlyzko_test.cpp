@@ -84,9 +84,14 @@ auto get_test_instances(const std::string& base_path, bool is_balanced)
 
 auto run_odlyzko_test(const instance_test& test,
                       bool use_permutation,
-                      std::optional<double> filter_probability) -> void
+                      std::optional<double> filter_probability,
+                      std::optional<double> collision_probability) -> void
 {
-  CAPTURE(test.name, test.is_balanced, use_permutation, filter_probability);
+  CAPTURE(test.name,
+          test.is_balanced,
+          use_permutation,
+          filter_probability,
+          collision_probability);
 
   lwe::lwe_data data;
   if (use_permutation && fs::exists(test.permutation_path)) {
@@ -97,7 +102,7 @@ auto run_odlyzko_test(const instance_test& test,
   }
 
   auto result = lwe::odlyzko::attack(
-      data, 0.5, test.is_balanced, filter_probability, std::nullopt);
+      data, test.is_balanced, filter_probability, collision_probability);
 
   REQUIRE(result.has_value());
 
@@ -115,8 +120,8 @@ auto run_odlyzko_test(const instance_test& test,
 }
 }  // namespace
 
-TEST_CASE("Odlyzko Balanced Without Permutation Without Filter",
-          "[odlyzko][balanced][no-permutation][no-filter]")
+TEST_CASE("Odlyzko Balanced Without Permutation Without Filter Distributed",
+          "[odlyzko][balanced][no-permutation][no-filter][distributed]")
 {
   auto instances = get_test_instances("balanced",
                                       /*is_balanced=*/true);
@@ -128,13 +133,14 @@ TEST_CASE("Odlyzko Balanced Without Permutation Without Filter",
     {
       run_odlyzko_test(test,
                        /*use_permutation=*/false,
-                       /*filter_probability=*/std::nullopt);
+                       /*filter_probability=*/std::nullopt,
+                       /*collision_probability=*/std::nullopt);
     }
   }
 }
 
-TEST_CASE("Odlyzko Balanced Without Permutation With Filter",
-          "[odlyzko][balanced][no-permutation][filter]")
+TEST_CASE("Odlyzko Balanced Without Permutation Without Filter Birthday",
+          "[odlyzko][balanced][no-permutation][no-filter][birthday]")
 {
   auto instances = get_test_instances("balanced",
                                       /*is_balanced=*/true);
@@ -146,13 +152,52 @@ TEST_CASE("Odlyzko Balanced Without Permutation With Filter",
     {
       run_odlyzko_test(test,
                        /*use_permutation=*/false,
-                       /*filter_probability=*/0.05);
+                       /*filter_probability=*/std::nullopt,
+                       /*collision_probability=*/0.5);
     }
   }
 }
 
-TEST_CASE("Odlyzko Balanced With Permutation Without Filter",
-          "[odlyzko][balanced][permutation][no-filter]")
+TEST_CASE("Odlyzko Balanced Without Permutation With Filter Distributed",
+          "[odlyzko][balanced][no-permutation][filter][distributed]")
+{
+  auto instances = get_test_instances("balanced",
+                                      /*is_balanced=*/true);
+
+  REQUIRE(!instances.empty());
+
+  for (const auto& test : instances) {
+    SECTION(fmt::format("Instance: {}", test.name))
+    {
+      run_odlyzko_test(test,
+                       /*use_permutation=*/false,
+                       /*filter_probability=*/0.05,
+                       /*collision_probability=*/std::nullopt);
+    }
+  }
+}
+
+TEST_CASE("Odlyzko Balanced Without Permutation With Filter Birthday",
+          "[odlyzko][balanced][no-permutation][filter][birthday]")
+{
+  auto instances = get_test_instances("balanced",
+                                      /*is_balanced=*/true);
+
+  REQUIRE(!instances.empty());
+
+  for (const auto& test : instances) {
+    SECTION(fmt::format("Instance: {}", test.name))
+    {
+      run_odlyzko_test(test,
+                       /*use_permutation=*/false,
+                       /*filter_probability=*/0.05,
+                       /*collision_probability=*/0.5);
+    }
+  }
+}
+
+TEST_CASE("Odlyzko Balanced With Permutation Without Filter Distributed",
+          "[odlyzko][balanced][permutation][no-filter][distributed]")
 {
   auto instances = get_test_instances("balanced",
                                       /*is_balanced=*/true);
@@ -164,13 +209,14 @@ TEST_CASE("Odlyzko Balanced With Permutation Without Filter",
     {
       run_odlyzko_test(test,
                        /*use_permutation=*/true,
-                       /*filter_probability=*/std::nullopt);
+                       /*filter_probability=*/std::nullopt,
+                       /*collision_probability=*/std::nullopt);
     }
   }
 }
 
-TEST_CASE("Odlyzko Balanced With Permutation With Filter",
-          "[odlyzko][balanced][permutation][filter]")
+TEST_CASE("Odlyzko Balanced With Permutation Without Filter Birthday",
+          "[odlyzko][balanced][permutation][no-filter][birthday]")
 {
   auto instances = get_test_instances("balanced",
                                       /*is_balanced=*/true);
@@ -182,13 +228,52 @@ TEST_CASE("Odlyzko Balanced With Permutation With Filter",
     {
       run_odlyzko_test(test,
                        /*use_permutation=*/true,
-                       /*filter_probability=*/0.05);
+                       /*filter_probability=*/std::nullopt,
+                       /*collision_probability=*/0.5);
     }
   }
 }
 
-TEST_CASE("Odlyzko Unbalanced Without Permutation Without Filter",
-          "[odlyzko][unbalanced][no-permutation][no-filter]")
+TEST_CASE("Odlyzko Balanced With Permutation With Filter Distributed",
+          "[odlyzko][balanced][permutation][filter][distributed]")
+{
+  auto instances = get_test_instances("balanced",
+                                      /*is_balanced=*/true);
+
+  REQUIRE(!instances.empty());
+
+  for (const auto& test : instances) {
+    SECTION(fmt::format("Instance: {}", test.name))
+    {
+      run_odlyzko_test(test,
+                       /*use_permutation=*/true,
+                       /*filter_probability=*/0.05,
+                       /*collision_probability=*/std::nullopt);
+    }
+  }
+}
+
+TEST_CASE("Odlyzko Balanced With Permutation With Filter Birthday",
+          "[odlyzko][balanced][permutation][filter][birthday]")
+{
+  auto instances = get_test_instances("balanced",
+                                      /*is_balanced=*/true);
+
+  REQUIRE(!instances.empty());
+
+  for (const auto& test : instances) {
+    SECTION(fmt::format("Instance: {}", test.name))
+    {
+      run_odlyzko_test(test,
+                       /*use_permutation=*/true,
+                       /*filter_probability=*/0.05,
+                       /*collision_probability=*/0.5);
+    }
+  }
+}
+
+TEST_CASE("Odlyzko Unbalanced Without Permutation Without Filter Distributed",
+          "[odlyzko][unbalanced][no-permutation][no-filter][distributed]")
 {
   auto instances = get_test_instances("unbalanced",
                                       /*is_balanced=*/false);
@@ -200,13 +285,14 @@ TEST_CASE("Odlyzko Unbalanced Without Permutation Without Filter",
     {
       run_odlyzko_test(test,
                        /*use_permutation=*/false,
-                       /*filter_probability=*/std::nullopt);
+                       /*filter_probability=*/std::nullopt,
+                       /*collision_probability=*/std::nullopt);
     }
   }
 }
 
-TEST_CASE("Odlyzko Unbalanced Without Permutation With Filter",
-          "[odlyzko][unbalanced][no-permutation][filter]")
+TEST_CASE("Odlyzko Unbalanced Without Permutation Without Filter Birthday",
+          "[odlyzko][unbalanced][no-permutation][no-filter][birthday]")
 {
   auto instances = get_test_instances("unbalanced",
                                       /*is_balanced=*/false);
@@ -218,13 +304,52 @@ TEST_CASE("Odlyzko Unbalanced Without Permutation With Filter",
     {
       run_odlyzko_test(test,
                        /*use_permutation=*/false,
-                       /*filter_probability=*/0.05);
+                       /*filter_probability=*/std::nullopt,
+                       /*collision_probability=*/0.5);
     }
   }
 }
 
-TEST_CASE("Odlyzko Unbalanced With Permutation Without Filter",
-          "[odlyzko][unbalanced][permutation][no-filter]")
+TEST_CASE("Odlyzko Unbalanced Without Permutation With Filter Distributed",
+          "[odlyzko][unbalanced][no-permutation][filter][distributed]")
+{
+  auto instances = get_test_instances("unbalanced",
+                                      /*is_balanced=*/false);
+
+  REQUIRE(!instances.empty());
+
+  for (const auto& test : instances) {
+    SECTION(fmt::format("Instance: {}", test.name))
+    {
+      run_odlyzko_test(test,
+                       /*use_permutation=*/false,
+                       /*filter_probability=*/0.05,
+                       /*collision_probability=*/std::nullopt);
+    }
+  }
+}
+
+TEST_CASE("Odlyzko Unbalanced Without Permutation With Filter Birthday",
+          "[odlyzko][unbalanced][no-permutation][filter][birthday]")
+{
+  auto instances = get_test_instances("unbalanced",
+                                      /*is_balanced=*/false);
+
+  REQUIRE(!instances.empty());
+
+  for (const auto& test : instances) {
+    SECTION(fmt::format("Instance: {}", test.name))
+    {
+      run_odlyzko_test(test,
+                       /*use_permutation=*/false,
+                       /*filter_probability=*/0.05,
+                       /*collision_probability=*/0.5);
+    }
+  }
+}
+
+TEST_CASE("Odlyzko Unbalanced With Permutation Without Filter Distributed",
+          "[odlyzko][unbalanced][permutation][no-filter][distributed]")
 {
   auto instances = get_test_instances("unbalanced",
                                       /*is_balanced=*/false);
@@ -236,13 +361,14 @@ TEST_CASE("Odlyzko Unbalanced With Permutation Without Filter",
     {
       run_odlyzko_test(test,
                        /*use_permutation=*/true,
-                       /*filter_probability=*/std::nullopt);
+                       /*filter_probability=*/std::nullopt,
+                       /*collision_probability=*/std::nullopt);
     }
   }
 }
 
-TEST_CASE("Odlyzko Unbalanced With Permutation With Filter",
-          "[odlyzko][unbalanced][permutation][filter]")
+TEST_CASE("Odlyzko Unbalanced With Permutation Without Filter Birthday",
+          "[odlyzko][unbalanced][permutation][no-filter][birthday]")
 {
   auto instances = get_test_instances("unbalanced",
                                       /*is_balanced=*/false);
@@ -254,7 +380,46 @@ TEST_CASE("Odlyzko Unbalanced With Permutation With Filter",
     {
       run_odlyzko_test(test,
                        /*use_permutation=*/true,
-                       /*filter_probability=*/0.05);
+                       /*filter_probability=*/std::nullopt,
+                       /*collision_probability=*/0.5);
+    }
+  }
+}
+
+TEST_CASE("Odlyzko Unbalanced With Permutation With Filter Distributed",
+          "[odlyzko][unbalanced][permutation][filter][distributed]")
+{
+  auto instances = get_test_instances("unbalanced",
+                                      /*is_balanced=*/false);
+
+  REQUIRE(!instances.empty());
+
+  for (const auto& test : instances) {
+    SECTION(fmt::format("Instance: {}", test.name))
+    {
+      run_odlyzko_test(test,
+                       /*use_permutation=*/true,
+                       /*filter_probability=*/0.05,
+                       /*collision_probability=*/std::nullopt);
+    }
+  }
+}
+
+TEST_CASE("Odlyzko Unbalanced With Permutation With Filter Birthday",
+          "[odlyzko][unbalanced][permutation][filter][birthday]")
+{
+  auto instances = get_test_instances("unbalanced",
+                                      /*is_balanced=*/false);
+
+  REQUIRE(!instances.empty());
+
+  for (const auto& test : instances) {
+    SECTION(fmt::format("Instance: {}", test.name))
+    {
+      run_odlyzko_test(test,
+                       /*use_permutation=*/true,
+                       /*filter_probability=*/0.05,
+                       /*collision_probability=*/0.5);
     }
   }
 }

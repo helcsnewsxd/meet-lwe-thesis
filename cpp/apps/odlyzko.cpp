@@ -1,4 +1,3 @@
-#include <cmath>
 #include <cstdint>
 #include <cstdlib>
 #include <exception>
@@ -26,12 +25,6 @@ auto main(int argc, char* argv[]) -> int
   app.add_option(
       "path", public_path, "Path to the LWE instance file (public parameters)");
 
-  double collision_probability = NAN;
-  app.add_option("--collision_probability",
-                 collision_probability,
-                 "Probability for collision during the L1 construction")
-      ->required();
-
   std::optional<std::string_view> permutation_path;
   app.add_option("--permutation_path",
                  permutation_path,
@@ -48,6 +41,11 @@ auto main(int argc, char* argv[]) -> int
                   filter_probability,
                   "Probability for False Positive in filter during the L2 "
                   "query " "(optional)");
+
+  std::optional<double> collision_probability = std::nullopt;
+  app.add_option("--collision_probability",
+                 collision_probability,
+                 "Probability for collision during the L1 construction");
 
   std::optional<std::uint32_t> seed = std::nullopt;
   app.add_option("--seed",
@@ -67,10 +65,13 @@ auto main(int argc, char* argv[]) -> int
     fmt::print("LWE instance path is required and cannot be empty.\n");
     return EXIT_FAILURE;
   }
-  if (collision_probability <= 0.0 || collision_probability >= 1.0) {
-    // NOLINTNEXTLINE(misc-include-cleaner)
-    fmt::print("Collision probability must be between 0 and 1.\n");
-    return EXIT_FAILURE;
+  if (collision_probability.has_value()) {
+    const double cp = *collision_probability;
+    if (cp < 0.0 || cp > 1.0) {
+      // NOLINTNEXTLINE(misc-include-cleaner)
+      fmt::print("Collision probability must be between 0 and 1.\n");
+      return EXIT_FAILURE;
+    }
   }
   if (filter_probability.has_value()) {
     const double fp = *filter_probability;
@@ -89,7 +90,7 @@ auto main(int argc, char* argv[]) -> int
   try {
     const lwe::lwe_data data = lwe::read(public_path, permutation_path);
     std::optional<std::vector<std::int8_t>> secret = lwe::odlyzko::attack(
-        data, collision_probability, is_balanced, filter_probability, seed);
+        data, is_balanced, collision_probability, filter_probability, seed);
     if (secret.has_value()) {
       std::string line = "Secret recovered successfully: ";
       for (const auto& val : secret.value()) {
