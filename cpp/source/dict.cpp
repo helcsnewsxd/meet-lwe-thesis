@@ -192,13 +192,6 @@ auto distributed_dict::insert(const u32& dict_idx,
                               const u64& key,
                               const pu64& value) -> void
 {
-  if (dict_idx >= m_qnt_processes) {
-    throw std::out_of_range(
-        fmt::format("Dictionary index {} out of range (max {})",
-                    dict_idx,
-                    m_qnt_processes - 1));
-  }
-
   m_dicts[dict_idx].insert(key, value);
 }
 

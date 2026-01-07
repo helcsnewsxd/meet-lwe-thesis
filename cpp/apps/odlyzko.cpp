@@ -42,11 +42,6 @@ auto main(int argc, char* argv[]) -> int
                  permutation_path,
                  "Path to the permutation file (optional)");
 
-  bool one_permutation = false;
-  app.add_flag("--one_permutation",
-               one_permutation,
-               "Indicates if only one permutation is used (default: false)");
-
   bool is_balanced = false;
   app.add_flag("--balanced",
                is_balanced,
@@ -106,13 +101,8 @@ auto main(int argc, char* argv[]) -> int
   // --- Read parameters and Attack ---
   try {
     const lwe::lwe_data data = lwe::read(public_path, permutation_path);
-    std::optional<std::vector<std::int8_t>> secret =
-        lwe::odlyzko::attack(data,
-                             is_balanced,
-                             filter_probability,
-                             collision_probability,
-                             one_permutation,
-                             seed);
+    std::optional<std::vector<std::int8_t>> secret = lwe::odlyzko::attack(
+        data, is_balanced, filter_probability, collision_probability, seed);
     if (secret.has_value()) {
       std::string line = "Secret recovered successfully: ";
       for (const auto& val : secret.value()) {
