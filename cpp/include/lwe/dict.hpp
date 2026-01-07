@@ -1,5 +1,6 @@
 #pragma once
 
+#include <atomic>
 #include <cstdint>
 #include <mutex>
 #include <optional>
@@ -106,6 +107,38 @@ public:
    * the Bloom filter's bit array.
    */
   auto contains(const vu32& hashes) const -> bool;
+
+  /** @brief Retrieves the number of blocks in the bit array.
+   * @return The number of blocks in the Bloom filter's bit array.
+   *
+   * Returns the total number of 64-bit blocks that make up the Bloom filter's
+   * bit array.
+   */
+  auto qnt_blocks() const -> u32 { return m_hash_arr_size; }
+
+  /** @brief Retrieves the value of a specific block in the bit array.
+   * @param block_idx The index of the block to retrieve.
+   * @return The value of the specified block.
+   *
+   * Returns the value of the block at the given index in the Bloom filter's
+   * bit array.
+   */
+  auto get_block(const u32& block_idx) const -> u64
+  {
+    return m_hash_arr[block_idx];
+  }
+
+  /** @brief Sets the value of a specific block in the bit array.
+   * @param block_idx The index of the block to set.
+   * @param value The value to set for the specified block.
+   *
+   * Sets the value of the block at the given index in the Bloom filter's
+   * bit array.
+   */
+  auto set_block(const u32& block_idx, const u64& value) -> void
+  {
+    m_hash_arr[block_idx] = value;
+  }
 
 private:
   u64 m_element_qnt;
@@ -259,24 +292,28 @@ class parallel_bday_dict
 public:
   /* @brief Constructs a parallel birthday paradox dictionary.
    * @param qnt_processes The number of processes to distribute entries across.
+   * @param expected_size The expected number of entries in the dictionary.
    * @param collision_probability The desired collision probability.
    *
    * Initializes the parallel dictionary with the specified number of
    * processes, creating local dictionaries and mutexes for each process.
    */
-  explicit parallel_bday_dict(const u64& qnt_processes,
+  explicit parallel_bday_dict(const u32& qnt_processes,
+                              const u64& expected_size,
                               const double& collision_probability);
 
   /* @brief Constructs a parallel birthday paradox dictionary with a Bloom
    * filter.
    * @param qnt_processes The number of processes to distribute entries across.
+   * @param expected_size The expected number of entries in the dictionary.
    * @param collision_probability The desired collision probability.
    * @param config The configuration parameters for the Bloom filter.
    *
    * Initializes the parallel dictionary with the specified number of
    * processes and creates a Bloom filter based on the provided configuration.
    */
-  explicit parallel_bday_dict(const u64& qnt_processes,
+  explicit parallel_bday_dict(const u32& qnt_processes,
+                              const u64& expected_size,
                               const double& collision_probability,
                               const bloom_filter_config& config);
 
@@ -323,7 +360,7 @@ public:
   }
 
 private:
-  u64 m_qnt_processes;
+  u32 m_qnt_processes;
   u64 m_size;
   std::vector<std::mutex> m_mutexes;
   std::vector<int_list_dict> m_dicts;
@@ -342,26 +379,41 @@ private:
 class distributed_dict
 {
 public:
-  /** @brief Constructs an empty distributed dictionary. */
-  explicit distributed_dict();
+  /** @brief Constructs a distributed dictionary.
+   * @param qnt_processes The number of local dictionaries to create.
+   * @param expected_size The expected number of entries in each local
+   * dictionary.
+   *
+   * Initializes the distributed dictionary with the specified number of
+   * local dictionaries.
+   */
+  explicit distributed_dict(const u32& qnt_processes, const u64& expected_size);
 
   /** @brief Constructs a distributed dictionary with a Bloom filter.
+   * @param qnt_processes The number of local dictionaries to create.
+   * @param expected_size The expected number of entries in each local
+   * dictionary.
    * @param config The configuration parameters for the Bloom filter.
    *
-   * Initializes the distributed dictionary and creates a Bloom filter based
-   * on the provided configuration.
+   * Initializes the distributed dictionary with the specified number of
+   * local dictionaries and creates a Bloom filter based on the provided
+   * configuration.
    */
-  explicit distributed_dict(const bloom_filter_config& config);
+  explicit distributed_dict(const u32& qnt_processes,
+                            const u64& expected_size,
+                            const bloom_filter_config& config);
 
-  /** @brief Inserts a local integer-to-list dictionary into the distributed
-   * dictionary.
-   * @param local_dict The local integer-to-list dictionary to insert.
+  /** @brief Inserts a key-value pair into a specific local dictionary.
+   * @param dict_idx The index of the local dictionary to insert into.
+   * @param key The key to insert.
+   * @param value The value pair to associate with the key.
    *
-   * Merges the provided local dictionary into the distributed dictionary.
-   * If a Bloom filter is present, it merges the local dictionary's Bloom
-   * Filter into the distributed Bloom filter.
+   * Inserts the specified key and value pair into the specified local
+   * dictionary within the distributed structure.
+   * If a Bloom filter is present, it adds the key only to the local Bloom
+   * filter.
    */
-  auto insert(const int_list_dict& local_dict) -> void;
+  auto insert(const u32& dict_idx, const u64& key, const pu64& value) -> void;
 
   /** @brief Queries the distributed dictionary for values associated with a
    * key.
@@ -374,6 +426,23 @@ public:
    * querying each local dictionary.
    */
   auto query(const u64& key) const -> vpu64;
+
+  /** @brief Merges the Bloom filters of all local dictionaries.
+   * @param dict_idx The index of the local dictionary whose Bloom filter
+   * should be merged.
+   *
+   * Merges the Bloom filter from the specified local dictionary into the main
+   * Bloom filter of the distributed dictionary using a bitwise OR operation.
+   *
+   * @note This operation uses sequential synchronization to avoid race
+   * conditions: each process waits for the previous process (dict_idx - 1)
+   * to complete merging block i before it begins merging block i. This
+   * ensures thread-safe concurrent access to the global Bloom filter.
+   *
+   * @note This operation should be called in parallel from each process
+   * responsible for a local dictionary for efficiency.
+   */
+  auto merge_bloom_filters(const u32& dict_idx) -> void;
 
   /* @brief Returns the size of the distributed dictionary.
    * @return The size of the dictionary.
@@ -399,8 +468,10 @@ public:
   }
 
 private:
+  u32 m_qnt_processes;
   std::optional<bloom_filter> m_bloom_filter;
   std::vector<int_list_dict> m_dicts;
+  std::vector<std::atomic<u32>> m_merged_until;
 };
 
 }  // namespace dict

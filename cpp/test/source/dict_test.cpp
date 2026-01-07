@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <map>
 #include <random>
 #include <set>
@@ -145,18 +146,18 @@ TEST_CASE("Int List Dict & Bloom Filter Random",
 // === Distributed Dict ===
 TEST_CASE("Distributed Dict Fixed", "[dict][distributed_dict][fixed]")
 {
-  dict::distributed_dict my_dist_dict;
+  constexpr u32 qnt_dicts = 5;
+  constexpr u64 expected_size = 15;
+  dict::distributed_dict my_dist_dict(qnt_dicts, expected_size);
 
-  for (u64 i = 0; i < 5; i++) {
-    dict::int_list_dict local_dict;
+  for (u32 i = 0; i < qnt_dicts; i++) {
     for (u64 j = 0; j < 3; j++) {
-      local_dict.insert(i, {i * 10 + j, i * 10 + j + 5});
-      local_dict.insert(100, {i * 100 + j, i * 100 + j + 5});
+      my_dist_dict.insert(i, i, {i * 10 + j, i * 10 + j + 5});
+      my_dist_dict.insert(i, 100, {i * 100 + j, i * 100 + j + 5});
     }
-    my_dist_dict.insert(local_dict);
   }
 
-  for (u64 i = 0; i < 5; i++) {
+  for (u32 i = 0; i < qnt_dicts; i++) {
     vpu64 values = my_dist_dict.query(i);
     vpu64 values_100 = my_dist_dict.query(100);
     REQUIRE(values.size() == 3);
@@ -183,21 +184,17 @@ TEST_CASE("Distributed Dict Random", "[dict][distributed_dict][random]")
   std::uniform_int_distribution<u32> dist_val(0, max_val);
 
   for (u32 _ = 0; _ < test_qnt; _++) {
-    dict::distributed_dict my_dist_dict;
+    const u32 dict_qnt = dist_dict(rng);
+    dict::distributed_dict my_dist_dict(dict_qnt, max_qnt);
     std::map<u64, vpu64> reference_dict;
 
-    const u32 dict_qnt = dist_dict(rng);
     for (u32 d = 0; d < dict_qnt; d++) {
-      dict::int_list_dict local_dict;
-
       for (u64 i = 0; i < max_qnt; i++) {
         const u64 key = dist_val(rng);
         const pu64 value = {dist_val(rng), dist_val(rng)};
-        local_dict.insert(key, value);
+        my_dist_dict.insert(d, key, value);
         reference_dict[key].push_back(value);
       }
-
-      my_dist_dict.insert(local_dict);
     }
 
     for (const auto& [key, values] : reference_dict) {
@@ -218,25 +215,153 @@ TEST_CASE("Distributed Dict Random", "[dict][distributed_dict][random]")
   }
 }
 
+// === Parallel Birthday Dict ===
+TEST_CASE("Parallel Birthday Dict Fixed",
+          "[dict][parallel_bday_dict][fixed]")
+{
+  constexpr u32 qnt_processes = 4;
+  constexpr u64 expected_size = 50;
+  dict::parallel_bday_dict my_dict(qnt_processes, expected_size, 0.5);
+  u32 n = 5;
+  pu64 v1 = {10, 15}, v2 = {20, 25};
+
+  for (u64 i = 0; i < n; i++) {
+    REQUIRE(my_dict.query(i).empty());
+    my_dict.insert(i, v1);
+    const vpu64 result1 = my_dict.query(i);
+    REQUIRE(!result1.empty());
+    REQUIRE(std::find(result1.begin(), result1.end(), v1) != result1.end());
+
+    my_dict.insert(i, v2);
+    const vpu64 result2 = my_dict.query(i);
+    REQUIRE(result2.size() >= 1);
+    REQUIRE(std::find(result2.begin(), result2.end(), v1) != result2.end());
+    REQUIRE(std::find(result2.begin(), result2.end(), v2) != result2.end());
+
+    REQUIRE(my_dict.query(i + 10).empty());
+  }
+}
+
+TEST_CASE("Parallel Birthday Dict Random",
+          "[dict][parallel_bday_dict][random]")
+{
+  constexpr u32 test_qnt = 100;
+  constexpr u32 max_qnt = 200;
+  constexpr u32 max_val = 1000;
+
+  std::mt19937 rng(std::random_device {}());
+  std::uniform_int_distribution<u32> dist_qnt(1, max_qnt);
+  std::uniform_int_distribution<u32> dist_val(0, max_val);
+
+  for (u32 _ = 0; _ < test_qnt; _++) {
+    const u32 n = dist_qnt(rng);
+    constexpr u32 qnt_processes = 4;
+    dict::parallel_bday_dict my_dict(qnt_processes, max_qnt, 0.5);
+    std::map<u64, vpu64> reference_dict;
+
+    for (u64 i = 0; i < n; i++) {
+      const u64 key = dist_val(rng);
+      const pu64 value = {dist_val(rng), dist_val(rng)};
+      my_dict.insert(key, value);
+      reference_dict[key].push_back(value);
+    }
+
+    for (const auto& [key, values] : reference_dict) {
+      const vpu64 result = my_dict.query(key);
+      REQUIRE(result.size() == values.size());
+      for (const auto& val : values) {
+        REQUIRE(std::find(result.begin(), result.end(), val) != result.end());
+      }
+    }
+  }
+}
+
+// === Parallel Birthday Dict & Bloom Filter ===
+TEST_CASE("Parallel Birthday Dict & Bloom Filter Fixed",
+          "[dict][parallel_bday_dict][bloom_filter][fixed]")
+{
+  constexpr u32 qnt_processes = 4;
+  constexpr u64 expected_size = 50;
+  dict::bloom_filter_config bf_config {.element_qnt = 10,
+                                       .false_positive_probability = 0.05};
+  dict::parallel_bday_dict my_dict(
+      qnt_processes, expected_size, 0.5, bf_config);
+  u32 n = 5;
+  pu64 v1 = {10, 15}, v2 = {20, 25};
+
+  for (u64 i = 0; i < n; i++) {
+    REQUIRE(my_dict.query(i).empty());
+    my_dict.insert(i, v1);
+    const vpu64 result1 = my_dict.query(i);
+    REQUIRE(!result1.empty());
+    REQUIRE(std::find(result1.begin(), result1.end(), v1) != result1.end());
+
+    my_dict.insert(i, v2);
+    const vpu64 result2 = my_dict.query(i);
+    REQUIRE(result2.size() >= 1);
+    REQUIRE(std::find(result2.begin(), result2.end(), v1) != result2.end());
+    REQUIRE(std::find(result2.begin(), result2.end(), v2) != result2.end());
+
+    REQUIRE(my_dict.query(i + 10).empty());
+  }
+}
+
+TEST_CASE("Parallel Birthday Dict & Bloom Filter Random",
+          "[dict][parallel_bday_dict][bloom_filter][random]")
+{
+  constexpr u32 test_qnt = 100;
+  constexpr u64 max_qnt = 200;
+  constexpr u32 max_val = 1000;
+
+  std::mt19937 rng(std::random_device {}());
+  std::uniform_int_distribution<u64> dist_qnt(1, max_qnt);
+  std::uniform_int_distribution<u32> dist_val(0, max_val);
+
+  for (u32 _ = 0; _ < test_qnt; _++) {
+    const u64 n = dist_qnt(rng);
+    constexpr u32 qnt_processes = 4;
+    dict::bloom_filter_config bf_config {.element_qnt = max_qnt,
+                                         .false_positive_probability = 0.05};
+    dict::parallel_bday_dict my_dict(
+        qnt_processes, max_qnt, 0.5, bf_config);
+    std::map<u64, vpu64> reference_dict;
+
+    for (u64 i = 0; i < n; i++) {
+      const u64 key = dist_val(rng);
+      const pu64 value = {dist_val(rng), dist_val(rng)};
+      my_dict.insert(key, value);
+      reference_dict[key].push_back(value);
+    }
+
+    for (const auto& [key, values] : reference_dict) {
+      const vpu64 result = my_dict.query(key);
+      REQUIRE(result.size() == values.size());
+      for (const auto& val : values) {
+        REQUIRE(std::find(result.begin(), result.end(), val) != result.end());
+      }
+    }
+  }
+}
+
 // === Distributed Dict & Bloom Filter ===
 TEST_CASE("Distributed Dict & Bloom Filter Fixed",
           "[dict][distributed_dict][bloom_filter][fixed]")
 {
+  constexpr u32 qnt_dicts = 5;
+  constexpr u64 expected_size = 15;
   dict::bloom_filter_config bf_config {.element_qnt = 15,
                                        .false_positive_probability = 0.05};
-  dict::distributed_dict my_dist_dict(bf_config);
-  for (u64 i = 0; i < 5; i++) {
-    dict::bloom_filter_config local_bf_config {
-        .element_qnt = 15, .false_positive_probability = 0.05};
-    dict::int_list_dict local_dict(local_bf_config);
+  dict::distributed_dict my_dist_dict(qnt_dicts, expected_size, bf_config);
+
+  for (u32 i = 0; i < qnt_dicts; i++) {
     for (u64 j = 0; j < 3; j++) {
-      local_dict.insert(i, {i * 10 + j, i * 10 + j + 5});
-      local_dict.insert(100, {i * 100 + j, i * 100 + j + 5});
+      my_dist_dict.insert(i, i, {i * 10 + j, i * 10 + j + 5});
+      my_dist_dict.insert(i, 100, {i * 100 + j, i * 100 + j + 5});
     }
-    my_dist_dict.insert(local_dict);
+    my_dist_dict.merge_bloom_filters(i);
   }
 
-  for (u64 i = 0; i < 5; i++) {
+  for (u32 i = 0; i < qnt_dicts; i++) {
     vpu64 values = my_dist_dict.query(i);
     vpu64 values_100 = my_dist_dict.query(100);
     REQUIRE(values.size() == 3);
@@ -264,26 +389,20 @@ TEST_CASE("Distributed Dict & Bloom Filter Random",
   std::uniform_int_distribution<u32> dist_val(0, max_val);
 
   for (u32 _ = 0; _ < test_qnt; _++) {
+    const u32 dict_qnt = dist_dict(rng);
     dict::bloom_filter_config bf_config {.element_qnt = max_dict * max_qnt,
                                          .false_positive_probability = 0.05};
-    dict::distributed_dict my_dist_dict(bf_config);
+    dict::distributed_dict my_dist_dict(dict_qnt, max_qnt, bf_config);
     std::map<u64, vpu64> reference_dict;
 
-    const u32 dict_qnt = dist_dict(rng);
     for (u32 d = 0; d < dict_qnt; d++) {
-      dict::bloom_filter_config local_bf_config {
-          .element_qnt = max_dict * max_qnt,
-          .false_positive_probability = 0.05};
-      dict::int_list_dict local_dict(local_bf_config);
-
       for (u64 i = 0; i < max_qnt; i++) {
         const u64 key = dist_val(rng);
         const pu64 value = {dist_val(rng), dist_val(rng)};
-        local_dict.insert(key, value);
+        my_dist_dict.insert(d, key, value);
         reference_dict[key].push_back(value);
       }
-
-      my_dist_dict.insert(local_dict);
+      my_dist_dict.merge_bloom_filters(d);
     }
 
     for (const auto& [key, values] : reference_dict) {

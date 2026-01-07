@@ -99,33 +99,21 @@ struct custom_dict
 
 struct construct_l1_result
 {
-  std::optional<dict::int_list_dict> my_dict = std::nullopt;
   u64 qnt_ternary_vectors = 0;
   u64 qnt_hashes = 0;
 };
 
-auto construct_l1(
-    u64 cpu_idx,
-    u32 n,
-    u32 w,  // NOLINT(bugprone-easily-swappable-parameters)
-    i32 q,
-    const matrix::matrix<i32>& a1,
-    bool is_balanced,
-    u64 list_size,  // NOLINT(bugprone-easily-swappable-parameters)
-    u64 range_size,
-    const std::optional<double>& filter_probability,
-    custom_dict& l1_dict,
-    const binomial::binomial& binom) -> construct_l1_result
+auto construct_l1(u32 cpu_idx,
+                  u32 n,
+                  u32 w,  // NOLINT(bugprone-easily-swappable-parameters)
+                  i32 q,
+                  const matrix::matrix<i32>& a1,
+                  bool is_balanced,
+                  u64 range_size,
+                  custom_dict& l1_dict,
+                  const binomial::binomial& binom) -> construct_l1_result
 {
   construct_l1_result res;
-
-  if (l1_dict.dist_dict.has_value()) {
-    res.my_dict = (filter_probability.has_value())
-        ? dict::int_list_dict(
-              {.element_qnt = list_size,
-               .false_positive_probability = filter_probability.value()})
-        : dict::int_list_dict();
-  }
 
   for (const auto& s : ternary::get_from_range(
            n / 2,
@@ -143,7 +131,7 @@ auto construct_l1(
       res.qnt_hashes++;
 
       if (l1_dict.dist_dict.has_value()) {
-        res.my_dict->insert(h, ternary::compress(s));
+        l1_dict.dist_dict->insert(cpu_idx, h, ternary::compress(s));
       } else if (l1_dict.bday_dict.has_value()) {
         l1_dict.bday_dict->insert(h, ternary::compress(s));
       } else {
@@ -244,7 +232,7 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
                 std::optional<double> collision_probability)
     -> std::optional<vi8>
 {
-  const u64 cpu_count = static_cast<u64>(omp_get_num_procs());
+  const u32 cpu_count = static_cast<u32>(omp_get_num_procs());
   spdlog::debug("Using {} threads", cpu_count);
 
   // Build list L1
@@ -257,20 +245,23 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
     if (filter_probability.has_value()) {
       l1_dict.bday_dict = dict::parallel_bday_dict(
           cpu_count,
+          l1_size,
           collision_probability.value(),
           {.element_qnt = l1_range_size,
            .false_positive_probability = filter_probability.value()});
     } else {
-      l1_dict.bday_dict =
-          dict::parallel_bday_dict(cpu_count, collision_probability.value());
+      l1_dict.bday_dict = dict::parallel_bday_dict(
+          cpu_count, l1_size, collision_probability.value());
     }
   } else {
     if (filter_probability.has_value()) {
       l1_dict.dist_dict = dict::distributed_dict(
+          cpu_count,
+          l1_size,
           {.element_qnt = l1_size,
            .false_positive_probability = filter_probability.value()});
     } else {
-      l1_dict.dist_dict = dict::distributed_dict();
+      l1_dict.dist_dict = dict::distributed_dict(cpu_count, l1_size);
     }
   }
 
@@ -284,13 +275,11 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
                                               q, \
                                               a_parts, \
                                               is_balanced, \
-                                              l1_size, \
                                               l1_range_size, \
                                               binom, \
                                               l1_dict, \
                                               l1_ternary_vectors, \
                                               l1_hashes, \
-                                              filter_probability, \
                                               eptr)
   {
     try {
@@ -301,20 +290,18 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
                                                    q,
                                                    a_parts[0],
                                                    is_balanced,
-                                                   l1_size,
                                                    l1_range_size,
-                                                   filter_probability,
                                                    l1_dict,
                                                    binom);
+
+      if (l1_dict.dist_dict.has_value()) {
+        l1_dict.dist_dict->merge_bloom_filters(cpu_idx);
+      }
 
 #pragma omp critical
       {
         l1_ternary_vectors += res.qnt_ternary_vectors;
         l1_hashes += res.qnt_hashes;
-
-        if (res.my_dict.has_value() && l1_dict.dist_dict.has_value()) {
-          l1_dict.dist_dict->insert(res.my_dict.value());
-        }
       }
     } catch (...) {
 #pragma omp critical
