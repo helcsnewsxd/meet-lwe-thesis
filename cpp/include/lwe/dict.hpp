@@ -205,7 +205,7 @@ struct dict_entry
  * key mapping to a list of integer pairs. An optional Bloom filter can be
  * used for efficient membership testing.
  *
- * @note The dictionary uses a gtl::flat_hash_map for efficient storage
+ * @note The dictionary uses a gtl::node_hash_map for efficient storage
  * with average O(1) time complexity for insertions and lookups, using standard
  * hashing for u64 keys.
  */

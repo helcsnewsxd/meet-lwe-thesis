@@ -428,11 +428,13 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
   return result;
 }
 
+// NOLINTNEXTLINE(readability-function-cognitive-complexity)
 auto attack(const lwe_data& data,
             bool is_balanced,
             // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
             std::optional<double> filter_probability,
             std::optional<double> collision_probability,
+            bool one_permutation,
             std::optional<u32> seed) -> std::optional<vi8>
 {
   // Precompute binomials
@@ -499,6 +501,10 @@ auto attack(const lwe_data& data,
         break;
       }
       idx++;
+
+      if (one_permutation) {
+        break;
+      }
     }
   } else {
     for (const auto& perm : random_permutation(data.length, seed).get()) {
@@ -508,6 +514,10 @@ auto attack(const lwe_data& data,
         break;
       }
       idx++;
+
+      if (one_permutation) {
+        break;
+      }
     }
   }
 

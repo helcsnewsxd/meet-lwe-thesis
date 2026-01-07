@@ -59,5 +59,6 @@ LWE_EXPORT auto attack(
     bool is_balanced = false,
     std::optional<double> filter_probability = std::nullopt,
     std::optional<double> collision_probability = std::nullopt,
+    bool one_permutation = false,
     std::optional<u32> seed = std::nullopt) -> std::optional<vi8>;
 }  // namespace lwe::odlyzko
