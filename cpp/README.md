@@ -52,7 +52,8 @@ Dependencies are managed via vcpkg and will be automatically installed during
 the CMake configuration step. The required dependencies are:
 
 - **fmt** (≥12.1.0): Formatting library
-- **gtl** (≥1.2.0): Greg's Template Library (high-performance hash maps and sets)
+- **gtl** (≥1.2.0): Greg's Template Library (high-performance hash maps and
+  sets)
 - **cli11** (≥2.6.1): Command-line parsing
 - **OpenMP**: Parallel computing
 - **Catch2** (≥3.7.1): Testing framework (only for development mode)
@@ -114,6 +115,8 @@ The `odlyzko` executable implements the attack:
 - `--balanced`: Flag indicating if the secret is balanced (default: false)
 - `--filter_probability <value>`: False positive probability for Bloom filter
   (0.0-1.0, optional)
+- `--collision_probability <value>`: Collision probability for dictionary size
+  estimation (0.0-1.0, optional)
 - `--seed <value>`: Seed for random number generation to ensure reproducibility
   (optional)
 - `--debug`: Enable debug logging for detailed output
@@ -133,6 +136,73 @@ The `odlyzko` executable implements the attack:
 # Attack with debug logging
 ./build/apps/odlyzko instances/example.txt --debug
 ```
+
+### Metrics Collection
+
+#### Odlyzko Metrics Script
+
+The `utils/odlyzko_metrics.sh` script automates running the Odlyzko attack on
+multiple test instances with metrics collection (runtime, memory usage):
+
+```sh
+# Run on unbalanced instances with custom parameters
+./utils/odlyzko_metrics.sh --metric_path metrics/results.txt \
+  --filter_probability 0.01
+
+# Run on balanced instances
+./utils/odlyzko_metrics.sh --metric_path metrics/balanced_results.txt --balanced
+```
+
+The script validates secret recovery and collects detailed timing and memory
+metrics for analysis.
+
+#### Running on SLURM Clusters (Serafín)
+
+The `utils/slurm_metrics.sh` script prepares the build and submits SLURM batch
+jobs for running metrics on HPC clusters:
+
+```sh
+# Submit Odlyzko jobs (multiple configurations)
+./utils/slurm_metrics.sh odlyzko
+
+# Submit with debug logging
+./utils/slurm_metrics.sh odlyzko --debug
+```
+
+This script automatically:
+
+- Sets up Spack environment (loads `time`, `gcc@15.2.0`, `cmake@4.1.2`)
+- Configures CMake with `release-optimized` preset
+- Builds the project with maximum parallelism
+- Submits multiple SLURM jobs with different parameter configurations
+  (balanced/unbalanced, various filter and collision probabilities)
+
+Results are stored in `metrics/results/serafin/<algorithm>/` directory.
+
+## Implementation Limitations
+
+### Maximum Dimension (N ≤ 64)
+
+The current implementation has a **hard limit of N ≤ 64** due to the use of
+`uint64_t` for representing ternary vector positions in combinatorial attacks.
+This affects:
+
+- **Ternary vector compression**: Uses a pair of `uint64_t` to store negative
+  and positive positions as bitmasks
+- **Binary vector operations**: Gosper's hack for balanced enumeration uses a
+  single `uint64_t`
+- **Combinatorial enumeration**: All half-vector generation relies on 64-bit
+  integer representations
+
+**Fixing this limitation** would require using `std::vector<uint64_t>` instead
+of single `uint64_t` values for bitmasks. However, this change was deemed
+unnecessary because:
+
+1. Combinatorial attacks grow exponentially with N
+2. N > 64 instances are currently computationally infeasible in a reasonable
+   time and memory
+3. The exponential growth makes such cases impractical for the foreseeable
+   future
 
 ## Running Tests
 
