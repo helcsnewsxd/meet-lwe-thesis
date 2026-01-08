@@ -1,0 +1,7 @@
+var searchData=
+[
+  ['u32_0',['u32',['../binomial_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df',1,'u32:&#160;binomial.hpp'],['../dict_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df',1,'u32:&#160;dict.hpp'],['../lwe_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df',1,'u32:&#160;lwe.hpp'],['../odlyzko_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df',1,'u32:&#160;odlyzko.hpp'],['../ternary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df',1,'u32:&#160;ternary.hpp'],['../binomial_8cpp.html#a65cf28726f89e62ccf2f1354bc2716df',1,'u32:&#160;binomial.cpp'],['../hash_8cpp.html#a65cf28726f89e62ccf2f1354bc2716df',1,'u32:&#160;hash.cpp'],['../binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df',1,'u32:&#160;binary.hpp']]],
+  ['u64_1',['u64',['../binomial_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d',1,'u64:&#160;binomial.hpp'],['../binomial_8cpp.html#a66e1d499241ccae9a18a20a1f4f0590d',1,'u64:&#160;binomial.cpp'],['../ternary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d',1,'u64:&#160;ternary.hpp'],['../hash_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d',1,'u64:&#160;hash.hpp'],['../dict_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d',1,'u64:&#160;dict.hpp'],['../binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d',1,'u64:&#160;binary.hpp']]],
+  ['up_20vcpkg_2',['up vcpkg',['../index.html#autotoc_md4',1,'Setting up vcpkg'],['../md_BUILDING.html#autotoc_md26',1,'Setting up vcpkg']]],
+  ['using_20cmake_20presets_3',['using cmake presets',['../index.html#autotoc_md9',1,'Using CMake Presets'],['../md_BUILDING.html#autotoc_md31',1,'Using CMake Presets']]]
+];
