@@ -203,27 +203,27 @@ run_batch_jobs() {
 		submit_job sbatch --job-name="O-U-N-N" "$script_path" \
 			--instances_root="../instances/" \
 			--odlyzko_bin="build/release/apps/odlyzko" \
-			--metric_path="metrics/results/serafin/odlyzko"
+			--metric_path="metrics/results/serafin/odlyzko-unbalanced.txt"
 
 		log_info "Submitting Odlyzko (balanced) job..."
 		submit_job sbatch --job-name="O-B-N-N" "$script_path" \
 			--instances_root="../instances/" \
 			--odlyzko_bin="build/release/apps/odlyzko" \
-			--metric_path="metrics/results/serafin/odlyzko" \
+			--metric_path="metrics/results/serafin/odlyzko-balanced.txt" \
 			--balanced
 
 		log_info "Submitting Odlyzko (unbalanced, filter 0.05) job..."
 		submit_job sbatch --job-name="O-U-0.05-N" "$script_path" \
 			--instances_root="../instances/" \
 			--odlyzko_bin="build/release/apps/odlyzko" \
-			--metric_path="metrics/results/serafin/odlyzko" \
+			--metric_path="metrics/results/serafin/odlyzko-unbalanced-filter_05.txt" \
 			--filter_probability 0.05
 
 		log_info "Submitting Odlyzko (balanced, filter 0.05) job..."
 		submit_job sbatch --job-name="O-B-0.05-N" "$script_path" \
 			--instances_root="../instances/" \
 			--odlyzko_bin="build/release/apps/odlyzko" \
-			--metric_path="metrics/results/serafin/odlyzko" \
+			--metric_path="metrics/results/serafin/odlyzko-balanced-filter_05.txt" \
 			--balanced \
 			--filter_probability 0.05
 
@@ -231,14 +231,14 @@ run_batch_jobs() {
 		submit_job sbatch --job-name="O-U-N-0.5" "$script_path" \
 			--instances_root="../instances/" \
 			--odlyzko_bin="build/release/apps/odlyzko" \
-			--metric_path="metrics/results/serafin/odlyzko" \
+			--metric_path="metrics/results/serafin/odlyzko-unbalanced-collision_5.txt" \
 			--collision_probability 0.5
 
 		log_info "Submitting Odlyzko (balanced, collision 0.5) job..."
 		submit_job sbatch --job-name="O-B-N-0.5" "$script_path" \
 			--instances_root="../instances/" \
 			--odlyzko_bin="build/release/apps/odlyzko" \
-			--metric_path="metrics/results/serafin/odlyzko" \
+			--metric_path="metrics/results/serafin/odlyzko-balanced-collision_5.txt" \
 			--balanced \
 			--collision_probability 0.5
 
@@ -246,7 +246,7 @@ run_batch_jobs() {
 		submit_job sbatch --job-name="O-U-0.05-0.5" "$script_path" \
 			--instances_root="../instances/" \
 			--odlyzko_bin="build/release/apps/odlyzko" \
-			--metric_path="metrics/results/serafin/odlyzko" \
+			--metric_path="metrics/results/serafin/odlyzko-unbalanced-filter_05-collision_5.txt" \
 			--filter_probability 0.05 \
 			--collision_probability 0.5
 
@@ -254,7 +254,7 @@ run_batch_jobs() {
 		submit_job sbatch --job-name="O-B-0.05-0.5" "$script_path" \
 			--instances_root="../instances/" \
 			--odlyzko_bin="build/release/apps/odlyzko" \
-			--metric_path="metrics/results/serafin/odlyzko" \
+			--metric_path="metrics/results/serafin/odlyzko-balanced-filter_05-collision_5.txt" \
 			--balanced \
 			--filter_probability 0.05 \
 			--collision_probability 0.5
