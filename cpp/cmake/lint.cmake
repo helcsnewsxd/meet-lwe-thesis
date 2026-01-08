@@ -11,7 +11,6 @@ default(
     PATTERNS
     source/*.cpp source/*.hpp
     include/*.hpp
-    test/*.cpp test/*.hpp
 )
 default(FIX NO)
 

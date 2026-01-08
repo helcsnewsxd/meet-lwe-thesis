@@ -190,6 +190,13 @@
       }
     },
     {
+      "name": "ci-ubuntu-github-workflow",
+      "inherits": ["ci-build", "ci-linux", "vcpkg", "cppcheck", "dev-mode"],
+      "cacheVariables": {
+        "BUILD_MCSS_DOCS": "ON"
+      }
+    },
+    {
       "name": "ci-windows",
       "inherits": [
         "ci-build",

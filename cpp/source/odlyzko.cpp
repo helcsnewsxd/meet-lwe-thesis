@@ -502,7 +502,8 @@ auto attack(const lwe_data& data,
       idx++;
     }
   } else {
-    for (const auto& perm : random_permutation(data.length, seed).get()) {
+    random_permutation rp(data.length, seed);
+    for (const auto& perm : rp.get()) {
       spdlog::debug("Trying permutation {}", idx);
       real_s = f(perm);
       if (real_s.has_value()) {
