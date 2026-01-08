@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lwe"
+version = "0.1.0"
+description = "LWE + Odlyzko + Meet-LWE implementation"
+authors = [{ name = "Emanuel Nicolás Herrador" }]
+requires-python = ">=3.14"
+# Runtime dependencies
+dependencies = [
+  "numpy~=2.3.0",
+  "more_itertools~=10.8.0",
+  "tqdm~=4.67.0",
+  "pympler~=1.1",
+  "mmh3~=5.2.0",
+  "bitarray~=3.8.0",
+]
+
+# Optional dependencies for development
+[project.optional-dependencies]
+dev = ["pytest~=9.0.0", "pytest-repeat~=0.9.0", "pytest-dependency~=0.6.0"]
+
+# Package configuration
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# Pytest configuration
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra -q"
+
+# Ruff configuration
+[tool.ruff]
+target-version = "py313"
+exclude = ["build", "dist"]
+
+[tool.ruff.lint]
+select = ["E", "F", "B", "SIM", "W"]
+fixable = ["ALL"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+# Mypy configuration
+[tool.mypy]
+files = ["src/lwe"]
+python_version = "3.13"
+ignore_missing_imports = true
+warn_unused_ignores = true
+strict_optional = true
+warn_redundant_casts = true
+warn_unused_configs = true
+check_untyped_defs = true
+disallow_untyped_defs = false

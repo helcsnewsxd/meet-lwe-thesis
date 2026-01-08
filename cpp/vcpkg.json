@@ -1,0 +1,35 @@
+{
+  "name": "lwe",
+  "version-semver": "0.1.0",
+  "dependencies": [
+    {
+      "name": "fmt",
+      "version>=": "12.1.0"
+    },
+    {
+      "name": "gtl",
+      "version>=": "1.2.0"
+    },
+    {
+      "name": "cli11",
+      "version>=": "2.6.1"
+    },
+    {
+      "name": "spdlog",
+      "version>=": "1.16.0"
+    }
+  ],
+  "default-features": [],
+  "features": {
+    "test": {
+      "description": "Dependencies for testing",
+      "dependencies": [
+        {
+          "name": "catch2",
+          "version>=": "3.7.1"
+        }
+      ]
+    }
+  },
+  "builtin-baseline": "d7112d1a4fb50410d3639f5f586972591d848beb"
+}

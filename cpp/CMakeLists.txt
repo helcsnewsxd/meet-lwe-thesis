@@ -1,0 +1,98 @@
+cmake_minimum_required(VERSION 3.14)
+
+include(cmake/prelude.cmake)
+
+project(
+    lwe
+    VERSION 0.1.0
+    DESCRIPTION "LWE module containing combinatorial attacks (Odlyzko, Howgrave-Graham, Meet-LWE)"
+    HOMEPAGE_URL "https://github.com/helcsnewsxd/meet-lwe-thesis/tree/main"
+    LANGUAGES CXX
+)
+
+include(cmake/project-is-top-level.cmake)
+include(cmake/variables.cmake)
+
+# ---- Declare library ----
+
+add_library(
+    lwe_lwe
+    source/lwe.cpp
+    source/binomial.cpp
+    source/dict.cpp
+    source/binary.cpp
+    source/ternary.cpp
+    source/hash.cpp
+    source/lwe.cpp
+    source/odlyzko.cpp
+    source/internal/MurmurHash3.cpp
+)
+add_library(lwe::lwe ALIAS lwe_lwe)
+
+include(GenerateExportHeader)
+generate_export_header(
+    lwe_lwe
+    BASE_NAME lwe
+    EXPORT_FILE_NAME export/lwe/lwe_export.hpp
+    CUSTOM_CONTENT_FROM_VARIABLE pragma_suppress_c4251
+)
+
+if(NOT BUILD_SHARED_LIBS)
+  target_compile_definitions(lwe_lwe PUBLIC LWE_STATIC_DEFINE)
+endif()
+
+set_target_properties(
+    lwe_lwe PROPERTIES
+    CXX_VISIBILITY_PRESET hidden
+    VISIBILITY_INLINES_HIDDEN YES
+    VERSION "${PROJECT_VERSION}"
+    SOVERSION "${PROJECT_VERSION_MAJOR}"
+    EXPORT_NAME lwe
+    OUTPUT_NAME lwe
+)
+
+target_include_directories(
+    lwe_lwe ${warning_guard}
+    PUBLIC
+    "\$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>"
+)
+
+target_include_directories(
+    lwe_lwe SYSTEM
+    PUBLIC
+    "\$<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/export>"
+)
+
+target_compile_features(lwe_lwe PUBLIC cxx_std_23)
+
+find_package(fmt REQUIRED)
+find_path(GTL_INCLUDE_DIRS "gtl/phmap.hpp" REQUIRED)
+find_package(OpenMP REQUIRED)
+find_package(CLI11 REQUIRED)
+target_link_libraries(lwe_lwe PRIVATE fmt::fmt)
+target_include_directories(lwe_lwe SYSTEM PRIVATE ${GTL_INCLUDE_DIRS})
+target_link_libraries(lwe_lwe PUBLIC OpenMP::OpenMP_CXX)
+target_link_libraries(lwe_lwe PUBLIC CLI11::CLI11)
+
+# ---- Install rules ----
+
+if(NOT CMAKE_SKIP_INSTALL_RULES)
+  include(cmake/install-rules.cmake)
+endif()
+
+# ---- Applications ----
+
+add_subdirectory(apps)
+
+# ---- Developer mode ----
+
+if(NOT lwe_DEVELOPER_MODE)
+  return()
+elseif(NOT PROJECT_IS_TOP_LEVEL)
+  message(
+      AUTHOR_WARNING
+      "Developer mode is intended for developers of lwe"
+  )
+endif()
+
+include(cmake/dev-mode.cmake)
