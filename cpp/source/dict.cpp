@@ -257,7 +257,8 @@ auto distributed_dict::query(const u64& key) const -> vpu64
 parallel_bday_dict::parallel_bday_dict(
     const u32& qnt_processes,  // NOLINT(bugprone-easily-swappable-parameters)
     const u64& expected_size,
-    const double& collision_probability)
+    const double& collision_probability,
+    bool reserve)
     : m_qnt_processes(qnt_processes)
     , m_size(1ULL << static_cast<u64>(std::ceil(std::log2(
                  static_cast<double>(qnt_processes * (qnt_processes - 1))
@@ -265,8 +266,10 @@ parallel_bday_dict::parallel_bday_dict(
     , m_mutexes(m_size)
     , m_dicts(m_size, int_list_dict())
 {
-  for (u64 i = 0; i < m_size; ++i) {
-    m_dicts[i].reserve(expected_size / m_size);
+  if (reserve) {
+    for (u64 i = 0; i < m_size; ++i) {
+      m_dicts[i].reserve(expected_size / m_size);
+    }
   }
 }
 
@@ -274,7 +277,8 @@ parallel_bday_dict::parallel_bday_dict(
     const u32& qnt_processes,  // NOLINT(bugprone-easily-swappable-parameters)
     const u64& expected_size,
     const double& collision_probability,
-    const bloom_filter_config& config)
+    const bloom_filter_config& config,
+    bool reserve)
     : m_qnt_processes(qnt_processes)
     , m_size(1ULL << static_cast<u64>(std::ceil(std::log2(
                  static_cast<double>(qnt_processes * (qnt_processes - 1))
@@ -282,8 +286,10 @@ parallel_bday_dict::parallel_bday_dict(
     , m_mutexes(m_size)
     , m_dicts(m_size, int_list_dict(config))
 {
-  for (u64 i = 0; i < m_size; ++i) {
-    m_dicts[i].reserve(expected_size / m_size);
+  if (reserve) {
+    for (u64 i = 0; i < m_size; ++i) {
+      m_dicts[i].reserve(expected_size / m_size);
+    }
   }
 }
 
@@ -296,9 +302,17 @@ auto parallel_bday_dict::insert(const u64& key, const pu64& value) -> void
   m_mutexes[dict_idx].unlock();
 }
 
-auto parallel_bday_dict::query(const u64& key) const -> vpu64
+auto parallel_bday_dict::query(const u64& key, bool block) -> vpu64
 {
   const u64 dict_idx = key & (m_size - 1);
+
+  if (block) {
+    m_mutexes[dict_idx].lock();
+    vpu64 result = m_dicts[dict_idx].query(key);
+    m_mutexes[dict_idx].unlock();
+    return result;
+  }
+
   return m_dicts[dict_idx].query(key);
 }
 

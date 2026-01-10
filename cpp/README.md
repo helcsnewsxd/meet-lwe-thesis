@@ -52,6 +52,7 @@ Dependencies are managed via vcpkg and will be automatically installed during
 the CMake configuration step. The required dependencies are:
 
 - **fmt** (≥12.1.0): Formatting library
+- **spdlog** (≥1.16.0): Logging library
 - **gtl** (≥1.2.0): Greg's Template Library (high-performance hash maps and
   sets)
 - **cli11** (≥2.6.1): Command-line parsing
@@ -60,7 +61,8 @@ the CMake configuration step. The required dependencies are:
 
 ## Building
 
-The `odlyzko` executable is always built in both release and developer modes.
+The `{odlyzko,howgrave_graham}` executables are always built in both release and
+developer modes.
 
 ### Standard Build
 
@@ -105,11 +107,11 @@ The `odlyzko` executable implements the attack:
 ./build/apps/odlyzko <instance_path> [options]
 ```
 
-### Arguments
+### Odlyzko: Arguments
 
 - `path` (required): Path to LWE instance file containing public parameters
 
-### Options
+### Odlyzko: Options
 
 - `--permutation_path <path>`: Path to permutation file (optional)
 - `--balanced`: Flag indicating if the secret is balanced (default: false)
@@ -117,11 +119,13 @@ The `odlyzko` executable implements the attack:
   (0.0-1.0, optional)
 - `--collision_probability <value>`: Collision probability for dictionary size
   estimation (0.0-1.0, optional)
+- `--no_background_cleaning`: If set, disables background memory cleaning thread
+  (optional)
 - `--seed <value>`: Seed for random number generation to ensure reproducibility
   (optional)
 - `--debug`: Enable debug logging for detailed output
 
-### Example
+### Odlyzko: Example
 
 ```sh
 # Basic attack
@@ -137,23 +141,75 @@ The `odlyzko` executable implements the attack:
 ./build/apps/odlyzko instances/example.txt --debug
 ```
 
-### Metrics Collection
+## Running the Howgrave Graham's Attack
 
-#### Odlyzko Metrics Script
-
-The `utils/odlyzko_metrics.sh` script automates running the Odlyzko attack on
-multiple test instances with metrics collection (runtime, memory usage):
+The `howgrave_graham` executable implements the attack:
 
 ```sh
-# Run on unbalanced instances with custom parameters
+./build/apps/howgrave_graham <instance_path> --collision_probability <prob> [options]
+```
+
+### Howgrave Graham: Arguments
+
+- `path` (required): Path to LWE instance file containing public parameters
+- `collision_probability <value>` (required): Collision probability for parallel
+  dictionary (0.0-1.0)
+
+### Howgrave Graham: Options
+
+- `--balanced`: Flag indicating if the secret is balanced (default: false)
+- `--filter_probability <value>`: False positive probability for Bloom filter
+  (0.0-1.0, optional)
+- `--no_background_cleaning`: If set, disables background memory cleaning thread
+  (optional)
+- `--seed <value>`: Seed for random number generation to ensure reproducibility
+  (optional)
+- `--debug`: Enable debug logging for detailed output
+
+### Howgrave Graham: Example
+
+```sh
+# Basic attack
+./build/apps/howgrave_graham instances/example.txt --collision_probability 0.5
+
+# Attack with balanced secret and Bloom filter
+./build/apps/howgrave_graham instances/example.txt --balanced \
+  --filter_probability 0.01 --collision_probability 0.5
+
+# Attack with seed for reproducibility
+./build/apps/howgrave_graham instances/example.txt --seed 42 \
+  --collision_probability 0.5
+
+# Attack with debug logging
+./build/apps/howgrave_graham instances/example.txt --collision_probability 0.5 --debug
+```
+
+### Metrics Collection
+
+#### Combinatorial attack - Metrics Script
+
+The `utils/{odlyzko,howgrave_graham}_metrics.sh` scripts automate running the
+corresponding attack on multiple test instances with metrics collection
+(runtime, memory usage):
+
+```sh
+# Run Odlyzko on unbalanced instances with custom parameters
 ./utils/odlyzko_metrics.sh --metric_path metrics/results.txt \
   --filter_probability 0.01
 
-# Run on balanced instances
+# Run Odlyzko on balanced instances
 ./utils/odlyzko_metrics.sh --metric_path metrics/balanced_results.txt --balanced
+
+# Run Howgrave Graham on unbalanced instances with custom parameters
+./utils/howgrave_graham_metrics.sh --metric_path metrics/results.txt \
+  --filter_probability 0.01 --collision_probability 0.5
+
+# Run Howgrave Graham on balanced instances
+./utils/howgrave_graham_metrics.sh --metric_path metrics/balanced_results.txt \
+  --balanced --collision_probability 0.5
 ```
 
-The script validates secret recovery and collects detailed timing and memory
+The scripts validates secret recovery and collects detailed timing and memory
 metrics for analysis.
 
 #### Running on SLURM Clusters (Serafín)
@@ -164,6 +220,9 @@ jobs for running metrics on HPC clusters:
 ```sh
 # Submit Odlyzko jobs (multiple configurations)
 ./utils/slurm_metrics.sh odlyzko
+
+# Submit Howgrave Graham's jobs (multiple configurations)
+./utils/slurm_metrics.sh howgrave_graham
 
 # Submit with debug logging
 ./utils/slurm_metrics.sh odlyzko --debug
@@ -222,6 +281,7 @@ ctest --test-dir build --verbose
 ./build/test/hash_test
 ./build/test/matrix_test
 ./build/test/odlyzko_test
+./build/test/howgrave_graham_test
 ./build/test/ternary_test
 ```
 

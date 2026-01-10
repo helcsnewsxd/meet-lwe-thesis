@@ -62,7 +62,7 @@ struct custom_dict
   std::optional<dict::distributed_dict> dist_dict = std::nullopt;
   std::optional<dict::parallel_bday_dict> bday_dict = std::nullopt;
 
-  auto query(const u64& key) const -> std::vector<std::pair<u64, u64>>
+  auto query(const u64& key) -> std::vector<std::pair<u64, u64>>
   {
     if (dist_dict.has_value()) {
       return dist_dict->query(key);
@@ -162,9 +162,11 @@ auto check_half_guess(
     u64 range_size,
     bool is_balanced,
     const binomial::binomial& binom,
-    const custom_dict& l1,
+    custom_dict& l1,
     const std::atomic<bool>& stop) -> check_half_guess_result
 {
+  constexpr u64 stop_check_msk = 0x3FF;  // check every 1024 ternary vectors
+
   check_half_guess_result res;
 
   for (const auto& s2 : ternary::get_from_range(
@@ -177,7 +179,9 @@ auto check_half_guess(
   {
     res.qnt_ternary_vectors++;
 
-    if (stop.load()) {
+    if ((res.qnt_ternary_vectors & stop_check_msk) == 0
+        && stop.load(std::memory_order_relaxed))
+    {
       return res;
     }
 
@@ -187,10 +191,6 @@ auto check_half_guess(
 
     for (auto h : hash::listed_half_section(x2, q)) {
       res.qnt_queries++;
-
-      if (stop.load()) {
-        return res;
-      }
 
       bool counted_collision = false;
       for (auto rep_s1 : l1.query(h)) {
@@ -229,8 +229,8 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
                 bool is_balanced,
                 // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
                 std::optional<double> filter_probability,
-                std::optional<double> collision_probability)
-    -> std::optional<vi8>
+                std::optional<double> collision_probability,
+                bool background_cleaning) -> std::optional<vi8>
 {
   const u32 cpu_count = static_cast<u32>(omp_get_num_procs());
   spdlog::debug("Using {} threads", cpu_count);
@@ -388,7 +388,7 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
         l2_collisions += res.qnt_collisions;
 
         if (res.s.has_value()) {
-          stop.store(true);
+          stop.store(true, std::memory_order_relaxed);
           result = res.s;
         }
       }
@@ -423,7 +423,9 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
   spdlog::debug("  Time taken (s): {:.2f}", l2_duration.count());
 
   // Cleanup L1 in background
-  std::thread([l1 = std::move(l1_dict)]() mutable -> void {}).detach();
+  if (background_cleaning) {
+    std::thread([l1 = std::move(l1_dict)]() mutable -> void {}).detach();
+  }
 
   return result;
 }
@@ -434,19 +436,26 @@ auto attack(const lwe_data& data,
             // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
             std::optional<double> filter_probability,
             std::optional<double> collision_probability,
+            bool background_cleaning,
             std::optional<u32> seed) -> std::optional<vi8>
 {
+  spdlog::debug("Odlyzko attack parameters n={}, w={}, is_balanced={}",
+                data.length,
+                data.weight,
+                is_balanced);
+
   // Precompute binomials
   binomial::binomial binom(data.length);
 
   // Permutations to iterate
   std::optional<vi8> real_s = std::nullopt;
-  auto f = [&data,
-            &binom,
-            &is_balanced,
-            &filter_probability,
-            &collision_probability](
-               const std::vector<u32>& perm) -> std::optional<vi8>
+  auto f =
+      [&data,
+       &binom,
+       &is_balanced,
+       &filter_probability,
+       &collision_probability,
+       &background_cleaning](const std::vector<u32>& perm) -> std::optional<vi8>
   {
     // Permute columns and divide A into A1 and A2
     std::vector<std::vector<i32>> nw_a = data.a.get();
@@ -478,7 +487,8 @@ auto attack(const lwe_data& data,
                    binom,
                    is_balanced,
                    filter_probability,
-                   collision_probability);
+                   collision_probability,
+                   background_cleaning);
     if (s.has_value()) {
       vi8 act_s(data.length);
       for (u32 j = 0; j < data.length; j++) {

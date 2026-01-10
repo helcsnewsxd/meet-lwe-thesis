@@ -51,6 +51,7 @@ directory for CMake to automatically locate and use vcpkg.
 The project uses the following dependencies (automatically installed via vcpkg):
 
 - **fmt** (≥12.1.0): Fast and safe formatting library
+- **spdlog** (≥1.16.0): Fast logging library
 - **gtl** (≥1.2.0): Greg's Template Library (provides high-performance hash
   maps/sets)
 - **cli11** (≥2.6.1): Command-line interface parser
@@ -73,7 +74,7 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
 cmake --build build
 ```
 
-The executable will be located at `build/apps/odlyzko`.
+The executables will be located at `build/apps/{odlyzko,howgrave_graham}`.
 
 ### Developer Build with Tests
 
@@ -87,7 +88,8 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
 cmake --build build
 ```
 
-This will build the `odlyzko` executable and test executables in `build/test/`.
+This will build the `{odlyzko,howgrave_graham}` executables and test executables
+in `build/test/`.
 
 ### Using CMake Presets
 
@@ -160,6 +162,7 @@ ctest --test-dir build -j $(nproc)
 ./build/test/hash_test
 ./build/test/matrix_test
 ./build/test/odlyzko_test
+./build/test/howgrave_graham_test
 ./build/test/ternary_test
 ```
 
@@ -194,13 +197,41 @@ After building, the `odlyzko` executable will be available:
 ./build/apps/odlyzko <instance_path> --permutation_path <perm_path>
 ```
 
-### Command-line Options
+With command-line options:
 
 - `path`: Path to LWE instance file (required)
 - `--permutation_path <path>`: Path to permutation file (optional)
 - `--balanced`: Flag for balanced secrets (default: false)
 - `--filter_probability <value>`: Bloom filter false positive rate, 0.0-1.0
   (optional)
+- `--collision_probability <value>`: Collision probability for parallel
+  dictionary, 0.0-1.0 (optional)
+- `--no_background_cleaning`: If set, disables background memory cleaning.
+- `--seed <value>`: Random seed for reproducibility (optional)
+- `--debug`: Enable debug logging for detailed output
+
+## Running the Howgrave Graham's Attack Executable
+
+After building, the `howgrave_graham` executable will be available:
+
+```sh
+# Basic usage
+./build/apps/howgrave_graham <instance_path> --collision_probability <prob>
+
+# With options
+./build/apps/howgrave_graham <instance_path> --balanced \
+    --collision_probability 0.5 --seed 42 --debug
+```
+
+With command-line options:
+
+- `path`: Path to LWE instance file (required)
+- `--collision_probability <value>`: Collision probability for parallel
+  dictionary, 0.0-1.0 (required)
+- `--balanced`: Flag for balanced secrets (default: false)
+- `--filter_probability <value>`: Bloom filter false positive rate, 0.0-1.0
+  (optional)
+- `--no_background_cleaning`: If set, disables background memory cleaning.
 - `--seed <value>`: Random seed for reproducibility (optional)
 - `--debug`: Enable debug logging for detailed output
 

@@ -71,6 +71,26 @@ public:
     return m_val[idx];
   }
 
+  /* @brief Adds another vector to this vector.
+   * @param vec The vector to add.
+   * @return Resulting vector after addition.
+   * @throws std::invalid_argument if the vector sizes do not match.
+   */
+  auto addition(vector<T> const& vec) const -> vector<T>
+  {
+    if (m_size != vec.get_size()) {
+      throw std::invalid_argument("Vector sizes do not match for addition.");
+    }
+
+    std::vector<T> result(m_size, T());
+
+    for (size_t i = 0; i < m_size; ++i) {
+      result[i] = m_val[i] + vec[i];
+    }
+
+    return vector<T>(result);
+  }
+
   /* @brief Subtracts another vector from this vector under modulo.
    * @param vec The vector to subtract.
    * @param mod The modulo value.

@@ -15,7 +15,11 @@ endif()
 
 add_executable(odlyzko odlyzko.cpp)
 target_link_libraries(odlyzko PRIVATE lwe::lwe)
-target_compile_features(odlyzko PRIVATE cxx_std_20)
+target_compile_features(odlyzko PRIVATE cxx_std_23)
+
+add_executable(howgrave_graham howgrave_graham.cpp)
+target_link_libraries(howgrave_graham PRIVATE lwe::lwe)
+target_compile_features(howgrave_graham PRIVATE cxx_std_23)
 
 # ---- End-of-file commands ----
 

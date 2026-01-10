@@ -87,6 +87,93 @@ TEST_CASE("Vector get_vector", "[matrix][vector][getter]")
   REQUIRE(result == data);
 }
 
+TEST_CASE("Vector addition", "[matrix][vector][addition]")
+{
+  SECTION("Basic addition")
+  {
+    std::vector<i32> data1 = {1, 2, 3};
+    std::vector<i32> data2 = {4, 5, 6};
+    matrix::vector<i32> vec1(data1);
+    matrix::vector<i32> vec2(data2);
+
+    auto result = vec1.addition(vec2);
+    REQUIRE(result.get_size() == 3);
+    REQUIRE(result[0] == 5);
+    REQUIRE(result[1] == 7);
+    REQUIRE(result[2] == 9);
+  }
+
+  SECTION("Addition with negative values")
+  {
+    std::vector<i32> data1 = {10, -5, 8};
+    std::vector<i32> data2 = {-3, 15, -2};
+    matrix::vector<i32> vec1(data1);
+    matrix::vector<i32> vec2(data2);
+
+    auto result = vec1.addition(vec2);
+    REQUIRE(result.get_size() == 3);
+    REQUIRE(result[0] == 7);
+    REQUIRE(result[1] == 10);
+    REQUIRE(result[2] == 6);
+  }
+
+  SECTION("Addition with zero vector")
+  {
+    std::vector<i32> data1 = {5, 10, 15};
+    std::vector<i32> data2 = {0, 0, 0};
+    matrix::vector<i32> vec1(data1);
+    matrix::vector<i32> vec2(data2);
+
+    auto result = vec1.addition(vec2);
+    REQUIRE(result.get_size() == 3);
+    REQUIRE(result[0] == 5);
+    REQUIRE(result[1] == 10);
+    REQUIRE(result[2] == 15);
+  }
+
+  SECTION("Mismatched sizes")
+  {
+    std::vector<i32> data1 = {1, 2, 3};
+    std::vector<i32> data2 = {1, 2};
+    matrix::vector<i32> vec1(data1);
+    matrix::vector<i32> vec2(data2);
+
+    REQUIRE_THROWS_AS(vec1.addition(vec2), std::invalid_argument);
+  }
+}
+
+TEST_CASE("Vector addition random", "[matrix][vector][addition][random]")
+{
+  const u32 test_cases = 100;
+  const u32 max_size = 50;
+
+  std::mt19937 rng(std::random_device {}());
+  std::uniform_int_distribution<u32> dist_size(1, max_size);
+  std::uniform_int_distribution<i32> dist_value(-100, 100);
+
+  for (u32 _ = 0; _ < test_cases; _++) {
+    u32 size = dist_size(rng);
+
+    std::vector<i32> data1(size);
+    std::vector<i32> data2(size);
+
+    for (u32 i = 0; i < size; i++) {
+      data1[i] = dist_value(rng);
+      data2[i] = dist_value(rng);
+    }
+
+    matrix::vector<i32> vec1(data1);
+    matrix::vector<i32> vec2(data2);
+
+    auto result = vec1.addition(vec2);
+
+    REQUIRE(result.get_size() == size);
+    for (u32 i = 0; i < size; i++) {
+      REQUIRE(result[i] == data1[i] + data2[i]);
+    }
+  }
+}
+
 TEST_CASE("Vector substract_mod", "[matrix][vector][substract_mod]")
 {
   SECTION("Basic subtraction with mod")

@@ -80,6 +80,15 @@ target_link_libraries(
 target_compile_features(odlyzko_test PRIVATE cxx_std_23)
 catch_discover_tests(odlyzko_test)
 
+add_executable(howgrave_graham_test source/howgrave_graham_test.cpp)
+target_link_libraries(
+    howgrave_graham_test PRIVATE
+    lwe::lwe
+    Catch2::Catch2WithMain
+)
+target_compile_features(howgrave_graham_test PRIVATE cxx_std_23)
+catch_discover_tests(howgrave_graham_test)
+
 # ---- End-of-file commands ----
 
 add_folders(Test)

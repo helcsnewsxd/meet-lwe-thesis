@@ -99,7 +99,7 @@ Runs codespell to check or fix spelling errors in the codebase.
 
 - `include/lwe/`: Public header files
 - `source/`: Implementation files
-- `apps/`: Executable applications (odlyzko attack)
+- `apps/`: Executable applications (combinatorial attacks)
 - `test/`: Test files using Catch2
 - `cmake/`: CMake configuration files
 
