@@ -439,6 +439,11 @@ auto attack(const lwe_data& data,
             bool background_cleaning,
             std::optional<u32> seed) -> std::optional<vi8>
 {
+  spdlog::debug("Odlyzko attack parameters n={}, w={}, is_balanced={}",
+                data.length,
+                data.weight,
+                is_balanced);
+
   // Precompute binomials
   binomial::binomial binom(data.length);
 
