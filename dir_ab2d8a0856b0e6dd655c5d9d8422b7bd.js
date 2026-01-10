@@ -4,6 +4,7 @@ var dir_ab2d8a0856b0e6dd655c5d9d8422b7bd =
     [ "binomial.hpp", "binomial_8hpp.html", "binomial_8hpp" ],
     [ "dict.hpp", "dict_8hpp.html", "dict_8hpp" ],
     [ "hash.hpp", "hash_8hpp.html", "hash_8hpp" ],
+    [ "howgrave_graham.hpp", "howgrave__graham_8hpp.html", "howgrave__graham_8hpp" ],
     [ "lwe.hpp", "lwe_8hpp.html", "lwe_8hpp" ],
     [ "matrix.hpp", "matrix_8hpp.html", "matrix_8hpp" ],
     [ "odlyzko.hpp", "odlyzko_8hpp.html", "odlyzko_8hpp" ],

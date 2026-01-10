@@ -27,7 +27,7 @@
   <td id="projectalign">
    <div id="projectname">lwe<span id="projectnumber">&#160;0.1.0</span>
    </div>
-   <div id="projectbrief">LWE module containing combinatorial attacks (Odlyzko, Howgrave-Graham, Meet-LWE)</div>
+   <div id="projectbrief">LWE module containing combinatorial attacks</div>
   </td>
  </tr>
  </tbody>
@@ -93,11 +93,11 @@ $(document).ready(function(){initNavTree('md_HACKING.html',''); initResizable();
   <div class="headertitle"><div class="title">Developer Guide</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md44"></a> This guide provides information for developing and extending the LWE library implementation.</p>
-<h1><a class="anchor" id="autotoc_md45"></a>
+<div class="textblock"><p><a class="anchor" id="autotoc_md48"></a> This guide provides information for developing and extending the LWE library implementation.</p>
+<h1><a class="anchor" id="autotoc_md49"></a>
 Developer Mode</h1>
 <p>Developer mode enables additional build targets useful for development, including tests, formatting, and code analysis tools. Enable it with <code>-Dlwe_DEVELOPER_MODE=ON</code> and <code>-DVCPKG_MANIFEST_FEATURES=test</code> during CMake configuration.</p>
-<h1><a class="anchor" id="autotoc_md46"></a>
+<h1><a class="anchor" id="autotoc_md50"></a>
 CMake Presets</h1>
 <p>The project uses <a href="https://cmake.org/cmake/help/latest/manual/cmake-presets.7.html">CMake presets</a> for common configurations. It's recommended to have the <a href="https://cmake.org/download/">latest CMake version</a> installed.</p>
 <p>You can create a <code>CMakeUserPresets.json</code> file at the project root for custom development settings:</p>
@@ -137,7 +137,7 @@ CMake Presets</h1>
 <div class="line">  ]</div>
 <div class="line">}</div>
 </div><!-- fragment --><p>Replace <code>&lt;os&gt;</code> with <code>linux</code>, <code>darwin</code> (macOS), or <code>win64</code>. See <a href="CMakePresets.json"><code>CMakePresets.json</code></a> for available presets.</p>
-<h1><a class="anchor" id="autotoc_md47"></a>
+<h1><a class="anchor" id="autotoc_md51"></a>
 Quick Development Workflow</h1>
 <p>With vcpkg installed and <code>VCPKG_ROOT</code> set, configure, build, and test:</p>
 <div class="fragment"><div class="line"># Using custom preset</div>
@@ -150,24 +150,24 @@ Quick Development Workflow</h1>
 <div class="line">cmake --build build -j$(nproc)</div>
 <div class="line">ctest --test-dir build -j$(nproc)</div>
 </div><!-- fragment --><p>Compatible editors (VSCode, CLion, Visual Studio) can use these presets for automatic integration.</p>
-<h1><a class="anchor" id="autotoc_md48"></a>
+<h1><a class="anchor" id="autotoc_md52"></a>
 Developer Targets</h1>
 <p>Invoke these targets with <code>cmake --build build -t &lt;target&gt;</code>:</p>
-<h2><a class="anchor" id="autotoc_md49"></a>
+<h2><a class="anchor" id="autotoc_md53"></a>
 &lt;tt&gt;coverage&lt;/tt&gt;</h2>
 <p>Processes test coverage output when built with the coverage preset (<code>ci-coverage</code>). Generates HTML report in <code>build/coverage_html/</code>.</p>
-<h2><a class="anchor" id="autotoc_md50"></a>
+<h2><a class="anchor" id="autotoc_md54"></a>
 &lt;tt&gt;format-check&lt;/tt&gt; and &lt;tt&gt;format-fix&lt;/tt&gt;</h2>
 <p>Runs clang-format to check or fix code formatting.</p>
-<h2><a class="anchor" id="autotoc_md51"></a>
+<h2><a class="anchor" id="autotoc_md55"></a>
 &lt;tt&gt;spell-check&lt;/tt&gt; and &lt;tt&gt;spell-fix&lt;/tt&gt;</h2>
 <p>Runs codespell to check or fix spelling errors in the codebase.</p>
-<h1><a class="anchor" id="autotoc_md52"></a>
+<h1><a class="anchor" id="autotoc_md56"></a>
 Project Structure</h1>
 <ul>
 <li><code>include/lwe/</code>: Public header files</li>
 <li><code>source/</code>: Implementation files</li>
-<li><code>apps/</code>: Executable applications (odlyzko attack)</li>
+<li><code>apps/</code>: Executable applications (combinatorial attacks)</li>
 <li><code>test/</code>: Test files using Catch2</li>
 <li><code>cmake/</code>: CMake configuration files </li>
 </ul>

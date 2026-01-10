@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['main_0',['main',['../apps_2odlyzko_8cpp.html#a7114aa2dd6837734db57667a298dfcc4',1,'odlyzko.cpp']]],
+  ['main_0',['main',['../apps_2howgrave__graham_8cpp.html#a7114aa2dd6837734db57667a298dfcc4',1,'main(int argc, char *argv[]) -&gt; int:&#160;howgrave_graham.cpp'],['../apps_2odlyzko_8cpp.html#a7114aa2dd6837734db57667a298dfcc4',1,'main(int argc, char *argv[]) -&gt; int:&#160;odlyzko.cpp']]],
   ['matrix_1',['matrix',['../classmatrix_1_1matrix.html#a3c529f1b0b88169c72ed366b743324d6',1,'matrix::matrix::matrix()=default'],['../classmatrix_1_1matrix.html#aba7faa4d0fcea2289cf5c2cad528071b',1,'matrix::matrix::matrix(size_t rows, size_t cols, const T &amp;initial=T())'],['../classmatrix_1_1matrix.html#a0417b197db0ad860463bb3f00cf8d628',1,'matrix::matrix::matrix(const std::vector&lt; std::vector&lt; T &gt; &gt; &amp;val)']]],
   ['merge_2',['merge',['../classdict_1_1bloom__filter.html#a0a8c0a41f807a7b5ff358fdf00935f5d',1,'dict::bloom_filter']]],
   ['merge_5fbloom_5ffilters_3',['merge_bloom_filters',['../classdict_1_1distributed__dict.html#a612da5a0be5d8e0251aa645135380788',1,'dict::distributed_dict']]],

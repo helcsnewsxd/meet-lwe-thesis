@@ -27,41 +27,40 @@ var NAVTREE =
   [ "lwe", "index.html", [
     [ "LWE Library", "index.html", "index" ],
     [ "Building with CMake", "md_BUILDING.html", [
-      [ "Prerequisites", "md_BUILDING.html#autotoc_md25", [
-        [ "Setting up vcpkg", "md_BUILDING.html#autotoc_md26", null ]
+      [ "Prerequisites", "md_BUILDING.html#autotoc_md29", [
+        [ "Setting up vcpkg", "md_BUILDING.html#autotoc_md30", null ]
       ] ],
-      [ "Dependencies", "md_BUILDING.html#autotoc_md27", null ],
-      [ "Build", "md_BUILDING.html#autotoc_md28", [
-        [ "Standard Release Build", "md_BUILDING.html#autotoc_md29", null ],
-        [ "Developer Build with Tests", "md_BUILDING.html#autotoc_md30", null ],
-        [ "Using CMake Presets", "md_BUILDING.html#autotoc_md31", null ],
-        [ "Multi-Configuration Generators", "md_BUILDING.html#autotoc_md32", null ],
-        [ "Building with MSVC", "md_BUILDING.html#autotoc_md33", null ],
-        [ "Building on Apple Silicon", "md_BUILDING.html#autotoc_md34", null ]
+      [ "Dependencies", "md_BUILDING.html#autotoc_md31", null ],
+      [ "Build", "md_BUILDING.html#autotoc_md32", [
+        [ "Standard Release Build", "md_BUILDING.html#autotoc_md33", null ],
+        [ "Developer Build with Tests", "md_BUILDING.html#autotoc_md34", null ],
+        [ "Using CMake Presets", "md_BUILDING.html#autotoc_md35", null ],
+        [ "Multi-Configuration Generators", "md_BUILDING.html#autotoc_md36", null ],
+        [ "Building with MSVC", "md_BUILDING.html#autotoc_md37", null ],
+        [ "Building on Apple Silicon", "md_BUILDING.html#autotoc_md38", null ]
       ] ],
-      [ "Running Tests", "md_BUILDING.html#autotoc_md35", [
-        [ "Run All Tests", "md_BUILDING.html#autotoc_md36", null ],
-        [ "Run Individual Tests", "md_BUILDING.html#autotoc_md37", null ],
-        [ "Run with Catch2 Options", "md_BUILDING.html#autotoc_md38", null ]
+      [ "Running Tests", "md_BUILDING.html#autotoc_md39", [
+        [ "Run All Tests", "md_BUILDING.html#autotoc_md40", null ],
+        [ "Run Individual Tests", "md_BUILDING.html#autotoc_md41", null ],
+        [ "Run with Catch2 Options", "md_BUILDING.html#autotoc_md42", null ]
       ] ],
-      [ "Running the Odlyzko Attack Executable", "md_BUILDING.html#autotoc_md39", [
-        [ "Command-line Options", "md_BUILDING.html#autotoc_md40", null ]
-      ] ],
-      [ "Install", "md_BUILDING.html#autotoc_md41", [
-        [ "CMake package", "md_BUILDING.html#autotoc_md42", null ],
-        [ "Note to packagers", "md_BUILDING.html#autotoc_md43", null ]
+      [ "Running the Odlyzko Attack Executable", "md_BUILDING.html#autotoc_md43", null ],
+      [ "Running the Howgrave Graham's Attack Executable", "md_BUILDING.html#autotoc_md44", null ],
+      [ "Install", "md_BUILDING.html#autotoc_md45", [
+        [ "CMake package", "md_BUILDING.html#autotoc_md46", null ],
+        [ "Note to packagers", "md_BUILDING.html#autotoc_md47", null ]
       ] ]
     ] ],
     [ "Developer Guide", "md_HACKING.html", [
-      [ "Developer Mode", "md_HACKING.html#autotoc_md45", null ],
-      [ "CMake Presets", "md_HACKING.html#autotoc_md46", null ],
-      [ "Quick Development Workflow", "md_HACKING.html#autotoc_md47", null ],
-      [ "Developer Targets", "md_HACKING.html#autotoc_md48", [
-        [ "<tt>coverage</tt>", "md_HACKING.html#autotoc_md49", null ],
-        [ "<tt>format-check</tt> and <tt>format-fix</tt>", "md_HACKING.html#autotoc_md50", null ],
-        [ "<tt>spell-check</tt> and <tt>spell-fix</tt>", "md_HACKING.html#autotoc_md51", null ]
+      [ "Developer Mode", "md_HACKING.html#autotoc_md49", null ],
+      [ "CMake Presets", "md_HACKING.html#autotoc_md50", null ],
+      [ "Quick Development Workflow", "md_HACKING.html#autotoc_md51", null ],
+      [ "Developer Targets", "md_HACKING.html#autotoc_md52", [
+        [ "<tt>coverage</tt>", "md_HACKING.html#autotoc_md53", null ],
+        [ "<tt>format-check</tt> and <tt>format-fix</tt>", "md_HACKING.html#autotoc_md54", null ],
+        [ "<tt>spell-check</tt> and <tt>spell-fix</tt>", "md_HACKING.html#autotoc_md55", null ]
       ] ],
-      [ "Project Structure", "md_HACKING.html#autotoc_md52", null ]
+      [ "Project Structure", "md_HACKING.html#autotoc_md56", null ]
     ] ],
     [ "Namespaces", "namespaces.html", [
       [ "Namespace List", "namespaces.html", "namespaces_dup" ],
@@ -94,7 +93,7 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "MurmurHash3_8cpp.html",
-"namespacebinary.html#a845cd45e8b621cebad0b06f0352123dd"
+"md_BUILDING.html#autotoc_md43"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

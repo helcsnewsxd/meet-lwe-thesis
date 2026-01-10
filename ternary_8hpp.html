@@ -27,7 +27,7 @@
   <td id="projectalign">
    <div id="projectname">lwe<span id="projectnumber">&#160;0.1.0</span>
    </div>
-   <div id="projectbrief">LWE module containing combinatorial attacks (Odlyzko, Howgrave-Graham, Meet-LWE)</div>
+   <div id="projectbrief">LWE module containing combinatorial attacks</div>
   </td>
  </tr>
  </tbody>
@@ -100,6 +100,7 @@ $(document).ready(function(){initNavTree('ternary_8hpp.html',''); initResizable(
 <div class="textblock"><code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;generator&gt;</code><br />
 <code>#include &lt;optional&gt;</code><br />
+<code>#include &lt;random&gt;</code><br />
 <code>#include &quot;<a class="el" href="binomial_8hpp_source.html">lwe/binomial.hpp</a>&quot;</code><br />
 </div><div class="textblock"><div id="dynsection-0" onclick="return toggleVisibility(this)" class="dynheader closed" style="cursor:pointer;">
   <img id="dynsection-0-trigger" src="closed.png" alt="+"/> Include dependency graph for ternary.hpp:</div>
@@ -138,23 +139,29 @@ Typedefs</h2></td></tr>
 <tr class="separator:a090e14ab721404d80f4404634d5c79cc"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aec4a1429cc91fb7ff41599b263c348cc" id="r_aec4a1429cc91fb7ff41599b263c348cc"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="ternary_8hpp.html#aec4a1429cc91fb7ff41599b263c348cc">i32</a> = std::int32_t</td></tr>
 <tr class="separator:aec4a1429cc91fb7ff41599b263c348cc"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a47cbceb0e8baa98b332228a76d8dee33" id="r_a47cbceb0e8baa98b332228a76d8dee33"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="ternary_8hpp.html#a47cbceb0e8baa98b332228a76d8dee33">vi8</a> = std::vector&lt; <a class="el" href="lwe_8hpp.html#a090e14ab721404d80f4404634d5c79cc">i8</a> &gt;</td></tr>
+<tr class="memitem:a47cbceb0e8baa98b332228a76d8dee33" id="r_a47cbceb0e8baa98b332228a76d8dee33"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="ternary_8hpp.html#a47cbceb0e8baa98b332228a76d8dee33">vi8</a> = std::vector&lt; <a class="el" href="howgrave__graham_8hpp.html#a090e14ab721404d80f4404634d5c79cc">i8</a> &gt;</td></tr>
 <tr class="separator:a47cbceb0e8baa98b332228a76d8dee33"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a87abc620336376ea028a2598c68a8946" id="r_a87abc620336376ea028a2598c68a8946"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="ternary_8hpp.html#a87abc620336376ea028a2598c68a8946">vi32</a> = std::vector&lt; <a class="el" href="hash_8hpp.html#aec4a1429cc91fb7ff41599b263c348cc">i32</a> &gt;</td></tr>
 <tr class="separator:a87abc620336376ea028a2598c68a8946"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:aca82d99edf729600400f91e5866ee854" id="r_aca82d99edf729600400f91e5866ee854"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceternary.html#aca82d99edf729600400f91e5866ee854">ternary::is_ternary</a> (const <a class="el" href="howgrave__graham_8hpp.html#a47cbceb0e8baa98b332228a76d8dee33">vi8</a> &amp;vec) -&gt; bool</td></tr>
+<tr class="memdesc:aca82d99edf729600400f91e5866ee854"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks if a ternary vector representation is valid.  <br /></td></tr>
+<tr class="separator:aca82d99edf729600400f91e5866ee854"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aba737e56df5d90bd7ac4a0ce5d5a1c60" id="r_aba737e56df5d90bd7ac4a0ce5d5a1c60"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceternary.html#aba737e56df5d90bd7ac4a0ce5d5a1c60">ternary::is_ternary</a> (const <a class="el" href="hash_8hpp.html#a87abc620336376ea028a2598c68a8946">vi32</a> &amp;vec, <a class="el" href="hash_8hpp.html#aec4a1429cc91fb7ff41599b263c348cc">i32</a> mod=0) -&gt; bool</td></tr>
 <tr class="memdesc:aba737e56df5d90bd7ac4a0ce5d5a1c60"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks if a ternary vector representation is valid.  <br /></td></tr>
 <tr class="separator:aba737e56df5d90bd7ac4a0ce5d5a1c60"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a0c8c36d85c1dcf94a11ed186b857f0b7" id="r_a0c8c36d85c1dcf94a11ed186b857f0b7"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceternary.html#a0c8c36d85c1dcf94a11ed186b857f0b7">ternary::compress</a> (const <a class="el" href="odlyzko_8hpp.html#a47cbceb0e8baa98b332228a76d8dee33">vi8</a> &amp;vec) -&gt; <a class="el" href="dict_8hpp.html#af50a13c91da0494684407e754257804d">pu64</a></td></tr>
+<tr class="memitem:a0c8c36d85c1dcf94a11ed186b857f0b7" id="r_a0c8c36d85c1dcf94a11ed186b857f0b7"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceternary.html#a0c8c36d85c1dcf94a11ed186b857f0b7">ternary::compress</a> (const <a class="el" href="howgrave__graham_8hpp.html#a47cbceb0e8baa98b332228a76d8dee33">vi8</a> &amp;vec) -&gt; <a class="el" href="dict_8hpp.html#af50a13c91da0494684407e754257804d">pu64</a></td></tr>
 <tr class="memdesc:a0c8c36d85c1dcf94a11ed186b857f0b7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compresses a ternary vector into a pair of 64-bit integers.  <br /></td></tr>
 <tr class="separator:a0c8c36d85c1dcf94a11ed186b857f0b7"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ad3bb8e6fe466357e1ccc2a5c42cc5188" id="r_ad3bb8e6fe466357e1ccc2a5c42cc5188"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceternary.html#ad3bb8e6fe466357e1ccc2a5c42cc5188">ternary::decompress</a> (<a class="el" href="dict_8hpp.html#af50a13c91da0494684407e754257804d">pu64</a> rep, <a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> length) -&gt; <a class="el" href="odlyzko_8hpp.html#a47cbceb0e8baa98b332228a76d8dee33">vi8</a></td></tr>
+<tr class="memitem:ad3bb8e6fe466357e1ccc2a5c42cc5188" id="r_ad3bb8e6fe466357e1ccc2a5c42cc5188"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceternary.html#ad3bb8e6fe466357e1ccc2a5c42cc5188">ternary::decompress</a> (<a class="el" href="dict_8hpp.html#af50a13c91da0494684407e754257804d">pu64</a> rep, <a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> length) -&gt; <a class="el" href="howgrave__graham_8hpp.html#a47cbceb0e8baa98b332228a76d8dee33">vi8</a></td></tr>
 <tr class="memdesc:ad3bb8e6fe466357e1ccc2a5c42cc5188"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decompresses a pair of 64-bit integers into a ternary vector.  <br /></td></tr>
 <tr class="separator:ad3bb8e6fe466357e1ccc2a5c42cc5188"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:afd829bd1c06ed2c11baea6ba2002a88e" id="r_afd829bd1c06ed2c11baea6ba2002a88e"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceternary.html#afd829bd1c06ed2c11baea6ba2002a88e">ternary::get_from_range</a> (<a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> length, <a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> weight, <a class="el" href="classbinomial_1_1binomial.html">binomial::binomial</a> binom, std::optional&lt; <a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> &gt; qnt_negative=std::nullopt, <a class="el" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a> start=0, std::optional&lt; <a class="el" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a> &gt; max_to_get=std::nullopt) -&gt; std::generator&lt; <a class="el" href="odlyzko_8hpp.html#a47cbceb0e8baa98b332228a76d8dee33">vi8</a> &gt;</td></tr>
+<tr class="memitem:a3c812510f376516b6c40db06959405d3" id="r_a3c812510f376516b6c40db06959405d3"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceternary.html#a3c812510f376516b6c40db06959405d3">ternary::get_random</a> (<a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> length, <a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> weight, std::mt19937 &amp;rng, std::optional&lt; <a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> &gt; qnt_negative=std::nullopt) -&gt; <a class="el" href="howgrave__graham_8hpp.html#a47cbceb0e8baa98b332228a76d8dee33">vi8</a></td></tr>
+<tr class="memdesc:a3c812510f376516b6c40db06959405d3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generates a random ternary vector of specified length and weight.  <br /></td></tr>
+<tr class="separator:a3c812510f376516b6c40db06959405d3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afd829bd1c06ed2c11baea6ba2002a88e" id="r_afd829bd1c06ed2c11baea6ba2002a88e"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceternary.html#afd829bd1c06ed2c11baea6ba2002a88e">ternary::get_from_range</a> (<a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> length, <a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> weight, <a class="el" href="classbinomial_1_1binomial.html">binomial::binomial</a> binom, std::optional&lt; <a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> &gt; qnt_negative=std::nullopt, <a class="el" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a> start=0, std::optional&lt; <a class="el" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a> &gt; max_to_get=std::nullopt) -&gt; std::generator&lt; <a class="el" href="howgrave__graham_8hpp.html#a47cbceb0e8baa98b332228a76d8dee33">vi8</a> &gt;</td></tr>
 <tr class="memdesc:afd829bd1c06ed2c11baea6ba2002a88e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generates ternary vectors of specified length and weight.  <br /></td></tr>
 <tr class="separator:afd829bd1c06ed2c11baea6ba2002a88e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
@@ -171,7 +178,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ternary_8hpp_source.html#l00015">15</a> of file <a class="el" href="ternary_8hpp_source.html">ternary.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ternary_8hpp_source.html#l00016">16</a> of file <a class="el" href="ternary_8hpp_source.html">ternary.hpp</a>.</p>
 
 </div>
 </div>
@@ -182,12 +189,12 @@ Functions</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="lwe_8hpp.html#a090e14ab721404d80f4404634d5c79cc">i8</a> =  std::int8_t</td>
+          <td class="memname">using <a class="el" href="howgrave__graham_8hpp.html#a090e14ab721404d80f4404634d5c79cc">i8</a> =  std::int8_t</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ternary_8hpp_source.html#l00014">14</a> of file <a class="el" href="ternary_8hpp_source.html">ternary.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ternary_8hpp_source.html#l00015">15</a> of file <a class="el" href="ternary_8hpp_source.html">ternary.hpp</a>.</p>
 
 </div>
 </div>
@@ -203,7 +210,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ternary_8hpp_source.html#l00011">11</a> of file <a class="el" href="ternary_8hpp_source.html">ternary.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ternary_8hpp_source.html#l00012">12</a> of file <a class="el" href="ternary_8hpp_source.html">ternary.hpp</a>.</p>
 
 </div>
 </div>
@@ -219,7 +226,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ternary_8hpp_source.html#l00009">9</a> of file <a class="el" href="ternary_8hpp_source.html">ternary.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ternary_8hpp_source.html#l00010">10</a> of file <a class="el" href="ternary_8hpp_source.html">ternary.hpp</a>.</p>
 
 </div>
 </div>
@@ -235,7 +242,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ternary_8hpp_source.html#l00010">10</a> of file <a class="el" href="ternary_8hpp_source.html">ternary.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ternary_8hpp_source.html#l00011">11</a> of file <a class="el" href="ternary_8hpp_source.html">ternary.hpp</a>.</p>
 
 </div>
 </div>
@@ -251,7 +258,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ternary_8hpp_source.html#l00017">17</a> of file <a class="el" href="ternary_8hpp_source.html">ternary.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ternary_8hpp_source.html#l00018">18</a> of file <a class="el" href="ternary_8hpp_source.html">ternary.hpp</a>.</p>
 
 </div>
 </div>
@@ -262,12 +269,12 @@ Functions</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="odlyzko_8hpp.html#a47cbceb0e8baa98b332228a76d8dee33">vi8</a> =  std::vector&lt;<a class="el" href="lwe_8hpp.html#a090e14ab721404d80f4404634d5c79cc">i8</a>&gt;</td>
+          <td class="memname">using <a class="el" href="howgrave__graham_8hpp.html#a47cbceb0e8baa98b332228a76d8dee33">vi8</a> =  std::vector&lt;<a class="el" href="howgrave__graham_8hpp.html#a090e14ab721404d80f4404634d5c79cc">i8</a>&gt;</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ternary_8hpp_source.html#l00016">16</a> of file <a class="el" href="ternary_8hpp_source.html">ternary.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ternary_8hpp_source.html#l00017">17</a> of file <a class="el" href="ternary_8hpp_source.html">ternary.hpp</a>.</p>
 
 </div>
 </div>
@@ -283,7 +290,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ternary_8hpp_source.html#l00012">12</a> of file <a class="el" href="ternary_8hpp_source.html">ternary.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ternary_8hpp_source.html#l00013">13</a> of file <a class="el" href="ternary_8hpp_source.html">ternary.hpp</a>.</p>
 
 </div>
 </div>
