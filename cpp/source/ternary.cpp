@@ -1,6 +1,7 @@
 #include <algorithm>
 #include <generator>
 #include <optional>
+#include <random>
 
 #include "lwe/ternary.hpp"
 
