@@ -129,11 +129,6 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
                 bool background_cleaning,
                 std::optional<u32> seed) -> std::optional<vi8>
 {
-  spdlog::debug("Howgrave-Graham attack parameters n={}, w={}, is_balanced={}",
-                n,
-                w,
-                is_balanced);
-
   const u32 cpu_count = static_cast<u32>(omp_get_num_procs());
   spdlog::debug("Using {} threads", cpu_count);
 
@@ -301,6 +296,11 @@ auto attack(const lwe_data& data,
             bool background_cleaning,
             std::optional<u32> seed) -> std::optional<vi8>
 {
+  spdlog::debug("Howgrave-Graham attack parameters n={}, w={}, is_balanced={}",
+                data.length,
+                data.weight,
+                is_balanced);
+
   // Precompute binomials
   const binomial::binomial binom(data.length);
 
