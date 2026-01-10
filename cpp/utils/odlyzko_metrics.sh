@@ -322,6 +322,7 @@ build_command() {
 		cmd+=("--permutation_path" "$permutation_path")
 	fi
 
+	cmd+=("--no_background_cleaning")
 	cmd+=("--debug")
 
 	echo "${cmd[@]}"

@@ -59,6 +59,12 @@ auto main(int argc, char* argv[]) -> int
                  collision_probability,
                  "Probability for collision during the L1 construction");
 
+  bool no_background_cleaning = false;
+  app.add_flag("--no_background_cleaning",
+               no_background_cleaning,
+               "Indicates whether to disable background cleaning for the "
+               "dictionaries (default: enabled)");
+
   std::optional<std::uint32_t> seed = std::nullopt;
   app.add_option("--seed",
                  seed,
@@ -101,8 +107,13 @@ auto main(int argc, char* argv[]) -> int
   // --- Read parameters and Attack ---
   try {
     const lwe::lwe_data data = lwe::read(public_path, permutation_path);
-    std::optional<std::vector<std::int8_t>> secret = lwe::odlyzko::attack(
-        data, is_balanced, filter_probability, collision_probability, seed);
+    std::optional<std::vector<std::int8_t>> secret =
+        lwe::odlyzko::attack(data,
+                             is_balanced,
+                             filter_probability,
+                             collision_probability,
+                             !no_background_cleaning,
+                             seed);
     if (secret.has_value()) {
       std::string line = "Secret recovered successfully: ";
       for (const auto& val : secret.value()) {

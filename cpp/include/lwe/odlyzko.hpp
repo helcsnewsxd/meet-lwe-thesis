@@ -23,10 +23,13 @@ namespace lwe::odlyzko
  * @param a_parts The partitioned public matrix for the attack.
  * @param b The vector of LWE samples.
  * @param binom The binomial distribution used for error sampling.
- * @param collision_probability The target collision probability for the
  * @param is_balanced Indicates if the secret is balanced.
  * @param filter_probability Optional probability for filtering during the
  * attack (used in L1 list query).
+ * @param collision_probability Optional target collision probability for the
+ * attack.
+ * @param background_cleaning Indicates whether to perform background cleaning
+ * during the attack.
  * @return An optional vector containing the recovered secret if successful;
  * std::nullopt otherwise.
  */
@@ -39,16 +42,19 @@ auto get_secret(u32 n,
                 const binomial::binomial& binom,
                 bool is_balanced = false,
                 std::optional<double> filter_probability = std::nullopt,
-                std::optional<double> collision_probability = std::nullopt)
-    -> std::optional<vi8>;
+                std::optional<double> collision_probability = std::nullopt,
+                bool background_cleaning = true) -> std::optional<vi8>;
 
 /* @brief Performs Odlyzko's LWE attack on the provided LWE data.
  *
  * @param data The LWE data containing parameters and samples.
- * @param collision_probability The target collision probability for the attack.
  * @param is_balanced Indicates if the secret is balanced.
  * @param filter_probability Optional probability for filtering during the
  * attack (used in L1 list query).
+ * @param collision_probability Optional target collision probability for the
+ * attack.
+ * @param background_cleaning Indicates whether to perform background
+ * cleaning during the attack.
  * @param seed Optional seed for random number generation to ensure
  * reproducibility (for permutation generation).
  * @return An optional vector containing the recovered secret if the attack is
@@ -59,5 +65,6 @@ LWE_EXPORT auto attack(
     bool is_balanced = false,
     std::optional<double> filter_probability = std::nullopt,
     std::optional<double> collision_probability = std::nullopt,
+    bool background_cleaning = true,
     std::optional<u32> seed = std::nullopt) -> std::optional<vi8>;
 }  // namespace lwe::odlyzko
