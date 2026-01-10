@@ -296,9 +296,17 @@ auto parallel_bday_dict::insert(const u64& key, const pu64& value) -> void
   m_mutexes[dict_idx].unlock();
 }
 
-auto parallel_bday_dict::query(const u64& key) const -> vpu64
+auto parallel_bday_dict::query(const u64& key, bool block) -> vpu64
 {
   const u64 dict_idx = key & (m_size - 1);
+
+  if (block) {
+    m_mutexes[dict_idx].lock();
+    vpu64 result = m_dicts[dict_idx].query(key);
+    m_mutexes[dict_idx].unlock();
+    return result;
+  }
+
   return m_dicts[dict_idx].query(key);
 }
 

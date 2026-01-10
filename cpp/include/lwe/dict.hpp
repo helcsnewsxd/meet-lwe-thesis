@@ -329,12 +329,14 @@ public:
 
   /* @brief Queries the parallel dictionary for values associated with a key.
    * @param key The key to query.
+   * @param block If true, locks the mutex for the local dictionary during the
+   * query.
    * @return A vector of pairs representing the values associated with the key.
    *
    * Queries the appropriate local dictionary for the specified key based on
    * the hash of the key, returning the associated values.
    */
-  auto query(const u64& key) const -> vpu64;
+  auto query(const u64& key, bool block = false) -> vpu64;
 
   /* @brief Returns the size of the parallel dictionary.
    * @return The size of the dictionary.
