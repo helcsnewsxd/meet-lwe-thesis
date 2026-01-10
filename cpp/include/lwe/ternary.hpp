@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <generator>
 #include <optional>
+#include <random>
 
 #include "lwe/binomial.hpp"
 
@@ -21,6 +22,15 @@ using vi32 = std::vector<i32>;
  */
 namespace ternary
 {
+
+/** @brief Checks if a ternary vector representation is valid.
+ * @param vec The ternary vector to check.
+ * @return True if the vector is a valid ternary representation, false
+ * otherwise.
+ *
+ * A valid ternary vector contains only the values -1, 0, and 1.
+ */
+auto is_ternary(const vi8& vec) -> bool;
 
 /** @brief Checks if a ternary vector representation is valid.
  * @param vec The ternary vector to check.
@@ -56,6 +66,24 @@ auto compress(const vi8& vec) -> pu64;
  * - Maximum length of the output vector is 64.
  */
 auto decompress(pu64 rep, u32 length) -> vi8;
+
+/** @brief Generates a random ternary vector of specified length and weight.
+ * @param length The length of the ternary vector.
+ * @param weight The total weight (number of non-zero entries) of the ternary
+ * vector.
+ * @param rng A random number generator.
+ * @param qnt_negative Optional number of negative entries (-1s) in the ternary
+ * vector. If not provided, the quantity will be random.
+ * @return A randomly generated ternary vector of the specified configuration.
+ *
+ * This function generates a random ternary vector of a given length and weight.
+ *
+ * @note Maximum length of the vector is 64.
+ */
+auto get_random(u32 length,
+                u32 weight,
+                std::mt19937& rng,
+                std::optional<u32> qnt_negative = std::nullopt) -> vi8;
 
 /** @brief Generates ternary vectors of specified length and weight.
  * @param length The length of the ternary vectors.

@@ -10,6 +10,12 @@
 namespace ternary
 {
 
+auto is_ternary(const vi8& vec) -> bool
+{
+  return std::ranges::all_of(
+      vec, [](i8 v) -> bool { return v == -1 || v == 0 || v == 1; });
+}
+
 auto is_ternary(const vi32& vec, i32 mod) -> bool
 {
   return std::ranges::all_of(
@@ -52,6 +58,26 @@ auto decompress(pu64 rep, u32 length) -> vi8
       vec[i] = 1;
     }
   }
+
+  return vec;
+}
+
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+auto get_random(u32 length,
+                u32 weight,
+                std::mt19937& rng,
+                std::optional<u32> qnt_negative) -> vi8
+{
+  if (!qnt_negative.has_value()) {
+    qnt_negative = static_cast<u32>(rng()) % (weight + 1);
+  }
+
+  vi8 vec;
+  vec.insert(vec.end(), qnt_negative.value(), -1);
+  vec.insert(vec.end(), weight - qnt_negative.value(), 1);
+  vec.insert(vec.end(), length - weight, 0);
+
+  std::shuffle(vec.begin(), vec.end(), rng);
 
   return vec;
 }

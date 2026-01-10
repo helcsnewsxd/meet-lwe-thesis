@@ -12,7 +12,57 @@
 // NOLINTBEGIN
 
 // === Is Ternary ===
-TEST_CASE("Is Ternary", "[ternary][is_ternary][fixed]")
+TEST_CASE("Is Ternary vi8", "[ternary][is_ternary][fixed]")
+{
+  SECTION("Valid")
+  {
+    std::vector<vi8> test_list = {
+        {0, -1, -1}, {1, -1, 0, -1, 1}, {-1, 0, 1, 0, -1}};
+    for (const auto& test_vec : test_list) {
+      REQUIRE(ternary::is_ternary(test_vec) == true);
+    }
+  }
+
+  SECTION("Invalid")
+  {
+    std::vector<vi8> test_list = {
+        {0, 1, 3}, {1, 2, 0, -1, 1}, {30, 0, -1, 0, 30}};
+    for (const auto& test_vec : test_list) {
+      REQUIRE(ternary::is_ternary(test_vec) == false);
+    }
+  }
+}
+
+TEST_CASE("Is Ternary vi8 Random", "[ternary][is_ternary][random]")
+{
+  const u32 test_cases = 100;
+  const u32 max_length = 50;
+
+  std::mt19937 rng(std::random_device {}());
+  std::uniform_int_distribution<u32> dist_length(1, max_length);
+  std::uniform_int_distribution<i8> dist_value(-1, 1);
+
+  for (u32 _ = 0; _ < test_cases; _++) {
+    u32 length = dist_length(rng);
+    vi8 vec(length, 0);
+
+    // Fill with ternary values
+    for (u32 i = 0; i < length; i++) {
+      vec[i] = dist_value(rng);
+    }
+
+    REQUIRE(ternary::is_ternary(vec) == true);
+
+    // Introduce an invalid value
+    std::uniform_int_distribution<u32> dist_index(0, length - 1);
+    u32 index = dist_index(rng);
+    vec[index] = 5;  // Invalid value
+
+    REQUIRE(ternary::is_ternary(vec) == false);
+  }
+}
+
+TEST_CASE("Is Ternary vi32", "[ternary][is_ternary][fixed]")
 {
   SECTION("Valid")
   {
@@ -33,7 +83,7 @@ TEST_CASE("Is Ternary", "[ternary][is_ternary][fixed]")
   }
 }
 
-TEST_CASE("Is Ternary Random", "[ternary][is_ternary][random]")
+TEST_CASE("Is Ternary vi32 Random", "[ternary][is_ternary][random]")
 {
   const u32 test_cases = 100;
   const u32 max_length = 50;
@@ -59,6 +109,78 @@ TEST_CASE("Is Ternary Random", "[ternary][is_ternary][random]")
     vec[index] = 5;  // Invalid value
 
     REQUIRE(ternary::is_ternary(vec) == false);
+  }
+}
+
+// === Get Random ===
+TEST_CASE("Get Random without qnt_negative", "[ternary][get_random][random]")
+{
+  const u32 test_cases = 100;
+  const u32 max_length = 50;
+
+  std::mt19937 rng(std::random_device {}());
+  std::uniform_int_distribution<u32> dist_length(1, max_length);
+
+  for (u32 _ = 0; _ < test_cases; _++) {
+    u32 length = dist_length(rng);
+    std::uniform_int_distribution<u32> dist_weight(0, length);
+    u32 weight = dist_weight(rng);
+
+    vi8 vec = ternary::get_random(length, weight, rng);
+
+    // Check length
+    REQUIRE(static_cast<u32>(vec.size()) == length);
+
+    // Check if it's ternary
+    REQUIRE(ternary::is_ternary(vec) == true);
+
+    // Check weight
+    u32 local_weight = 0;
+    for (i8 v : vec) {
+      if (v == -1 || v == 1) {
+        local_weight += 1;
+      }
+    }
+    REQUIRE(local_weight == weight);
+  }
+}
+
+TEST_CASE("Get Random with qnt_negative", "[ternary][get_random][random]")
+{
+  const u32 test_cases = 100;
+  const u32 max_length = 50;
+
+  std::mt19937 rng(std::random_device {}());
+  std::uniform_int_distribution<u32> dist_length(1, max_length);
+
+  for (u32 _ = 0; _ < test_cases; _++) {
+    u32 length = dist_length(rng);
+    std::uniform_int_distribution<u32> dist_weight(0, length);
+    u32 weight = dist_weight(rng);
+    std::uniform_int_distribution<u32> dist_qnt_neg(0, weight);
+    std::optional<u32> qnt_negative = dist_qnt_neg(rng);
+
+    vi8 vec = ternary::get_random(length, weight, rng, qnt_negative);
+
+    // Check length
+    REQUIRE(static_cast<u32>(vec.size()) == length);
+
+    // Check if it's ternary
+    REQUIRE(ternary::is_ternary(vec) == true);
+
+    // Check weight and qnt_negative
+    u32 local_qnt_neg = 0;
+    u32 local_qnt_pos = 0;
+    for (i8 v : vec) {
+      if (v == -1) {
+        local_qnt_neg += 1;
+      } else if (v == 1) {
+        local_qnt_pos += 1;
+      }
+    }
+    REQUIRE(local_qnt_neg + local_qnt_pos == weight);
+    REQUIRE(local_qnt_neg == qnt_negative.value());
+    REQUIRE(local_qnt_pos == weight - qnt_negative.value());
   }
 }
 
