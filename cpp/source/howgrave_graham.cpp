@@ -162,8 +162,10 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
                 l1_size,
                 collision_probability,
                 {.element_qnt = l1_range_size,
-                 .false_positive_probability = filter_probability.value()})
-          : dict::parallel_bday_dict(cpu_count, l1_size, collision_probability),
+                 .false_positive_probability = filter_probability.value()},
+                /*reserve=*/false)
+          : dict::parallel_bday_dict(
+                cpu_count, l1_size, collision_probability, /*reserve=*/false),
       // L2
       filter_probability.has_value()
           ? dict::parallel_bday_dict(
@@ -171,9 +173,10 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
                 l2_size,
                 collision_probability,
                 {.element_qnt = l2_range_size,
-                 .false_positive_probability = filter_probability.value()})
+                 .false_positive_probability = filter_probability.value()},
+                /*reserve=*/false)
           : dict::parallel_bday_dict(
-                cpu_count, l2_size, collision_probability)};
+                cpu_count, l2_size, collision_probability, /*reserve=*/false)};
 
   // Querying
   std::optional<vi8> result = std::nullopt;
@@ -205,31 +208,33 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
                                               l1_collisions, \
                                               l2_collisions, \
                                               duration)
-  while (!stop.load(std::memory_order_relaxed)) {
-    try {
-      const u32 cpu_idx = static_cast<u32>(omp_get_thread_num());
-      const instance_result res =
-          instance(n, w, q, a, b, is_balanced, l_dict, rng_list[cpu_idx]);
+  {
+    const u32 cpu_idx = static_cast<u32>(omp_get_thread_num());
+    while (!stop.load(std::memory_order_relaxed)) {
+      try {
+        const instance_result res =
+            instance(n, w, q, a, b, is_balanced, l_dict, rng_list[cpu_idx]);
 
-      if (res.s.has_value()) {
-        stop.store(true, std::memory_order_relaxed);
+        if (res.s.has_value()) {
+          stop.store(true, std::memory_order_relaxed);
 #pragma omp critical
-        result = res.s;
-      }
+          result = res.s;
+        }
 
 #pragma omp critical
-      {
-        qnt_queries++;
-        l1_hashes += res.hashes[0];
-        l2_hashes += res.hashes[1];
-        l1_collisions += res.collisions[0];
-        l2_collisions += res.collisions[1];
-        duration += res.query_time;
-      }
-    } catch (...) {
+        {
+          qnt_queries++;
+          l1_hashes += res.hashes[0];
+          l2_hashes += res.hashes[1];
+          l1_collisions += res.collisions[0];
+          l2_collisions += res.collisions[1];
+          duration += res.query_time;
+        }
+      } catch (...) {
 #pragma omp critical
-      if (!eptr) {
-        eptr = std::current_exception();
+        if (!eptr) {
+          eptr = std::current_exception();
+        }
       }
     }
   }

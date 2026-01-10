@@ -294,13 +294,15 @@ public:
    * @param qnt_processes The number of processes to distribute entries across.
    * @param expected_size The expected number of entries in the dictionary.
    * @param collision_probability The desired collision probability.
+   * @param reserve If true, reserves space in each local dictionary.
    *
    * Initializes the parallel dictionary with the specified number of
    * processes, creating local dictionaries and mutexes for each process.
    */
   explicit parallel_bday_dict(const u32& qnt_processes,
                               const u64& expected_size,
-                              const double& collision_probability);
+                              const double& collision_probability,
+                              bool reserve = true);
 
   /* @brief Constructs a parallel birthday paradox dictionary with a Bloom
    * filter.
@@ -308,6 +310,7 @@ public:
    * @param expected_size The expected number of entries in the dictionary.
    * @param collision_probability The desired collision probability.
    * @param config The configuration parameters for the Bloom filter.
+   * @param reserve If true, reserves space in each local dictionary.
    *
    * Initializes the parallel dictionary with the specified number of
    * processes and creates a Bloom filter based on the provided configuration.
@@ -315,7 +318,8 @@ public:
   explicit parallel_bday_dict(const u32& qnt_processes,
                               const u64& expected_size,
                               const double& collision_probability,
-                              const bloom_filter_config& config);
+                              const bloom_filter_config& config,
+                              bool reserve = true);
 
   /* @brief Inserts a key-value pair into the parallel dictionary.
    * @param key The key to insert.
