@@ -13,6 +13,19 @@ project(
 include(cmake/project-is-top-level.cmake)
 include(cmake/variables.cmake)
 
+# ---- Awesome Doxygen ----
+
+include(FetchContent)
+fetchcontent_declare(doxygen-awesome-css URL
+                     https://github.com/jothepro/doxygen-awesome-css/archive/refs/heads/main.zip)
+fetchcontent_makeavailable(doxygen-awesome-css)
+
+fetchcontent_getproperties(doxygen-awesome-css SOURCE_DIR AWESOME_CSS_DIR)
+
+set(DOXYFILE_IN ${CMAKE_CURRENT_SOURCE_DIR}/docs/Doxyfile.in)
+set(DOXYFILE_OUT ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile)
+configure_file(${DOXYFILE_IN} ${DOXYFILE_OUT} @ONLY)
+
 # ---- Declare library ----
 
 add_library(
@@ -98,3 +111,4 @@ elseif(NOT PROJECT_IS_TOP_LEVEL)
 endif()
 
 include(cmake/dev-mode.cmake)
+
