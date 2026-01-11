@@ -121,4 +121,6 @@ auto main(int argc, char* argv[]) -> int
     fmt::print("An error occurred: {}\n", e.what());
     return EXIT_FAILURE;
   }
+
+  return EXIT_SUCCESS;
 }
