@@ -17,6 +17,7 @@
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen-awesome.css" rel="stylesheet" type="text/css"/>
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -130,15 +131,19 @@ $(document).ready(function(){initNavTree('source_2odlyzko_8cpp.html',''); initRe
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
 <tr class="memitem:namespacelwe" id="r_namespacelwe"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelwe.html">lwe</a></td></tr>
+<tr class="memdesc:namespacelwe"><td class="mdescLeft">&#160;</td><td class="mdescRight">LWE-related functionalities. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:namespacelwe_1_1odlyzko" id="r_namespacelwe_1_1odlyzko"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelwe_1_1odlyzko.html">lwe::odlyzko</a></td></tr>
+<tr class="memdesc:namespacelwe_1_1odlyzko"><td class="mdescLeft">&#160;</td><td class="mdescRight">Functions related to Odlyzko's LWE attack. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a313b587efd76c926737debd7ccb3a93c" id="r_a313b587efd76c926737debd7ccb3a93c"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelwe_1_1odlyzko.html#a313b587efd76c926737debd7ccb3a93c">lwe::odlyzko::get_secret</a> (<a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> n, <a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> w, <a class="el" href="hash_8hpp.html#aec4a1429cc91fb7ff41599b263c348cc">i32</a> q, const <a class="el" href="classmatrix_1_1matrix.html">matrix::matrix</a>&lt; <a class="el" href="hash_8hpp.html#aec4a1429cc91fb7ff41599b263c348cc">i32</a> &gt; &amp;a, const std::array&lt; <a class="el" href="classmatrix_1_1matrix.html">matrix::matrix</a>&lt; <a class="el" href="hash_8hpp.html#aec4a1429cc91fb7ff41599b263c348cc">i32</a> &gt;, 2 &gt; &amp;a_parts, const <a class="el" href="classmatrix_1_1vector.html">matrix::vector</a>&lt; <a class="el" href="hash_8hpp.html#aec4a1429cc91fb7ff41599b263c348cc">i32</a> &gt; &amp;b, const <a class="el" href="classbinomial_1_1binomial.html">binomial::binomial</a> &amp;binom, bool is_balanced=false, std::optional&lt; double &gt; filter_probability=std::nullopt, std::optional&lt; double &gt; collision_probability=std::nullopt, bool background_cleaning=true) -&gt; std::optional&lt; <a class="el" href="howgrave__graham_8hpp.html#a47cbceb0e8baa98b332228a76d8dee33">vi8</a> &gt;</td></tr>
+<tr class="memdesc:a313b587efd76c926737debd7ccb3a93c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Recovers the secret vector from LWE samples using Odlyzko's method. It's from a specific LWE instance (i.e., without reordering of columns).  <br /></td></tr>
 <tr class="separator:a313b587efd76c926737debd7ccb3a93c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a20d2cb716a7ec6cbc0012b49c7a07da3" id="r_a20d2cb716a7ec6cbc0012b49c7a07da3"><td class="memItemLeft" align="right" valign="top">LWE_EXPORT auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelwe_1_1odlyzko.html#a20d2cb716a7ec6cbc0012b49c7a07da3">lwe::odlyzko::attack</a> (const <a class="el" href="structlwe_1_1lwe__data.html">lwe_data</a> &amp;data, bool is_balanced=false, std::optional&lt; double &gt; filter_probability=std::nullopt, std::optional&lt; double &gt; collision_probability=std::nullopt, bool background_cleaning=true, std::optional&lt; <a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> &gt; seed=std::nullopt) -&gt; std::optional&lt; <a class="el" href="howgrave__graham_8hpp.html#a47cbceb0e8baa98b332228a76d8dee33">vi8</a> &gt;</td></tr>
+<tr class="memdesc:a20d2cb716a7ec6cbc0012b49c7a07da3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs Odlyzko's LWE attack on the provided LWE data.  <br /></td></tr>
 <tr class="separator:a20d2cb716a7ec6cbc0012b49c7a07da3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 </div><!-- contents -->

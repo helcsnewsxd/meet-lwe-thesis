@@ -17,6 +17,7 @@
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen-awesome.css" rel="stylesheet" type="text/css"/>
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -120,15 +121,17 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a612da5a0be5d8e0251aa645135380788"><td class="mdescLeft">&#160;</td><td class="mdescRight">Merges the Bloom filters of all local dictionaries.  <br /></td></tr>
 <tr class="separator:a612da5a0be5d8e0251aa645135380788"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9b8d6345b9901768359b8bf58d115a7f" id="r_a9b8d6345b9901768359b8bf58d115a7f"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classdict_1_1distributed__dict.html#a9b8d6345b9901768359b8bf58d115a7f">get_size</a> () const -&gt; <a class="el" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a></td></tr>
+<tr class="memdesc:a9b8d6345b9901768359b8bf58d115a7f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the size of the distributed dictionary.  <br /></td></tr>
 <tr class="separator:a9b8d6345b9901768359b8bf58d115a7f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a80d838969dca9e0fc19e04c2c10d050b" id="r_a80d838969dca9e0fc19e04c2c10d050b"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classdict_1_1distributed__dict.html#a80d838969dca9e0fc19e04c2c10d050b">get_total_qnt</a> () const -&gt; <a class="el" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a></td></tr>
+<tr class="memdesc:a80d838969dca9e0fc19e04c2c10d050b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the total quantity of entries across all local dictionaries.  <br /></td></tr>
 <tr class="separator:a80d838969dca9e0fc19e04c2c10d050b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Implements a distributed dictionary composed of multiple local integer-to-list dictionaries. </p>
 <p>The distributed dictionary allows for the insertion of local dictionaries and querying across all local dictionaries. An optional Bloom filter can be used for efficient membership testing across the distributed structure. </p>
 
-<p class="definition">Definition at line <a class="el" href="dict_8hpp_source.html#l00385">385</a> of file <a class="el" href="dict_8hpp_source.html">dict.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dict_8hpp_source.html#l00401">401</a> of file <a class="el" href="dict_8hpp_source.html">dict.hpp</a>.</p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a1b0cd0f84f49c0da31d1d23d7f7dc6ef" name="a1b0cd0f84f49c0da31d1d23d7f7dc6ef"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1b0cd0f84f49c0da31d1d23d7f7dc6ef">&#9670;&#160;</a></span>distributed_dict() <span class="overload">[1/2]</span></h2>
@@ -257,7 +260,11 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dict_8hpp_source.html#l00459">459</a> of file <a class="el" href="dict_8hpp_source.html">dict.hpp</a>.</p>
+<p>Returns the size of the distributed dictionary. </p>
+<dl class="section return"><dt>Returns</dt><dd>The size of the dictionary.</dd></dl>
+<p>Returns the size of the distributed dictionary, which is determined by the number of local dictionaries. </p>
+
+<p class="definition">Definition at line <a class="el" href="dict_8hpp_source.html#l00475">475</a> of file <a class="el" href="dict_8hpp_source.html">dict.hpp</a>.</p>
 
 </div>
 </div>
@@ -285,7 +292,11 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dict_8hpp_source.html#l00467">467</a> of file <a class="el" href="dict_8hpp_source.html">dict.hpp</a>.</p>
+<p>Returns the total quantity of entries across all local dictionaries. </p>
+<dl class="section return"><dt>Returns</dt><dd>The total number of entries.</dd></dl>
+<p>Computes and returns the total number of key-value entries stored across all local dictionaries in the distributed structure. </p>
+
+<p class="definition">Definition at line <a class="el" href="dict_8hpp_source.html#l00484">484</a> of file <a class="el" href="dict_8hpp_source.html">dict.hpp</a>.</p>
 
 </div>
 </div>

@@ -17,6 +17,7 @@
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen-awesome.css" rel="stylesheet" type="text/css"/>
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -98,6 +99,9 @@ $(document).ready(function(){initNavTree('lwe_8hpp.html',''); initResizable(); }
   <div class="headertitle"><div class="title">lwe.hpp File Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>Header file for LWE data structures and reading functionalities.  
+<a href="#details">More...</a></p>
 <div class="textblock"><code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
@@ -122,11 +126,13 @@ $(document).ready(function(){initNavTree('lwe_8hpp.html',''); initResizable(); }
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlwe_1_1lwe__data.html">lwe::lwe_data</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Structure to hold LWE data components.  <a href="structlwe_1_1lwe__data.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
 <tr class="memitem:namespacelwe" id="r_namespacelwe"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelwe.html">lwe</a></td></tr>
+<tr class="memdesc:namespacelwe"><td class="mdescLeft">&#160;</td><td class="mdescRight">LWE-related functionalities. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="typedef-members" name="typedef-members"></a>
@@ -141,9 +147,17 @@ Typedefs</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a4bccaec3476be8aeb4be1044912ede1a" id="r_a4bccaec3476be8aeb4be1044912ede1a"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelwe.html#a4bccaec3476be8aeb4be1044912ede1a">lwe::read</a> (std::string_view public_path, std::optional&lt; std::string_view &gt; permutation_path=std::nullopt, std::optional&lt; std::string_view &gt; private_path=std::nullopt) -&gt; <a class="el" href="structlwe_1_1lwe__data.html">lwe_data</a></td></tr>
+<tr class="memdesc:a4bccaec3476be8aeb4be1044912ede1a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads LWE data from files.  <br /></td></tr>
 <tr class="separator:a4bccaec3476be8aeb4be1044912ede1a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<h2 class="groupheader">Typedef Documentation</h2>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Header file for LWE data structures and reading functionalities. </p>
+<p>This file defines the lwe_data structure to hold LWE-related data components and declares a function to read LWE data from specified files.</p>
+<dl class="section author"><dt>Author</dt><dd>helcsnewsxd </dd></dl>
+<dl class="section date"><dt>Date</dt><dd>2026-01 </dd></dl>
+
+<p class="definition">Definition in file <a class="el" href="lwe_8hpp_source.html">lwe.hpp</a>.</p>
+</div><h2 class="groupheader">Typedef Documentation</h2>
 <a id="aec4a1429cc91fb7ff41599b263c348cc" name="aec4a1429cc91fb7ff41599b263c348cc"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aec4a1429cc91fb7ff41599b263c348cc">&#9670;&#160;</a></span>i32</h2>
 
@@ -156,7 +170,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="lwe_8hpp_source.html#l00011">11</a> of file <a class="el" href="lwe_8hpp_source.html">lwe.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lwe_8hpp_source.html#l00021">21</a> of file <a class="el" href="lwe_8hpp_source.html">lwe.hpp</a>.</p>
 
 </div>
 </div>
@@ -172,7 +186,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="lwe_8hpp_source.html#l00010">10</a> of file <a class="el" href="lwe_8hpp_source.html">lwe.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lwe_8hpp_source.html#l00020">20</a> of file <a class="el" href="lwe_8hpp_source.html">lwe.hpp</a>.</p>
 
 </div>
 </div>
@@ -188,7 +202,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="lwe_8hpp_source.html#l00009">9</a> of file <a class="el" href="lwe_8hpp_source.html">lwe.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lwe_8hpp_source.html#l00019">19</a> of file <a class="el" href="lwe_8hpp_source.html">lwe.hpp</a>.</p>
 
 </div>
 </div>

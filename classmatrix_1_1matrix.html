@@ -17,6 +17,7 @@
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen-awesome.css" rel="stylesheet" type="text/css"/>
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -97,32 +98,44 @@ $(document).ready(function(){initNavTree('classmatrix_1_1matrix.html',''); initR
 </div><!--header-->
 <div class="contents">
 
+<p>A class representing a mathematical matrix with integral types.  
+ <a href="classmatrix_1_1matrix.html#details">More...</a></p>
+
 <p><code>#include &lt;<a class="el" href="matrix_8hpp_source.html">lwe/matrix.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a3c529f1b0b88169c72ed366b743324d6" id="r_a3c529f1b0b88169c72ed366b743324d6"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmatrix_1_1matrix.html#a3c529f1b0b88169c72ed366b743324d6">matrix</a> ()=<a class="el" href="classmatrix_1_1vector.html">default</a></td></tr>
+<tr class="memdesc:a3c529f1b0b88169c72ed366b743324d6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Default constructor for an empty matrix.  <br /></td></tr>
 <tr class="separator:a3c529f1b0b88169c72ed366b743324d6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aba7faa4d0fcea2289cf5c2cad528071b" id="r_aba7faa4d0fcea2289cf5c2cad528071b"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmatrix_1_1matrix.html#aba7faa4d0fcea2289cf5c2cad528071b">matrix</a> (<a class="el" href="classmatrix_1_1vector.html">size_t</a> <a class="el" href="classmatrix_1_1vector.html">rows</a>, <a class="el" href="classmatrix_1_1vector.html">size_t</a> <a class="el" href="classmatrix_1_1vector.html">cols</a>, <a class="el" href="classmatrix_1_1vector.html">const</a> <a class="el" href="classmatrix_1_1vector.html">T</a> &amp;<a class="el" href="classmatrix_1_1vector.html">initial</a>=<a class="el" href="classmatrix_1_1vector.html">T</a>())</td></tr>
+<tr class="memdesc:aba7faa4d0fcea2289cf5c2cad528071b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs a matrix with given number of rows and columns, initialized to the specified value.  <br /></td></tr>
 <tr class="separator:aba7faa4d0fcea2289cf5c2cad528071b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0417b197db0ad860463bb3f00cf8d628" id="r_a0417b197db0ad860463bb3f00cf8d628"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmatrix_1_1matrix.html#a0417b197db0ad860463bb3f00cf8d628">matrix</a> (<a class="el" href="classmatrix_1_1vector.html">const</a> std::vector&lt; std::vector&lt; <a class="el" href="classmatrix_1_1vector.html">T</a> &gt; &gt; &amp;<a class="el" href="classmatrix_1_1vector.html">val</a>)</td></tr>
+<tr class="memdesc:a0417b197db0ad860463bb3f00cf8d628"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs a matrix from a 2D vector.  <br /></td></tr>
 <tr class="separator:a0417b197db0ad860463bb3f00cf8d628"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7d662800a49b61ac8ee629789f9c403c" id="r_a7d662800a49b61ac8ee629789f9c403c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classmatrix_1_1vector.html">auto</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmatrix_1_1matrix.html#a7d662800a49b61ac8ee629789f9c403c">get_rows</a> () <a class="el" href="classmatrix_1_1vector.html">const</a> -&gt; <a class="el" href="classmatrix_1_1vector.html">size_t</a></td></tr>
+<tr class="memdesc:a7d662800a49b61ac8ee629789f9c403c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the number of rows in the matrix.  <br /></td></tr>
 <tr class="separator:a7d662800a49b61ac8ee629789f9c403c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af1df50ebf4829fc6895eb8481b75bdca" id="r_af1df50ebf4829fc6895eb8481b75bdca"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classmatrix_1_1vector.html">auto</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmatrix_1_1matrix.html#af1df50ebf4829fc6895eb8481b75bdca">get_cols</a> () <a class="el" href="classmatrix_1_1vector.html">const</a> -&gt; <a class="el" href="classmatrix_1_1vector.html">size_t</a></td></tr>
+<tr class="memdesc:af1df50ebf4829fc6895eb8481b75bdca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the number of columns in the matrix.  <br /></td></tr>
 <tr class="separator:af1df50ebf4829fc6895eb8481b75bdca"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae704525046c9d8bf7036e4fffc8b8d04" id="r_ae704525046c9d8bf7036e4fffc8b8d04"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classmatrix_1_1vector.html">auto</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmatrix_1_1matrix.html#ae704525046c9d8bf7036e4fffc8b8d04">get</a> () <a class="el" href="classmatrix_1_1vector.html">const</a> -&gt; <a class="el" href="classmatrix_1_1vector.html">const</a> std::vector&lt; std::vector&lt; <a class="el" href="classmatrix_1_1vector.html">T</a> &gt; &gt; &amp;</td></tr>
+<tr class="memdesc:ae704525046c9d8bf7036e4fffc8b8d04"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the underlying 2D vector.  <br /></td></tr>
 <tr class="separator:ae704525046c9d8bf7036e4fffc8b8d04"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a144192b2bf46332f4e21be21da6ac236" id="r_a144192b2bf46332f4e21be21da6ac236"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classmatrix_1_1vector.html">auto</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmatrix_1_1matrix.html#a144192b2bf46332f4e21be21da6ac236">operator[]</a> (<a class="el" href="classmatrix_1_1vector.html">size_t</a> <a class="el" href="classmatrix_1_1vector.html">idx1</a>, <a class="el" href="classmatrix_1_1vector.html">size_t</a> <a class="el" href="classmatrix_1_1vector.html">idx2</a>) <a class="el" href="classmatrix_1_1vector.html">const</a> -&gt; <a class="el" href="classmatrix_1_1vector.html">const</a> <a class="el" href="classmatrix_1_1vector.html">T</a> &amp;</td></tr>
+<tr class="memdesc:a144192b2bf46332f4e21be21da6ac236"><td class="mdescLeft">&#160;</td><td class="mdescRight">Accesses an element of the matrix.  <br /></td></tr>
 <tr class="separator:a144192b2bf46332f4e21be21da6ac236"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0691693eb573ad23c72b92174ab6d281" id="r_a0691693eb573ad23c72b92174ab6d281"><td class="memTemplParams" colspan="2">template&lt;<a class="el" href="classmatrix_1_1vector.html">typename</a> <a class="el" href="classmatrix_1_1vector.html">U</a>  = T&gt; </td></tr>
 <tr class="memitem:a0691693eb573ad23c72b92174ab6d281"><td class="memTemplItemLeft" align="right" valign="top"><a class="el" href="classmatrix_1_1vector.html">auto</a>&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classmatrix_1_1matrix.html#a0691693eb573ad23c72b92174ab6d281">mul_mod</a> (<a class="el" href="classmatrix_1_1vector.html">const</a> <a class="el" href="classmatrix_1_1vector.html">vector</a>&lt; <a class="el" href="classmatrix_1_1vector.html">U</a> &gt; &amp;<a class="el" href="classmatrix_1_1vector.html">vec</a>, <a class="el" href="classmatrix_1_1vector.html">T</a> mod) <a class="el" href="classmatrix_1_1vector.html">const</a> -&gt; <a class="el" href="classmatrix_1_1vector.html">vector</a>&lt; <a class="el" href="classmatrix_1_1vector.html">T</a> &gt;</td></tr>
+<tr class="memdesc:a0691693eb573ad23c72b92174ab6d281"><td class="mdescLeft">&#160;</td><td class="mdescRight">Multiplies the matrix with a vector under modulo.  <br /></td></tr>
 <tr class="separator:a0691693eb573ad23c72b92174ab6d281"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><div class="compoundTemplParams">template&lt;<a class="el" href="classmatrix_1_1vector.html">typename</a> <a class="el" href="classmatrix_1_1vector.html">T</a>&gt;<br />
-class matrix::matrix&lt; T &gt;</div>
-<p class="definition">Definition at line <a class="el" href="matrix_8hpp_source.html#l00124">124</a> of file <a class="el" href="matrix_8hpp_source.html">matrix.hpp</a>.</p>
+class matrix::matrix&lt; T &gt;</div><p>A class representing a mathematical matrix with integral types. </p>
+
+<p class="definition">Definition at line <a class="el" href="matrix_8hpp_source.html#l00142">142</a> of file <a class="el" href="matrix_8hpp_source.html">matrix.hpp</a>.</p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a3c529f1b0b88169c72ed366b743324d6" name="a3c529f1b0b88169c72ed366b743324d6"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a3c529f1b0b88169c72ed366b743324d6">&#9670;&#160;</a></span>matrix() <span class="overload">[1/3]</span></h2>
@@ -148,6 +161,8 @@ template&lt;<a class="el" href="classmatrix_1_1vector.html">typename</a> <a clas
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Default constructor for an empty matrix. </p>
 
 </div>
 </div>
@@ -193,7 +208,23 @@ template&lt;<a class="el" href="classmatrix_1_1vector.html">typename</a> <a clas
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="matrix_8hpp_source.html#l00141">141</a> of file <a class="el" href="matrix_8hpp_source.html">matrix.hpp</a>.</p>
+<p>Constructs a matrix with given number of rows and columns, initialized to the specified value. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">rows</td><td>Number of rows in the matrix. </td></tr>
+    <tr><td class="paramname">cols</td><td>Number of columns in the matrix. </td></tr>
+    <tr><td class="paramname">initial</td><td>Initial value for all elements in the matrix. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">std::invalid_argument</td><td>if rows or cols is zero. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definition at line <a class="el" href="matrix_8hpp_source.html#l00159">159</a> of file <a class="el" href="matrix_8hpp_source.html">matrix.hpp</a>.</p>
 
 </div>
 </div>
@@ -223,7 +254,21 @@ template&lt;<a class="el" href="classmatrix_1_1vector.html">typename</a> <a clas
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="matrix_8hpp_source.html#l00157">157</a> of file <a class="el" href="matrix_8hpp_source.html">matrix.hpp</a>.</p>
+<p>Constructs a matrix from a 2D vector. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">val</td><td>2D vector representing the matrix values. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">std::invalid_argument</td><td>if the input vector is empty or has zero columns. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definition at line <a class="el" href="matrix_8hpp_source.html#l00175">175</a> of file <a class="el" href="matrix_8hpp_source.html">matrix.hpp</a>.</p>
 
 </div>
 </div>
@@ -253,7 +298,10 @@ template&lt;<a class="el" href="classmatrix_1_1vector.html">typename</a> <a clas
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="matrix_8hpp_source.html#l00181">181</a> of file <a class="el" href="matrix_8hpp_source.html">matrix.hpp</a>.</p>
+<p>Returns the underlying 2D vector. </p>
+<dl class="section return"><dt>Returns</dt><dd>Reference to the underlying 2D vector. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="matrix_8hpp_source.html#l00199">199</a> of file <a class="el" href="matrix_8hpp_source.html">matrix.hpp</a>.</p>
 
 </div>
 </div>
@@ -282,7 +330,10 @@ template&lt;<a class="el" href="classmatrix_1_1vector.html">typename</a> <a clas
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="matrix_8hpp_source.html#l00176">176</a> of file <a class="el" href="matrix_8hpp_source.html">matrix.hpp</a>.</p>
+<p>Returns the number of columns in the matrix. </p>
+<dl class="section return"><dt>Returns</dt><dd>Number of columns. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="matrix_8hpp_source.html#l00194">194</a> of file <a class="el" href="matrix_8hpp_source.html">matrix.hpp</a>.</p>
 
 </div>
 </div>
@@ -311,7 +362,10 @@ template&lt;<a class="el" href="classmatrix_1_1vector.html">typename</a> <a clas
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="matrix_8hpp_source.html#l00171">171</a> of file <a class="el" href="matrix_8hpp_source.html">matrix.hpp</a>.</p>
+<p>Returns the number of rows in the matrix. </p>
+<dl class="section return"><dt>Returns</dt><dd>Number of rows. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="matrix_8hpp_source.html#l00189">189</a> of file <a class="el" href="matrix_8hpp_source.html">matrix.hpp</a>.</p>
 
 </div>
 </div>
@@ -354,9 +408,25 @@ template&lt;<a class="el" href="classmatrix_1_1vector.html">typename</a> <a clas
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="matrix_8hpp_source.html#l00205">205</a> of file <a class="el" href="matrix_8hpp_source.html">matrix.hpp</a>.</p>
+<p>Multiplies the matrix with a vector under modulo. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">vec</td><td>The vector to multiply. </td></tr>
+    <tr><td class="paramname">mod</td><td>The modulo value. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Resulting vector after multiplication under modulo. </dd></dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">std::invalid_argument</td><td>if the dimensions do not match for multiplication. </td></tr>
+  </table>
+  </dd>
+</dl>
 
-<p class="reference">References <a class="el" href="matrix_8hpp_source.html#l00054">matrix::vector&lt; T &gt;::get_size()</a>.</p>
+<p class="definition">Definition at line <a class="el" href="matrix_8hpp_source.html#l00223">223</a> of file <a class="el" href="matrix_8hpp_source.html">matrix.hpp</a>.</p>
+
+<p class="reference">References <a class="el" href="matrix_8hpp_source.html#l00069">matrix::vector&lt; T &gt;::get_size()</a>.</p>
 
 </div>
 </div>
@@ -397,7 +467,23 @@ template&lt;<a class="el" href="classmatrix_1_1vector.html">typename</a> <a clas
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="matrix_8hpp_source.html#l00189">189</a> of file <a class="el" href="matrix_8hpp_source.html">matrix.hpp</a>.</p>
+<p>Accesses an element of the matrix. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">idx1</td><td>Row index of the element. </td></tr>
+    <tr><td class="paramname">idx2</td><td>Column index of the element. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Reference to the specified element. </dd></dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">std::out_of_range</td><td>if idx1 or idx2 is out of bounds. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definition at line <a class="el" href="matrix_8hpp_source.html#l00207">207</a> of file <a class="el" href="matrix_8hpp_source.html">matrix.hpp</a>.</p>
 
 </div>
 </div>

@@ -17,6 +17,7 @@
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen-awesome.css" rel="stylesheet" type="text/css"/>
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -95,6 +96,9 @@ $(document).ready(function(){initNavTree('apps_2howgrave__graham_8cpp.html','');
   <div class="headertitle"><div class="title">howgrave_graham.cpp File Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>Application implementing Howgrave Graham's LWE attack.  
+<a href="#details">More...</a></p>
 <div class="textblock"><code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;cstdlib&gt;</code><br />
 <code>#include &lt;exception&gt;</code><br />
@@ -121,9 +125,17 @@ $(document).ready(function(){initNavTree('apps_2howgrave__graham_8cpp.html','');
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a7114aa2dd6837734db57667a298dfcc4" id="r_a7114aa2dd6837734db57667a298dfcc4"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="apps_2howgrave__graham_8cpp.html#a7114aa2dd6837734db57667a298dfcc4">main</a> (int argc, char *argv[]) -&gt; int</td></tr>
+<tr class="memdesc:a7114aa2dd6837734db57667a298dfcc4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Main function for Howgrave Graham's LWE attack application.  <br /></td></tr>
 <tr class="separator:a7114aa2dd6837734db57667a298dfcc4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<h2 class="groupheader">Function Documentation</h2>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Application implementing Howgrave Graham's LWE attack. </p>
+<p>This application reads public parameters from a specified file and attempts to recover the secret vector using Howgrave Graham's attack on LWE instances.</p>
+<dl class="section author"><dt>Author</dt><dd>helcsnewsxd </dd></dl>
+<dl class="section date"><dt>Date</dt><dd>2026-01 </dd></dl>
+
+<p class="definition">Definition in file <a class="el" href="apps_2howgrave__graham_8cpp_source.html">howgrave_graham.cpp</a>.</p>
+</div><h2 class="groupheader">Function Documentation</h2>
 <a id="a7114aa2dd6837734db57667a298dfcc4" name="a7114aa2dd6837734db57667a298dfcc4"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7114aa2dd6837734db57667a298dfcc4">&#9670;&#160;</a></span>main()</h2>
 
@@ -151,9 +163,20 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="apps_2howgrave__graham_8cpp_source.html#l00029">29</a> of file <a class="el" href="apps_2howgrave__graham_8cpp_source.html">howgrave_graham.cpp</a>.</p>
+<p>Main function for Howgrave Graham's LWE attack application. </p>
+<p>This application implements Howgrave Graham's attack on LWE instances. It reads public parameters from a specified file and attempts to recover the secret vector using the provided parameters.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">argc</td><td>The number of command-line arguments. </td></tr>
+    <tr><td class="paramname">argv</td><td>The array of command-line argument strings. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>EXIT_SUCCESS if the attack completes successfully, otherwise EXIT_FAILURE. </dd></dl>
 
-<p class="reference">References <a class="el" href="source_2howgrave__graham_8cpp_source.html#l00292">lwe::howgrave_graham::attack()</a>, and <a class="el" href="lwe_8cpp_source.html#l00112">lwe::read()</a>.</p>
+<p class="definition">Definition at line <a class="el" href="apps_2howgrave__graham_8cpp_source.html#l00041">41</a> of file <a class="el" href="apps_2howgrave__graham_8cpp_source.html">howgrave_graham.cpp</a>.</p>
+
+<p class="reference">References <a class="el" href="source_2howgrave__graham_8cpp_source.html#l00294">lwe::howgrave_graham::attack()</a>, and <a class="el" href="lwe_8cpp_source.html#l00112">lwe::read()</a>.</p>
 
 </div>
 </div>

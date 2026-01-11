@@ -17,6 +17,7 @@
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen-awesome.css" rel="stylesheet" type="text/css"/>
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -97,25 +98,34 @@ $(document).ready(function(){initNavTree('namespacelwe.html',''); initResizable(
   <div class="headertitle"><div class="title">lwe Namespace Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>LWE-related functionalities.  
+<a href="namespacelwe.html#details">More...</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
 <tr class="memitem:namespacelwe_1_1howgrave__graham" id="r_namespacelwe_1_1howgrave__graham"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelwe_1_1howgrave__graham.html">howgrave_graham</a></td></tr>
+<tr class="memdesc:namespacelwe_1_1howgrave__graham"><td class="mdescLeft">&#160;</td><td class="mdescRight">Namespace containing functions related to Howgrave Graham's LWE attack. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:namespacelwe_1_1odlyzko" id="r_namespacelwe_1_1odlyzko"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelwe_1_1odlyzko.html">odlyzko</a></td></tr>
+<tr class="memdesc:namespacelwe_1_1odlyzko"><td class="mdescLeft">&#160;</td><td class="mdescRight">Functions related to Odlyzko's LWE attack. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlwe_1_1lwe__data.html">lwe_data</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Structure to hold LWE data components.  <a href="structlwe_1_1lwe__data.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a4bccaec3476be8aeb4be1044912ede1a" id="r_a4bccaec3476be8aeb4be1044912ede1a"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelwe.html#a4bccaec3476be8aeb4be1044912ede1a">read</a> (std::string_view public_path, std::optional&lt; std::string_view &gt; permutation_path=std::nullopt, std::optional&lt; std::string_view &gt; private_path=std::nullopt) -&gt; <a class="el" href="structlwe_1_1lwe__data.html">lwe_data</a></td></tr>
+<tr class="memdesc:a4bccaec3476be8aeb4be1044912ede1a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads LWE data from files.  <br /></td></tr>
 <tr class="separator:a4bccaec3476be8aeb4be1044912ede1a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<h2 class="groupheader">Function Documentation</h2>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>LWE-related functionalities. </p>
+</div><h2 class="groupheader">Function Documentation</h2>
 <a id="a4bccaec3476be8aeb4be1044912ede1a" name="a4bccaec3476be8aeb4be1044912ede1a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4bccaec3476be8aeb4be1044912ede1a">&#9670;&#160;</a></span>read()</h2>
 
@@ -148,9 +158,20 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Reads LWE data from files. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">public_path</td><td>Path to the public data file. </td></tr>
+    <tr><td class="paramname">permutation_path</td><td>Optional path to the permutation data file. </td></tr>
+    <tr><td class="paramname">private_path</td><td>Optional path to the private data file.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>An <a class="el" href="structlwe_1_1lwe__data.html" title="Structure to hold LWE data components.">lwe_data</a> structure containing the read data. </dd></dl>
+
 <p class="definition">Definition at line <a class="el" href="lwe_8cpp_source.html#l00112">112</a> of file <a class="el" href="lwe_8cpp_source.html">lwe.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="apps_2howgrave__graham_8cpp_source.html#l00029">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="apps_2howgrave__graham_8cpp_source.html#l00041">main()</a>.</p>
 
 </div>
 </div>

@@ -17,6 +17,7 @@
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen-awesome.css" rel="stylesheet" type="text/css"/>
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -97,18 +98,25 @@ $(document).ready(function(){initNavTree('classbinomial_1_1binomial.html',''); i
 </div><!--header-->
 <div class="contents">
 
+<p>Precomputes and provides access to binomial coefficients C(n, k).  
+ <a href="classbinomial_1_1binomial.html#details">More...</a></p>
+
 <p><code>#include &lt;<a class="el" href="binomial_8hpp_source.html">lwe/binomial.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a8172f892e8297a7e1014192853d2ebbd" id="r_a8172f892e8297a7e1014192853d2ebbd"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbinomial_1_1binomial.html#a8172f892e8297a7e1014192853d2ebbd">binomial</a> (<a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> n)</td></tr>
+<tr class="memdesc:a8172f892e8297a7e1014192853d2ebbd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs a binomial coefficient table up to n.  <br /></td></tr>
 <tr class="separator:a8172f892e8297a7e1014192853d2ebbd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aea83715a6a2a04fe679913d87f23fbdd" id="r_aea83715a6a2a04fe679913d87f23fbdd"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbinomial_1_1binomial.html#aea83715a6a2a04fe679913d87f23fbdd">get</a> (<a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> n, <a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> k) const -&gt; <a class="el" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a></td></tr>
+<tr class="memdesc:aea83715a6a2a04fe679913d87f23fbdd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Retrieves the binomial coefficient C(n, k).  <br /></td></tr>
 <tr class="separator:aea83715a6a2a04fe679913d87f23fbdd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock">
-<p class="definition">Definition at line <a class="el" href="binomial_8hpp_source.html#l00022">22</a> of file <a class="el" href="binomial_8hpp_source.html">binomial.hpp</a>.</p>
+<div class="textblock"><p>Precomputes and provides access to binomial coefficients C(n, k). </p>
+<p>The class precomputes binomial coefficients up to a given n using Pascal's triangle and provides a method to retrieve C(n, k) in constant time. </p>
+
+<p class="definition">Definition at line <a class="el" href="binomial_8hpp_source.html#l00032">32</a> of file <a class="el" href="binomial_8hpp_source.html">binomial.hpp</a>.</p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a8172f892e8297a7e1014192853d2ebbd" name="a8172f892e8297a7e1014192853d2ebbd"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8172f892e8297a7e1014192853d2ebbd">&#9670;&#160;</a></span>binomial()</h2>
@@ -133,6 +141,15 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Constructs a binomial coefficient table up to n. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">n</td><td>The maximum n for which to precompute binomial coefficients.</td></tr>
+  </table>
+  </dd>
+</dl>
+<p>Constructs a binomial coefficient table up to the specified n using Pascal's triangle. </p>
 
 <p class="definition">Definition at line <a class="el" href="binomial_8cpp_source.html#l00014">14</a> of file <a class="el" href="binomial_8cpp_source.html">binomial.cpp</a>.</p>
 
@@ -164,6 +181,17 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Retrieves the binomial coefficient C(n, k). </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">n</td><td>The n value. </td></tr>
+    <tr><td class="paramname">k</td><td>The k value. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The binomial coefficient C(n, k).</dd></dl>
+<p>Retrieves the precomputed binomial coefficient C(n, k). If k &gt; n, returns 0. Utilizes the symmetry property C(n, k) = C(n, n - k) for efficiency. </p>
 
 <p class="definition">Definition at line <a class="el" href="binomial_8cpp_source.html#l00027">27</a> of file <a class="el" href="binomial_8cpp_source.html">binomial.cpp</a>.</p>
 

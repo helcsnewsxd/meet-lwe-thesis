@@ -17,6 +17,7 @@
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen-awesome.css" rel="stylesheet" type="text/css"/>
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -128,15 +129,19 @@ $(document).ready(function(){initNavTree('source_2howgrave__graham_8cpp.html',''
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
 <tr class="memitem:namespacelwe" id="r_namespacelwe"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelwe.html">lwe</a></td></tr>
+<tr class="memdesc:namespacelwe"><td class="mdescLeft">&#160;</td><td class="mdescRight">LWE-related functionalities. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:namespacelwe_1_1howgrave__graham" id="r_namespacelwe_1_1howgrave__graham"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelwe_1_1howgrave__graham.html">lwe::howgrave_graham</a></td></tr>
+<tr class="memdesc:namespacelwe_1_1howgrave__graham"><td class="mdescLeft">&#160;</td><td class="mdescRight">Namespace containing functions related to Howgrave Graham's LWE attack. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a45edbae933ebccc2a2e47c64c33dc34e" id="r_a45edbae933ebccc2a2e47c64c33dc34e"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelwe_1_1howgrave__graham.html#a45edbae933ebccc2a2e47c64c33dc34e">lwe::howgrave_graham::get_secret</a> (<a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> n, <a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> w, <a class="el" href="hash_8hpp.html#aec4a1429cc91fb7ff41599b263c348cc">i32</a> q, const <a class="el" href="classmatrix_1_1matrix.html">matrix::matrix</a>&lt; <a class="el" href="hash_8hpp.html#aec4a1429cc91fb7ff41599b263c348cc">i32</a> &gt; &amp;a, const <a class="el" href="classmatrix_1_1vector.html">matrix::vector</a>&lt; <a class="el" href="hash_8hpp.html#aec4a1429cc91fb7ff41599b263c348cc">i32</a> &gt; &amp;b, const <a class="el" href="classbinomial_1_1binomial.html">binomial::binomial</a> &amp;binom, double collision_probability, bool is_balanced=false, std::optional&lt; double &gt; filter_probability=std::nullopt, bool background_cleaning=true, std::optional&lt; <a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> &gt; seed=std::nullopt) -&gt; std::optional&lt; <a class="el" href="howgrave__graham_8hpp.html#a47cbceb0e8baa98b332228a76d8dee33">vi8</a> &gt;</td></tr>
+<tr class="memdesc:a45edbae933ebccc2a2e47c64c33dc34e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Recovers the secret vector from LWE samples using Howgrave Graham's method.  <br /></td></tr>
 <tr class="separator:a45edbae933ebccc2a2e47c64c33dc34e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa5e68a21bb3ead017cbe4c70480f96b5" id="r_aa5e68a21bb3ead017cbe4c70480f96b5"><td class="memItemLeft" align="right" valign="top">LWE_EXPORT auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelwe_1_1howgrave__graham.html#aa5e68a21bb3ead017cbe4c70480f96b5">lwe::howgrave_graham::attack</a> (const <a class="el" href="structlwe_1_1lwe__data.html">lwe_data</a> &amp;data, double collision_probability, bool is_balanced=false, std::optional&lt; double &gt; filter_probability=std::nullopt, bool background_cleaning=true, std::optional&lt; <a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> &gt; seed=std::nullopt) -&gt; std::optional&lt; <a class="el" href="howgrave__graham_8hpp.html#a47cbceb0e8baa98b332228a76d8dee33">vi8</a> &gt;</td></tr>
+<tr class="memdesc:aa5e68a21bb3ead017cbe4c70480f96b5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs Howgrave Graham's LWE attack on the provided LWE data.  <br /></td></tr>
 <tr class="separator:aa5e68a21bb3ead017cbe4c70480f96b5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 </div><!-- contents -->
