@@ -1,3 +1,13 @@
+/** @file lwe.hpp
+ * @brief Header file for LWE data structures and reading functionalities.
+ *
+ * This file defines the lwe_data structure to hold LWE-related data components
+ * and declares a function to read LWE data from specified files.
+ *
+ * @author helcsnewsxd
+ * @date 2026-01
+ */
+
 #pragma once
 
 #include <cstdint>
@@ -10,11 +20,13 @@ using u32 = std::uint32_t;
 using i8 = std::int8_t;
 using i32 = std::int32_t;
 
-/* @namespace for LWE-related functionalities. */
+/** @namespace lwe
+ * @brief LWE-related functionalities.
+ */
 namespace lwe
 {
 
-/* @brief Structure to hold LWE data components. */
+/** @brief Structure to hold LWE data components. */
 struct lwe_data
 {
   u32 length {};
@@ -27,7 +39,7 @@ struct lwe_data
   matrix::vector<i8> secret;
 };
 
-/* @brief Reads LWE data from files.
+/** @brief Reads LWE data from files.
  *
  * @param public_path Path to the public data file.
  * @param permutation_path Optional path to the permutation data file.

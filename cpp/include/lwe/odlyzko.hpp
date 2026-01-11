@@ -1,3 +1,13 @@
+/** @file odlyzko.hpp
+ * @brief Header file for Odlyzko's LWE attack implementation.
+ *
+ * This file declares functions and types related to Odlyzko's method for
+ * recovering the secret vector from LWE samples.
+ *
+ * @author helcsnewsxd
+ * @date 2026-01
+ */
+
 #pragma once
 
 #include <cstdint>
@@ -10,10 +20,12 @@ using i8 = std::int8_t;
 using u32 = std::uint32_t;
 using vi8 = std::vector<i8>;
 
-/* @brief Namespace containing functions related to Odlyzko's LWE attack. */
+/** @namespace lwe::odlyzko
+ * @brief Functions related to Odlyzko's LWE attack.
+ */
 namespace lwe::odlyzko
 {
-/* @brief Recovers the secret vector from LWE samples using Odlyzko's method.
+/** @brief Recovers the secret vector from LWE samples using Odlyzko's method.
  * It's from a specific LWE instance (i.e., without reordering of columns).
  *
  * @param n The dimension of the secret vector.
@@ -45,7 +57,7 @@ auto get_secret(u32 n,
                 std::optional<double> collision_probability = std::nullopt,
                 bool background_cleaning = true) -> std::optional<vi8>;
 
-/* @brief Performs Odlyzko's LWE attack on the provided LWE data.
+/** @brief Performs Odlyzko's LWE attack on the provided LWE data.
  *
  * @param data The LWE data containing parameters and samples.
  * @param is_balanced Indicates if the secret is balanced.

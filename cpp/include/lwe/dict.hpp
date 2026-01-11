@@ -1,3 +1,17 @@
+/** @file dict.hpp
+ * @brief Dictionary mapping integers to lists of integers with Bloom filter
+ * support.
+ *
+ * This file defines data structures and algorithms for a dictionary that maps
+ * integers to lists of integers, with optional Bloom filter support for
+ * efficient membership testing. It includes classes for the Bloom filter,
+ * integer-to-list dictionary, parallel birthday paradox dictionary, and
+ * distributed dictionary.
+ *
+ * @author helcsnewsxd
+ * @date 2026-01
+ */
+
 #pragma once
 
 #include <atomic>
@@ -38,7 +52,7 @@ struct bloom_filter_config
   double false_positive_probability;
 };
 
-/** @class bloom_filter
+/**
  * @brief Implements a Bloom filter for probabilistic membership testing.
  *
  * The Bloom filter uses multiple hash functions to map elements to a bit array,
@@ -198,7 +212,7 @@ struct dict_entry
   auto insert(const pu64& new_value) -> std::uint8_t;
 };
 
-/** @class int_list_dict
+/**
  * @brief Implements a dictionary mapping integers to lists of integer pairs.
  *
  * The dictionary supports insertion and querying of integer keys, with each
@@ -278,7 +292,8 @@ private:
 };
 
 // === Parallel birthday paradox dict ===
-/* @class parallel_bday_dict
+
+/**
  * @brief Implements a parallel dictionary using the birthday paradox
  * technique.
  *
@@ -290,7 +305,7 @@ private:
 class parallel_bday_dict
 {
 public:
-  /* @brief Constructs a parallel birthday paradox dictionary.
+  /** @brief Constructs a parallel birthday paradox dictionary.
    * @param qnt_processes The number of processes to distribute entries across.
    * @param expected_size The expected number of entries in the dictionary.
    * @param collision_probability The desired collision probability.
@@ -304,7 +319,7 @@ public:
                               const double& collision_probability,
                               bool reserve = true);
 
-  /* @brief Constructs a parallel birthday paradox dictionary with a Bloom
+  /** @brief Constructs a parallel birthday paradox dictionary with a Bloom
    * filter.
    * @param qnt_processes The number of processes to distribute entries across.
    * @param expected_size The expected number of entries in the dictionary.
@@ -321,7 +336,7 @@ public:
                               const bloom_filter_config& config,
                               bool reserve = true);
 
-  /* @brief Inserts a key-value pair into the parallel dictionary.
+  /** @brief Inserts a key-value pair into the parallel dictionary.
    * @param key The key to insert.
    * @param value The value pair to associate with the key.
    *
@@ -331,7 +346,7 @@ public:
    */
   auto insert(const u64& key, const pu64& value) -> void;
 
-  /* @brief Queries the parallel dictionary for values associated with a key.
+  /** @brief Queries the parallel dictionary for values associated with a key.
    * @param key The key to query.
    * @param block If true, locks the mutex for the local dictionary during the
    * query.
@@ -342,7 +357,7 @@ public:
    */
   auto query(const u64& key, bool block = false) -> vpu64;
 
-  /* @brief Returns the size of the parallel dictionary.
+  /** @brief Returns the size of the parallel dictionary.
    * @return The size of the dictionary.
    *
    * Returns the size of the parallel dictionary, which is determined by
@@ -350,7 +365,8 @@ public:
    */
   auto get_size() const -> u64 { return m_size; }
 
-  /* @brief Returns the total quantity of entries across all local dictionaries.
+  /** @brief Returns the total quantity of entries across all local
+   * dictionaries.
    * @return The total number of entries.
    *
    * Computes and returns the total number of key-value entries stored across
@@ -374,7 +390,7 @@ private:
 
 // === Distributed Dict ===
 
-/** @class distributed_dict
+/**
  * @brief Implements a distributed dictionary composed of multiple local
  * integer-to-list dictionaries.
  *
@@ -450,7 +466,7 @@ public:
    */
   auto merge_bloom_filters(const u32& dict_idx) -> void;
 
-  /* @brief Returns the size of the distributed dictionary.
+  /** @brief Returns the size of the distributed dictionary.
    * @return The size of the dictionary.
    *
    * Returns the size of the distributed dictionary, which is determined by
@@ -458,7 +474,8 @@ public:
    */
   auto get_size() const -> u64 { return static_cast<u64>(m_dicts.size()); }
 
-  /* @brief Returns the total quantity of entries across all local dictionaries.
+  /** @brief Returns the total quantity of entries across all local
+   * dictionaries.
    * @return The total number of entries.
    *
    * Computes and returns the total number of key-value entries stored across

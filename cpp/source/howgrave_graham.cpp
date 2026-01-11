@@ -280,6 +280,8 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
   spdlog::debug("  Total time taken (s): {:.2f}", total_duration.count());
   spdlog::debug("  Time taken per worker (s): {:.2f}",
                 duration.count() / static_cast<double>(cpu_count));
+  spdlog::debug("  Average time per query (s): {:.20f}",
+                total_duration.count() / static_cast<double>(qnt_queries));
 
   // Cleanup lists in background
   if (background_cleaning) {

@@ -1,3 +1,14 @@
+/** @file ternary.hpp
+ * @brief Ternary vector operations.
+ *
+ * This file contains functions for working with ternary vectors, including
+ * validation, compression, decompression, random generation, and range-based
+ * generation.
+ *
+ * @author helcsnewsxd
+ * @date 2026-01
+ */
+
 #pragma once
 
 #include <cstdint>
@@ -17,8 +28,9 @@ using i32 = std::int32_t;
 using vi8 = std::vector<i8>;
 using vi32 = std::vector<i32>;
 
-/** @brief Namespace for ternary vector operations.
- *  @note Maximum length supported is 64.
+/** @namespace ternary
+ * @brief Ternary vector operations.
+ * @note Maximum length supported is 64.
  */
 namespace ternary
 {

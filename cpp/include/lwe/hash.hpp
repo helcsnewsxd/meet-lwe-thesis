@@ -1,3 +1,13 @@
+/** @file hash.hpp
+ * @brief Header file for hash functions.
+ *
+ * This file contains the declaration of hash functions used in the LWE
+ * (Learning With Errors) context.
+ *
+ * @author helcsnewsxd
+ * @date 2026-01
+ */
+
 #pragma once
 
 #include <cstdint>
@@ -9,7 +19,9 @@ using u64 = std::uint64_t;
 using i32 = std::int32_t;
 using vi32 = std::vector<i32>;
 
-/** @brief Namespace for hash functions. */
+/** @namespace hash
+ * @brief Namespace for hash functions.
+ */
 namespace hash
 {
 /** @brief Generates hash values from a vector of integers.

@@ -1,12 +1,27 @@
+/** @file matrix.hpp
+ *  @brief Header file for matrix and vector classes with integral types.
+ *
+ * This file contains the implementation of matrix and vector classes
+ * with integral types, including operations such as addition,
+ * subtraction under modulo, and multiplication under modulo.
+ *
+ * @author helcsnewsxd
+ * @date 2026-01
+ */
+
 #pragma once
 
 #include <stdexcept>
 #include <type_traits>
 #include <vector>
 
+/** @namespace matrix
+ * @brief A namespace containing classes and functions for matrix and vector
+ *        operations with integral types.
+ */
 namespace matrix
 {
-/* @class vector
+/**
  * @brief A class representing a mathematical vector with integral types.
  */
 template<typename T>
@@ -16,11 +31,11 @@ class vector
                 "Vector class only supports integral types.");
 
 public:
-  /* @brief Default constructor for an empty vector.
+  /** @brief Default constructor for an empty vector.
    */
   explicit vector() = default;
 
-  /* @brief Constructs a vector with given size, initialized to the specified
+  /** @brief Constructs a vector with given size, initialized to the specified
    *        value.
    * @param size Size of the vector.
    * @param initial Initial value for all elements in the vector.
@@ -35,7 +50,7 @@ public:
     }
   }
 
-  /* @brief Constructs a vector from a std::vector.
+  /** @brief Constructs a vector from a std::vector.
    * @param val std::vector representing the vector values.
    * @throws std::invalid_argument if the input vector is empty.
    */
@@ -48,17 +63,17 @@ public:
     }
   }
 
-  /* @brief Returns the size of the vector.
+  /** @brief Returns the size of the vector.
    * @return Size of the vector.
    */
   auto get_size() const -> size_t { return m_size; }
 
-  /* @brief Returns the underlying std::vector.
+  /** @brief Returns the underlying std::vector.
    * @return Reference to the underlying std::vector.
    */
   auto get_vector() const -> const std::vector<T>& { return m_val; }
 
-  /* @brief Accesses an element of the vector.
+  /** @brief Accesses an element of the vector.
    * @param idx Index of the element.
    * @return Reference to the specified element.
    * @throws std::out_of_range if idx is out of bounds.
@@ -71,7 +86,7 @@ public:
     return m_val[idx];
   }
 
-  /* @brief Adds another vector to this vector.
+  /** @brief Adds another vector to this vector.
    * @param vec The vector to add.
    * @return Resulting vector after addition.
    * @throws std::invalid_argument if the vector sizes do not match.
@@ -91,7 +106,7 @@ public:
     return vector<T>(result);
   }
 
-  /* @brief Subtracts another vector from this vector under modulo.
+  /** @brief Subtracts another vector from this vector under modulo.
    * @param vec The vector to subtract.
    * @param mod The modulo value.
    * @return Resulting vector after subtraction under modulo.
@@ -120,6 +135,9 @@ private:
   std::vector<T> m_val;
 };
 
+/**
+ * @brief A class representing a mathematical matrix with integral types.
+ */
 template<typename T>
 class matrix
 {
@@ -127,11 +145,11 @@ class matrix
                 "Matrix class only supports integral types.");
 
 public:
-  /* @brief Default constructor for an empty matrix.
+  /** @brief Default constructor for an empty matrix.
    */
   explicit matrix() = default;
 
-  /* @brief Constructs a matrix with given number of rows and columns,
+  /** @brief Constructs a matrix with given number of rows and columns,
    *        initialized to the specified value.
    * @param rows Number of rows in the matrix.
    * @param cols Number of columns in the matrix.
@@ -149,7 +167,7 @@ public:
     }
   }
 
-  /* @brief Constructs a matrix from a 2D vector.
+  /** @brief Constructs a matrix from a 2D vector.
    * @param val 2D vector representing the matrix values.
    * @throws std::invalid_argument if the input vector is empty or has zero
    * columns.
@@ -165,22 +183,22 @@ public:
     }
   }
 
-  /* @brief Returns the number of rows in the matrix.
+  /** @brief Returns the number of rows in the matrix.
    * @return Number of rows.
    */
   auto get_rows() const -> size_t { return m_rows; }
 
-  /* @brief Returns the number of columns in the matrix.
+  /** @brief Returns the number of columns in the matrix.
    * @return Number of columns.
    */
   auto get_cols() const -> size_t { return m_cols; }
 
-  /* @brief Returns the underlying 2D vector.
+  /** @brief Returns the underlying 2D vector.
    * @return Reference to the underlying 2D vector.
    */
   auto get() const -> const std::vector<std::vector<T>>& { return m_val; }
 
-  /* @brief Accesses an element of the matrix.
+  /** @brief Accesses an element of the matrix.
    * @param idx1 Row index of the element.
    * @param idx2 Column index of the element.
    * @return Reference to the specified element.
@@ -194,7 +212,7 @@ public:
     return m_val[idx1][idx2];
   }
 
-  /* @brief Multiplies the matrix with a vector under modulo.
+  /** @brief Multiplies the matrix with a vector under modulo.
    * @param vec The vector to multiply.
    * @param mod The modulo value.
    * @return Resulting vector after multiplication under modulo.

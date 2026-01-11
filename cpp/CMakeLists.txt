@@ -13,6 +13,19 @@ project(
 include(cmake/project-is-top-level.cmake)
 include(cmake/variables.cmake)
 
+# ---- Awesome Doxygen ----
+
+include(FetchContent)
+fetchcontent_declare(doxygen-awesome-css URL
+                     https://github.com/jothepro/doxygen-awesome-css/archive/refs/heads/main.zip)
+fetchcontent_makeavailable(doxygen-awesome-css)
+
+fetchcontent_getproperties(doxygen-awesome-css SOURCE_DIR AWESOME_CSS_DIR)
+
+set(DOXYFILE_IN ${CMAKE_CURRENT_SOURCE_DIR}/docs/Doxyfile.in)
+set(DOXYFILE_OUT ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile)
+configure_file(${DOXYFILE_IN} ${DOXYFILE_OUT} @ONLY)
+
 # ---- Declare library ----
 
 add_library(
@@ -71,7 +84,7 @@ find_path(GTL_INCLUDE_DIRS "gtl/phmap.hpp" REQUIRED)
 find_package(OpenMP REQUIRED)
 find_package(CLI11 REQUIRED)
 target_link_libraries(lwe_lwe PRIVATE fmt::fmt)
-target_link_libraries(lwe_lwe PRIVATE spdlog::spdlog)
+target_link_libraries(lwe_lwe PUBLIC spdlog::spdlog)
 target_include_directories(lwe_lwe SYSTEM PRIVATE ${GTL_INCLUDE_DIRS})
 target_link_libraries(lwe_lwe PUBLIC OpenMP::OpenMP_CXX)
 target_link_libraries(lwe_lwe PUBLIC CLI11::CLI11)
@@ -98,3 +111,4 @@ elseif(NOT PROJECT_IS_TOP_LEVEL)
 endif()
 
 include(cmake/dev-mode.cmake)
+
