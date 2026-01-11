@@ -1,3 +1,15 @@
+/** @file howgrave_graham.cpp
+ *
+ * @brief Application implementing Howgrave Graham's LWE attack.
+ *
+ * This application reads public parameters from a specified file and attempts
+ * to recover the secret vector using Howgrave Graham's attack on LWE
+ * instances.
+ *
+ * @author helcsnewsxd
+ * @date 2026-01
+ */
+
 #include <cstdint>
 #include <cstdlib>
 #include <exception>
@@ -15,7 +27,7 @@
 #include "CLI/CLI.hpp"
 #include "lwe/lwe.hpp"
 
-/* @brief Main function for Howgrave Graham's LWE attack application.
+/** @brief Main function for Howgrave Graham's LWE attack application.
  *
  * This application implements Howgrave Graham's attack on LWE instances. It
  * reads public parameters from a specified file and attempts to recover the

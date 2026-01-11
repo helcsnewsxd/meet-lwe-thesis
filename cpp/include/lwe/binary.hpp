@@ -1,3 +1,15 @@
+/** @file binary.hpp
+ *  @brief Functions for manipulating binary vectors represented as integers.
+ *
+ *  This file contains functions to generate and manipulate binary vectors
+ *  represented as integers, including functions to get the next binary vector
+ *  of a given weight and to retrieve the ith binary vector of a specified
+ *  weight.
+ *
+ *  @author helcsnewsxd
+ *  @date 2026-01
+ */
+
 #pragma once
 
 #include <cstdint>

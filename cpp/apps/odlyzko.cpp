@@ -1,3 +1,16 @@
+/** @file odlyzko.cpp
+ *  @brief Implementation of Odlyzko's LWE attack application.
+ *
+ *  This file contains the main function for an application that implements
+ *  Odlyzko's attack on Learning With Errors (LWE) instances. The application
+ *  reads public parameters from a specified file, optionally reads a
+ *  permutation file, and attempts to recover the secret vector using the
+ *  provided parameters.
+ *
+ *  @author helcsnewsxd
+ *  @date 2026-01
+ */
+
 #include <cstdint>
 #include <cstdlib>
 #include <exception>
@@ -15,7 +28,7 @@
 #include "CLI/CLI.hpp"
 #include "lwe/lwe.hpp"
 
-/* @brief Main function for Odlyzko's LWE attack application.
+/** @brief Main function for Odlyzko's LWE attack application.
  *
  * This application implements Odlyzko's attack on LWE instances. It reads
  * public parameters from a specified file, optionally reads a permutation
