@@ -154,6 +154,20 @@ public:
     m_hash_arr[block_idx] = value;
   }
 
+  /** @brief Retrieves the size of the Bloom filter.
+   * @return The size of the Bloom filter in bits.
+   *
+   * Returns the total size of the Bloom filter's bit array in bits.
+   */
+  auto get_size() const -> u64 { return m_hash_size; }
+
+  /** @brief Retrieves the number of hash functions used.
+   * @return The number of hash functions in the Bloom filter.
+   *
+   * Returns the total number of hash functions used by the Bloom filter.
+   */
+  auto get_hash_qnt() const -> u32 { return m_hash_qnt; }
+
 private:
   u64 m_element_qnt;
   u32 m_hash_size;
@@ -339,12 +353,14 @@ public:
   /** @brief Inserts a key-value pair into the parallel dictionary.
    * @param key The key to insert.
    * @param value The value pair to associate with the key.
+   * @param cpu_idx The index of the process performing the insertion.
    *
    * Inserts the specified key and value pair into the appropriate local
    * dictionary based on the hash of the key. Uses mutexes to ensure thread
    * safety during insertions.
    */
-  auto insert(const u64& key, const pu64& value) -> void;
+  auto insert(const u64& key, const pu64& value, const u32& cpu_idx = 0)
+      -> void;
 
   /** @brief Queries the parallel dictionary for values associated with a key.
    * @param key The key to query.
@@ -356,6 +372,17 @@ public:
    * the hash of the key, returning the associated values.
    */
   auto query(const u64& key, bool block = false) -> vpu64;
+
+  /** @brief Merges the Bloom filters of all local dictionaries.
+   * @param cpu_idx The index of the process whose Bloom filter should be
+   * merged.
+   *
+   * Merges the Bloom filter from the specified local dictionary into the main
+   * Bloom filter of the parallel dictionary using a bitwise OR operation.
+   *
+   * @note This operation uses sequential synchronization
+   */
+  auto merge_bloom_filters(const u32& cpu_idx) -> void;
 
   /** @brief Returns the size of the parallel dictionary.
    * @return The size of the dictionary.
@@ -381,11 +408,26 @@ public:
     return total;
   }
 
+  /** @brief Retrieves the Bloom filter associated with the parallel
+   * dictionary.
+   * @return An optional reference to the Bloom filter.
+   *
+   * Returns the Bloom filter if it exists, wrapped in an std::optional.
+   */
+  auto get_bloom_filter() const -> const std::optional<bloom_filter>&
+  {
+    return m_general_filter;
+  }
+
 private:
   u32 m_qnt_processes;
   u64 m_size;
   std::vector<std::mutex> m_mutexes;
   std::vector<int_list_dict> m_dicts;
+
+  std::optional<bloom_filter> m_general_filter;
+  std::optional<std::vector<bloom_filter>> m_local_filters;
+  std::vector<std::atomic<u32>> m_merged_until;
 };
 
 // === Distributed Dict ===
@@ -488,6 +530,17 @@ public:
       total += dict.size();
     }
     return total;
+  }
+
+  /** @brief Retrieves the Bloom filter associated with the distributed
+   * dictionary.
+   * @return An optional reference to the Bloom filter.
+   *
+   * Returns the Bloom filter if it exists, wrapped in an std::optional.
+   */
+  auto get_bloom_filter() const -> const std::optional<bloom_filter>&
+  {
+    return m_bloom_filter;
   }
 
 private:

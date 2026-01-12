@@ -262,35 +262,18 @@ run_batch_jobs() {
 	elif [[ "$ALGORITHM" == "howgrave_graham" ]]; then
 		log_info "Submitting Howgrave Graham (unbalanced) job..."
 		log_info "Submitting Howgrave Graham (unbalanced, collision 0.5) job..."
-		submit_job sbatch --job-name="HG-U-N-0.5" "$script_path" \
+		submit_job sbatch --job-name="HG-U-0.5" "$script_path" \
 			--instances_root "../instances/" \
 			--howgrave_graham_bin "build/release/apps/howgrave_graham" \
 			--metric_path "metrics/results/serafin/howgrave_graham-unbalanced-collision_5.txt" \
 			--collision_probability 0.5
 
 		log_info "Submitting Howgrave Graham (balanced, collision 0.5) job..."
-		submit_job sbatch --job-name="HG-B-N-0.5" "$script_path" \
+		submit_job sbatch --job-name="HG-B-0.5" "$script_path" \
 			--instances_root "../instances/" \
 			--howgrave_graham_bin "build/release/apps/howgrave_graham" \
 			--metric_path "metrics/results/serafin/howgrave_graham-balanced-collision_5.txt" \
 			--balanced \
-			--collision_probability 0.5
-
-		log_info "Submitting Howgrave Graham (unbalanced, filter 0.05, collision 0.5) job..."
-		submit_job sbatch --job-name="HG-U-0.05-0.5" "$script_path" \
-			--instances_root "../instances/" \
-			--howgrave_graham_bin "build/release/apps/howgrave_graham" \
-			--metric_path "metrics/results/serafin/howgrave_graham-unbalanced-filter_05-collision_5.txt" \
-			--filter_probability 0.05 \
-			--collision_probability 0.5
-
-		log_info "Submitting Howgrave Graham (balanced, filter 0.05, collision 0.5) job..."
-		submit_job sbatch --job-name="HG-B-0.05-0.5" "$script_path" \
-			--instances_root "../instances/" \
-			--howgrave_graham_bin "build/release/apps/howgrave_graham" \
-			--metric_path "metrics/results/serafin/howgrave_graham-balanced-filter_05-collision_5.txt" \
-			--balanced \
-			--filter_probability 0.05 \
 			--collision_probability 0.5
 
 	elif [[ "$ALGORITHM" == "meet-lwe" ]]; then

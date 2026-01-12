@@ -54,7 +54,6 @@ log_section() {
 # ----------------------------------------------------------------------------
 
 BALANCED=false
-FILTER_PROBABILITY=""
 COLLISION_PROBABILITY=""
 METRIC_PATH=""
 HOWGRAVE_GRAHAM_BIN="./build/release/apps/howgrave_graham"
@@ -78,7 +77,6 @@ show_help() {
   ${BOLD}Optional Arguments:${NC}
       ${CYAN}--metric_path${NC} ${YELLOW}<path>${NC}              Custom name for the metrics output file (obligatory)
       ${CYAN}--balanced${NC}                        Use balanced instances (default: unbalanced)
-      ${CYAN}--filter_probability${NC} ${YELLOW}<value>${NC}      Filter probability (0.0 - 1.0)
       ${CYAN}--collision_probability${NC} ${YELLOW}<value>${NC}   Collision probability (0.0 - 1.0) (obligatory)
       ${CYAN}--howgrave_graham_bin${NC} ${YELLOW}<path>${NC}              Path to howgrave_graham binary (default: ./build/bin/howgrave_graham)
       ${CYAN}--instances_root${NC} ${YELLOW}<path>${NC}           Root path to instances folder (default: ../instances)
@@ -88,7 +86,6 @@ show_help() {
   ${BOLD}Examples:${NC}
       $(basename "$0")
       $(basename "$0") --collision_probability 0.5 --balanced
-      $(basename "$0") --collision_probability 0.5 --balanced --filter_probability 0.01
       $(basename "$0") --collision_probability 0.5 --custom_name 'test_run'
   "
 }
@@ -107,14 +104,6 @@ parse_arguments() {
 		--balanced)
 			BALANCED=true
 			shift
-			;;
-		--filter_probability)
-			if [[ -z "${2:-}" ]]; then
-				log_error "Argument for --filter_probability is missing"
-				exit 1
-			fi
-			FILTER_PROBABILITY="$2"
-			shift 2
 			;;
 		--collision_probability)
 			if [[ -z "${2:-}" ]]; then
@@ -199,18 +188,6 @@ validate_arguments() {
 	fi
 	log_debug "Instances directory: $INSTANCES_DIR"
 
-	if [[ -n "$FILTER_PROBABILITY" ]]; then
-		if ! [[ "$FILTER_PROBABILITY" =~ ^[0-9]*\.?[0-9]+$ ]]; then
-			log_error "Filter probability must be a number: $FILTER_PROBABILITY"
-			exit 1
-		fi
-		if (($(echo "$FILTER_PROBABILITY < 0.0 || $FILTER_PROBABILITY > 1.0" | bc -l))); then
-			log_error "Filter probability must be between 0.0 and 1.0: $FILTER_PROBABILITY"
-			exit 1
-		fi
-		log_debug "Filter probability: $FILTER_PROBABILITY"
-	fi
-
 	if [[ -n "$COLLISION_PROBABILITY" ]]; then
 		if ! [[ "$COLLISION_PROBABILITY" =~ ^[0-9]*\.?[0-9]+$ ]]; then
 			log_error "Collision probability must be a number: $COLLISION_PROBABILITY"
@@ -240,7 +217,6 @@ show_summary() {
 	echo -e "${BOLD}Configuration:${NC}"
 	echo -e "  Instances Type:          $([ "$BALANCED" == true ] && echo "Balanced" || echo "Unbalanced")"
 	echo -e "  Instances Directory:     $INSTANCES_DIR"
-	[[ -n "$FILTER_PROBABILITY" ]] && echo -e "  Filter Probability:      $FILTER_PROBABILITY"
 	echo -e "  Collision Probability:   $COLLISION_PROBABILITY"
 	echo -e "  Metric File:             $METRIC_PATH"
 	echo ""
@@ -312,10 +288,6 @@ build_command() {
 		cmd+=("--balanced")
 	fi
 
-	if [[ -n "$FILTER_PROBABILITY" ]]; then
-		cmd+=("--filter_probability" "$FILTER_PROBABILITY")
-	fi
-
 	cmd+=("--collision_probability" "$COLLISION_PROBABILITY")
 	cmd+=("--no_background_cleaning")
 	cmd+=("--debug")
@@ -348,7 +320,6 @@ run_all_attacks() {
 	echo "# Howgrave Graham's Attack Metrics" >"$METRIC_PATH"
 	echo "# Generated on: $(date)" >>"$METRIC_PATH"
 	echo "# Instance Type: $([ "$BALANCED" == true ] && echo "Balanced" || echo "Unbalanced")" >>"$METRIC_PATH"
-	[[ -n "$FILTER_PROBABILITY" ]] && echo "# Filter Probability: $FILTER_PROBABILITY" >>"$METRIC_PATH"
 	echo "# Collision Probability: $COLLISION_PROBABILITY" >>"$METRIC_PATH"
 	echo "" >>"$METRIC_PATH"
 

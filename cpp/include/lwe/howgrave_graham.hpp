@@ -37,8 +37,6 @@ namespace lwe::howgrave_graham
  * @param binom The binomial distribution used for error sampling.
  * @param collision_probability The target collision probability for the attack.
  * @param is_balanced Indicates if the secret is balanced.
- * @param filter_probability Optional probability for filtering during the
- * attack (used in L1 list query).
  * @param background_cleaning Indicates whether to enable background cleaning
  * for the dictionaries.
  * @param seed Optional seed for random number generation to ensure
@@ -54,7 +52,6 @@ auto get_secret(u32 n,
                 const binomial::binomial& binom,
                 double collision_probability,
                 bool is_balanced = false,
-                std::optional<double> filter_probability = std::nullopt,
                 bool background_cleaning = true,
                 std::optional<u32> seed = std::nullopt) -> std::optional<vi8>;
 
@@ -63,8 +60,6 @@ auto get_secret(u32 n,
  * @param data The LWE data containing parameters and samples.
  * @param collision_probability The target collision probability for the attack.
  * @param is_balanced Indicates if the secret is balanced.
- * @param filter_probability Optional probability for filtering during the
- * attack.
  * @param background_cleaning Indicates whether to enable background cleaning
  * for the dictionaries.
  * @param seed Optional seed for random number generation to ensure
@@ -75,7 +70,6 @@ auto get_secret(u32 n,
 LWE_EXPORT auto attack(const lwe_data& data,
                        double collision_probability,
                        bool is_balanced = false,
-                       std::optional<double> filter_probability = std::nullopt,
                        bool background_cleaning = true,
                        std::optional<u32> seed = std::nullopt)
     -> std::optional<vi8>;

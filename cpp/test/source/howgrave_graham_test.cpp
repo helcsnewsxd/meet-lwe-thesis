@@ -80,17 +80,15 @@ auto get_test_instances(const std::string& base_path, bool is_balanced)
 }
 
 auto run_howgrave_graham_test(const instance_test& test,
-                              double collision_probability,
-                              std::optional<double> filter_probability) -> void
+                              double collision_probability) -> void
 {
-  CAPTURE(
-      test.name, test.is_balanced, collision_probability, filter_probability);
+  CAPTURE(test.name, test.is_balanced, collision_probability);
 
   lwe::lwe_data data =
       lwe::read(test.public_path, std::nullopt, test.private_path);
 
   auto result = lwe::howgrave_graham::attack(
-      data, collision_probability, test.is_balanced, filter_probability);
+      data, collision_probability, test.is_balanced);
 
   REQUIRE(result.has_value());
 
@@ -108,8 +106,7 @@ auto run_howgrave_graham_test(const instance_test& test,
 }
 }  // namespace
 
-TEST_CASE("Howgrave Graham Balanced Without Filter",
-          "[howgrave_graham][balanced][no-filter]")
+TEST_CASE("Howgrave Graham Balanced", "[howgrave_graham][balanced]")
 {
   auto instances = get_test_instances("balanced",
                                       /*is_balanced=*/true);
@@ -120,32 +117,12 @@ TEST_CASE("Howgrave Graham Balanced Without Filter",
     SECTION(fmt::format("Instance: {}", test.name))
     {
       run_howgrave_graham_test(test,
-                               /*collision_probability=*/0.5,
-                               /*filter_probability=*/std::nullopt);
+                               /*collision_probability=*/0.5);
     }
   }
 }
 
-TEST_CASE("Howgrave Graham Balanced With Filter",
-          "[howgrave_graham][balanced][filter]")
-{
-  auto instances = get_test_instances("balanced",
-                                      /*is_balanced=*/true);
-
-  REQUIRE(!instances.empty());
-
-  for (const auto& test : instances) {
-    SECTION(fmt::format("Instance: {}", test.name))
-    {
-      run_howgrave_graham_test(test,
-                               /*collision_probability=*/0.5,
-                               /*filter_probability=*/0.05);
-    }
-  }
-}
-
-TEST_CASE("Howgrave Graham Unbalanced Without Filter",
-          "[howgrave_graham][unbalanced][no-filter]")
+TEST_CASE("Howgrave Graham Unbalanced", "[howgrave_graham][unbalanced]")
 {
   auto instances = get_test_instances("unbalanced",
                                       /*is_balanced=*/false);
@@ -156,26 +133,7 @@ TEST_CASE("Howgrave Graham Unbalanced Without Filter",
     SECTION(fmt::format("Instance: {}", test.name))
     {
       run_howgrave_graham_test(test,
-                               /*collision_probability=*/0.5,
-                               /*filter_probability=*/std::nullopt);
-    }
-  }
-}
-
-TEST_CASE("Howgrave Graham Unbalanced With Filter",
-          "[howgrave_graham][unbalanced][filter]")
-{
-  auto instances = get_test_instances("unbalanced",
-                                      /*is_balanced=*/false);
-
-  REQUIRE(!instances.empty());
-
-  for (const auto& test : instances) {
-    SECTION(fmt::format("Instance: {}", test.name))
-    {
-      run_howgrave_graham_test(test,
-                               /*collision_probability=*/0.5,
-                               /*filter_probability=*/0.05);
+                               /*collision_probability=*/0.5);
     }
   }
 }

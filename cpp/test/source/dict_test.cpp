@@ -216,8 +216,7 @@ TEST_CASE("Distributed Dict Random", "[dict][distributed_dict][random]")
 }
 
 // === Parallel Birthday Dict ===
-TEST_CASE("Parallel Birthday Dict Fixed",
-          "[dict][parallel_bday_dict][fixed]")
+TEST_CASE("Parallel Birthday Dict Fixed", "[dict][parallel_bday_dict][fixed]")
 {
   constexpr u32 qnt_processes = 4;
   constexpr u64 expected_size = 50;
@@ -228,12 +227,12 @@ TEST_CASE("Parallel Birthday Dict Fixed",
   for (u64 i = 0; i < n; i++) {
     REQUIRE(my_dict.query(i).empty());
     my_dict.insert(i, v1);
-    const vpu64 result1 = my_dict.query(i);
+    vpu64 result1 = my_dict.query(i);
     REQUIRE(!result1.empty());
     REQUIRE(std::find(result1.begin(), result1.end(), v1) != result1.end());
 
     my_dict.insert(i, v2);
-    const vpu64 result2 = my_dict.query(i);
+    vpu64 result2 = my_dict.query(i);
     REQUIRE(result2.size() >= 1);
     REQUIRE(std::find(result2.begin(), result2.end(), v1) != result2.end());
     REQUIRE(std::find(result2.begin(), result2.end(), v2) != result2.end());
@@ -242,8 +241,7 @@ TEST_CASE("Parallel Birthday Dict Fixed",
   }
 }
 
-TEST_CASE("Parallel Birthday Dict Random",
-          "[dict][parallel_bday_dict][random]")
+TEST_CASE("Parallel Birthday Dict Random", "[dict][parallel_bday_dict][random]")
 {
   constexpr u32 test_qnt = 100;
   constexpr u32 max_qnt = 200;
@@ -267,7 +265,7 @@ TEST_CASE("Parallel Birthday Dict Random",
     }
 
     for (const auto& [key, values] : reference_dict) {
-      const vpu64 result = my_dict.query(key);
+      vpu64 result = my_dict.query(key);
       REQUIRE(result.size() == values.size());
       for (const auto& val : values) {
         REQUIRE(std::find(result.begin(), result.end(), val) != result.end());
@@ -290,19 +288,33 @@ TEST_CASE("Parallel Birthday Dict & Bloom Filter Fixed",
   pu64 v1 = {10, 15}, v2 = {20, 25};
 
   for (u64 i = 0; i < n; i++) {
-    REQUIRE(my_dict.query(i).empty());
+    vpu64 result = my_dict.query(i);
+    REQUIRE(result.empty());
+  }
+
+  for (u64 i = 0; i < n; i++) {
     my_dict.insert(i, v1);
-    const vpu64 result1 = my_dict.query(i);
-    REQUIRE(!result1.empty());
-    REQUIRE(std::find(result1.begin(), result1.end(), v1) != result1.end());
+  }
+  for (u32 cpu = 0; cpu < qnt_processes; cpu++) {
+    my_dict.merge_bloom_filters(cpu);
+  }
+  for (u64 i = 0; i < n; i++) {
+    vpu64 result = my_dict.query(i);
+    REQUIRE(result.size() == 1);
+    REQUIRE(result[0] == v1);
+  }
 
+  for (u64 i = 0; i < n; i++) {
     my_dict.insert(i, v2);
-    const vpu64 result2 = my_dict.query(i);
-    REQUIRE(result2.size() >= 1);
-    REQUIRE(std::find(result2.begin(), result2.end(), v1) != result2.end());
-    REQUIRE(std::find(result2.begin(), result2.end(), v2) != result2.end());
-
-    REQUIRE(my_dict.query(i + 10).empty());
+  }
+  for (u32 cpu = 0; cpu < qnt_processes; cpu++) {
+    my_dict.merge_bloom_filters(cpu);
+  }
+  for (u64 i = 0; i < n; i++) {
+    vpu64 result = my_dict.query(i);
+    REQUIRE(result.size() == 2);
+    REQUIRE(std::find(result.begin(), result.end(), v1) != result.end());
+    REQUIRE(std::find(result.begin(), result.end(), v2) != result.end());
   }
 }
 
@@ -322,8 +334,7 @@ TEST_CASE("Parallel Birthday Dict & Bloom Filter Random",
     constexpr u32 qnt_processes = 4;
     dict::bloom_filter_config bf_config {.element_qnt = max_qnt,
                                          .false_positive_probability = 0.05};
-    dict::parallel_bday_dict my_dict(
-        qnt_processes, max_qnt, 0.5, bf_config);
+    dict::parallel_bday_dict my_dict(qnt_processes, max_qnt, 0.5, bf_config);
     std::map<u64, vpu64> reference_dict;
 
     for (u64 i = 0; i < n; i++) {
@@ -333,8 +344,12 @@ TEST_CASE("Parallel Birthday Dict & Bloom Filter Random",
       reference_dict[key].push_back(value);
     }
 
+    for (u32 cpu = 0; cpu < qnt_processes; cpu++) {
+      my_dict.merge_bloom_filters(cpu);
+    }
+
     for (const auto& [key, values] : reference_dict) {
-      const vpu64 result = my_dict.query(key);
+      vpu64 result = my_dict.query(key);
       REQUIRE(result.size() == values.size());
       for (const auto& val : values) {
         REQUIRE(std::find(result.begin(), result.end(), val) != result.end());
