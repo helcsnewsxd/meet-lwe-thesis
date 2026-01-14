@@ -83,6 +83,69 @@ auto get_random(u32 length,
   return vec;
 }
 
+auto get_all(u32 length) -> std::generator<vi8>
+{
+  for (u64 negative_positions = 0; negative_positions < (1ULL << length);
+       ++negative_positions)
+  {
+    const u32 qnt_neg =
+        static_cast<u32>(__builtin_popcountll(negative_positions));
+    for (u64 positive_positions = 0;
+         positive_positions < (1ULL << (length - qnt_neg));
+         ++positive_positions)
+    {
+      // Prepare representation for decompression
+      pu64 rep = {negative_positions, positive_positions};
+      co_yield decompress(rep, length);
+    }
+  }
+}
+
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+auto get_all(u32 length, u32 weight) -> std::generator<vi8>
+{
+  // Edge case: zero weight
+  if (weight == 0) {
+    co_yield vi8(length, 0);
+    co_return;
+  }
+
+  // Select non-zero positions
+  const u64 non_zero_limit = ((1ULL << weight) - 1) << (length - weight);
+  u64 non_zero_positions = (1ULL << weight) - 1;
+  while (true) {
+    // Select entry partition
+    const u64 limit = 1ULL << weight;
+    for (u64 negative_positions = 0; negative_positions < limit;
+         ++negative_positions)
+    {
+      // Prepare representation for decompression
+      u64 qnt_non_zero = 0;
+      u64 qnt_negative = 0;
+      pu64 rep = {0, 0};
+      for (u32 i = 0; i < length; i++) {
+        if ((non_zero_positions & (1ULL << i)) != 0) {
+          if ((negative_positions & (1ULL << qnt_non_zero)) != 0) {
+            rep.first |= (1ULL << i);
+            qnt_negative += 1;
+          } else {
+            rep.second |= (1ULL << (i - qnt_negative));
+          }
+          qnt_non_zero += 1;
+        }
+      }
+
+      co_yield decompress(rep, length);
+    }
+
+    if (non_zero_positions == non_zero_limit) {
+      break;
+    }
+
+    non_zero_positions = binary::next_weighted(non_zero_positions);
+  }
+}
+
 // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 auto get_from_range(u32 length,
                     u32 weight,
