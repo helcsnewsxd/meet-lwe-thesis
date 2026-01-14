@@ -39,28 +39,20 @@ public:
    *        value.
    * @param size Size of the vector.
    * @param initial Initial value for all elements in the vector.
-   * @throws std::invalid_argument if size is zero.
    */
   explicit vector(size_t size, const T& initial = T())
       : m_size(size)
       , m_val(size, initial)
   {
-    if (size == 0) {
-      throw std::invalid_argument("Vector size must be greater than zero.");
-    }
   }
 
   /** @brief Constructs a vector from a std::vector.
    * @param val std::vector representing the vector values.
-   * @throws std::invalid_argument if the input vector is empty.
    */
   explicit vector(const std::vector<T>& val)
       : m_size(val.size())
       , m_val(val)
   {
-    if (val.empty()) {
-      throw std::invalid_argument("Vector size must be greater than zero.");
-    }
   }
 
   /** @brief Returns the size of the vector.
@@ -84,6 +76,28 @@ public:
       throw std::out_of_range("Vector index out of range.");
     }
     return m_val[idx];
+  }
+
+  /** @brief Projects the vector to a new size by truncating elements.
+   * @param new_size The new size of the vector.
+   * @return Resulting vector after projection.
+   * @throws std::invalid_argument if the new size is greater than the current
+   * size.
+   */
+  auto projection(size_t new_size) const -> vector<T>
+  {
+    if (new_size > m_size) {
+      throw std::invalid_argument(
+          "New size must be less than or equal to current size.");
+    }
+
+    std::vector<T> result(new_size, T());
+
+    for (size_t i = 0; i < new_size; ++i) {
+      result[i] = m_val[i];
+    }
+
+    return vector<T>(result);
   }
 
   /** @brief Adds another vector to this vector.
