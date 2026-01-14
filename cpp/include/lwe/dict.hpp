@@ -16,6 +16,7 @@
 
 #include <atomic>
 #include <cstdint>
+#include <generator>
 #include <mutex>
 #include <optional>
 #include <vector>
@@ -305,6 +306,126 @@ private:
   gtl::node_hash_map<u64, dict_entry, std::hash<u64>> m_dict;
 };
 
+// === Distributed Dict ===
+
+/**
+ * @brief Implements a distributed dictionary composed of multiple local
+ * integer-to-list dictionaries.
+ *
+ * The distributed dictionary allows for the insertion of local dictionaries
+ * and querying across all local dictionaries. An optional Bloom filter can
+ * be used for efficient membership testing across the distributed structure.
+ */
+class distributed_dict
+{
+public:
+  /** @brief Constructs a distributed dictionary.
+   * @param qnt_processes The number of local dictionaries to create.
+   * @param expected_size The expected number of entries in each local
+   * dictionary.
+   *
+   * Initializes the distributed dictionary with the specified number of
+   * local dictionaries.
+   */
+  explicit distributed_dict(const u32& qnt_processes, const u64& expected_size);
+
+  /** @brief Constructs a distributed dictionary with a Bloom filter.
+   * @param qnt_processes The number of local dictionaries to create.
+   * @param expected_size The expected number of entries in each local
+   * dictionary.
+   * @param config The configuration parameters for the Bloom filter.
+   *
+   * Initializes the distributed dictionary with the specified number of
+   * local dictionaries and creates a Bloom filter based on the provided
+   * configuration.
+   */
+  explicit distributed_dict(const u32& qnt_processes,
+                            const u64& expected_size,
+                            const bloom_filter_config& config);
+
+  /** @brief Inserts a key-value pair into a specific local dictionary.
+   * @param dict_idx The index of the local dictionary to insert into.
+   * @param key The key to insert.
+   * @param value The value pair to associate with the key.
+   *
+   * Inserts the specified key and value pair into the specified local
+   * dictionary within the distributed structure.
+   * If a Bloom filter is present, it adds the key only to the local Bloom
+   * filter.
+   */
+  auto insert(const u32& dict_idx, const u64& key, const pu64& value) -> void;
+
+  /** @brief Queries the distributed dictionary for values associated with a
+   * key.
+   * @param key The key to query.
+   * @return A vector of pairs representing the values associated with the key.
+   *
+   * Queries each local dictionary in the distributed dictionary for the
+   * specified key and aggregates the results into a single vector of values.
+   * If a Bloom filter is present, it first checks for membership before
+   * querying each local dictionary.
+   */
+  auto query(const u64& key) const -> vpu64;
+
+  /** @brief Merges the Bloom filters of all local dictionaries.
+   * @param dict_idx The index of the local dictionary whose Bloom filter
+   * should be merged.
+   *
+   * Merges the Bloom filter from the specified local dictionary into the main
+   * Bloom filter of the distributed dictionary using a bitwise OR operation.
+   *
+   * @note This operation uses sequential synchronization to avoid race
+   * conditions: each process waits for the previous process (dict_idx - 1)
+   * to complete merging block i before it begins merging block i. This
+   * ensures thread-safe concurrent access to the global Bloom filter.
+   *
+   * @note This operation should be called in parallel from each process
+   * responsible for a local dictionary for efficiency.
+   */
+  auto merge_bloom_filters(const u32& dict_idx) -> void;
+
+  /** @brief Returns the size of the distributed dictionary.
+   * @return The size of the dictionary.
+   *
+   * Returns the size of the distributed dictionary, which is determined by
+   * the number of local dictionaries.
+   */
+  auto get_size() const -> u64 { return static_cast<u64>(m_dicts.size()); }
+
+  /** @brief Returns the total quantity of entries across all local
+   * dictionaries.
+   * @return The total number of entries.
+   *
+   * Computes and returns the total number of key-value entries stored across
+   * all local dictionaries in the distributed structure.
+   */
+  auto get_total_qnt() const -> u64
+  {
+    u64 total = 0;
+    for (const auto& dict : m_dicts) {
+      total += dict.size();
+    }
+    return total;
+  }
+
+  /** @brief Retrieves the Bloom filter associated with the distributed
+   * dictionary.
+   * @return An optional reference to the Bloom filter.
+   *
+   * Returns the Bloom filter if it exists, wrapped in an std::optional.
+   */
+  auto get_bloom_filter() const -> const std::optional<bloom_filter>&
+  {
+    return m_bloom_filter;
+  }
+
+private:
+  u32 m_qnt_processes;
+  std::optional<bloom_filter> m_bloom_filter;
+  std::vector<int_list_dict> m_dicts;
+  std::vector<std::atomic<u32>> m_merged_until;
+};
+
 // === Parallel birthday paradox dict ===
 
 /**
@@ -430,124 +551,96 @@ private:
   std::vector<std::atomic<u32>> m_merged_until;
 };
 
-// === Distributed Dict ===
+// Parallel distributed vector
 
-/**
- * @brief Implements a distributed dictionary composed of multiple local
- * integer-to-list dictionaries.
+/** @brief Implements a parallel vector structure for concurrent insertions.
  *
- * The distributed dictionary allows for the insertion of local dictionaries
- * and querying across all local dictionaries. An optional Bloom filter can
- * be used for efficient membership testing across the distributed structure.
+ * The parallel vector allows multiple processes to insert elements into
+ * separate internal vectors, which can then be iterated over in sequence.
  */
-class distributed_dict
+template<typename T>
+class parallel_vector
 {
 public:
-  /** @brief Constructs a distributed dictionary.
-   * @param qnt_processes The number of local dictionaries to create.
-   * @param expected_size The expected number of entries in each local
-   * dictionary.
+  /** @brief Constructs a parallel vector with the specified number of
+   * processes.
+   * @param qnt_processes The number of processes to support.
    *
-   * Initializes the distributed dictionary with the specified number of
-   * local dictionaries.
+   * Initializes the parallel vector with the specified number of internal
+   * vectors, one for each process.
    */
-  explicit distributed_dict(const u32& qnt_processes, const u64& expected_size);
+  explicit parallel_vector(const u32& qnt_processes)
+      : m_qnt_processes(qnt_processes)
+      , m_vectors(qnt_processes)
+  {
+  }
 
-  /** @brief Constructs a distributed dictionary with a Bloom filter.
-   * @param qnt_processes The number of local dictionaries to create.
-   * @param expected_size The expected number of entries in each local
-   * dictionary.
-   * @param config The configuration parameters for the Bloom filter.
+  /** @brief Inserts a value into the vector for a specific process.
+   * @param value The value to insert.
+   * @param cpu_idx The index of the process performing the insertion.
    *
-   * Initializes the distributed dictionary with the specified number of
-   * local dictionaries and creates a Bloom filter based on the provided
-   * configuration.
+   * Inserts the specified value into the internal vector corresponding to
+   * the given process index.
    */
-  explicit distributed_dict(const u32& qnt_processes,
-                            const u64& expected_size,
-                            const bloom_filter_config& config);
+  auto insert(const T& value, const u32& cpu_idx = 0) -> void
+  {
+    m_vectors[cpu_idx].push_back(value);
+  }
 
-  /** @brief Inserts a key-value pair into a specific local dictionary.
-   * @param dict_idx The index of the local dictionary to insert into.
-   * @param key The key to insert.
-   * @param value The value pair to associate with the key.
+  /** @brief Returns the total quantity of elements across all internal
+   * vectors.
+   * @return The total number of elements.
    *
-   * Inserts the specified key and value pair into the specified local
-   * dictionary within the distributed structure.
-   * If a Bloom filter is present, it adds the key only to the local Bloom
-   * filter.
-   */
-  auto insert(const u32& dict_idx, const u64& key, const pu64& value) -> void;
-
-  /** @brief Queries the distributed dictionary for values associated with a
-   * key.
-   * @param key The key to query.
-   * @return A vector of pairs representing the values associated with the key.
-   *
-   * Queries each local dictionary in the distributed dictionary for the
-   * specified key and aggregates the results into a single vector of values.
-   * If a Bloom filter is present, it first checks for membership before
-   * querying each local dictionary.
-   */
-  auto query(const u64& key) const -> vpu64;
-
-  /** @brief Merges the Bloom filters of all local dictionaries.
-   * @param dict_idx The index of the local dictionary whose Bloom filter
-   * should be merged.
-   *
-   * Merges the Bloom filter from the specified local dictionary into the main
-   * Bloom filter of the distributed dictionary using a bitwise OR operation.
-   *
-   * @note This operation uses sequential synchronization to avoid race
-   * conditions: each process waits for the previous process (dict_idx - 1)
-   * to complete merging block i before it begins merging block i. This
-   * ensures thread-safe concurrent access to the global Bloom filter.
-   *
-   * @note This operation should be called in parallel from each process
-   * responsible for a local dictionary for efficiency.
-   */
-  auto merge_bloom_filters(const u32& dict_idx) -> void;
-
-  /** @brief Returns the size of the distributed dictionary.
-   * @return The size of the dictionary.
-   *
-   * Returns the size of the distributed dictionary, which is determined by
-   * the number of local dictionaries.
-   */
-  auto get_size() const -> u64 { return static_cast<u64>(m_dicts.size()); }
-
-  /** @brief Returns the total quantity of entries across all local
-   * dictionaries.
-   * @return The total number of entries.
-   *
-   * Computes and returns the total number of key-value entries stored across
-   * all local dictionaries in the distributed structure.
+   * Computes and returns the total number of elements stored across all
+   * internal vectors in the parallel structure.
    */
   auto get_total_qnt() const -> u64
   {
     u64 total = 0;
-    for (const auto& dict : m_dicts) {
-      total += dict.size();
+    for (const auto& vec : m_vectors) {
+      total += static_cast<u64>(vec.size());
     }
     return total;
   }
 
-  /** @brief Retrieves the Bloom filter associated with the distributed
-   * dictionary.
-   * @return An optional reference to the Bloom filter.
+  /** @brief Retrieves elements from the parallel vector within a specified
+   * range.
+   * @param start_idx The starting index for retrieval.
+   * @param max_qnt The maximum number of elements to retrieve.
+   * @return A generator yielding elements in the specified range.
    *
-   * Returns the Bloom filter if it exists, wrapped in an std::optional.
+   * Iterates over the internal vectors and yields elements starting from
+   * the specified index, up to the maximum quantity requested.
    */
-  auto get_bloom_filter() const -> const std::optional<bloom_filter>&
+  auto get_from_range(u64 start_idx, u64 max_qnt) const -> std::generator<T>
   {
-    return m_bloom_filter;
+    // Get vector index
+    u32 vec_idx = 0;
+    for (u32 i = 0; i < m_qnt_processes; ++i) {
+      const u64 vec_size = static_cast<u64>(m_vectors[i].size());
+      if (start_idx < vec_size) {
+        vec_idx = i;
+        break;
+      }
+      start_idx -= vec_size;
+    }
+
+    // Return elements
+    while (max_qnt > 0 && vec_idx < m_qnt_processes) {
+      const auto& vec = m_vectors[vec_idx];
+      while (start_idx < vec.size() && max_qnt > 0) {
+        co_yield vec[start_idx];
+        --max_qnt;
+        ++start_idx;
+      }
+      start_idx = 0;
+      ++vec_idx;
+    }
   }
 
 private:
   u32 m_qnt_processes;
-  std::optional<bloom_filter> m_bloom_filter;
-  std::vector<int_list_dict> m_dicts;
-  std::vector<std::atomic<u32>> m_merged_until;
+  std::vector<std::vector<T>> m_vectors;
 };
 
 }  // namespace dict

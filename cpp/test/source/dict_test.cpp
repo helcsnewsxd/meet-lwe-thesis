@@ -438,4 +438,217 @@ TEST_CASE("Distributed Dict & Bloom Filter Random",
   }
 }
 
+// === Parallel Vector ===
+TEST_CASE("Parallel Vector Fixed", "[dict][parallel_vector][fixed]")
+{
+  constexpr u32 qnt_processes = 4;
+  dict::parallel_vector<u64> pvec(qnt_processes);
+
+  SECTION("Empty vector")
+  {
+    REQUIRE(pvec.get_total_qnt() == 0);
+  }
+
+  SECTION("Single process insertion")
+  {
+    pvec.insert(10, 0);
+    pvec.insert(20, 0);
+    pvec.insert(30, 0);
+    REQUIRE(pvec.get_total_qnt() == 3);
+
+    u64 count = 0;
+    for (const auto& val : pvec.get_from_range(0, 3)) {
+      if (count == 0)
+        REQUIRE(val == 10);
+      if (count == 1)
+        REQUIRE(val == 20);
+      if (count == 2)
+        REQUIRE(val == 30);
+      count++;
+    }
+    REQUIRE(count == 3);
+  }
+
+  SECTION("Multiple process insertion")
+  {
+    for (u32 cpu = 0; cpu < qnt_processes; cpu++) {
+      for (u32 i = 0; i < 3; i++) {
+        pvec.insert(cpu * 10 + i, cpu);
+      }
+    }
+    REQUIRE(pvec.get_total_qnt() == 12);
+
+    u64 count = 0;
+    for (const auto& val : pvec.get_from_range(0, 12)) {
+      const u32 expected_cpu = static_cast<u32>(count / 3);
+      const u32 expected_val = expected_cpu * 10 + static_cast<u32>(count % 3);
+      REQUIRE(val == expected_val);
+      count++;
+    }
+    REQUIRE(count == 12);
+  }
+
+  SECTION("Range retrieval from middle")
+  {
+    for (u32 cpu = 0; cpu < qnt_processes; cpu++) {
+      for (u32 i = 0; i < 5; i++) {
+        pvec.insert(cpu * 100 + i, cpu);
+      }
+    }
+
+    u64 count = 0;
+    for (const auto& val : pvec.get_from_range(5, 10)) {
+      if (count == 0)
+        REQUIRE(val == 100);
+      if (count == 5)
+        REQUIRE(val == 200);
+      count++;
+    }
+    REQUIRE(count == 10);
+  }
+
+  SECTION("Range retrieval with max_qnt larger than available")
+  {
+    pvec.insert(1, 0);
+    pvec.insert(2, 0);
+    pvec.insert(3, 1);
+
+    u64 count = 0;
+    for ([[maybe_unused]] const auto& val : pvec.get_from_range(0, 100)) {
+      count++;
+    }
+    REQUIRE(count == 3);
+  }
+
+  SECTION("Range retrieval with start_idx beyond data")
+  {
+    pvec.insert(1, 0);
+    pvec.insert(2, 0);
+
+    u64 count = 0;
+    for ([[maybe_unused]] const auto& val : pvec.get_from_range(5, 10)) {
+      count++;
+    }
+    REQUIRE(count == 0);
+  }
+}
+
+TEST_CASE("Parallel Vector Random", "[dict][parallel_vector][random]")
+{
+  constexpr u32 test_qnt = 50;
+  constexpr u32 max_qnt = 200;
+  constexpr u32 max_val = 1000;
+
+  std::mt19937 rng(std::random_device {}());
+  std::uniform_int_distribution<u32> dist_qnt(0, max_qnt);
+  std::uniform_int_distribution<u32> dist_val(0, max_val);
+  std::uniform_int_distribution<u32> dist_cpu(0, 3);
+
+  for (u32 _ = 0; _ < test_qnt; _++) {
+    const u32 n = dist_qnt(rng);
+    constexpr u32 qnt_processes = 4;
+    dict::parallel_vector<u64> pvec(qnt_processes);
+    std::vector<u64> reference_vec;
+
+    for (u32 i = 0; i < n; i++) {
+      const u64 val = dist_val(rng);
+      const u32 cpu_idx = dist_cpu(rng);
+      pvec.insert(val, cpu_idx);
+    }
+
+    std::vector<std::vector<u64>> cpu_vecs(qnt_processes);
+    for (u32 i = 0; i < n; i++) {
+      const u64 val = dist_val(rng);
+      const u32 cpu_idx = dist_cpu(rng);
+      cpu_vecs[cpu_idx].push_back(val);
+    }
+
+    dict::parallel_vector<u64> pvec2(qnt_processes);
+    for (u32 cpu = 0; cpu < qnt_processes; cpu++) {
+      for (const auto& val : cpu_vecs[cpu]) {
+        pvec2.insert(val, cpu);
+        reference_vec.push_back(val);
+      }
+    }
+
+    REQUIRE(pvec2.get_total_qnt() == reference_vec.size());
+
+    u64 idx = 0;
+    for (const auto& val : pvec2.get_from_range(0, reference_vec.size())) {
+      REQUIRE(val == reference_vec[idx]);
+      idx++;
+    }
+    REQUIRE(idx == reference_vec.size());
+  }
+}
+
+TEST_CASE("Parallel Vector with pairs", "[dict][parallel_vector][pairs]")
+{
+  constexpr u32 qnt_processes = 4;
+  dict::parallel_vector<pu64> pvec(qnt_processes);
+
+  for (u32 cpu = 0; cpu < qnt_processes; cpu++) {
+    for (u32 i = 0; i < 3; i++) {
+      pvec.insert({cpu * 10ULL + i, cpu * 100ULL + i}, cpu);
+    }
+  }
+
+  REQUIRE(pvec.get_total_qnt() == 12);
+
+  u64 count = 0;
+  for (const auto& [first, second] : pvec.get_from_range(0, 12)) {
+    const u32 expected_cpu = static_cast<u32>(count / 3);
+    const u32 idx = static_cast<u32>(count % 3);
+    REQUIRE(first == expected_cpu * 10ULL + idx);
+    REQUIRE(second == expected_cpu * 100ULL + idx);
+    count++;
+  }
+  REQUIRE(count == 12);
+}
+
+TEST_CASE("Parallel Vector edge cases", "[dict][parallel_vector][edge]")
+{
+  SECTION("Zero processes should not crash")
+  {
+    dict::parallel_vector<u64> pvec(0);
+    REQUIRE(pvec.get_total_qnt() == 0);
+
+    u64 count = 0;
+    for ([[maybe_unused]] const auto& val : pvec.get_from_range(0, 10)) {
+      count++;
+    }
+    REQUIRE(count == 0);
+  }
+
+  SECTION("Single process")
+  {
+    dict::parallel_vector<u64> pvec(1);
+    pvec.insert(42, 0);
+    pvec.insert(43, 0);
+    REQUIRE(pvec.get_total_qnt() == 2);
+
+    u64 count = 0;
+    for (const auto& val : pvec.get_from_range(0, 2)) {
+      if (count == 0)
+        REQUIRE(val == 42);
+      if (count == 1)
+        REQUIRE(val == 43);
+      count++;
+    }
+    REQUIRE(count == 2);
+  }
+
+  SECTION("Empty range")
+  {
+    dict::parallel_vector<u64> pvec(2);
+    pvec.insert(1, 0);
+
+    u64 count = 0;
+    for ([[maybe_unused]] const auto& val : pvec.get_from_range(1, 0)) {
+      count++;
+    }
+    REQUIRE(count == 0);
+  }
+}
+
 // NOLINTEND
