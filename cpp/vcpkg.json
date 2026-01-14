@@ -17,6 +17,10 @@
     {
       "name": "spdlog",
       "version>=": "1.16.0"
+    },
+    {
+      "name": "xxhash",
+      "version>=": "0.8.3"
     }
   ],
   "default-features": [],

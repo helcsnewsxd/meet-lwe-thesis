@@ -89,6 +89,15 @@ target_link_libraries(
 target_compile_features(howgrave_graham_test PRIVATE cxx_std_23)
 catch_discover_tests(howgrave_graham_test)
 
+add_executable(meet_lwe_test source/meet_lwe_test.cpp)
+target_link_libraries(
+    meet_lwe_test PRIVATE
+    lwe::lwe
+    Catch2::Catch2WithMain
+)
+target_compile_features(meet_lwe_test PRIVATE cxx_std_23)
+catch_discover_tests(meet_lwe_test)
+
 # ---- End-of-file commands ----
 
 add_folders(Test)
