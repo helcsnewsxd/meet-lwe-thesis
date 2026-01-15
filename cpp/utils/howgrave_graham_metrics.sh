@@ -56,6 +56,7 @@ log_section() {
 BALANCED=false
 COLLISION_PROBABILITY=""
 METRIC_PATH=""
+SEED=""
 HOWGRAVE_GRAHAM_BIN="./build/release/apps/howgrave_graham"
 INSTANCES_ROOT="../instances"
 DEBUG=0
@@ -78,6 +79,7 @@ show_help() {
       ${CYAN}--metric_path${NC} ${YELLOW}<path>${NC}              Custom name for the metrics output file (obligatory)
       ${CYAN}--balanced${NC}                        Use balanced instances (default: unbalanced)
       ${CYAN}--collision_probability${NC} ${YELLOW}<value>${NC}   Collision probability (0.0 - 1.0) (obligatory)
+      ${CYAN}--seed${NC} ${YELLOW}<value>${NC}                    Seed for RNG reproducibility (optional)
       ${CYAN}--howgrave_graham_bin${NC} ${YELLOW}<path>${NC}              Path to howgrave_graham binary (default: ./build/bin/howgrave_graham)
       ${CYAN}--instances_root${NC} ${YELLOW}<path>${NC}           Root path to instances folder (default: ../instances)
       ${CYAN}--debug${NC}                           Enable debug logging
@@ -111,6 +113,14 @@ parse_arguments() {
 				exit 1
 			fi
 			COLLISION_PROBABILITY="$2"
+			shift 2
+			;;
+		--seed)
+			if [[ -z "${2:-}" ]]; then
+				log_error "Argument for --seed is missing"
+				exit 1
+			fi
+			SEED="$2"
 			shift 2
 			;;
 		--metric_path)
@@ -218,6 +228,7 @@ show_summary() {
 	echo -e "  Instances Type:          $([ "$BALANCED" == true ] && echo "Balanced" || echo "Unbalanced")"
 	echo -e "  Instances Directory:     $INSTANCES_DIR"
 	echo -e "  Collision Probability:   $COLLISION_PROBABILITY"
+	echo -e "  Seed:                    $([ -n "$SEED" ] && echo "$SEED" || echo "Auto-generated")"
 	echo -e "  Metric File:             $METRIC_PATH"
 	echo ""
 }
@@ -289,6 +300,11 @@ build_command() {
 	fi
 
 	cmd+=("--collision_probability" "$COLLISION_PROBABILITY")
+	
+	if [[ -n "$SEED" ]]; then
+		cmd+=("--seed" "$SEED")
+	fi
+	
 	cmd+=("--no_background_cleaning")
 	cmd+=("--debug")
 
@@ -321,6 +337,7 @@ run_all_attacks() {
 	echo "# Generated on: $(date)" >>"$METRIC_PATH"
 	echo "# Instance Type: $([ "$BALANCED" == true ] && echo "Balanced" || echo "Unbalanced")" >>"$METRIC_PATH"
 	echo "# Collision Probability: $COLLISION_PROBABILITY" >>"$METRIC_PATH"
+	echo "# Seed: $([ -n "$SEED" ] && echo "$SEED" || echo "Auto-generated")" >>"$METRIC_PATH"
 	echo "" >>"$METRIC_PATH"
 
 	# Run attack on each test case

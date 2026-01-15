@@ -57,6 +57,7 @@ BALANCED=false
 FILTER_PROBABILITY=""
 COLLISION_PROBABILITY=""
 METRIC_PATH=""
+SEED=""
 MEET_LWE_BIN="./build/release/apps/meet_lwe"
 INSTANCES_ROOT="../instances"
 DEBUG=0
@@ -80,6 +81,7 @@ show_help() {
       ${CYAN}--balanced${NC}                        Use balanced instances (default: unbalanced)
       ${CYAN}--filter_probability${NC} ${YELLOW}<value>${NC}      Filter probability (0.0 - 1.0)
       ${CYAN}--collision_probability${NC} ${YELLOW}<value>${NC}   Collision probability (0.0 - 1.0) (obligatory)
+      ${CYAN}--seed${NC} ${YELLOW}<value>${NC}                    Seed for RNG reproducibility (optional)
       ${CYAN}--meet_lwe_bin${NC} ${YELLOW}<path>${NC}             Path to meet_lwe binary (default: ./build/release/apps/meet_lwe)
       ${CYAN}--instances_root${NC} ${YELLOW}<path>${NC}           Root path to instances folder (default: ../instances)
       ${CYAN}--debug${NC}                           Enable debug logging
@@ -121,6 +123,14 @@ parse_arguments() {
 				exit 1
 			fi
 			COLLISION_PROBABILITY="$2"
+			shift 2
+			;;
+		--seed)
+			if [[ -z "${2:-}" ]]; then
+				log_error "Argument for --seed is missing"
+				exit 1
+			fi
+			SEED="$2"
 			shift 2
 			;;
 		--metric_path)
@@ -236,6 +246,7 @@ show_summary() {
 	echo -e "  Instances Directory:     $INSTANCES_DIR"
 	echo -e "  Collision Probability:   $COLLISION_PROBABILITY"
 	[[ -n "$FILTER_PROBABILITY" ]] && echo -e "  Filter Probability:      $FILTER_PROBABILITY"
+	echo -e "  Seed:                    $([ -n "$SEED" ] && echo "$SEED" || echo "Auto-generated")"
 	echo -e "  Metric File:             $METRIC_PATH"
 	echo ""
 }
@@ -312,6 +323,10 @@ build_command() {
 		cmd+=("--filter_probability" "$FILTER_PROBABILITY")
 	fi
 
+	if [[ -n "$SEED" ]]; then
+		cmd+=("--seed" "$SEED")
+	fi
+
 	cmd+=("--no_background_cleaning")
 	cmd+=("--debug")
 
@@ -345,6 +360,7 @@ run_all_attacks() {
 	echo "# Instance Type: $([ "$BALANCED" == true ] && echo "Balanced" || echo "Unbalanced")" >>"$METRIC_PATH"
 	echo "# Collision Probability: $COLLISION_PROBABILITY" >>"$METRIC_PATH"
 	[[ -n "$FILTER_PROBABILITY" ]] && echo "# Filter Probability: $FILTER_PROBABILITY" >>"$METRIC_PATH"
+	echo "# Seed: $([ -n "$SEED" ] && echo "$SEED" || echo "Auto-generated")" >>"$METRIC_PATH"
 	echo "" >>"$METRIC_PATH"
 
 	# Run attack on each test case

@@ -57,6 +57,7 @@ BALANCED=false
 FILTER_PROBABILITY=""
 COLLISION_PROBABILITY=""
 METRIC_PATH=""
+SEED=""
 ODLYZKO_BIN="./build/release/apps/odlyzko"
 INSTANCES_ROOT="../instances"
 DEBUG=0
@@ -80,6 +81,7 @@ show_help() {
       ${CYAN}--balanced${NC}                        Use balanced instances (default: unbalanced)
       ${CYAN}--filter_probability${NC} ${YELLOW}<value>${NC}      Filter probability (0.0 - 1.0)
       ${CYAN}--collision_probability${NC} ${YELLOW}<value>${NC}   Collision probability (0.0 - 1.0)
+      ${CYAN}--seed${NC} ${YELLOW}<value>${NC}                    Seed for RNG reproducibility (optional)
       ${CYAN}--odlyzko_bin${NC} ${YELLOW}<path>${NC}              Path to odlyzko binary (default: ./build/bin/odlyzko)
       ${CYAN}--instances_root${NC} ${YELLOW}<path>${NC}           Root path to instances folder (default: ../instances)
       ${CYAN}--debug${NC}                           Enable debug logging
@@ -122,6 +124,14 @@ parse_arguments() {
 				exit 1
 			fi
 			COLLISION_PROBABILITY="$2"
+			shift 2
+			;;
+		--seed)
+			if [[ -z "${2:-}" ]]; then
+				log_error "Argument for --seed is missing"
+				exit 1
+			fi
+			SEED="$2"
 			shift 2
 			;;
 		--metric_path)
@@ -239,6 +249,7 @@ show_summary() {
 	echo -e "  Instances Directory:     $INSTANCES_DIR"
 	[[ -n "$FILTER_PROBABILITY" ]] && echo -e "  Filter Probability:      $FILTER_PROBABILITY"
 	[[ -n "$COLLISION_PROBABILITY" ]] && echo -e "  Collision Probability:   $COLLISION_PROBABILITY"
+	echo -e "  Seed:                    $([ -n "$SEED" ] && echo "$SEED" || echo "Auto-generated")"
 	echo -e "  Metric File:             $METRIC_PATH"
 	echo ""
 }
@@ -318,6 +329,10 @@ build_command() {
 		cmd+=("--collision_probability" "$COLLISION_PROBABILITY")
 	fi
 
+	if [[ -n "$SEED" ]]; then
+		cmd+=("--seed" "$SEED")
+	fi
+
 	if [[ -n "$permutation_path" ]]; then
 		cmd+=("--permutation_path" "$permutation_path")
 	fi
@@ -355,6 +370,7 @@ run_all_attacks() {
 	echo "# Instance Type: $([ "$BALANCED" == true ] && echo "Balanced" || echo "Unbalanced")" >>"$METRIC_PATH"
 	[[ -n "$FILTER_PROBABILITY" ]] && echo "# Filter Probability: $FILTER_PROBABILITY" >>"$METRIC_PATH"
 	[[ -n "$COLLISION_PROBABILITY" ]] && echo "# Collision Probability: $COLLISION_PROBABILITY" >>"$METRIC_PATH"
+	echo "# Seed: $([ -n "$SEED" ] && echo "$SEED" || echo "Auto-generated")" >>"$METRIC_PATH"
 	echo "" >>"$METRIC_PATH"
 
 	# Run attack on each test case

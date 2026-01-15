@@ -25,6 +25,7 @@
 
 namespace
 {
+
 class random_permutation
 {
 public:
@@ -473,6 +474,12 @@ auto attack(const lwe_data& data,
                 data.weight,
                 is_balanced);
 
+  // Generate base seed if not provided
+  const u32 base_seed = seed.value_or(std::random_device {}());
+  if (!seed.has_value()) {
+    spdlog::info("Odlyzko: Using auto-generated base seed: {}", base_seed);
+  }
+
   // Precompute binomials
   binomial::binomial binom(data.length);
 
@@ -541,7 +548,7 @@ auto attack(const lwe_data& data,
       idx++;
     }
   } else {
-    random_permutation rp(data.length, seed);
+    random_permutation rp(data.length, base_seed);
     for (const auto& perm : rp.get()) {
       spdlog::debug("Trying permutation {}", idx);
       real_s = f(perm);

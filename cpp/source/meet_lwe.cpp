@@ -22,10 +22,12 @@
 #include "lwe/hash.hpp"
 #include "lwe/lwe.hpp"
 #include "lwe/matrix.hpp"
+#include "lwe/rng_utils.hpp"
 #include "lwe/ternary.hpp"
 
 namespace
 {
+
 class random_permutation
 {
 public:
@@ -618,6 +620,12 @@ auto attack(const lwe_data& data,
                 is_balanced);
   spdlog::debug("Using {} threads", static_cast<u32>(omp_get_num_procs()));
 
+  // Generate base seed if not provided
+  const u32 base_seed = seed.value_or(std::random_device {}());
+  if (!seed.has_value()) {
+    spdlog::info("Meet-LWE: Using auto-generated base seed: {}", base_seed);
+  }
+
   // Precompute binomials
   const binomial::binomial binom(data.length);
 
@@ -629,8 +637,12 @@ auto attack(const lwe_data& data,
             &filter_probability,
             &collision_probability,
             &background_cleaning,
-            &seed](const std::vector<u32>& perm) -> std::optional<vi8>
+            base_seed](u32 perm_idx,
+                       const std::vector<u32>& perm) -> std::optional<vi8>
   {
+    // Derive unique seed for this permutation
+    const u32 perm_seed = rng_utils::derive_seed(base_seed, perm_idx);
+
     // Permute columns and divide A into A1 and A2
     std::vector<std::vector<i32>> nw_a = data.a.get();
     for (auto& row : nw_a) {
@@ -663,7 +675,7 @@ auto attack(const lwe_data& data,
                    filter_probability,
                    is_balanced,
                    background_cleaning,
-                   seed);
+                   perm_seed);
 
     if (s.has_value()) {
       vi8 act_s(data.length);
@@ -678,10 +690,11 @@ auto attack(const lwe_data& data,
   };
 
   u32 idx = 0;
-  random_permutation rp(data.length, seed);
+  // Use derived seed for random permutations
+  random_permutation rp(data.length, rng_utils::derive_seed(base_seed, 0));
   for (const auto& perm : rp.get()) {
     spdlog::debug("=== Trying permutation {} ===", idx);
-    real_s = f(perm);
+    real_s = f(idx + 1, perm);
     if (real_s.has_value()) {
       break;
     }

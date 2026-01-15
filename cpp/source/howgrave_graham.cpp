@@ -19,6 +19,7 @@
 #include "lwe/hash.hpp"
 #include "lwe/lwe.hpp"
 #include "lwe/matrix.hpp"
+#include "lwe/rng_utils.hpp"
 #include "lwe/ternary.hpp"
 
 namespace
@@ -132,11 +133,16 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
   const u32 cpu_count = static_cast<u32>(omp_get_num_procs());
   spdlog::debug("Using {} threads", cpu_count);
 
+  const u32 base_seed = seed.value_or(std::random_device {}());
+  if (!seed.has_value()) {
+    spdlog::info("Howgrave-Graham: Using auto-generated base seed: {}",
+                 base_seed);
+  }
+
   std::vector<std::mt19937> rng_list;
   rng_list.reserve(cpu_count);
   for (u32 i = 0; i < cpu_count; i++) {
-    rng_list.emplace_back(seed.has_value() ? seed.value() + i
-                                           : std::random_device {}() + i);
+    rng_list.emplace_back(rng_utils::derive_seed(base_seed, i));
   }
 
   // Setting lists L1 and L2
