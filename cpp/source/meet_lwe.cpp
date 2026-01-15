@@ -148,6 +148,7 @@ auto querying_middle_l2_list(
 auto construct_list(
     u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
     u32 w,  // NOLINT(bugprone-easily-swappable-parameters)
+    u32 first_half_weight,  // NOLINT(bugprone-easily-swappable-parameters)
     std::optional<u32> qnt_neg,  // NOLINT(bugprone-easily-swappable-parameters)
     i32 q,
     const binomial::binomial& binom,
@@ -166,9 +167,15 @@ auto construct_list(
 
   // L1^(2) building
   spdlog::debug("    Building L1^(2) list");
-  const u64 l12_size = binom.get(n / 2, w / 2)
-      * (qnt_neg.has_value() ? binom.get(w / 2, qnt_neg.value() / 2)
-                             : (1ULL << (w / 2)));
+  const u32 l12_n = n / 2;
+  const u32 l12_w = first_half_weight;
+  const std::optional<u32> l12_qnt_neg = qnt_neg.has_value()
+      ? std::optional<u32>(qnt_neg.value() / 2)
+      : std::nullopt;
+
+  const u64 l12_size = binom.get(l12_n, l12_w)
+      * (l12_qnt_neg.has_value() ? binom.get(l12_w, l12_qnt_neg.value())
+                                 : (1ULL << (l12_w)));
   const u64 l12_range_size = (l12_size + cpu_count - 1) / cpu_count;
 
   dict::parallel_bday_dict l12_dict = filter_probability.has_value()
@@ -180,17 +187,21 @@ auto construct_list(
              .false_positive_probability = filter_probability.value()})
       : dict::parallel_bday_dict(cpu_count, l12_size, collision_probability);
 
-#pragma omp parallel default(none) \
-    shared(n, w, binom, qnt_neg, l12_range_size, f_proj_l1, l12_dict, eptr)
+#pragma omp parallel default(none) shared(l12_n, \
+                                              l12_w, \
+                                              binom, \
+                                              l12_qnt_neg, \
+                                              l12_range_size, \
+                                              f_proj_l1, \
+                                              l12_dict, \
+                                              eptr)
   {
     try {
       const u32 cpu_idx = static_cast<u32>(omp_get_thread_num());
       construct_middle_l1_list(cpu_idx,
-                               n / 2,
-                               w / 2,
-                               qnt_neg.has_value()
-                                   ? std::optional<u32>(qnt_neg.value() / 2)
-                                   : std::nullopt,
+                               l12_n,
+                               l12_w,
+                               l12_qnt_neg,
                                binom,
                                l12_range_size,
                                f_proj_l1,
@@ -211,16 +222,23 @@ auto construct_list(
 
   // L2^(2) querying & L1 building
   spdlog::debug("    Building L1 list from L1^(2) and L2^(2) lists");
-  const u64 l22_size = binom.get((n + 1) / 2, (w + 1) / 2)
-      * (qnt_neg.has_value() ? binom.get((w + 1) / 2, (qnt_neg.value() + 1) / 2)
-                             : (1ULL << ((w + 1) / 2)));
+  const u32 l22_n = (n + 1) / 2;
+  const u32 l22_w = w - first_half_weight;
+  const std::optional<u32> l22_qnt_neg = qnt_neg.has_value()
+      ? std::optional<u32>((qnt_neg.value() + 1) / 2)
+      : std::nullopt;
+
+  const u64 l22_size = binom.get(l22_n, l22_w)
+      * (l22_qnt_neg.has_value() ? binom.get(l22_w, l22_qnt_neg.value())
+                                 : (1ULL << (l22_w)));
   const u64 l22_range_size = (l22_size + cpu_count - 1) / cpu_count;
 
-#pragma omp parallel default(none) shared(n, \
-                                              w, \
+#pragma omp parallel default(none) shared(l12_n, \
+                                              l22_n, \
+                                              l22_w, \
                                               q, \
                                               binom, \
-                                              qnt_neg, \
+                                              l22_qnt_neg, \
                                               l22_range_size, \
                                               f_proj_l1, \
                                               f_proj_l2, \
@@ -231,21 +249,19 @@ auto construct_list(
   {
     try {
       const u32 cpu_idx = static_cast<u32>(omp_get_thread_num());
-      querying_middle_l2_list(
-          cpu_idx,
-          n / 2,
-          (n + 1) / 2,
-          (w + 1) / 2,
-          qnt_neg.has_value() ? std::optional<u32>((qnt_neg.value() + 1) / 2)
-                              : std::nullopt,
-          q,
-          binom,
-          l22_range_size,
-          f_proj_l1,
-          f_proj_l2,
-          f_hash,
-          l12_dict,
-          l_dict);
+      querying_middle_l2_list(cpu_idx,
+                              l12_n,
+                              l22_n,
+                              l22_w,
+                              l22_qnt_neg,
+                              q,
+                              binom,
+                              l22_range_size,
+                              f_proj_l1,
+                              f_proj_l2,
+                              f_hash,
+                              l12_dict,
+                              l_dict);
 
       if (l_dict.bday_dict.has_value()) {
         l_dict.bday_dict->merge_bloom_filters(cpu_idx);
@@ -397,6 +413,7 @@ auto instance(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
   spdlog::debug("  Constructing L1 list");
   construct_list(n,
                  w / 2,
+                 (w / 2) / 2,
                  is_balanced ? std::optional<u32>((w / 2) / 2) : std::nullopt,
                  q,
                  binom,
@@ -436,6 +453,7 @@ auto instance(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
   construct_list(
       n,
       (w + 1) / 2,
+      (w / 2 + 1) / 2,
       is_balanced ? std::optional<u32>((w / 2 + 1) / 2) : std::nullopt,
       q,
       binom,
@@ -607,6 +625,7 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
   return s;
 }
 
+// NOLINTNEXTLINE(readability-function-cognitive-complexity)
 auto attack(const lwe_data& data,
             double collision_probability,
             std::optional<double> filter_probability,
@@ -690,15 +709,26 @@ auto attack(const lwe_data& data,
   };
 
   u32 idx = 0;
-  // Use derived seed for random permutations
-  random_permutation rp(data.length, rng_utils::derive_seed(base_seed, 0));
-  for (const auto& perm : rp.get()) {
-    spdlog::debug("=== Trying permutation {} ===", idx);
-    real_s = f(idx + 1, perm);
-    if (real_s.has_value()) {
-      break;
+  if (data.permutations.has_value()) {
+    for (const auto& perm : data.permutations.value()) {
+      spdlog::debug("=== Trying permutation {} ===", idx);
+      real_s = f(idx, perm);
+      if (real_s.has_value()) {
+        break;
+      }
+      idx++;
     }
-    idx++;
+  } else {
+    // Use derived seed for random permutations
+    random_permutation rp(data.length, base_seed);
+    for (const auto& perm : rp.get()) {
+      spdlog::debug("=== Trying permutation {} ===", idx);
+      real_s = f(idx, perm);
+      if (real_s.has_value()) {
+        break;
+      }
+      idx++;
+    }
   }
 
   return real_s;

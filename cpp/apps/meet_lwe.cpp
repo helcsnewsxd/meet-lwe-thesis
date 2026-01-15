@@ -4,7 +4,9 @@
  *
  * This application reads public parameters from a specified file and attempts
  * to recover the secret vector using Meet-LWE attack on LWE
- * instances.
+ * instances. The application reads public parameters from a specified file,
+ * optionally reads a permutation file, and attempts to recover the secret
+ * vector using the provided parameters.
  *
  * @author helcsnewsxd
  * @date 2026-01
@@ -47,6 +49,11 @@ auto main(int argc, char* argv[]) -> int
   std::string_view public_path;
   app.add_option(
       "path", public_path, "Path to the LWE instance file (public parameters)");
+
+  std::optional<std::string_view> permutation_path;
+  app.add_option("--permutation_path",
+                 permutation_path,
+                 "Path to the permutation file (optional)");
 
   double collision_probability {};
   app.add_option("--collision_probability",
@@ -108,7 +115,7 @@ auto main(int argc, char* argv[]) -> int
 
   // --- Read parameters and Attack ---
   try {
-    const lwe::lwe_data data = lwe::read(public_path);
+    const lwe::lwe_data data = lwe::read(public_path, permutation_path);
     std::optional<std::vector<std::int8_t>> secret =
         lwe::meet_lwe::attack(data,
                               collision_probability,
