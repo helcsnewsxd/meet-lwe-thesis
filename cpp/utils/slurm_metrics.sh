@@ -277,7 +277,37 @@ run_batch_jobs() {
 			--collision_probability 0.5
 
 	elif [[ "$ALGORITHM" == "meet-lwe" ]]; then
-		:
+		log_info "Submitting Meet-LWE (unbalanced, collision 0.5) job..."
+		submit_job sbatch --job-name="ML-U-N-0.5" "$script_path" \
+			--instances_root "../instances/" \
+			--meet_lwe_bin "build/release/apps/meet_lwe" \
+			--metric_path "metrics/results/serafin/meet_lwe-unbalanced-collision_5.txt" \
+			--collision_probability 0.5
+
+		log_info "Submitting Meet-LWE (balanced, collision 0.5) job..."
+		submit_job sbatch --job-name="ML-B-N-0.5" "$script_path" \
+			--instances_root "../instances/" \
+			--meet_lwe_bin "build/release/apps/meet_lwe" \
+			--metric_path "metrics/results/serafin/meet_lwe-balanced-collision_5.txt" \
+			--balanced \
+			--collision_probability 0.5
+
+		log_info "Submitting Meet-LWE (unbalanced, filter 0.05, collision 0.5) job..."
+		submit_job sbatch --job-name="ML-U-0.05-0.5" "$script_path" \
+			--instances_root "../instances/" \
+			--meet_lwe_bin "build/release/apps/meet_lwe" \
+			--metric_path "metrics/results/serafin/meet_lwe-unbalanced-filter_05-collision_5.txt" \
+			--filter_probability 0.05 \
+			--collision_probability 0.5
+
+		log_info "Submitting Meet-LWE (balanced, filter 0.05, collision 0.5) job..."
+		submit_job sbatch --job-name="ML-B-0.05-0.5" "$script_path" \
+			--instances_root "../instances/" \
+			--meet_lwe_bin "build/release/apps/meet_lwe" \
+			--metric_path "metrics/results/serafin/meet_lwe-balanced-filter_05-collision_5.txt" \
+			--balanced \
+			--filter_probability 0.05 \
+			--collision_probability 0.5
 	fi
 }
 
