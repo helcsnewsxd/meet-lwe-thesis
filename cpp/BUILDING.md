@@ -55,6 +55,7 @@ The project uses the following dependencies (automatically installed via vcpkg):
 - **gtl** (≥1.2.0): Greg's Template Library (provides high-performance hash
   maps/sets)
 - **cli11** (≥2.6.1): Command-line interface parser
+- **xxhash** (>=0.8.3): High-speed hashing library
 - **OpenMP**: Parallel computing library
 - **Catch2** (≥3.7.1): Modern C++ testing framework (only for
   development/testing)
@@ -74,7 +75,8 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
 cmake --build build
 ```
 
-The executables will be located at `build/apps/{odlyzko,howgrave_graham}`.
+The executables will be located at
+`build/apps/{odlyzko,howgrave_graham,meet_lwe}`.
 
 ### Developer Build with Tests
 
@@ -88,8 +90,8 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
 cmake --build build
 ```
 
-This will build the `{odlyzko,howgrave_graham}` executables and test executables
-in `build/test/`.
+This will build the `{odlyzko,howgrave_graham,meet_lwe}` executables and test
+executables in `build/test/`.
 
 ### Using CMake Presets
 
@@ -163,6 +165,7 @@ ctest --test-dir build -j $(nproc)
 ./build/test/matrix_test
 ./build/test/odlyzko_test
 ./build/test/howgrave_graham_test
+./build/test/meet_lwe_test
 ./build/test/ternary_test
 ```
 
@@ -228,6 +231,36 @@ With command-line options:
 - `path`: Path to LWE instance file (required)
 - `--collision_probability <value>`: Collision probability for parallel
   dictionary, 0.0-1.0 (required)
+- `--balanced`: Flag for balanced secrets (default: false)
+- `--filter_probability <value>`: Bloom filter false positive rate, 0.0-1.0
+  (optional)
+- `--no_background_cleaning`: If set, disables background memory cleaning.
+- `--seed <value>`: Random seed for reproducibility (optional)
+- `--debug`: Enable debug logging for detailed output
+
+## Running the Meet-LWE Attack Executable
+
+After building, the `meet_lwe` executable will be available:
+
+```sh
+# Basic usage
+./build/apps/meet_lwe <instance_path> --collision_probability <prob>
+
+# With options
+./build/apps/meet_lwe <instance_path> --balanced \
+    --collision_probability 0.5 --filter_probability 0.05 --seed 42 --debug
+
+# With permutation file
+./build/apps/meet_lwe <instance_path> --permutation_path <perm_path> \
+    --collision_probability 0.5
+```
+
+With command-line options:
+
+- `path`: Path to LWE instance file (required)
+- `--collision_probability <value>`: Collision probability for parallel
+  dictionary, 0.0-1.0 (required)
+- `--permutation_path <path>`: Path to permutation file (optional)
 - `--balanced`: Flag for balanced secrets (default: false)
 - `--filter_probability <value>`: Bloom filter false positive rate, 0.0-1.0
   (optional)

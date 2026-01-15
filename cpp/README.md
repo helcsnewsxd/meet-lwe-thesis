@@ -56,13 +56,14 @@ the CMake configuration step. The required dependencies are:
 - **gtl** (≥1.2.0): Greg's Template Library (high-performance hash maps and
   sets)
 - **cli11** (≥2.6.1): Command-line parsing
+- **xxhash** (>=0.8.3): High-speed hashing library
 - **OpenMP**: Parallel computing
 - **Catch2** (≥3.7.1): Testing framework (only for development mode)
 
 ## Building
 
-The `{odlyzko,howgrave_graham}` executables are always built in both release and
-developer modes.
+The `{odlyzko,howgrave_graham,meet_lwe}` executables are always built in both
+release and developer modes.
 
 ### Standard Build
 
@@ -184,13 +185,57 @@ The `howgrave_graham` executable implements the attack:
 ./build/apps/howgrave_graham instances/example.txt --collision_probability 0.5 --debug
 ```
 
+## Running the Meet-LWE Attack
+
+The `meet_lwe` executable implements the attack:
+
+```sh
+./build/apps/meet_lwe <instance_path> --collision_probability <prob> [options]
+```
+
+### Meet-LWE: Arguments
+
+- `path` (required): Path to LWE instance file containing public parameters
+- `collision_probability <value>` (required): Collision probability for parallel
+  dictionary (0.0-1.0)
+
+### Meet-LWE: Options
+
+- `--permutation_path <path>`: Path to permutation file (optional)
+- `--balanced`: Flag indicating if the secret is balanced (default: false)
+- `--filter_probability <value>`: False positive probability for Bloom filter
+  (0.0-1.0, optional)
+- `--no_background_cleaning`: If set, disables background memory cleaning thread
+  (optional)
+- `--seed <value>`: Seed for random number generation to ensure reproducibility
+  (optional)
+- `--debug`: Enable debug logging for detailed output
+
+### Meet-LWE: Example
+
+```sh
+# Basic attack
+./build/apps/meet_lwe instances/example.txt --collision_probability 0.5
+
+# Attack with balanced secret and Bloom filter
+./build/apps/meet_lwe instances/example.txt --balanced \
+  --filter_probability 0.01 --collision_probability 0.5
+
+# Attack with seed for reproducibility
+./build/apps/meet_lwe instances/example.txt --seed 42 \
+  --collision_probability 0.5
+
+# Attack with debug logging
+./build/apps/meet_lwe instances/example.txt --collision_probability 0.5 --debug
+```
+
 ### Metrics Collection
 
 #### Combinatorial attack - Metrics Script
 
-The `utils/{odlyzko,howgrave_graham}_metrics.sh` scripts automate running the
-corresponding attack on multiple test instances with metrics collection
-(runtime, memory usage):
+The `utils/{odlyzko,howgrave_graham,meet_lwe}_metrics.sh` scripts automate
+running the corresponding attack on multiple test instances with metrics
+collection (runtime, memory usage):
 
 ```sh
 # Run Odlyzko on unbalanced instances with custom parameters
@@ -207,6 +252,18 @@ corresponding attack on multiple test instances with metrics collection
 # Run Howgrave Graham on balanced instances
 ./utils/howgrave_graham_metrics.sh --metric_path metrics/balanced_results.txt \
   --balanced --collision_probability 0.5
+
+# Run Meet-LWE on unbalanced instances with custom parameters
+./utils/meet_lwe_metrics.sh --metric_path metrics/results.txt \
+  --filter_probability 0.05 --collision_probability 0.5
+
+# Run Meet-LWE on balanced instances
+./utils/meet_lwe_metrics.sh --metric_path metrics/balanced_results.txt \
+  --balanced --collision_probability 0.5
+
+# Run with seed for reproducibility
+./utils/meet_lwe_metrics.sh --metric_path metrics/results.txt \
+  --collision_probability 0.5 --seed 12345
 ```
 
 The scripts validates secret recovery and collects detailed timing and memory
@@ -223,6 +280,12 @@ jobs for running metrics on HPC clusters:
 
 # Submit Howgrave Graham's jobs (multiple configurations)
 ./utils/slurm_metrics.sh howgrave_graham
+
+# Submit Meet-LWE jobs (multiple configurations)
+./utils/slurm_metrics.sh meet-lwe
+
+# Submit with seed for reproducibility across all jobs
+./utils/slurm_metrics.sh meet-lwe --seed 12345
 
 # Submit with debug logging
 ./utils/slurm_metrics.sh odlyzko --debug
@@ -282,6 +345,7 @@ ctest --test-dir build --verbose
 ./build/test/matrix_test
 ./build/test/odlyzko_test
 ./build/test/howgrave_graham_test
+./build/test/meet_lwe_test
 ./build/test/ternary_test
 ```
 
