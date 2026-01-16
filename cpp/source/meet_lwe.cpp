@@ -47,6 +47,9 @@ public:
     }
   }
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wmismatched-new-delete"
+
   auto get() -> std::generator<std::vector<u32>>
   {
     while (true) {
@@ -54,6 +57,8 @@ public:
       co_yield m_current;
     }
   }
+
+#pragma GCC diagnostic pop
 
 private:
   std::mt19937 m_rng;
@@ -567,6 +572,8 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
   // Guess r coordinates (error projection iteration)
   std::optional<vi8> s = std::nullopt;
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wmismatched-new-delete"
   auto error_proj_generation =
       // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
       [r](u32 sz, bool zeros_in_left) -> std::generator<matrix::vector<i32>>
@@ -589,6 +596,7 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
       co_yield matrix::vector<i32>(e_proj);
     }
   };
+#pragma GCC diagnostic pop
 
   // Get random target t to have one hit from secret representations
   vi32 t(r);

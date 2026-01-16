@@ -83,6 +83,8 @@ auto get_random(u32 length,
   return vec;
 }
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wmismatched-new-delete"
 auto get_all(u32 length) -> std::generator<vi8>
 {
   for (u64 negative_positions = 0; negative_positions < (1ULL << length);
@@ -100,8 +102,11 @@ auto get_all(u32 length) -> std::generator<vi8>
     }
   }
 }
+#pragma GCC diagnostic pop
 
 // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wmismatched-new-delete"
 auto get_all(u32 length, u32 weight) -> std::generator<vi8>
 {
   // Edge case: zero weight
@@ -145,8 +150,11 @@ auto get_all(u32 length, u32 weight) -> std::generator<vi8>
     non_zero_positions = binary::next_weighted(non_zero_positions);
   }
 }
+#pragma GCC diagnostic pop
 
 // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wmismatched-new-delete"
 auto get_from_range(u32 length,
                     u32 weight,
                     binomial::binomial binom,
@@ -224,5 +232,6 @@ auto get_from_range(u32 length,
     }
   }
 }
+#pragma GCC diagnostic pop
 
 }  // namespace ternary

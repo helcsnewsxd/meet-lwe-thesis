@@ -612,6 +612,8 @@ public:
    * Iterates over the internal vectors and yields elements starting from
    * the specified index, up to the maximum quantity requested.
    */
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wmismatched-new-delete"
   auto get_from_range(u64 start_idx, u64 max_qnt) const -> std::generator<T>
   {
     // Get vector index
@@ -637,6 +639,7 @@ public:
       ++vec_idx;
     }
   }
+#pragma GCC diagnostic pop
 
 private:
   u32 m_qnt_processes;
