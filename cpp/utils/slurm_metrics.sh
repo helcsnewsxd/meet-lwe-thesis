@@ -57,7 +57,7 @@ show_help() {
       Automatically compiles the project with release-optimized preset before job submission.
 
   ${BOLD}Arguments:${NC}
-      ${CYAN}<algorithm>${NC}                      Algorithm name: ${YELLOW}odlyzko${NC}, ${YELLOW}howgrave_graham${NC}, or ${YELLOW}meet-lwe${NC}
+      ${CYAN}<algorithm>${NC}                      Algorithm name: ${YELLOW}odlyzko${NC}, ${YELLOW}howgrave_graham${NC}, or ${YELLOW}meet_lwe${NC}
 
   ${BOLD}Options:${NC}
       ${CYAN}--seed${NC} ${YELLOW}<value>${NC}                    Seed for RNG reproducibility (optional, passed to all jobs)
@@ -128,12 +128,12 @@ validate_arguments() {
 	log_section "Validating Arguments"
 
 	case "$ALGORITHM" in
-	odlyzko | howgrave_graham | meet-lwe)
+	odlyzko | howgrave_graham | meet_lwe)
 		log_debug "Algorithm: $ALGORITHM"
 		;;
 	*)
 		log_error "Unknown algorithm: $ALGORITHM"
-		log_error "Supported algorithms: odlyzko, howgrave_graham, meet-lwe"
+		log_error "Supported algorithms: odlyzko, howgrave_graham, meet_lwe"
 		exit 1
 		;;
 	esac
@@ -310,7 +310,7 @@ run_batch_jobs() {
 			--collision_probability 0.5 \
 			$(build_seed_args)
 
-	elif [[ "$ALGORITHM" == "meet-lwe" ]]; then
+	elif [[ "$ALGORITHM" == "meet_lwe" ]]; then
 		log_info "Submitting Meet-LWE (unbalanced, collision 0.5) job..."
 		submit_job sbatch --job-name="ML-U-N-0.5" "$script_path" \
 			--instances_root "../instances/" \
