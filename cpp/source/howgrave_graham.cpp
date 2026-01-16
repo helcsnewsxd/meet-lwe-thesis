@@ -80,12 +80,8 @@ auto instance(u32 cpu_idx,  // NOLINT(bugprone-easily-swappable-parameters)
   for (std::size_t i = 0; i < 2; i++) {
     const std::size_t j = 1 - i;
     for (auto h : hash::listed_half_section(x.at(i), q)) {
-      bool counted_collision = false;
       for (auto rep_possible_sj : l_dict.at(j).query(h, /*block=*/true)) {
-        if (!counted_collision) {
-          res.collisions.at(j)++;
-          counted_collision = true;
-        }
+        res.collisions.at(j)++;
 
         const vi8 possible_sj = ternary::decompress(rep_possible_sj, n);
         const matrix::vector<i8> possible_s =

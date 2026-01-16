@@ -205,12 +205,8 @@ auto check_half_guess(
     for (auto h : hash::listed_half_section(x2, q)) {
       res.qnt_queries++;
 
-      bool counted_collision = false;
       for (auto rep_s1 : l1.query(h)) {
-        if (!counted_collision) {
-          res.qnt_collisions++;
-          counted_collision = true;
-        }
+        res.qnt_collisions++;
 
         vi8 s = ternary::decompress(rep_s1, n / 2);
         s.insert(s.end(), s2.begin(), s2.end());

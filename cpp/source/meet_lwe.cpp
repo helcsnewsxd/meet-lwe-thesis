@@ -1,12 +1,14 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <chrono>
 #include <cmath>
 #include <exception>
 #include <functional>
 #include <generator>
 #include <optional>
 #include <random>
+#include <stdexcept>
 #include <thread>
 #include <utility>
 #include <vector>
@@ -77,6 +79,11 @@ struct custom_list_dict
       std::nullopt;
 };
 
+struct construct_middle_l1_list_result
+{
+  u64 qnt_ternary_vectors = 0;
+};
+
 auto construct_middle_l1_list(
     const u32 cpu_index,  // NOLINT(bugprone-easily-swappable-parameters)
     u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
@@ -85,18 +92,31 @@ auto construct_middle_l1_list(
     const binomial::binomial& binom,
     u64 range_size,
     const std::function<std::vector<i32>(matrix::vector<i8>)>& f,
-    dict::parallel_bday_dict& middle_l1_dict) -> void
+    dict::parallel_bday_dict& middle_l1_dict) -> construct_middle_l1_list_result
 {
+  construct_middle_l1_list_result res;
+
   for (const auto& s1 : ternary::get_from_range(
            n, w, binom, qnt_neg, cpu_index * range_size, range_size))
   {
+    res.qnt_ternary_vectors++;
+
     const matrix::vector<i8> s1_vec(s1);
     const std::vector<i32> x = f(s1_vec);
 
     const u64 h = vi32_hash(x);
     middle_l1_dict.insert(h, ternary::compress(s1), cpu_index);
   }
+
+  return res;
 }
+
+struct querying_middle_l2_list_result
+{
+  u64 qnt_queries = 0;
+  u64 qnt_collisions = 0;
+  u64 qnt_hashes = 0;
+};
 
 auto querying_middle_l2_list(
     const u32 cpu_index,  // NOLINT(bugprone-easily-swappable-parameters)
@@ -114,8 +134,10 @@ auto querying_middle_l2_list(
     const std::function<std::vector<i32>(matrix::vector<i8>)>& f_hash,
     // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
     dict::parallel_bday_dict& middle_l1_dict,
-    custom_list_dict& l_dict) -> void
+    custom_list_dict& l_dict) -> querying_middle_l2_list_result
 {
+  querying_middle_l2_list_result res;
+
   for (const auto& s2 : ternary::get_from_range(
            n, w, binom, qnt_neg, cpu_index * range_size, range_size))
   {
@@ -123,7 +145,11 @@ auto querying_middle_l2_list(
     const std::vector<i32> x = f_proj_l2(s2_vec);
 
     const u64 vector_hash = vi32_hash(x);
+
+    res.qnt_queries++;
     for (auto rep_s1 : middle_l1_dict.query(vector_hash)) {
+      res.qnt_collisions++;
+
       // Check if projection of r matches
       const vi8 s1 = ternary::decompress(rep_s1, n_for_s1);
       const matrix::vector<i8> s1_vec(s1);
@@ -140,6 +166,8 @@ auto querying_middle_l2_list(
 
       const std::vector<i32> z = f_hash(s_vec);
       for (auto h : hash::listed_half_section(z, q)) {
+        res.qnt_hashes++;
+
         if (l_dict.bday_dict.has_value()) {
           l_dict.bday_dict->insert(h, ternary::compress(s), cpu_index);
         } else if (l_dict.list_dict.has_value()) {
@@ -148,6 +176,8 @@ auto querying_middle_l2_list(
       }
     }
   }
+
+  return res;
 }
 
 auto construct_list(
@@ -171,7 +201,7 @@ auto construct_list(
   const u32 cpu_count = static_cast<u32>(omp_get_num_procs());
 
   // L1^(2) building
-  spdlog::debug("    Building L1^(2) list");
+  spdlog::debug("  Building L1^(2) list");
   const u64 l12_size = binom.get(n[0], w[0])
       * (qnt_neg.has_value() ? binom.get(w[0], qnt_neg.value()[0])
                              : (1ULL << (w[0])));
@@ -186,23 +216,37 @@ auto construct_list(
              .false_positive_probability = filter_probability.value()})
       : dict::parallel_bday_dict(cpu_count, l12_size, collision_probability);
 
-#pragma omp parallel default(none) \
-    shared(n, w, binom, qnt_neg, l12_range_size, f_proj_l1, l12_dict, eptr)
+  auto l12_start_time = std::chrono::high_resolution_clock::now();
+  u64 l12_ternary_vectors = 0;
+#pragma omp parallel default(none) shared(n, \
+                                              w, \
+                                              binom, \
+                                              qnt_neg, \
+                                              l12_range_size, \
+                                              f_proj_l1, \
+                                              l12_dict, \
+                                              eptr, \
+                                              l12_ternary_vectors)
   {
     try {
       const u32 cpu_idx = static_cast<u32>(omp_get_thread_num());
-      construct_middle_l1_list(cpu_idx,
-                               n[0],
-                               w[0],
-                               qnt_neg.has_value()
-                                   ? std::optional<u32>(qnt_neg.value()[0])
-                                   : std::nullopt,
-                               binom,
-                               l12_range_size,
-                               f_proj_l1,
-                               l12_dict);
+      const auto res = construct_middle_l1_list(
+          cpu_idx,
+          n[0],
+          w[0],
+          qnt_neg.has_value() ? std::optional<u32>(qnt_neg.value()[0])
+                              : std::nullopt,
+          binom,
+          l12_range_size,
+          f_proj_l1,
+          l12_dict);
 
       l12_dict.merge_bloom_filters(cpu_idx);
+
+#pragma omp critical
+      {
+        l12_ternary_vectors += res.qnt_ternary_vectors;
+      }
     } catch (...) {
 #pragma omp critical
       if (!eptr) {
@@ -215,13 +259,40 @@ auto construct_list(
     std::rethrow_exception(eptr);
   }
 
+  auto l12_end_time = std::chrono::high_resolution_clock::now();
+  const std::chrono::duration<double> l12_duration =
+      l12_end_time - l12_start_time;
+
+  spdlog::debug("    Range size per worker: {}", l12_range_size);
+  spdlog::debug("    Ternary vectors generated: {}", l12_ternary_vectors);
+  spdlog::debug("    Ternary vectors per worker: {:.2f}",
+                static_cast<double>(l12_ternary_vectors)
+                    / static_cast<double>(cpu_count));
+  spdlog::debug("    Size of vector of dictionary: {}", l12_dict.get_size());
+  spdlog::debug("    Quantit of entries in dictionary: {}",
+                l12_dict.get_total_qnt());
+  spdlog::debug("    Quantity of entries per worker: {:.2f}",
+                static_cast<double>(l12_dict.get_total_qnt())
+                    / static_cast<double>(cpu_count));
+  if (l12_dict.get_bloom_filter().has_value()) {
+    spdlog::debug("    Bloom filter bit-size: {}",
+                  l12_dict.get_bloom_filter()->get_size());
+    spdlog::debug("    Bloom filter qnt hash functions: {}",
+                  l12_dict.get_bloom_filter()->get_hash_qnt());
+  }
+  spdlog::debug("    Time taken (s): {:.2f}", l12_duration.count());
+
   // L2^(2) querying & L1 building
-  spdlog::debug("    Building L1 list from L1^(2) and L2^(2) lists");
+  spdlog::debug("  Building L1 list from L1^(2) and L2^(2) lists");
   const u64 l22_size = binom.get(n[1], w[1])
       * (qnt_neg.has_value() ? binom.get(w[1], qnt_neg.value()[1])
                              : (1ULL << (w[1])));
   const u64 l22_range_size = (l22_size + cpu_count - 1) / cpu_count;
 
+  auto l2_start_time = std::chrono::high_resolution_clock::now();
+  u64 l2_queries = 0;
+  u64 l2_collisions = 0;
+  u64 l2_hashes = 0;
 #pragma omp parallel default(none) shared(n, \
                                               w, \
                                               q, \
@@ -233,28 +304,38 @@ auto construct_list(
                                               f_hash, \
                                               l12_dict, \
                                               l_dict, \
-                                              eptr)
+                                              eptr, \
+                                              l2_queries, \
+                                              l2_collisions, \
+                                              l2_hashes)
   {
     try {
       const u32 cpu_idx = static_cast<u32>(omp_get_thread_num());
-      querying_middle_l2_list(cpu_idx,
-                              n[0],
-                              n[1],
-                              w[1],
-                              qnt_neg.has_value()
-                                  ? std::optional<u32>(qnt_neg.value()[1])
-                                  : std::nullopt,
-                              q,
-                              binom,
-                              l22_range_size,
-                              f_proj_l1,
-                              f_proj_l2,
-                              f_hash,
-                              l12_dict,
-                              l_dict);
+      auto res = querying_middle_l2_list(
+          cpu_idx,
+          n[0],
+          n[1],
+          w[1],
+          qnt_neg.has_value() ? std::optional<u32>(qnt_neg.value()[1])
+                              : std::nullopt,
+          q,
+          binom,
+          l22_range_size,
+          f_proj_l1,
+          f_proj_l2,
+          f_hash,
+          l12_dict,
+          l_dict);
 
       if (l_dict.bday_dict.has_value()) {
         l_dict.bday_dict->merge_bloom_filters(cpu_idx);
+      }
+
+#pragma omp critical
+      {
+        l2_queries += res.qnt_queries;
+        l2_collisions += res.qnt_collisions;
+        l2_hashes += res.qnt_hashes;
       }
     } catch (...) {
 #pragma omp critical
@@ -268,6 +349,23 @@ auto construct_list(
     std::rethrow_exception(eptr);
   }
 
+  auto l2_end_time = std::chrono::high_resolution_clock::now();
+  const std::chrono::duration<double> l2_duration = l2_end_time - l2_start_time;
+
+  spdlog::debug("    Range size per worker: {}", l22_range_size);
+  spdlog::debug("    Queries performed: {}", l2_queries);
+  spdlog::debug(
+      "    Queries per worker: {:.2f}",
+      static_cast<double>(l2_queries) / static_cast<double>(cpu_count));
+  spdlog::debug("    Collisions found: {}", l2_collisions);
+  spdlog::debug(
+      "    Collisions per worker: {:.2f}",
+      static_cast<double>(l2_collisions) / static_cast<double>(cpu_count));
+  spdlog::debug("    Hashes inserted into L1: {}", l2_hashes);
+  spdlog::debug(
+      "    Hashes per worker: {:.2f}",
+      static_cast<double>(l2_hashes) / static_cast<double>(cpu_count));
+
   // Cleaning
   if (background_cleaning) {
     std::thread([l12 = std::move(l12_dict)]() mutable -> void {}).detach();
@@ -275,6 +373,13 @@ auto construct_list(
 }
 
 // === Instance solver ===
+struct collision_check_result
+{
+  u64 qnt_queries = 0;
+  u64 qnt_collisions = 0;
+  std::optional<vi8> s;
+};
+
 auto collision_check(
     u32 cpu_idx,  // NOLINT(bugprone-easily-swappable-parameters)
     u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
@@ -286,31 +391,34 @@ auto collision_check(
     u64 range_size,
     dict::parallel_bday_dict& l1,
     dict::parallel_vector<std::pair<u64, pu64>>& l2,
-    const std::atomic<bool>& stop) -> std::optional<vi8>
+    const std::atomic<bool>& stop) -> collision_check_result
 {
+  collision_check_result res;
+
   constexpr u64 stop_check_msk = 0x3FF;  // check every 1024 ternary vectors
-  u64 qnt_ternary_vectors = 0;
 
   for (const auto& [h, rep_s2] :
        l2.get_from_range(cpu_idx * range_size, range_size))
   {
-    qnt_ternary_vectors++;
-    if ((qnt_ternary_vectors & stop_check_msk) == 0
+    res.qnt_queries++;
+    if ((res.qnt_queries & stop_check_msk) == 0
         && stop.load(std::memory_order_relaxed))
     {
-      return std::nullopt;
+      return res;
     }
 
     const std::vector<i8> s2 = ternary::decompress(rep_s2, n);
     const matrix::vector<i8> s2_vec(s2);
 
     for (const auto& rep_s1 : l1.query(h)) {
+      res.qnt_collisions++;
+
       const std::vector<i8> s1 = ternary::decompress(rep_s1, n);
       const matrix::vector<i8> s1_vec(s1);
 
       // Secret (s1 + s2) checking
       const matrix::vector<i8> s_vec = s1_vec.addition(s2_vec);
-      std::vector<i8> s = s_vec.get_vector();
+      const std::vector<i8>& s = s_vec.get_vector();
 
       // S is ternary?
       if (!ternary::is_ternary(s)) {
@@ -335,12 +443,13 @@ auto collision_check(
       const std::vector<i32> err =
           a.mul_mod<i8>(s_vec, q).substract_mod(b, q).get_vector();
       if (ternary::is_ternary(err, q)) {
-        return s;
+        res.s = s;
+        return res;
       }
     }
   }
 
-  return std::nullopt;
+  return res;
 }
 
 auto instance(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
@@ -364,7 +473,7 @@ auto instance(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
 
   // === L1 building ===
   // Auxiliar lambda functions
-  spdlog::debug("  Building L1 list");
+  spdlog::debug("--- Building L1 list ---");
   auto f_proj_l12 = [&a_parts, q, r](const matrix::vector<i8>& s1_vec) -> vi32
   { return a_parts[0].mul_mod<i8>(s1_vec, q).projection(r).get_vector(); };
 
@@ -401,7 +510,7 @@ auto instance(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
             cpu_count, l1_approx_size, collision_probability);
 
   // Building
-  spdlog::debug("  Constructing L1 list");
+  auto l1_start_time = std::chrono::high_resolution_clock::now();
   construct_list({n / 2, (n + 1) / 2},
                  {w / 4, (w + 1) / 4},
                  is_balanced ? std::optional<std::array<u32, 2>>(
@@ -417,8 +526,30 @@ auto instance(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
                  f_hash_l1,
                  l1_dict);
 
+  if (!l1_dict.bday_dict.has_value()) {
+    throw std::runtime_error("L1 dictionary was not built correctly");
+  }
+
+  auto l1_end_time = std::chrono::high_resolution_clock::now();
+  const std::chrono::duration<double> l1_duration = l1_end_time - l1_start_time;
+
+  spdlog::debug("    Size of L1 vector of dictionaries: {}",
+                l1_dict.bday_dict->get_size());
+  spdlog::debug("    Quantity of L1 entries: {}",
+                l1_dict.bday_dict->get_total_qnt());
+  spdlog::debug("    Quantity of L1 entries per worker: {:.2f}",
+                static_cast<double>(l1_dict.bday_dict->get_total_qnt())
+                    / static_cast<double>(cpu_count));
+  if (l1_dict.bday_dict->get_bloom_filter().has_value()) {
+    spdlog::debug("    Bloom filter bit-size: {}",
+                  l1_dict.bday_dict->get_bloom_filter()->get_size());
+    spdlog::debug("    Bloom filter qnt hash functions: {}",
+                  l1_dict.bday_dict->get_bloom_filter()->get_hash_qnt());
+  }
+  spdlog::debug("    Time taken (s): {:.2f}", l1_duration.count());
+
   // === L2 building ===
-  spdlog::debug("  Building L2 list");
+  spdlog::debug("--- Building L2 list ---");
   // Auxiliar lambda functions
   auto f_proj_l32 = [&a_parts, q, r](const matrix::vector<i8>& s3_vec) -> vi32
   { return a_parts[0].mul_mod<i8>(s3_vec, q).projection(r).get_vector(); };
@@ -442,7 +573,7 @@ auto instance(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
   l2_dict.list_dict = dict::parallel_vector<std::pair<u64, pu64>>(cpu_count);
 
   // Building
-  spdlog::debug("  Constructing L2 list");
+  auto l2_start_time = std::chrono::high_resolution_clock::now();
   construct_list({n / 2, (n + 1) / 2},
                  {(w / 2 + 1) / 2, ((w + 1) / 2 + 1) / 2},
                  is_balanced ? std::optional<std::array<u32, 2>>(
@@ -458,8 +589,22 @@ auto instance(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
                  f_hash_l2,
                  l2_dict);
 
+  if (!l2_dict.list_dict.has_value()) {
+    throw std::runtime_error("L2 dictionary was not built correctly");
+  }
+
+  auto l2_end_time = std::chrono::high_resolution_clock::now();
+  const std::chrono::duration<double> l2_duration = l2_end_time - l2_start_time;
+
+  spdlog::debug("    Quantity of L2 entries: {}",
+                l2_dict.list_dict->get_total_qnt());
+  spdlog::debug("    Quantity of L2 entries per worker: {:.2f}",
+                static_cast<double>(l2_dict.list_dict->get_total_qnt())
+                    / static_cast<double>(cpu_count));
+  spdlog::debug("    Time taken (s): {:.2f}", l2_duration.count());
+
   // === Check collisions ===
-  spdlog::debug("  Checking collisions between L1 and L2 lists");
+  spdlog::debug("--- Checking collisions between L1 and L2 lists ---");
   std::optional<vi8> s = std::nullopt;
   std::exception_ptr eptr = nullptr;
   std::atomic<bool> stop(false);
@@ -467,6 +612,9 @@ auto instance(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
   const u64 l2_size = l2_dict.list_dict->get_total_qnt();
   const u64 l2_range_size = (l2_size + cpu_count - 1) / cpu_count;
 
+  auto collision_start_time = std::chrono::high_resolution_clock::now();
+  u64 total_queries = 0;
+  u64 total_collisions = 0;
 #pragma omp parallel default(none) shared(n, \
                                               w, \
                                               q, \
@@ -478,28 +626,36 @@ auto instance(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
                                               l2_dict, \
                                               s, \
                                               eptr, \
-                                              stop)
+                                              stop, \
+                                              total_queries, \
+                                              total_collisions)
   {
     try {
       const u32 cpu_idx = static_cast<u32>(omp_get_thread_num());
 
-      const std::optional<vi8> res = collision_check(cpu_idx,
-                                                     n,
-                                                     w,
-                                                     q,
-                                                     a,
-                                                     b,
-                                                     is_balanced,
-                                                     l2_range_size,
-                                                     l1_dict.bday_dict.value(),
-                                                     l2_dict.list_dict.value(),
-                                                     stop);
+      const auto res = collision_check(cpu_idx,
+                                       n,
+                                       w,
+                                       q,
+                                       a,
+                                       b,
+                                       is_balanced,
+                                       l2_range_size,
+                                       l1_dict.bday_dict.value(),
+                                       l2_dict.list_dict.value(),
+                                       stop);
 
 #pragma omp critical
       {
-        if (res.has_value()) {
+        total_queries += res.qnt_queries;
+        total_collisions += res.qnt_collisions;
+      }
+
+#pragma omp critical
+      {
+        if (res.s.has_value()) {
           stop.store(true, std::memory_order_relaxed);
-          s = res;
+          s = res.s;
         }
       }
     } catch (...) {
@@ -513,6 +669,20 @@ auto instance(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
   if (eptr) {
     std::rethrow_exception(eptr);
   }
+
+  auto collision_end_time = std::chrono::high_resolution_clock::now();
+  const std::chrono::duration<double> collision_duration =
+      collision_end_time - collision_start_time;
+
+  spdlog::debug("    Queries performed: {}", total_queries);
+  spdlog::debug(
+      "    Queries per worker: {:.2f}",
+      static_cast<double>(total_queries) / static_cast<double>(cpu_count));
+  spdlog::debug("    Collisions found: {}", total_collisions);
+  spdlog::debug(
+      "    Collisions per worker: {:.2f}",
+      static_cast<double>(total_collisions) / static_cast<double>(cpu_count));
+  spdlog::debug("    Time taken (s): {:.2f}", collision_duration.count());
 
   // Background cleaning
   if (background_cleaning) {
