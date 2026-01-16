@@ -311,6 +311,7 @@ validate_secret_recovery() {
 
 build_command() {
 	local instance_path="$1"
+	local permutation_path="$2"
 	local cmd=("$MEET_LWE_BIN" "$instance_path")
 
 	if [[ "$BALANCED" == true ]]; then
@@ -325,6 +326,11 @@ build_command() {
 
 	if [[ -n "$SEED" ]]; then
 		cmd+=("--seed" "$SEED")
+	fi
+
+	# Si tiene permutation path y no es balanced
+	if [[ -n "$permutation_path" && "$BALANCED" == false ]]; then
+		cmd+=("--permutation_path" "$permutation_path")
 	fi
 
 	cmd+=("--no_background_cleaning")
@@ -375,6 +381,7 @@ run_all_attacks() {
 		# Check for required files
 		local public_file="${test_dir}/0-public.txt"
 		local private_file="${test_dir}/0-private.txt"
+		local permutation_file="${test_dir}/0-permutation.txt"
 
 		if [[ ! -f "$public_file" ]]; then
 			log_error "Public file not found: $public_file"
@@ -388,9 +395,15 @@ run_all_attacks() {
 			continue
 		fi
 
+		if [[ ! -f "$permutation_file" ]]; then
+			log_error "Permutation file not found: $permutation_file (will run without it)"
+			failure_count=$((failure_count + 1))
+			continue
+		fi
+
 		# Build command
 		local cmd
-		cmd=$(build_command "$public_file")
+		cmd=$(build_command "$public_file" "$permutation_file")
 		log_debug "Command: $cmd"
 
 		# Run attack and capture metrics
