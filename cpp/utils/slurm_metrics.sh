@@ -67,7 +67,7 @@ show_help() {
   ${BOLD}Examples:${NC}
       $(basename "$0") odlyzko
       $(basename "$0") howgrave_graham --debug
-      $(basename "$0") meet-lwe --seed 12345
+      $(basename "$0") meet_lwe --seed 12345
   "
 }
 
