@@ -146,10 +146,10 @@ auto querying_middle_l2_list(
 }
 
 auto construct_list(
-    u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
-    u32 w,  // NOLINT(bugprone-easily-swappable-parameters)
-    u32 first_half_weight,  // NOLINT(bugprone-easily-swappable-parameters)
-    std::optional<u32> qnt_neg,  // NOLINT(bugprone-easily-swappable-parameters)
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+    const std::array<u32, 2>& n,
+    const std::array<u32, 2>& w,
+    const std::optional<std::array<u32, 2>>& qnt_neg,
     i32 q,
     const binomial::binomial& binom,
     double collision_probability,
@@ -167,15 +167,9 @@ auto construct_list(
 
   // L1^(2) building
   spdlog::debug("    Building L1^(2) list");
-  const u32 l12_n = n / 2;
-  const u32 l12_w = first_half_weight;
-  const std::optional<u32> l12_qnt_neg = qnt_neg.has_value()
-      ? std::optional<u32>(qnt_neg.value() / 2)
-      : std::nullopt;
-
-  const u64 l12_size = binom.get(l12_n, l12_w)
-      * (l12_qnt_neg.has_value() ? binom.get(l12_w, l12_qnt_neg.value())
-                                 : (1ULL << (l12_w)));
+  const u64 l12_size = binom.get(n[0], w[0])
+      * (qnt_neg.has_value() ? binom.get(w[0], qnt_neg.value()[0])
+                             : (1ULL << (w[0])));
   const u64 l12_range_size = (l12_size + cpu_count - 1) / cpu_count;
 
   dict::parallel_bday_dict l12_dict = filter_probability.has_value()
@@ -187,21 +181,17 @@ auto construct_list(
              .false_positive_probability = filter_probability.value()})
       : dict::parallel_bday_dict(cpu_count, l12_size, collision_probability);
 
-#pragma omp parallel default(none) shared(l12_n, \
-                                              l12_w, \
-                                              binom, \
-                                              l12_qnt_neg, \
-                                              l12_range_size, \
-                                              f_proj_l1, \
-                                              l12_dict, \
-                                              eptr)
+#pragma omp parallel default(none) \
+    shared(n, w, binom, qnt_neg, l12_range_size, f_proj_l1, l12_dict, eptr)
   {
     try {
       const u32 cpu_idx = static_cast<u32>(omp_get_thread_num());
       construct_middle_l1_list(cpu_idx,
-                               l12_n,
-                               l12_w,
-                               l12_qnt_neg,
+                               n[0],
+                               w[0],
+                               qnt_neg.has_value()
+                                   ? std::optional<u32>(qnt_neg.value()[0])
+                                   : std::nullopt,
                                binom,
                                l12_range_size,
                                f_proj_l1,
@@ -222,23 +212,16 @@ auto construct_list(
 
   // L2^(2) querying & L1 building
   spdlog::debug("    Building L1 list from L1^(2) and L2^(2) lists");
-  const u32 l22_n = (n + 1) / 2;
-  const u32 l22_w = w - first_half_weight;
-  const std::optional<u32> l22_qnt_neg = qnt_neg.has_value()
-      ? std::optional<u32>((qnt_neg.value() + 1) / 2)
-      : std::nullopt;
-
-  const u64 l22_size = binom.get(l22_n, l22_w)
-      * (l22_qnt_neg.has_value() ? binom.get(l22_w, l22_qnt_neg.value())
-                                 : (1ULL << (l22_w)));
+  const u64 l22_size = binom.get(n[1], w[1])
+      * (qnt_neg.has_value() ? binom.get(w[1], qnt_neg.value()[1])
+                             : (1ULL << (w[1])));
   const u64 l22_range_size = (l22_size + cpu_count - 1) / cpu_count;
 
-#pragma omp parallel default(none) shared(l12_n, \
-                                              l22_n, \
-                                              l22_w, \
+#pragma omp parallel default(none) shared(n, \
+                                              w, \
                                               q, \
                                               binom, \
-                                              l22_qnt_neg, \
+                                              qnt_neg, \
                                               l22_range_size, \
                                               f_proj_l1, \
                                               f_proj_l2, \
@@ -250,10 +233,12 @@ auto construct_list(
     try {
       const u32 cpu_idx = static_cast<u32>(omp_get_thread_num());
       querying_middle_l2_list(cpu_idx,
-                              l12_n,
-                              l22_n,
-                              l22_w,
-                              l22_qnt_neg,
+                              n[0],
+                              n[1],
+                              w[1],
+                              qnt_neg.has_value()
+                                  ? std::optional<u32>(qnt_neg.value()[1])
+                                  : std::nullopt,
                               q,
                               binom,
                               l22_range_size,
@@ -392,9 +377,10 @@ auto instance(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
   { return a.mul_mod<i8>(s_vec, q).get_vector(); };
 
   // Dict declaration
+  // T(n, w/2, (w/2+1)/2)
   const u64 l1_approx_size =
       (binom.get(n, w / 2)
-       * (is_balanced ? binom.get(w / 2, (w / 2) / 2) : (1ULL << (w / 2))))
+       * (is_balanced ? binom.get(w / 2, (w / 2 + 1) / 2) : (1ULL << (w / 2))))
       / qnt_representations;
   const u64 l1_approx_range_size = (l1_approx_size + 1 - 1) / 1;
 
@@ -411,10 +397,11 @@ auto instance(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
 
   // Building
   spdlog::debug("  Constructing L1 list");
-  construct_list(n,
-                 w / 2,
-                 (w / 2) / 2,
-                 is_balanced ? std::optional<u32>((w / 2) / 2) : std::nullopt,
+  construct_list({n / 2, (n + 1) / 2},
+                 {w / 4, (w + 1) / 4},
+                 is_balanced ? std::optional<std::array<u32, 2>>(
+                                   {w / 4 / 2, (w / 2 + 1) / 4})
+                             : std::nullopt,
                  q,
                  binom,
                  collision_probability,
@@ -445,25 +432,26 @@ auto instance(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
   { return b.substract_mod(a.mul_mod<i8>(s_vec, q), q).get_vector(); };
 
   // Dict declaration
+  // T(n, (w+1)/2, w/4)
   custom_list_dict l2_dict;
   l2_dict.list_dict = dict::parallel_vector<std::pair<u64, pu64>>(cpu_count);
 
   // Building
   spdlog::debug("  Constructing L2 list");
-  construct_list(
-      n,
-      (w + 1) / 2,
-      (w / 2 + 1) / 2,
-      is_balanced ? std::optional<u32>((w / 2 + 1) / 2) : std::nullopt,
-      q,
-      binom,
-      collision_probability,
-      filter_probability,
-      background_cleaning,
-      f_proj_l32,
-      f_proj_l42,
-      f_hash_l2,
-      l2_dict);
+  construct_list({n / 2, (n + 1) / 2},
+                 {(w / 2 + 1) / 2, ((w + 1) / 2 + 1) / 2},
+                 is_balanced ? std::optional<std::array<u32, 2>>(
+                                   {(w / 4 + 1) / 2, ((w / 2 + 1) / 2 + 1) / 2})
+                             : std::nullopt,
+                 q,
+                 binom,
+                 collision_probability,
+                 filter_probability,
+                 background_cleaning,
+                 f_proj_l32,
+                 f_proj_l42,
+                 f_hash_l2,
+                 l2_dict);
 
   // === Check collisions ===
   spdlog::debug("  Checking collisions between L1 and L2 lists");
@@ -552,9 +540,24 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
                                       : std::mt19937(std::random_device {}());
   std::uniform_int_distribution<i32> uniform_dist(0, q - 1);
 
-  // Get r value for projection (worst case -> balanced)
-  const u64 qnt_representations =
-      binom.get(w / 2, (w / 2) / 2) * binom.get((w + 1) / 2, ((w + 1) / 2) / 2);
+  // Get r value for projection
+  u64 qnt_representations {};
+  if (is_balanced) {
+    qnt_representations =
+        // Negative (-1) in s1
+        binom.get(w / 2, (w / 8) + ((w / 2 + 1) / 4))
+        // Positive (+1) in s1
+        * binom.get((w + 1) / 2,
+                    (w / 4) + ((w + 1) / 4) - (w / 8) - ((w / 2 + 1) / 4));
+  } else {
+    for (u32 neg = 0; neg <= w / 2; neg++) {
+      qnt_representations +=
+          // Negative (-1) in s1
+          binom.get(w / 2, neg)
+          // Positive (+1) in s1
+          * binom.get((w + 1) / 2, (w / 4) + ((w + 1) / 4) - neg);
+    }
+  }
   const u32 r = static_cast<u32>(log(static_cast<double>(qnt_representations))
                                  / log(static_cast<double>(q)));
 

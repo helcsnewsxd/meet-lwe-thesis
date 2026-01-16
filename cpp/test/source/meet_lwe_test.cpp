@@ -83,14 +83,23 @@ auto get_test_instances(const std::string& base_path, bool is_balanced)
 }
 
 auto run_meet_lwe_test(const instance_test& test,
+                       bool use_permutation,
                        double collision_probability,
                        std::optional<double> filter_probability) -> void
 {
-  CAPTURE(
-      test.name, test.is_balanced, collision_probability, filter_probability);
+  CAPTURE(test.name,
+          test.is_balanced,
+          use_permutation,
+          collision_probability,
+          filter_probability);
 
   lwe::lwe_data data;
-  data = lwe::read(test.public_path, std::nullopt, test.private_path);
+  if (use_permutation && fs::exists(test.permutation_path)) {
+    data =
+        lwe::read(test.public_path, test.permutation_path, test.private_path);
+  } else {
+    data = lwe::read(test.public_path, std::nullopt, test.private_path);
+  }
 
   auto result = lwe::meet_lwe::attack(
       data, collision_probability, filter_probability, test.is_balanced);
@@ -111,8 +120,8 @@ auto run_meet_lwe_test(const instance_test& test,
 }
 }  // namespace
 
-TEST_CASE("Meet-LWE Balanced Without Filter",
-          "[meet_lwe][balanced][no-filter]")
+TEST_CASE("Meet-LWE Balanced Without Permutation Without Filter",
+          "[meet_lwe][balanced][no-permutation][no-filter]")
 {
   auto instances = get_test_instances("balanced",
                                       /*is_balanced=*/true);
@@ -123,14 +132,15 @@ TEST_CASE("Meet-LWE Balanced Without Filter",
     SECTION(fmt::format("Instance: {}", test.name))
     {
       run_meet_lwe_test(test,
+                        /*use_permutation=*/false,
                         /*collision_probability=*/0.5,
                         /*filter_probability=*/std::nullopt);
     }
   }
 }
 
-TEST_CASE("Meet-LWE Balanced Without Filter High Collision",
-          "[meet_lwe][balanced][no-filter][high-collision]")
+TEST_CASE("Meet-LWE Balanced Without Permutation With Filter",
+          "[meet_lwe][balanced][no-permutation][filter]")
 {
   auto instances = get_test_instances("balanced",
                                       /*is_balanced=*/true);
@@ -141,32 +151,15 @@ TEST_CASE("Meet-LWE Balanced Without Filter High Collision",
     SECTION(fmt::format("Instance: {}", test.name))
     {
       run_meet_lwe_test(test,
-                        /*collision_probability=*/0.9,
-                        /*filter_probability=*/std::nullopt);
-    }
-  }
-}
-
-TEST_CASE("Meet-LWE Balanced With Filter",
-          "[meet_lwe][balanced][filter]")
-{
-  auto instances = get_test_instances("balanced",
-                                      /*is_balanced=*/true);
-
-  REQUIRE(!instances.empty());
-
-  for (const auto& test : instances) {
-    SECTION(fmt::format("Instance: {}", test.name))
-    {
-      run_meet_lwe_test(test,
+                        /*use_permutation=*/false,
                         /*collision_probability=*/0.5,
                         /*filter_probability=*/0.05);
     }
   }
 }
 
-TEST_CASE("Meet-LWE Balanced With Filter High Collision",
-          "[meet_lwe][balanced][filter][high-collision]")
+TEST_CASE("Meet-LWE Balanced With Permutation Without Filter",
+          "[meet_lwe][balanced][permutation][no-filter]")
 {
   auto instances = get_test_instances("balanced",
                                       /*is_balanced=*/true);
@@ -177,35 +170,18 @@ TEST_CASE("Meet-LWE Balanced With Filter High Collision",
     SECTION(fmt::format("Instance: {}", test.name))
     {
       run_meet_lwe_test(test,
-                        /*collision_probability=*/0.9,
-                        /*filter_probability=*/0.05);
-    }
-  }
-}
-
-TEST_CASE("Meet-LWE Unbalanced Without Filter",
-          "[meet_lwe][unbalanced][no-filter]")
-{
-  auto instances = get_test_instances("unbalanced",
-                                      /*is_balanced=*/false);
-
-  REQUIRE(!instances.empty());
-
-  for (const auto& test : instances) {
-    SECTION(fmt::format("Instance: {}", test.name))
-    {
-      run_meet_lwe_test(test,
+                        /*use_permutation=*/true,
                         /*collision_probability=*/0.5,
                         /*filter_probability=*/std::nullopt);
     }
   }
 }
 
-TEST_CASE("Meet-LWE Unbalanced Without Filter High Collision",
-          "[meet_lwe][unbalanced][no-filter][high-collision]")
+TEST_CASE("Meet-LWE Balanced With Permutation With Filter",
+          "[meet_lwe][balanced][permutation][filter]")
 {
-  auto instances = get_test_instances("unbalanced",
-                                      /*is_balanced=*/false);
+  auto instances = get_test_instances("balanced",
+                                      /*is_balanced=*/true);
 
   REQUIRE(!instances.empty());
 
@@ -213,32 +189,15 @@ TEST_CASE("Meet-LWE Unbalanced Without Filter High Collision",
     SECTION(fmt::format("Instance: {}", test.name))
     {
       run_meet_lwe_test(test,
-                        /*collision_probability=*/0.9,
-                        /*filter_probability=*/std::nullopt);
-    }
-  }
-}
-
-TEST_CASE("Meet-LWE Unbalanced With Filter",
-          "[meet_lwe][unbalanced][filter]")
-{
-  auto instances = get_test_instances("unbalanced",
-                                      /*is_balanced=*/false);
-
-  REQUIRE(!instances.empty());
-
-  for (const auto& test : instances) {
-    SECTION(fmt::format("Instance: {}", test.name))
-    {
-      run_meet_lwe_test(test,
+                        /*use_permutation=*/true,
                         /*collision_probability=*/0.5,
                         /*filter_probability=*/0.05);
     }
   }
 }
 
-TEST_CASE("Meet-LWE Unbalanced With Filter High Collision",
-          "[meet_lwe][unbalanced][filter][high-collision]")
+TEST_CASE("Meet-LWE Unbalanced Without Permutation Without Filter",
+          "[meet_lwe][unbalanced][no-permutation][no-filter]")
 {
   auto instances = get_test_instances("unbalanced",
                                       /*is_balanced=*/false);
@@ -249,7 +208,65 @@ TEST_CASE("Meet-LWE Unbalanced With Filter High Collision",
     SECTION(fmt::format("Instance: {}", test.name))
     {
       run_meet_lwe_test(test,
-                        /*collision_probability=*/0.9,
+                        /*use_permutation=*/false,
+                        /*collision_probability=*/0.5,
+                        /*filter_probability=*/std::nullopt);
+    }
+  }
+}
+
+TEST_CASE("Meet-LWE Unbalanced Without Permutation With Filter",
+          "[meet_lwe][unbalanced][no-permutation][filter]")
+{
+  auto instances = get_test_instances("unbalanced",
+                                      /*is_balanced=*/false);
+
+  REQUIRE(!instances.empty());
+
+  for (const auto& test : instances) {
+    SECTION(fmt::format("Instance: {}", test.name))
+    {
+      run_meet_lwe_test(test,
+                        /*use_permutation=*/false,
+                        /*collision_probability=*/0.5,
+                        /*filter_probability=*/0.05);
+    }
+  }
+}
+
+TEST_CASE("Meet-LWE Unbalanced With Permutation Without Filter",
+          "[meet_lwe][unbalanced][permutation][no-filter]")
+{
+  auto instances = get_test_instances("unbalanced",
+                                      /*is_balanced=*/false);
+
+  REQUIRE(!instances.empty());
+
+  for (const auto& test : instances) {
+    SECTION(fmt::format("Instance: {}", test.name))
+    {
+      run_meet_lwe_test(test,
+                        /*use_permutation=*/true,
+                        /*collision_probability=*/0.5,
+                        /*filter_probability=*/std::nullopt);
+    }
+  }
+}
+
+TEST_CASE("Meet-LWE Unbalanced With Permutation With Filter",
+          "[meet_lwe][unbalanced][permutation][filter]")
+{
+  auto instances = get_test_instances("unbalanced",
+                                      /*is_balanced=*/false);
+
+  REQUIRE(!instances.empty());
+
+  for (const auto& test : instances) {
+    SECTION(fmt::format("Instance: {}", test.name))
+    {
+      run_meet_lwe_test(test,
+                        /*use_permutation=*/true,
+                        /*collision_probability=*/0.5,
                         /*filter_probability=*/0.05);
     }
   }
