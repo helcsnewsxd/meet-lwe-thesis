@@ -16,6 +16,7 @@
 
 #include <atomic>
 #include <cstdint>
+#include <generator>
 #include <mutex>
 #include <optional>
 #include <vector>
@@ -154,6 +155,20 @@ public:
     m_hash_arr[block_idx] = value;
   }
 
+  /** @brief Retrieves the size of the Bloom filter.
+   * @return The size of the Bloom filter in bits.
+   *
+   * Returns the total size of the Bloom filter's bit array in bits.
+   */
+  auto get_size() const -> u64 { return m_hash_size; }
+
+  /** @brief Retrieves the number of hash functions used.
+   * @return The number of hash functions in the Bloom filter.
+   *
+   * Returns the total number of hash functions used by the Bloom filter.
+   */
+  auto get_hash_qnt() const -> u32 { return m_hash_qnt; }
+
 private:
   u64 m_element_qnt;
   u32 m_hash_size;
@@ -291,103 +306,6 @@ private:
   gtl::node_hash_map<u64, dict_entry, std::hash<u64>> m_dict;
 };
 
-// === Parallel birthday paradox dict ===
-
-/**
- * @brief Implements a parallel dictionary using the birthday paradox
- * technique.
- *
- * The parallel birthday paradox dictionary distributes entries across multiple
- * local integer-to-list dictionaries based on hash values, allowing for
- * concurrent insertions and queries. An optional Bloom filter can be used for
- * efficient membership testing.
- */
-class parallel_bday_dict
-{
-public:
-  /** @brief Constructs a parallel birthday paradox dictionary.
-   * @param qnt_processes The number of processes to distribute entries across.
-   * @param expected_size The expected number of entries in the dictionary.
-   * @param collision_probability The desired collision probability.
-   * @param reserve If true, reserves space in each local dictionary.
-   *
-   * Initializes the parallel dictionary with the specified number of
-   * processes, creating local dictionaries and mutexes for each process.
-   */
-  explicit parallel_bday_dict(const u32& qnt_processes,
-                              const u64& expected_size,
-                              const double& collision_probability,
-                              bool reserve = true);
-
-  /** @brief Constructs a parallel birthday paradox dictionary with a Bloom
-   * filter.
-   * @param qnt_processes The number of processes to distribute entries across.
-   * @param expected_size The expected number of entries in the dictionary.
-   * @param collision_probability The desired collision probability.
-   * @param config The configuration parameters for the Bloom filter.
-   * @param reserve If true, reserves space in each local dictionary.
-   *
-   * Initializes the parallel dictionary with the specified number of
-   * processes and creates a Bloom filter based on the provided configuration.
-   */
-  explicit parallel_bday_dict(const u32& qnt_processes,
-                              const u64& expected_size,
-                              const double& collision_probability,
-                              const bloom_filter_config& config,
-                              bool reserve = true);
-
-  /** @brief Inserts a key-value pair into the parallel dictionary.
-   * @param key The key to insert.
-   * @param value The value pair to associate with the key.
-   *
-   * Inserts the specified key and value pair into the appropriate local
-   * dictionary based on the hash of the key. Uses mutexes to ensure thread
-   * safety during insertions.
-   */
-  auto insert(const u64& key, const pu64& value) -> void;
-
-  /** @brief Queries the parallel dictionary for values associated with a key.
-   * @param key The key to query.
-   * @param block If true, locks the mutex for the local dictionary during the
-   * query.
-   * @return A vector of pairs representing the values associated with the key.
-   *
-   * Queries the appropriate local dictionary for the specified key based on
-   * the hash of the key, returning the associated values.
-   */
-  auto query(const u64& key, bool block = false) -> vpu64;
-
-  /** @brief Returns the size of the parallel dictionary.
-   * @return The size of the dictionary.
-   *
-   * Returns the size of the parallel dictionary, which is determined by
-   * the number of local dictionaries.
-   */
-  auto get_size() const -> u64 { return m_size; }
-
-  /** @brief Returns the total quantity of entries across all local
-   * dictionaries.
-   * @return The total number of entries.
-   *
-   * Computes and returns the total number of key-value entries stored across
-   * all local dictionaries in the parallel structure.
-   */
-  auto get_total_qnt() const -> u64
-  {
-    u64 total = 0;
-    for (const auto& dict : m_dicts) {
-      total += dict.size();
-    }
-    return total;
-  }
-
-private:
-  u32 m_qnt_processes;
-  u64 m_size;
-  std::vector<std::mutex> m_mutexes;
-  std::vector<int_list_dict> m_dicts;
-};
-
 // === Distributed Dict ===
 
 /**
@@ -490,11 +408,242 @@ public:
     return total;
   }
 
+  /** @brief Retrieves the Bloom filter associated with the distributed
+   * dictionary.
+   * @return An optional reference to the Bloom filter.
+   *
+   * Returns the Bloom filter if it exists, wrapped in an std::optional.
+   */
+  auto get_bloom_filter() const -> const std::optional<bloom_filter>&
+  {
+    return m_bloom_filter;
+  }
+
 private:
   u32 m_qnt_processes;
   std::optional<bloom_filter> m_bloom_filter;
   std::vector<int_list_dict> m_dicts;
   std::vector<std::atomic<u32>> m_merged_until;
+};
+
+// === Parallel birthday paradox dict ===
+
+/**
+ * @brief Implements a parallel dictionary using the birthday paradox
+ * technique.
+ *
+ * The parallel birthday paradox dictionary distributes entries across multiple
+ * local integer-to-list dictionaries based on hash values, allowing for
+ * concurrent insertions and queries. An optional Bloom filter can be used for
+ * efficient membership testing.
+ */
+class parallel_bday_dict
+{
+public:
+  /** @brief Constructs a parallel birthday paradox dictionary.
+   * @param qnt_processes The number of processes to distribute entries across.
+   * @param expected_size The expected number of entries in the dictionary.
+   * @param collision_probability The desired collision probability.
+   * @param reserve If true, reserves space in each local dictionary.
+   *
+   * Initializes the parallel dictionary with the specified number of
+   * processes, creating local dictionaries and mutexes for each process.
+   */
+  explicit parallel_bday_dict(const u32& qnt_processes,
+                              const u64& expected_size,
+                              const double& collision_probability,
+                              bool reserve = true);
+
+  /** @brief Constructs a parallel birthday paradox dictionary with a Bloom
+   * filter.
+   * @param qnt_processes The number of processes to distribute entries across.
+   * @param expected_size The expected number of entries in the dictionary.
+   * @param collision_probability The desired collision probability.
+   * @param config The configuration parameters for the Bloom filter.
+   * @param reserve If true, reserves space in each local dictionary.
+   *
+   * Initializes the parallel dictionary with the specified number of
+   * processes and creates a Bloom filter based on the provided configuration.
+   */
+  explicit parallel_bday_dict(const u32& qnt_processes,
+                              const u64& expected_size,
+                              const double& collision_probability,
+                              const bloom_filter_config& config,
+                              bool reserve = true);
+
+  /** @brief Inserts a key-value pair into the parallel dictionary.
+   * @param key The key to insert.
+   * @param value The value pair to associate with the key.
+   * @param cpu_idx The index of the process performing the insertion.
+   *
+   * Inserts the specified key and value pair into the appropriate local
+   * dictionary based on the hash of the key. Uses mutexes to ensure thread
+   * safety during insertions.
+   */
+  auto insert(const u64& key, const pu64& value, const u32& cpu_idx = 0)
+      -> void;
+
+  /** @brief Queries the parallel dictionary for values associated with a key.
+   * @param key The key to query.
+   * @param block If true, locks the mutex for the local dictionary during the
+   * query.
+   * @return A vector of pairs representing the values associated with the key.
+   *
+   * Queries the appropriate local dictionary for the specified key based on
+   * the hash of the key, returning the associated values.
+   */
+  auto query(const u64& key, bool block = false) -> vpu64;
+
+  /** @brief Merges the Bloom filters of all local dictionaries.
+   * @param cpu_idx The index of the process whose Bloom filter should be
+   * merged.
+   *
+   * Merges the Bloom filter from the specified local dictionary into the main
+   * Bloom filter of the parallel dictionary using a bitwise OR operation.
+   *
+   * @note This operation uses sequential synchronization
+   */
+  auto merge_bloom_filters(const u32& cpu_idx) -> void;
+
+  /** @brief Returns the size of the parallel dictionary.
+   * @return The size of the dictionary.
+   *
+   * Returns the size of the parallel dictionary, which is determined by
+   * the number of local dictionaries.
+   */
+  auto get_size() const -> u64 { return m_size; }
+
+  /** @brief Returns the total quantity of entries across all local
+   * dictionaries.
+   * @return The total number of entries.
+   *
+   * Computes and returns the total number of key-value entries stored across
+   * all local dictionaries in the parallel structure.
+   */
+  auto get_total_qnt() const -> u64
+  {
+    u64 total = 0;
+    for (const auto& dict : m_dicts) {
+      total += dict.size();
+    }
+    return total;
+  }
+
+  /** @brief Retrieves the Bloom filter associated with the parallel
+   * dictionary.
+   * @return An optional reference to the Bloom filter.
+   *
+   * Returns the Bloom filter if it exists, wrapped in an std::optional.
+   */
+  auto get_bloom_filter() const -> const std::optional<bloom_filter>&
+  {
+    return m_general_filter;
+  }
+
+private:
+  u32 m_qnt_processes;
+  u64 m_size;
+  std::vector<std::mutex> m_mutexes;
+  std::vector<int_list_dict> m_dicts;
+
+  std::optional<bloom_filter> m_general_filter;
+  std::optional<std::vector<bloom_filter>> m_local_filters;
+  std::vector<std::atomic<u32>> m_merged_until;
+};
+
+// Parallel distributed vector
+
+/** @brief Implements a parallel vector structure for concurrent insertions.
+ *
+ * The parallel vector allows multiple processes to insert elements into
+ * separate internal vectors, which can then be iterated over in sequence.
+ */
+template<typename T>
+class parallel_vector
+{
+public:
+  /** @brief Constructs a parallel vector with the specified number of
+   * processes.
+   * @param qnt_processes The number of processes to support.
+   *
+   * Initializes the parallel vector with the specified number of internal
+   * vectors, one for each process.
+   */
+  explicit parallel_vector(const u32& qnt_processes)
+      : m_qnt_processes(qnt_processes)
+      , m_vectors(qnt_processes)
+  {
+  }
+
+  /** @brief Inserts a value into the vector for a specific process.
+   * @param value The value to insert.
+   * @param cpu_idx The index of the process performing the insertion.
+   *
+   * Inserts the specified value into the internal vector corresponding to
+   * the given process index.
+   */
+  auto insert(const T& value, const u32& cpu_idx = 0) -> void
+  {
+    m_vectors[cpu_idx].push_back(value);
+  }
+
+  /** @brief Returns the total quantity of elements across all internal
+   * vectors.
+   * @return The total number of elements.
+   *
+   * Computes and returns the total number of elements stored across all
+   * internal vectors in the parallel structure.
+   */
+  auto get_total_qnt() const -> u64
+  {
+    u64 total = 0;
+    for (const auto& vec : m_vectors) {
+      total += static_cast<u64>(vec.size());
+    }
+    return total;
+  }
+
+  /** @brief Retrieves elements from the parallel vector within a specified
+   * range.
+   * @param start_idx The starting index for retrieval.
+   * @param max_qnt The maximum number of elements to retrieve.
+   * @return A generator yielding elements in the specified range.
+   *
+   * Iterates over the internal vectors and yields elements starting from
+   * the specified index, up to the maximum quantity requested.
+   */
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wmismatched-new-delete"
+  auto get_from_range(u64 start_idx, u64 max_qnt) const -> std::generator<T>
+  {
+    // Get vector index
+    u32 vec_idx = 0;
+    for (u32 i = 0; i < m_qnt_processes; ++i) {
+      const u64 vec_size = static_cast<u64>(m_vectors[i].size());
+      if (start_idx < vec_size) {
+        vec_idx = i;
+        break;
+      }
+      start_idx -= vec_size;
+    }
+
+    // Return elements
+    while (max_qnt > 0 && vec_idx < m_qnt_processes) {
+      const auto& vec = m_vectors[vec_idx];
+      while (start_idx < vec.size() && max_qnt > 0) {
+        co_yield vec[start_idx];
+        --max_qnt;
+        ++start_idx;
+      }
+      start_idx = 0;
+      ++vec_idx;
+    }
+  }
+#pragma GCC diagnostic pop
+
+private:
+  u32 m_qnt_processes;
+  std::vector<std::vector<T>> m_vectors;
 };
 
 }  // namespace dict

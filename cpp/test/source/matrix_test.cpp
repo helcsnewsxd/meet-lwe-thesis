@@ -33,9 +33,10 @@ TEST_CASE("Vector construction with size", "[matrix][vector][constructor]")
     }
   }
 
-  SECTION("Invalid construction with zero size")
+  SECTION("Valid construction with zero size")
   {
-    REQUIRE_THROWS_AS(matrix::vector<i32>(0), std::invalid_argument);
+    matrix::vector<i32> vec(0);
+    REQUIRE(vec.get_size() == 0);
   }
 }
 
@@ -52,10 +53,11 @@ TEST_CASE("Vector construction from std::vector",
     }
   }
 
-  SECTION("Invalid construction with empty vector")
+  SECTION("Valid construction with empty vector")
   {
     std::vector<i32> data;
-    REQUIRE_THROWS_AS(matrix::vector<i32>(data), std::invalid_argument);
+    matrix::vector<i32> vec(data);
+    REQUIRE(vec.get_size() == 0);
   }
 }
 
@@ -131,6 +133,15 @@ TEST_CASE("Vector addition", "[matrix][vector][addition]")
     REQUIRE(result[2] == 15);
   }
 
+  SECTION("Addition with empty vectors")
+  {
+    matrix::vector<i32> vec1(0);
+    matrix::vector<i32> vec2(0);
+
+    auto result = vec1.addition(vec2);
+    REQUIRE(result.get_size() == 0);
+  }
+
   SECTION("Mismatched sizes")
   {
     std::vector<i32> data1 = {1, 2, 3};
@@ -148,7 +159,7 @@ TEST_CASE("Vector addition random", "[matrix][vector][addition][random]")
   const u32 max_size = 50;
 
   std::mt19937 rng(std::random_device {}());
-  std::uniform_int_distribution<u32> dist_size(1, max_size);
+  std::uniform_int_distribution<u32> dist_size(0, max_size);
   std::uniform_int_distribution<i32> dist_value(-100, 100);
 
   for (u32 _ = 0; _ < test_cases; _++) {
@@ -170,6 +181,88 @@ TEST_CASE("Vector addition random", "[matrix][vector][addition][random]")
     REQUIRE(result.get_size() == size);
     for (u32 i = 0; i < size; i++) {
       REQUIRE(result[i] == data1[i] + data2[i]);
+    }
+  }
+}
+
+TEST_CASE("Vector projection", "[matrix][vector][projection]")
+{
+  SECTION("Basic projection to smaller size")
+  {
+    std::vector<i32> data = {1, 2, 3, 4, 5};
+    matrix::vector<i32> vec(data);
+
+    auto result = vec.projection(3);
+    REQUIRE(result.get_size() == 3);
+    REQUIRE(result[0] == 1);
+    REQUIRE(result[1] == 2);
+    REQUIRE(result[2] == 3);
+  }
+
+  SECTION("Projection to same size")
+  {
+    std::vector<i32> data = {10, 20, 30};
+    matrix::vector<i32> vec(data);
+
+    auto result = vec.projection(3);
+    REQUIRE(result.get_size() == 3);
+    REQUIRE(result[0] == 10);
+    REQUIRE(result[1] == 20);
+    REQUIRE(result[2] == 30);
+  }
+
+  SECTION("Projection to size 1")
+  {
+    std::vector<i32> data = {7, 8, 9, 10};
+    matrix::vector<i32> vec(data);
+
+    auto result = vec.projection(1);
+    REQUIRE(result.get_size() == 1);
+    REQUIRE(result[0] == 7);
+  }
+
+  SECTION("Projection to zero size")
+  {
+    std::vector<i32> data = {1, 2, 3};
+    matrix::vector<i32> vec(data);
+
+    auto result = vec.projection(0);
+    REQUIRE(result.get_size() == 0);
+  }
+
+  SECTION("Invalid projection to larger size")
+  {
+    std::vector<i32> data = {1, 2, 3};
+    matrix::vector<i32> vec(data);
+
+    REQUIRE_THROWS_AS(vec.projection(5), std::invalid_argument);
+  }
+}
+
+TEST_CASE("Vector projection random", "[matrix][vector][projection][random]")
+{
+  const u32 test_cases = 100;
+  const u32 max_size = 50;
+
+  std::mt19937 rng(std::random_device {}());
+  std::uniform_int_distribution<u32> dist_size(0, max_size);
+  std::uniform_int_distribution<i32> dist_value(-100, 100);
+
+  for (u32 _ = 0; _ < test_cases; _++) {
+    u32 size = dist_size(rng);
+    u32 new_size = size > 0 ? std::uniform_int_distribution<u32>(0, size)(rng) : 0;
+
+    std::vector<i32> data(size);
+    for (u32 i = 0; i < size; i++) {
+      data[i] = dist_value(rng);
+    }
+
+    matrix::vector<i32> vec(data);
+    auto result = vec.projection(new_size);
+
+    REQUIRE(result.get_size() == new_size);
+    for (u32 i = 0; i < new_size; i++) {
+      REQUIRE(result[i] == data[i]);
     }
   }
 }
@@ -204,6 +297,15 @@ TEST_CASE("Vector substract_mod", "[matrix][vector][substract_mod]")
     REQUIRE(result[2] == 2);   // (15 - 20) % 7 = -5 -> 2
   }
 
+  SECTION("Subtraction with empty vectors")
+  {
+    matrix::vector<i32> vec1(0);
+    matrix::vector<i32> vec2(0);
+
+    auto result = vec1.substract_mod(vec2, 7);
+    REQUIRE(result.get_size() == 0);
+  }
+
   SECTION("Mismatched sizes")
   {
     std::vector<i32> data1 = {1, 2, 3};
@@ -221,7 +323,7 @@ TEST_CASE("Vector substract_mod random", "[matrix][vector][substract_mod][random
   const u32 max_size = 50;
 
   std::mt19937 rng(std::random_device {}());
-  std::uniform_int_distribution<u32> dist_size(1, max_size);
+  std::uniform_int_distribution<u32> dist_size(0, max_size);
   std::uniform_int_distribution<i32> dist_value(-100, 100);
   std::uniform_int_distribution<i32> dist_mod(2, 100);
 

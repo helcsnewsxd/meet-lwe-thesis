@@ -341,6 +341,162 @@ TEST_CASE("Ternary compress & decompress consistency",
   }
 }
 
+// === Get All ===
+TEST_CASE("Get All by Length", "[ternary][get_all][fixed]")
+{
+  std::vector<u32> test_lengths = {1, 2, 3, 4, 5};
+
+  for (u32 length : test_lengths) {
+    std::vector<vi8> generated_vectors =
+        ternary::get_all(length) | std::ranges::to<std::vector>();
+
+    // Expected size: 3^length
+    u64 expected_total = 1;
+    for (u32 i = 0; i < length; i++) {
+      expected_total *= 3;
+    }
+
+    REQUIRE(generated_vectors.size() == expected_total);
+
+    // All vectors are distinct
+    std::set<vi8> unique_vectors(generated_vectors.begin(),
+                                 generated_vectors.end());
+    REQUIRE(unique_vectors.size() == generated_vectors.size());
+
+    // All vectors are ternary
+    for (const auto& vec : generated_vectors) {
+      REQUIRE(static_cast<u32>(vec.size()) == length);
+      REQUIRE(ternary::is_ternary(vec) == true);
+    }
+  }
+}
+
+TEST_CASE("Get All by Length Random", "[ternary][get_all][random]")
+{
+  const u32 qnt_test = 20;
+  const u32 max_length = 8;
+
+  std::mt19937 rng(std::random_device {}());
+  std::uniform_int_distribution<u32> dist_length(1, max_length);
+
+  for (u32 _ = 0; _ < qnt_test; _++) {
+    u32 length = dist_length(rng);
+
+    std::vector<vi8> generated_vectors =
+        ternary::get_all(length) | std::ranges::to<std::vector>();
+
+    // Expected size: 3^length
+    u64 expected_total = 1;
+    for (u32 i = 0; i < length; i++) {
+      expected_total *= 3;
+    }
+
+    REQUIRE(generated_vectors.size() == expected_total);
+
+    // All vectors are distinct
+    std::set<vi8> unique_vectors(generated_vectors.begin(),
+                                 generated_vectors.end());
+    REQUIRE(unique_vectors.size() == generated_vectors.size());
+
+    // All vectors are ternary
+    for (const auto& vec : generated_vectors) {
+      REQUIRE(static_cast<u32>(vec.size()) == length);
+      REQUIRE(ternary::is_ternary(vec) == true);
+    }
+  }
+}
+
+TEST_CASE("Get All Weighted", "[ternary][get_all][fixed]")
+{
+  struct test_vector
+  {
+    u32 n;
+    u32 w;
+  };
+
+  std::vector<test_vector> tests_list = {
+      {4, 2},
+      {5, 3},
+      {6, 4},
+  };
+
+  for (const auto& test : tests_list) {
+    std::vector<vi8> generated_vectors =
+        ternary::get_all(test.n, test.w) | std::ranges::to<std::vector>();
+
+    // Expected size
+    binomial::binomial binom(test.n);
+    u64 expected_total = binom.get(test.n, test.w) * (1ULL << test.w);
+
+    REQUIRE(generated_vectors.size() == expected_total);
+
+    // All vectors are distinct
+    std::set<vi8> unique_vectors(generated_vectors.begin(),
+                                 generated_vectors.end());
+    REQUIRE(unique_vectors.size() == generated_vectors.size());
+
+    // All vectors are ternary and have correct weight
+    for (const auto& vec : generated_vectors) {
+      REQUIRE(static_cast<u32>(vec.size()) == test.n);
+
+      u32 local_weight = 0;
+      for (i8 v : vec) {
+        REQUIRE((v == -1 || v == 0 || v == 1));
+        if (v == -1 || v == 1) {
+          local_weight += 1;
+        }
+      }
+
+      REQUIRE(local_weight == test.w);
+    }
+  }
+}
+
+TEST_CASE("Get All Weighted Random", "[ternary][get_all][random]")
+{
+  const u32 qnt_test = 50;
+  const u32 max_length = 8;
+
+  std::mt19937 rng(std::random_device {}());
+  std::uniform_int_distribution<u32> dist_length(1, max_length);
+
+  for (u32 _ = 0; _ < qnt_test; _++) {
+    u32 n = dist_length(rng);
+
+    std::uniform_int_distribution<u32> dist_w(0, n);
+    u32 w = dist_w(rng);
+
+    std::vector<vi8> generated_vectors =
+        ternary::get_all(n, w) | std::ranges::to<std::vector>();
+
+    // Expected size
+    binomial::binomial binom(n);
+    u64 expected_total = binom.get(n, w) * (1ULL << w);
+
+    REQUIRE(generated_vectors.size() == expected_total);
+
+    // All vectors are distinct
+    std::set<vi8> unique_vectors(generated_vectors.begin(),
+                                 generated_vectors.end());
+    REQUIRE(unique_vectors.size() == generated_vectors.size());
+
+    // All vectors are ternary and have correct weight
+    for (const auto& vec : generated_vectors) {
+      REQUIRE(static_cast<u32>(vec.size()) == n);
+
+      u32 local_weight = 0;
+      for (i8 v : vec) {
+        REQUIRE((v == -1 || v == 0 || v == 1));
+        if (v == -1 || v == 1) {
+          local_weight += 1;
+        }
+      }
+
+      REQUIRE(local_weight == w);
+    }
+  }
+}
+
 // === Get From Range ===
 namespace
 {

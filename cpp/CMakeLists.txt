@@ -38,6 +38,7 @@ add_library(
     source/hash.cpp
     source/odlyzko.cpp
     source/howgrave_graham.cpp
+    source/meet_lwe.cpp
     source/internal/MurmurHash3.cpp
 )
 add_library(lwe::lwe ALIAS lwe_lwe)
@@ -83,11 +84,13 @@ find_package(spdlog REQUIRED)
 find_path(GTL_INCLUDE_DIRS "gtl/phmap.hpp" REQUIRED)
 find_package(OpenMP REQUIRED)
 find_package(CLI11 REQUIRED)
+find_package(xxHash REQUIRED)
 target_link_libraries(lwe_lwe PRIVATE fmt::fmt)
 target_link_libraries(lwe_lwe PUBLIC spdlog::spdlog)
 target_include_directories(lwe_lwe SYSTEM PRIVATE ${GTL_INCLUDE_DIRS})
 target_link_libraries(lwe_lwe PUBLIC OpenMP::OpenMP_CXX)
 target_link_libraries(lwe_lwe PUBLIC CLI11::CLI11)
+target_link_libraries(lwe_lwe PRIVATE xxHash::xxhash)
 
 # ---- Install rules ----
 

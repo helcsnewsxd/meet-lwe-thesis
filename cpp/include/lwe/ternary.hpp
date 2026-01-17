@@ -97,6 +97,30 @@ auto get_random(u32 length,
                 std::mt19937& rng,
                 std::optional<u32> qnt_negative = std::nullopt) -> vi8;
 
+/** @brief Generates all ternary vectors of specified length.
+ * @param length The length of the ternary vectors.
+ * @return A generator yielding all ternary vectors of the specified length.
+ *
+ * This function generates all possible ternary vectors of a given length.
+ *
+ * @note Maximum length of the vectors is 64.
+ */
+auto get_all(u32 length) -> std::generator<vi8>;
+
+/** @brief Generates all ternary vectors of specified length and weight.
+ * @param length The length of the ternary vectors.
+ * @param weight The total weight (number of non-zero entries) of the ternary
+ * vectors.
+ * @return A generator yielding all ternary vectors of the specified
+ * configuration.
+ *
+ * This function generates all possible ternary vectors of a given length and
+ * weight.
+ *
+ * @note Maximum length of the vectors is 64.
+ */
+auto get_all(u32 length, u32 weight) -> std::generator<vi8>;
+
 /** @brief Generates ternary vectors of specified length and weight.
  * @param length The length of the ternary vectors.
  * @param weight The total weight (number of non-zero entries) of the ternary

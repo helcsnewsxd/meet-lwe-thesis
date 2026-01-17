@@ -19,6 +19,7 @@
 #include "lwe/hash.hpp"
 #include "lwe/lwe.hpp"
 #include "lwe/matrix.hpp"
+#include "lwe/rng_utils.hpp"
 #include "lwe/ternary.hpp"
 
 namespace
@@ -34,7 +35,8 @@ struct instance_result
 };
 
 // NOLINTNEXTLINE(readability-function-cognitive-complexity)
-auto instance(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
+auto instance(u32 cpu_idx,  // NOLINT(bugprone-easily-swappable-parameters)
+              u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
               u32 w,  // NOLINT(bugprone-easily-swappable-parameters)
               i32 q,
               const matrix::matrix<i32>& a,
@@ -70,7 +72,7 @@ auto instance(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
   for (std::size_t i = 0; i < 2; i++) {
     for (auto h : hash::listed_half_section(x.at(i), q)) {
       res.hashes.at(i)++;
-      l_dict.at(i).insert(h, ternary::compress(s.at(i)));
+      l_dict.at(i).insert(h, ternary::compress(s.at(i)), cpu_idx);
     }
   }
 
@@ -78,12 +80,8 @@ auto instance(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
   for (std::size_t i = 0; i < 2; i++) {
     const std::size_t j = 1 - i;
     for (auto h : hash::listed_half_section(x.at(i), q)) {
-      bool counted_collision = false;
       for (auto rep_possible_sj : l_dict.at(j).query(h, /*block=*/true)) {
-        if (!counted_collision) {
-          res.collisions.at(j)++;
-          counted_collision = true;
-        }
+        res.collisions.at(j)++;
 
         const vi8 possible_sj = ternary::decompress(rep_possible_sj, n);
         const matrix::vector<i8> possible_s =
@@ -125,53 +123,39 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
                 const binomial::binomial& binom,
                 double collision_probability,
                 bool is_balanced,
-                std::optional<double> filter_probability,
                 bool background_cleaning,
                 std::optional<u32> seed) -> std::optional<vi8>
 {
   const u32 cpu_count = static_cast<u32>(omp_get_num_procs());
   spdlog::debug("Using {} threads", cpu_count);
 
+  const u32 base_seed = seed.value_or(std::random_device {}());
+  if (!seed.has_value()) {
+    spdlog::info("Howgrave-Graham: Using auto-generated base seed: {}",
+                 base_seed);
+  }
+
   std::vector<std::mt19937> rng_list;
   rng_list.reserve(cpu_count);
   for (u32 i = 0; i < cpu_count; i++) {
-    rng_list.emplace_back(seed.has_value() ? seed.value() + i
-                                           : std::random_device {}() + i);
+    rng_list.emplace_back(rng_utils::derive_seed(base_seed, i));
   }
 
   // Setting lists L1 and L2
   const u64 l1_size = binom.get(n, w / 2)
       * (is_balanced ? binom.get(w / 2, (w / 2) / 2) : (1ULL << (w / 2)));
-  const u64 l1_range_size = (l1_size + cpu_count - 1) / cpu_count;
 
   const u64 l2_size = binom.get(n, (w + 1) / 2)
       * (is_balanced ? binom.get((w + 1) / 2, (w / 2 + 1) / 2)
                      : (1ULL << ((w + 1) / 2)));
-  const u64 l2_range_size = (l2_size + cpu_count - 1) / cpu_count;
 
   std::array<dict::parallel_bday_dict, 2> l_dict = {
       // L1
-      filter_probability.has_value()
-          ? dict::parallel_bday_dict(
-                cpu_count,
-                l1_size,
-                collision_probability,
-                {.element_qnt = l1_range_size,
-                 .false_positive_probability = filter_probability.value()},
-                /*reserve=*/false)
-          : dict::parallel_bday_dict(
-                cpu_count, l1_size, collision_probability, /*reserve=*/false),
+      dict::parallel_bday_dict(
+          cpu_count, l1_size, collision_probability, /*reserve=*/false),
       // L2
-      filter_probability.has_value()
-          ? dict::parallel_bday_dict(
-                cpu_count,
-                l2_size,
-                collision_probability,
-                {.element_qnt = l2_range_size,
-                 .false_positive_probability = filter_probability.value()},
-                /*reserve=*/false)
-          : dict::parallel_bday_dict(
-                cpu_count, l2_size, collision_probability, /*reserve=*/false)};
+      dict::parallel_bday_dict(
+          cpu_count, l2_size, collision_probability, /*reserve=*/false)};
 
   // Querying
   std::optional<vi8> result = std::nullopt;
@@ -207,8 +191,8 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
     const u32 cpu_idx = static_cast<u32>(omp_get_thread_num());
     while (!stop.load(std::memory_order_relaxed)) {
       try {
-        const instance_result res =
-            instance(n, w, q, a, b, is_balanced, l_dict, rng_list[cpu_idx]);
+        const instance_result res = instance(
+            cpu_idx, n, w, q, a, b, is_balanced, l_dict, rng_list[cpu_idx]);
 
         if (res.s.has_value()) {
           stop.store(true, std::memory_order_relaxed);
@@ -241,12 +225,7 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
   auto end_time = std::chrono::high_resolution_clock::now();
   const std::chrono::duration<double> total_duration = end_time - start_time;
 
-  spdlog::debug("Querying metrics:");
-  spdlog::debug("  Total queries performed: {}", qnt_queries);
-  spdlog::debug(
-      "  Queries per worker: {:.2f}",
-      static_cast<double>(qnt_queries) / static_cast<double>(cpu_count));
-
+  spdlog::debug("L1 metrics:");
   spdlog::debug("  Total L1 hashes: {}", l1_hashes);
   spdlog::debug(
       "  L1 hashes per worker: {:.2f}",
@@ -262,6 +241,7 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
                 static_cast<double>(l_dict[0].get_total_qnt())
                     / static_cast<double>(cpu_count));
 
+  spdlog::debug("L2 metrics:");
   spdlog::debug("  Total L2 hashes: {}", l2_hashes);
   spdlog::debug(
       "  L2 hashes per worker: {:.2f}",
@@ -277,6 +257,11 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
                 static_cast<double>(l_dict[1].get_total_qnt())
                     / static_cast<double>(cpu_count));
 
+  spdlog::debug("Querying metrics:");
+  spdlog::debug("  Total queries performed: {}", qnt_queries);
+  spdlog::debug(
+      "  Queries per worker: {:.2f}",
+      static_cast<double>(qnt_queries) / static_cast<double>(cpu_count));
   spdlog::debug("  Total time taken (s): {:.2f}", total_duration.count());
   spdlog::debug("  Time taken per worker (s): {:.2f}",
                 duration.count() / static_cast<double>(cpu_count));
@@ -294,7 +279,6 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
 auto attack(const lwe_data& data,
             double collision_probability,
             bool is_balanced,
-            std::optional<double> filter_probability,
             bool background_cleaning,
             std::optional<u32> seed) -> std::optional<vi8>
 {
@@ -315,7 +299,6 @@ auto attack(const lwe_data& data,
                                     binom,
                                     collision_probability,
                                     is_balanced,
-                                    filter_probability,
                                     background_cleaning,
                                     seed);
 

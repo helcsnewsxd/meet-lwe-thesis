@@ -57,16 +57,17 @@ show_help() {
       Automatically compiles the project with release-optimized preset before job submission.
 
   ${BOLD}Arguments:${NC}
-      ${CYAN}<algorithm>${NC}                      Algorithm name: ${YELLOW}odlyzko${NC}, ${YELLOW}howgrave_graham${NC}, or ${YELLOW}meet-lwe${NC}
+      ${CYAN}<algorithm>${NC}                      Algorithm name: ${YELLOW}odlyzko${NC}, ${YELLOW}howgrave_graham${NC}, or ${YELLOW}meet_lwe${NC}
 
   ${BOLD}Options:${NC}
+      ${CYAN}--seed${NC} ${YELLOW}<value>${NC}                    Seed for RNG reproducibility (optional, passed to all jobs)
       ${CYAN}--debug${NC}                           Enable debug logging
       ${CYAN}-h, --help${NC}                       Show this help message
 
   ${BOLD}Examples:${NC}
       $(basename "$0") odlyzko
       $(basename "$0") howgrave_graham --debug
-      $(basename "$0") meet-lwe
+      $(basename "$0") meet_lwe --seed 12345
   "
 }
 
@@ -82,6 +83,7 @@ parse_arguments() {
 	fi
 
 	ALGORITHM=""
+	SEED=""
 	DEBUG=0
 
 	while [[ $# -gt 0 ]]; do
@@ -89,6 +91,14 @@ parse_arguments() {
 		-h | --help)
 			show_help
 			exit 0
+			;;
+		--seed)
+			if [[ -z "${2:-}" ]]; then
+				log_error "Argument for --seed is missing"
+				exit 1
+			fi
+			SEED="$2"
+			shift 2
 			;;
 		--debug)
 			DEBUG=1
@@ -118,15 +128,21 @@ validate_arguments() {
 	log_section "Validating Arguments"
 
 	case "$ALGORITHM" in
-	odlyzko | howgrave_graham | meet-lwe)
+	odlyzko | howgrave_graham | meet_lwe)
 		log_debug "Algorithm: $ALGORITHM"
 		;;
 	*)
 		log_error "Unknown algorithm: $ALGORITHM"
-		log_error "Supported algorithms: odlyzko, howgrave_graham, meet-lwe"
+		log_error "Supported algorithms: odlyzko, howgrave_graham, meet_lwe"
 		exit 1
 		;;
 	esac
+
+	if [[ -n "$SEED" ]]; then
+		log_debug "Seed: $SEED"
+	else
+		log_debug "Seed: Auto-generated per job"
+	fi
 
 	log_success "Arguments validated successfully"
 }
@@ -134,6 +150,14 @@ validate_arguments() {
 # ----------------------------------------------------------------------------
 # Helper functions
 # ----------------------------------------------------------------------------
+
+build_seed_args() {
+	if [[ -n "$SEED" ]]; then
+		echo "--seed $SEED"
+	else
+		echo ""
+	fi
+}
 
 submit_job() {
 	local cmd="$*"
@@ -203,21 +227,24 @@ run_batch_jobs() {
 		submit_job sbatch --job-name="O-U-N-N" "$script_path" \
 			--instances_root "../instances/" \
 			--odlyzko_bin "build/release/apps/odlyzko" \
-			--metric_path "metrics/results/serafin/odlyzko-unbalanced.txt"
+			--metric_path "metrics/results/serafin/odlyzko-unbalanced.txt" \
+			$(build_seed_args)
 
 		log_info "Submitting Odlyzko (balanced) job..."
 		submit_job sbatch --job-name="O-B-N-N" "$script_path" \
 			--instances_root "../instances/" \
 			--odlyzko_bin "build/release/apps/odlyzko" \
 			--metric_path "metrics/results/serafin/odlyzko-balanced.txt" \
-			--balanced
+			--balanced \
+			$(build_seed_args)
 
 		log_info "Submitting Odlyzko (unbalanced, filter 0.05) job..."
 		submit_job sbatch --job-name="O-U-0.05-N" "$script_path" \
 			--instances_root "../instances/" \
 			--odlyzko_bin "build/release/apps/odlyzko" \
 			--metric_path "metrics/results/serafin/odlyzko-unbalanced-filter_05.txt" \
-			--filter_probability 0.05
+			--filter_probability 0.05 \
+			$(build_seed_args)
 
 		log_info "Submitting Odlyzko (balanced, filter 0.05) job..."
 		submit_job sbatch --job-name="O-B-0.05-N" "$script_path" \
@@ -225,14 +252,16 @@ run_batch_jobs() {
 			--odlyzko_bin "build/release/apps/odlyzko" \
 			--metric_path "metrics/results/serafin/odlyzko-balanced-filter_05.txt" \
 			--balanced \
-			--filter_probability 0.05
+			--filter_probability 0.05 \
+			$(build_seed_args)
 
 		log_info "Submitting Odlyzko (unbalanced, collision 0.5) job..."
 		submit_job sbatch --job-name="O-U-N-0.5" "$script_path" \
 			--instances_root "../instances/" \
 			--odlyzko_bin "build/release/apps/odlyzko" \
 			--metric_path "metrics/results/serafin/odlyzko-unbalanced-collision_5.txt" \
-			--collision_probability 0.5
+			--collision_probability 0.5 \
+			$(build_seed_args)
 
 		log_info "Submitting Odlyzko (balanced, collision 0.5) job..."
 		submit_job sbatch --job-name="O-B-N-0.5" "$script_path" \
@@ -240,7 +269,8 @@ run_batch_jobs() {
 			--odlyzko_bin "build/release/apps/odlyzko" \
 			--metric_path "metrics/results/serafin/odlyzko-balanced-collision_5.txt" \
 			--balanced \
-			--collision_probability 0.5
+			--collision_probability 0.5 \
+			$(build_seed_args)
 
 		log_info "Submitting Odlyzko (unbalanced, filter 0.05, collision 0.5) job..."
 		submit_job sbatch --job-name="O-U-0.05-0.5" "$script_path" \
@@ -248,7 +278,8 @@ run_batch_jobs() {
 			--odlyzko_bin "build/release/apps/odlyzko" \
 			--metric_path "metrics/results/serafin/odlyzko-unbalanced-filter_05-collision_5.txt" \
 			--filter_probability 0.05 \
-			--collision_probability 0.5
+			--collision_probability 0.5 \
+			$(build_seed_args)
 
 		log_info "Submitting Odlyzko (balanced, filter 0.05, collision 0.5) job..."
 		submit_job sbatch --job-name="O-B-0.05-0.5" "$script_path" \
@@ -257,44 +288,64 @@ run_batch_jobs() {
 			--metric_path "metrics/results/serafin/odlyzko-balanced-filter_05-collision_5.txt" \
 			--balanced \
 			--filter_probability 0.05 \
-			--collision_probability 0.5
+			--collision_probability 0.5 \
+			$(build_seed_args)
 
 	elif [[ "$ALGORITHM" == "howgrave_graham" ]]; then
 		log_info "Submitting Howgrave Graham (unbalanced) job..."
 		log_info "Submitting Howgrave Graham (unbalanced, collision 0.5) job..."
-		submit_job sbatch --job-name="HG-U-N-0.5" "$script_path" \
+		submit_job sbatch --job-name="HG-U-0.5" "$script_path" \
 			--instances_root "../instances/" \
 			--howgrave_graham_bin "build/release/apps/howgrave_graham" \
 			--metric_path "metrics/results/serafin/howgrave_graham-unbalanced-collision_5.txt" \
-			--collision_probability 0.5
+			--collision_probability 0.5 \
+			$(build_seed_args)
 
 		log_info "Submitting Howgrave Graham (balanced, collision 0.5) job..."
-		submit_job sbatch --job-name="HG-B-N-0.5" "$script_path" \
+		submit_job sbatch --job-name="HG-B-0.5" "$script_path" \
 			--instances_root "../instances/" \
 			--howgrave_graham_bin "build/release/apps/howgrave_graham" \
 			--metric_path "metrics/results/serafin/howgrave_graham-balanced-collision_5.txt" \
 			--balanced \
-			--collision_probability 0.5
+			--collision_probability 0.5 \
+			$(build_seed_args)
 
-		log_info "Submitting Howgrave Graham (unbalanced, filter 0.05, collision 0.5) job..."
-		submit_job sbatch --job-name="HG-U-0.05-0.5" "$script_path" \
+	elif [[ "$ALGORITHM" == "meet_lwe" ]]; then
+		log_info "Submitting Meet-LWE (unbalanced, collision 0.5) job..."
+		submit_job sbatch --job-name="ML-U-N-0.5" "$script_path" \
 			--instances_root "../instances/" \
-			--howgrave_graham_bin "build/release/apps/howgrave_graham" \
-			--metric_path "metrics/results/serafin/howgrave_graham-unbalanced-filter_05-collision_5.txt" \
+			--meet_lwe_bin "build/release/apps/meet_lwe" \
+			--metric_path "metrics/results/serafin/meet_lwe-unbalanced-collision_5.txt" \
+			--collision_probability 0.5 \
+			$(build_seed_args)
+
+		log_info "Submitting Meet-LWE (balanced, collision 0.5) job..."
+		submit_job sbatch --job-name="ML-B-N-0.5" "$script_path" \
+			--instances_root "../instances/" \
+			--meet_lwe_bin "build/release/apps/meet_lwe" \
+			--metric_path "metrics/results/serafin/meet_lwe-balanced-collision_5.txt" \
+			--balanced \
+			--collision_probability 0.5 \
+			$(build_seed_args)
+
+		log_info "Submitting Meet-LWE (unbalanced, filter 0.05, collision 0.5) job..."
+		submit_job sbatch --job-name="ML-U-0.05-0.5" "$script_path" \
+			--instances_root "../instances/" \
+			--meet_lwe_bin "build/release/apps/meet_lwe" \
+			--metric_path "metrics/results/serafin/meet_lwe-unbalanced-filter_05-collision_5.txt" \
 			--filter_probability 0.05 \
-			--collision_probability 0.5
+			--collision_probability 0.5 \
+			$(build_seed_args)
 
-		log_info "Submitting Howgrave Graham (balanced, filter 0.05, collision 0.5) job..."
-		submit_job sbatch --job-name="HG-B-0.05-0.5" "$script_path" \
+		log_info "Submitting Meet-LWE (balanced, filter 0.05, collision 0.5) job..."
+		submit_job sbatch --job-name="ML-B-0.05-0.5" "$script_path" \
 			--instances_root "../instances/" \
-			--howgrave_graham_bin "build/release/apps/howgrave_graham" \
-			--metric_path "metrics/results/serafin/howgrave_graham-balanced-filter_05-collision_5.txt" \
+			--meet_lwe_bin "build/release/apps/meet_lwe" \
+			--metric_path "metrics/results/serafin/meet_lwe-balanced-filter_05-collision_5.txt" \
 			--balanced \
 			--filter_probability 0.05 \
-			--collision_probability 0.5
-
-	elif [[ "$ALGORITHM" == "meet-lwe" ]]; then
-		:
+			--collision_probability 0.5 \
+			$(build_seed_args)
 	fi
 }
 

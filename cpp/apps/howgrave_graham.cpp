@@ -59,12 +59,6 @@ auto main(int argc, char* argv[]) -> int
                is_balanced,
                "Indicates if the secret is balanced (default: false)");
 
-  std::optional<double> filter_probability = std::nullopt;
-  app.add_option(
-      "--filter_probability",
-      filter_probability,
-      "Probability for False Positive in filter for query (optional)");
-
   bool no_background_cleaning = false;
   app.add_flag("--no_background_cleaning",
                no_background_cleaning,
@@ -94,14 +88,6 @@ auto main(int argc, char* argv[]) -> int
     fmt::print("Collision probability must be between 0 and 1.\n");
     return EXIT_FAILURE;
   }
-  if (filter_probability.has_value()) {
-    const double fp = *filter_probability;
-    if (fp < 0.0 || fp > 1.0) {
-      // NOLINTNEXTLINE(misc-include-cleaner)
-      fmt::print("Filter probability must be between 0 and 1.\n");
-      return EXIT_FAILURE;
-    }
-  }
   if (log_debug) {
     spdlog::set_level(spdlog::level::debug);
     spdlog::set_pattern("[%^%l%$] %v");
@@ -114,7 +100,6 @@ auto main(int argc, char* argv[]) -> int
         lwe::howgrave_graham::attack(data,
                                      collision_probability,
                                      is_balanced,
-                                     filter_probability,
                                      !no_background_cleaning,
                                      seed);
     if (secret.has_value()) {

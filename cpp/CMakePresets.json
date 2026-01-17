@@ -186,7 +186,8 @@
         "dev-mode"
       ],
       "cacheVariables": {
-        "BUILD_MCSS_DOCS": "ON"
+        "BUILD_MCSS_DOCS": "ON",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
       }
     },
     {

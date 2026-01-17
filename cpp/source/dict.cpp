@@ -5,6 +5,7 @@
 #include <numbers>
 #include <optional>
 #include <stdexcept>
+#include <vector>
 
 #include "lwe/dict.hpp"
 
@@ -265,11 +266,18 @@ parallel_bday_dict::parallel_bday_dict(
                  / (2 * -std::log(1 - collision_probability))))))
     , m_mutexes(m_size)
     , m_dicts(m_size, int_list_dict())
+    , m_general_filter(std::nullopt)
+    , m_local_filters(std::nullopt)
+    , m_merged_until(qnt_processes)
 {
   if (reserve) {
     for (u64 i = 0; i < m_size; ++i) {
       m_dicts[i].reserve(expected_size / m_size);
     }
+  }
+
+  for (u32 i = 0; i < qnt_processes; ++i) {
+    m_merged_until[i].store(0);
   }
 }
 
@@ -284,27 +292,45 @@ parallel_bday_dict::parallel_bday_dict(
                  static_cast<double>(qnt_processes * (qnt_processes - 1))
                  / (2 * -std::log(1 - collision_probability))))))
     , m_mutexes(m_size)
-    , m_dicts(m_size, int_list_dict(config))
+    , m_dicts(m_size, int_list_dict())
+    , m_general_filter(bloom_filter(config))
+    , m_local_filters(
+          std::vector<bloom_filter>(qnt_processes, bloom_filter(config)))
+    , m_merged_until(qnt_processes)
 {
   if (reserve) {
     for (u64 i = 0; i < m_size; ++i) {
       m_dicts[i].reserve(expected_size / m_size);
     }
   }
+
+  for (u32 i = 0; i < qnt_processes; ++i) {
+    m_merged_until[i].store(0);
+  }
 }
 
-auto parallel_bday_dict::insert(const u64& key, const pu64& value) -> void
+auto parallel_bday_dict::insert(const u64& key,
+                                const pu64& value,
+                                const u32& cpu_idx) -> void
 {
   const u64 dict_idx = key & (m_size - 1);
 
   m_mutexes[dict_idx].lock();
   m_dicts[dict_idx].insert(key, value);
   m_mutexes[dict_idx].unlock();
+
+  if (m_local_filters.has_value()) {
+    m_local_filters->at(cpu_idx).add(key);
+  }
 }
 
 auto parallel_bday_dict::query(const u64& key, bool block) -> vpu64
 {
   const u64 dict_idx = key & (m_size - 1);
+
+  if (m_general_filter.has_value() && !m_general_filter->contains(key)) {
+    return {};
+  }
 
   if (block) {
     m_mutexes[dict_idx].lock();
@@ -314,6 +340,37 @@ auto parallel_bday_dict::query(const u64& key, bool block) -> vpu64
   }
 
   return m_dicts[dict_idx].query(key);
+}
+
+auto parallel_bday_dict::merge_bloom_filters(const u32& cpu_idx) -> void
+{
+  if (!m_general_filter.has_value() || !m_local_filters.has_value()) {
+    return;
+  }
+
+  if (cpu_idx >= m_qnt_processes) {
+    throw std::out_of_range(
+        fmt::format("Dictionary index {} out of range (max {})",
+                    cpu_idx,
+                    m_qnt_processes - 1));
+  }
+
+  const u32 qnt_blocks = m_general_filter->qnt_blocks();
+  const bloom_filter& local_bloom = m_local_filters->at(cpu_idx);
+
+  for (u32 i = 0; i < qnt_blocks; ++i) {
+    if (cpu_idx > 0) {
+      while (m_merged_until[cpu_idx - 1].load(std::memory_order_acquire) <= i) {
+        // wait for previous dict to merge this block
+      }
+    }
+
+    const u64 global_block = m_general_filter->get_block(i);
+    const u64 local_block = local_bloom.get_block(i);
+    m_general_filter->set_block(i, global_block | local_block);
+
+    m_merged_until[cpu_idx].store(i + 1, std::memory_order_release);
+  }
 }
 
 }  // namespace dict

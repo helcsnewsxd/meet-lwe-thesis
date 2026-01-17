@@ -25,6 +25,7 @@
 
 namespace
 {
+
 class random_permutation
 {
 public:
@@ -95,6 +96,18 @@ struct custom_dict
     throw std::runtime_error(
         "No dictionary initialized for total quantity retrieval");
   }
+
+  auto get_bloom_filter() const -> const std::optional<dict::bloom_filter>&
+  {
+    if (dist_dict.has_value()) {
+      return dist_dict->get_bloom_filter();
+    }
+    if (bday_dict.has_value()) {
+      return bday_dict->get_bloom_filter();
+    }
+    throw std::runtime_error(
+        "No dictionary initialized for bloom filter retrieval");
+  }
 };
 
 struct construct_l1_result
@@ -133,7 +146,7 @@ auto construct_l1(u32 cpu_idx,
       if (l1_dict.dist_dict.has_value()) {
         l1_dict.dist_dict->insert(cpu_idx, h, ternary::compress(s));
       } else if (l1_dict.bday_dict.has_value()) {
-        l1_dict.bday_dict->insert(h, ternary::compress(s));
+        l1_dict.bday_dict->insert(h, ternary::compress(s), cpu_idx);
       } else {
         throw std::runtime_error("No dictionary initialized for insertion");
       }
@@ -192,12 +205,8 @@ auto check_half_guess(
     for (auto h : hash::listed_half_section(x2, q)) {
       res.qnt_queries++;
 
-      bool counted_collision = false;
       for (auto rep_s1 : l1.query(h)) {
-        if (!counted_collision) {
-          res.qnt_collisions++;
-          counted_collision = true;
-        }
+        res.qnt_collisions++;
 
         vi8 s = ternary::decompress(rep_s1, n / 2);
         s.insert(s.end(), s2.begin(), s2.end());
@@ -297,6 +306,9 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
       if (l1_dict.dist_dict.has_value()) {
         l1_dict.dist_dict->merge_bloom_filters(cpu_idx);
       }
+      if (l1_dict.bday_dict.has_value()) {
+        l1_dict.bday_dict->merge_bloom_filters(cpu_idx);
+      }
 
 #pragma omp critical
       {
@@ -317,6 +329,8 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
 
   auto l1_end_time = std::chrono::high_resolution_clock::now();
   const std::chrono::duration<double> l1_duration = l1_end_time - l1_start_time;
+  const std::optional<dict::bloom_filter>& l1_bloom_filter =
+      l1_dict.get_bloom_filter();
 
   spdlog::debug("L1 construction metrics:");
   spdlog::debug("  Range size per worker: {}", l1_range_size);
@@ -333,6 +347,11 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
   spdlog::debug("  Quantity of L1 entries per worker: {:.2f}",
                 static_cast<double>(l1_dict.get_total_qnt())
                     / static_cast<double>(cpu_count));
+  if (l1_bloom_filter.has_value()) {
+    spdlog::debug("  Bloom filter bit-size: {}", l1_bloom_filter->get_size());
+    spdlog::debug("  Bloom filter qnt hash functions: {}",
+                  l1_bloom_filter->get_hash_qnt());
+  }
   spdlog::debug("  Time taken (s): {:.2f}", l1_duration.count());
 
   // Check l2 against l1
@@ -405,6 +424,8 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
 
   auto l2_end_time = std::chrono::high_resolution_clock::now();
   const std::chrono::duration<double> l2_duration = l2_end_time - l2_start_time;
+  const std::optional<dict::bloom_filter>& l2_bloom_filter =
+      l1_dict.get_bloom_filter();
 
   spdlog::debug("L2 checking metrics:");
   spdlog::debug("  Range size per worker: {}", l2_range_size);
@@ -420,6 +441,11 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
   spdlog::debug(
       "  Collisions per worker: {:.2f}",
       static_cast<double>(l2_collisions) / static_cast<double>(cpu_count));
+  if (l2_bloom_filter.has_value()) {
+    spdlog::debug("  Bloom filter bit-size: {}", l2_bloom_filter->get_size());
+    spdlog::debug("  Bloom filter qnt hash functions: {}",
+                  l2_bloom_filter->get_hash_qnt());
+  }
   spdlog::debug("  Time taken (s): {:.2f}", l2_duration.count());
 
   // Cleanup L1 in background
@@ -443,6 +469,12 @@ auto attack(const lwe_data& data,
                 data.length,
                 data.weight,
                 is_balanced);
+
+  // Generate base seed if not provided
+  const u32 base_seed = seed.value_or(std::random_device {}());
+  if (!seed.has_value()) {
+    spdlog::info("Odlyzko: Using auto-generated base seed: {}", base_seed);
+  }
 
   // Precompute binomials
   binomial::binomial binom(data.length);
@@ -512,7 +544,7 @@ auto attack(const lwe_data& data,
       idx++;
     }
   } else {
-    random_permutation rp(data.length, seed);
+    random_permutation rp(data.length, base_seed);
     for (const auto& perm : rp.get()) {
       spdlog::debug("Trying permutation {}", idx);
       real_s = f(perm);
