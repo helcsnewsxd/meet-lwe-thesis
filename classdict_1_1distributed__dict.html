@@ -126,12 +126,15 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a80d838969dca9e0fc19e04c2c10d050b" id="r_a80d838969dca9e0fc19e04c2c10d050b"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classdict_1_1distributed__dict.html#a80d838969dca9e0fc19e04c2c10d050b">get_total_qnt</a> () const -&gt; <a class="el" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a></td></tr>
 <tr class="memdesc:a80d838969dca9e0fc19e04c2c10d050b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the total quantity of entries across all local dictionaries.  <br /></td></tr>
 <tr class="separator:a80d838969dca9e0fc19e04c2c10d050b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6865d7dd405ea03edf2bf9e4e0d023e9" id="r_a6865d7dd405ea03edf2bf9e4e0d023e9"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classdict_1_1distributed__dict.html#a6865d7dd405ea03edf2bf9e4e0d023e9">get_bloom_filter</a> () const -&gt; const std::optional&lt; <a class="el" href="classdict_1_1bloom__filter.html">bloom_filter</a> &gt; &amp;</td></tr>
+<tr class="memdesc:a6865d7dd405ea03edf2bf9e4e0d023e9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Retrieves the Bloom filter associated with the distributed dictionary.  <br /></td></tr>
+<tr class="separator:a6865d7dd405ea03edf2bf9e4e0d023e9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Implements a distributed dictionary composed of multiple local integer-to-list dictionaries. </p>
 <p>The distributed dictionary allows for the insertion of local dictionaries and querying across all local dictionaries. An optional Bloom filter can be used for efficient membership testing across the distributed structure. </p>
 
-<p class="definition">Definition at line <a class="el" href="dict_8hpp_source.html#l00401">401</a> of file <a class="el" href="dict_8hpp_source.html">dict.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dict_8hpp_source.html#l00319">319</a> of file <a class="el" href="dict_8hpp_source.html">dict.hpp</a>.</p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a1b0cd0f84f49c0da31d1d23d7f7dc6ef" name="a1b0cd0f84f49c0da31d1d23d7f7dc6ef"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1b0cd0f84f49c0da31d1d23d7f7dc6ef">&#9670;&#160;</a></span>distributed_dict() <span class="overload">[1/2]</span></h2>
@@ -177,7 +180,7 @@ Public Member Functions</h2></td></tr>
 </dl>
 <p>Initializes the distributed dictionary with the specified number of local dictionaries. </p>
 
-<p class="definition">Definition at line <a class="el" href="dict_8cpp_source.html#l00164">164</a> of file <a class="el" href="dict_8cpp_source.html">dict.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dict_8cpp_source.html#l00165">165</a> of file <a class="el" href="dict_8cpp_source.html">dict.cpp</a>.</p>
 
 </div>
 </div>
@@ -232,11 +235,43 @@ Public Member Functions</h2></td></tr>
 </dl>
 <p>Initializes the distributed dictionary with the specified number of local dictionaries and creates a Bloom filter based on the provided configuration. </p>
 
-<p class="definition">Definition at line <a class="el" href="dict_8cpp_source.html#l00177">177</a> of file <a class="el" href="dict_8cpp_source.html">dict.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dict_8cpp_source.html#l00178">178</a> of file <a class="el" href="dict_8cpp_source.html">dict.cpp</a>.</p>
 
 </div>
 </div>
 <h2 class="groupheader">Member Function Documentation</h2>
+<a id="a6865d7dd405ea03edf2bf9e4e0d023e9" name="a6865d7dd405ea03edf2bf9e4e0d023e9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6865d7dd405ea03edf2bf9e4e0d023e9">&#9670;&#160;</a></span>get_bloom_filter()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto dict::distributed_dict::get_bloom_filter </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const -&gt; const std::optional&lt;<a class="el" href="classdict_1_1bloom__filter.html">bloom_filter</a>&gt;&amp;
+  </td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Retrieves the Bloom filter associated with the distributed dictionary. </p>
+<dl class="section return"><dt>Returns</dt><dd>An optional reference to the Bloom filter.</dd></dl>
+<p>Returns the Bloom filter if it exists, wrapped in an std::optional. </p>
+
+<p class="definition">Definition at line <a class="el" href="dict_8hpp_source.html#l00417">417</a> of file <a class="el" href="dict_8hpp_source.html">dict.hpp</a>.</p>
+
+</div>
+</div>
 <a id="a9b8d6345b9901768359b8bf58d115a7f" name="a9b8d6345b9901768359b8bf58d115a7f"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a9b8d6345b9901768359b8bf58d115a7f">&#9670;&#160;</a></span>get_size()</h2>
 
@@ -264,7 +299,7 @@ Public Member Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>The size of the dictionary.</dd></dl>
 <p>Returns the size of the distributed dictionary, which is determined by the number of local dictionaries. </p>
 
-<p class="definition">Definition at line <a class="el" href="dict_8hpp_source.html#l00475">475</a> of file <a class="el" href="dict_8hpp_source.html">dict.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dict_8hpp_source.html#l00393">393</a> of file <a class="el" href="dict_8hpp_source.html">dict.hpp</a>.</p>
 
 </div>
 </div>
@@ -296,7 +331,7 @@ Public Member Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>The total number of entries.</dd></dl>
 <p>Computes and returns the total number of key-value entries stored across all local dictionaries in the distributed structure. </p>
 
-<p class="definition">Definition at line <a class="el" href="dict_8hpp_source.html#l00484">484</a> of file <a class="el" href="dict_8hpp_source.html">dict.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dict_8hpp_source.html#l00402">402</a> of file <a class="el" href="dict_8hpp_source.html">dict.hpp</a>.</p>
 
 </div>
 </div>
@@ -343,7 +378,7 @@ Public Member Functions</h2></td></tr>
 </dl>
 <p>Inserts the specified key and value pair into the specified local dictionary within the distributed structure. If a Bloom filter is present, it adds the key only to the local Bloom filter. </p>
 
-<p class="definition">Definition at line <a class="el" href="dict_8cpp_source.html#l00191">191</a> of file <a class="el" href="dict_8cpp_source.html">dict.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dict_8cpp_source.html#l00192">192</a> of file <a class="el" href="dict_8cpp_source.html">dict.cpp</a>.</p>
 
 </div>
 </div>
@@ -375,7 +410,7 @@ Public Member Functions</h2></td></tr>
 <dd>
 This operation should be called in parallel from each process responsible for a local dictionary for efficiency. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="dict_8cpp_source.html#l00198">198</a> of file <a class="el" href="dict_8cpp_source.html">dict.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dict_8cpp_source.html#l00199">199</a> of file <a class="el" href="dict_8cpp_source.html">dict.cpp</a>.</p>
 
 </div>
 </div>
@@ -405,7 +440,7 @@ This operation should be called in parallel from each process responsible for a 
 <dl class="section return"><dt>Returns</dt><dd>A vector of pairs representing the values associated with the key.</dd></dl>
 <p>Queries each local dictionary in the distributed dictionary for the specified key and aggregates the results into a single vector of values. If a Bloom filter is present, it first checks for membership before querying each local dictionary. </p>
 
-<p class="definition">Definition at line <a class="el" href="dict_8cpp_source.html#l00235">235</a> of file <a class="el" href="dict_8cpp_source.html">dict.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dict_8cpp_source.html#l00236">236</a> of file <a class="el" href="dict_8cpp_source.html">dict.cpp</a>.</p>
 
 </div>
 </div>

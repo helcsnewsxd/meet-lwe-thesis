@@ -132,12 +132,18 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a42e7fae17786725dd23ab036518cf356" id="r_a42e7fae17786725dd23ab036518cf356"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classdict_1_1bloom__filter.html#a42e7fae17786725dd23ab036518cf356">set_block</a> (const <a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> &amp;block_idx, const <a class="el" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a> &amp;value) -&gt; void</td></tr>
 <tr class="memdesc:a42e7fae17786725dd23ab036518cf356"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the value of a specific block in the bit array.  <br /></td></tr>
 <tr class="separator:a42e7fae17786725dd23ab036518cf356"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0c6ed8acaa41b09747f8b17bd902149c" id="r_a0c6ed8acaa41b09747f8b17bd902149c"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classdict_1_1bloom__filter.html#a0c6ed8acaa41b09747f8b17bd902149c">get_size</a> () const -&gt; <a class="el" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a></td></tr>
+<tr class="memdesc:a0c6ed8acaa41b09747f8b17bd902149c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Retrieves the size of the Bloom filter.  <br /></td></tr>
+<tr class="separator:a0c6ed8acaa41b09747f8b17bd902149c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3c0358a5141320fe7c40c60b6271d54e" id="r_a3c0358a5141320fe7c40c60b6271d54e"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classdict_1_1bloom__filter.html#a3c0358a5141320fe7c40c60b6271d54e">get_hash_qnt</a> () const -&gt; <a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a></td></tr>
+<tr class="memdesc:a3c0358a5141320fe7c40c60b6271d54e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Retrieves the number of hash functions used.  <br /></td></tr>
+<tr class="separator:a3c0358a5141320fe7c40c60b6271d54e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Implements a Bloom filter for probabilistic membership testing. </p>
 <p>The Bloom filter uses multiple hash functions to map elements to a bit array, allowing for efficient membership queries with a configurable false positive rate. </p>
 
-<p class="definition">Definition at line <a class="el" href="dict_8hpp_source.html#l00062">62</a> of file <a class="el" href="dict_8hpp_source.html">dict.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dict_8hpp_source.html#l00063">63</a> of file <a class="el" href="dict_8hpp_source.html">dict.hpp</a>.</p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a21cc9b3582b2be1bfd2c71a640116732" name="a21cc9b3582b2be1bfd2c71a640116732"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a21cc9b3582b2be1bfd2c71a640116732">&#9670;&#160;</a></span>bloom_filter()</h2>
@@ -173,9 +179,9 @@ Public Member Functions</h2></td></tr>
 <p>Initializes the Bloom filter based on the provided configuration, calculating the optimal size of the bit array and the number of hash functions to use.</p>
 <dl class="section note"><dt>Note</dt><dd>m_hash_qnt is minimized to achieve the desired false positive rate with less quantity of hash functions. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="dict_8cpp_source.html#l00020">20</a> of file <a class="el" href="dict_8cpp_source.html">dict.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dict_8cpp_source.html#l00021">21</a> of file <a class="el" href="dict_8cpp_source.html">dict.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="dict_8hpp_source.html#l00052">dict::bloom_filter_config::false_positive_probability</a>.</p>
+<p class="reference">References <a class="el" href="dict_8hpp_source.html#l00053">dict::bloom_filter_config::false_positive_probability</a>.</p>
 
 </div>
 </div>
@@ -205,7 +211,7 @@ Public Member Functions</h2></td></tr>
 </dl>
 <p>Hashes the key and sets the corresponding bits in the Bloom filter's bit array. </p>
 
-<p class="definition">Definition at line <a class="el" href="dict_8cpp_source.html#l00071">71</a> of file <a class="el" href="dict_8cpp_source.html">dict.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dict_8cpp_source.html#l00072">72</a> of file <a class="el" href="dict_8cpp_source.html">dict.cpp</a>.</p>
 
 </div>
 </div>
@@ -235,7 +241,7 @@ Public Member Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>True if the key is possibly in the filter, false if definitely not.</dd></dl>
 <p>Hashes the key and checks if all corresponding bits in the Bloom filter's bit array are set. </p>
 
-<p class="definition">Definition at line <a class="el" href="dict_8cpp_source.html#l00080">80</a> of file <a class="el" href="dict_8cpp_source.html">dict.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dict_8cpp_source.html#l00081">81</a> of file <a class="el" href="dict_8cpp_source.html">dict.cpp</a>.</p>
 
 </div>
 </div>
@@ -265,7 +271,7 @@ Public Member Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>True if all hash positions are set, false if any is not.</dd></dl>
 <p>Checks if all bits corresponding to the provided hash values are set in the Bloom filter's bit array. </p>
 
-<p class="definition">Definition at line <a class="el" href="dict_8cpp_source.html#l00086">86</a> of file <a class="el" href="dict_8cpp_source.html">dict.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dict_8cpp_source.html#l00087">87</a> of file <a class="el" href="dict_8cpp_source.html">dict.cpp</a>.</p>
 
 </div>
 </div>
@@ -304,7 +310,71 @@ Public Member Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>The value of the specified block.</dd></dl>
 <p>Returns the value of the block at the given index in the Bloom filter's bit array. </p>
 
-<p class="definition">Definition at line <a class="el" href="dict_8hpp_source.html#l00140">140</a> of file <a class="el" href="dict_8hpp_source.html">dict.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dict_8hpp_source.html#l00141">141</a> of file <a class="el" href="dict_8hpp_source.html">dict.hpp</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="dict_8cpp_source.html#l00345">dict::parallel_bday_dict::merge_bloom_filters()</a>.</p>
+
+</div>
+</div>
+<a id="a3c0358a5141320fe7c40c60b6271d54e" name="a3c0358a5141320fe7c40c60b6271d54e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3c0358a5141320fe7c40c60b6271d54e">&#9670;&#160;</a></span>get_hash_qnt()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto dict::bloom_filter::get_hash_qnt </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const -&gt; <a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> </td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Retrieves the number of hash functions used. </p>
+<dl class="section return"><dt>Returns</dt><dd>The number of hash functions in the Bloom filter.</dd></dl>
+<p>Returns the total number of hash functions used by the Bloom filter. </p>
+
+<p class="definition">Definition at line <a class="el" href="dict_8hpp_source.html#l00170">170</a> of file <a class="el" href="dict_8hpp_source.html">dict.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a0c6ed8acaa41b09747f8b17bd902149c" name="a0c6ed8acaa41b09747f8b17bd902149c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0c6ed8acaa41b09747f8b17bd902149c">&#9670;&#160;</a></span>get_size()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto dict::bloom_filter::get_size </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const -&gt; <a class="el" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a> </td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Retrieves the size of the Bloom filter. </p>
+<dl class="section return"><dt>Returns</dt><dd>The size of the Bloom filter in bits.</dd></dl>
+<p>Returns the total size of the Bloom filter's bit array in bits. </p>
+
+<p class="definition">Definition at line <a class="el" href="dict_8hpp_source.html#l00163">163</a> of file <a class="el" href="dict_8hpp_source.html">dict.hpp</a>.</p>
 
 </div>
 </div>
@@ -335,7 +405,7 @@ Public Member Functions</h2></td></tr>
 <p>Computes multiple hash values for the given key, which are used to set bits in the Bloom filter's bit array.</p>
 <dl class="section note"><dt>Note</dt><dd>Kirsch-Mitzenmacher optimization is used with MurmurHash3 as base hash function. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="dict_8cpp_source.html#l00054">54</a> of file <a class="el" href="dict_8cpp_source.html">dict.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dict_8cpp_source.html#l00055">55</a> of file <a class="el" href="dict_8cpp_source.html">dict.cpp</a>.</p>
 
 <p class="reference">References <a class="el" href="MurmurHash3_8cpp_source.html#l00055">MurmurHash3_x86_32()</a>.</p>
 
@@ -367,7 +437,7 @@ Public Member Functions</h2></td></tr>
 <p>Combines the bit arrays of this Bloom filter and another Bloom filter using a bitwise OR operation.</p>
 <dl class="section note"><dt>Note</dt><dd>Both Bloom filters must have the same configuration. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="dict_8cpp_source.html#l00041">41</a> of file <a class="el" href="dict_8cpp_source.html">dict.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dict_8cpp_source.html#l00042">42</a> of file <a class="el" href="dict_8cpp_source.html">dict.cpp</a>.</p>
 
 </div>
 </div>
@@ -398,7 +468,7 @@ Public Member Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>The number of blocks in the Bloom filter's bit array.</dd></dl>
 <p>Returns the total number of 64-bit blocks that make up the Bloom filter's bit array. </p>
 
-<p class="definition">Definition at line <a class="el" href="dict_8hpp_source.html#l00131">131</a> of file <a class="el" href="dict_8hpp_source.html">dict.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dict_8hpp_source.html#l00132">132</a> of file <a class="el" href="dict_8hpp_source.html">dict.hpp</a>.</p>
 
 </div>
 </div>
@@ -447,7 +517,7 @@ Public Member Functions</h2></td></tr>
 </dl>
 <p>Sets the value of the block at the given index in the Bloom filter's bit array. </p>
 
-<p class="definition">Definition at line <a class="el" href="dict_8hpp_source.html#l00152">152</a> of file <a class="el" href="dict_8hpp_source.html">dict.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dict_8hpp_source.html#l00153">153</a> of file <a class="el" href="dict_8hpp_source.html">dict.hpp</a>.</p>
 
 </div>
 </div>

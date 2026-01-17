@@ -94,8 +94,8 @@ $(document).ready(function(){initNavTree('md_BUILDING.html',''); initResizable()
   <div class="headertitle"><div class="title">Building with CMake</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md28"></a> </p>
-<h1><a class="anchor" id="autotoc_md29"></a>
+<div class="textblock"><p><a class="anchor" id="autotoc_md32"></a> </p>
+<h1><a class="anchor" id="autotoc_md33"></a>
 Prerequisites</h1>
 <p>Before building, ensure you have:</p>
 <ul>
@@ -108,7 +108,7 @@ Prerequisites</h1>
 </li>
 <li><b>vcpkg</b> package manager installed and configured</li>
 </ul>
-<h2><a class="anchor" id="autotoc_md30"></a>
+<h2><a class="anchor" id="autotoc_md34"></a>
 Setting up vcpkg</h2>
 <p>vcpkg is required to manage dependencies. If not already installed:</p>
 <ol type="1">
@@ -133,7 +133,7 @@ Setting up vcpkg</h2>
 </div><!-- fragment --></li>
 </ol>
 <p>The <code>VCPKG_ROOT</code> environment variable must point to your vcpkg installation directory for CMake to automatically locate and use vcpkg.</p>
-<h1><a class="anchor" id="autotoc_md31"></a>
+<h1><a class="anchor" id="autotoc_md35"></a>
 Dependencies</h1>
 <p>The project uses the following dependencies (automatically installed via vcpkg):</p>
 <ul>
@@ -141,20 +141,21 @@ Dependencies</h1>
 <li><b>spdlog</b> (≥1.16.0): Fast logging library</li>
 <li><b>gtl</b> (≥1.2.0): Greg's Template Library (provides high-performance hash maps/sets)</li>
 <li><b>cli11</b> (≥2.6.1): Command-line interface parser</li>
+<li><b>xxhash</b> (&gt;=0.8.3): High-speed hashing library</li>
 <li><b>OpenMP</b>: Parallel computing library</li>
 <li><b>Catch2</b> (≥3.7.1): Modern C++ testing framework (only for development/testing)</li>
 </ul>
 <p>For the complete dependency specification, see <a href="vcpkg.json">vcpkg.json</a>.</p>
-<h1><a class="anchor" id="autotoc_md32"></a>
+<h1><a class="anchor" id="autotoc_md36"></a>
 Build</h1>
-<h2><a class="anchor" id="autotoc_md33"></a>
+<h2><a class="anchor" id="autotoc_md37"></a>
 Standard Release Build</h2>
 <p>For a basic release build with a single-configuration generator (Unix Makefiles):</p>
 <div class="fragment"><div class="line">cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \</div>
 <div class="line">  -DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake</div>
 <div class="line">cmake --build build</div>
-</div><!-- fragment --><p>The executables will be located at <code>build/apps/{odlyzko,howgrave_graham}</code>.</p>
-<h2><a class="anchor" id="autotoc_md34"></a>
+</div><!-- fragment --><p>The executables will be located at <code>build/apps/{odlyzko,howgrave_graham,meet_lwe}</code>.</p>
+<h2><a class="anchor" id="autotoc_md38"></a>
 Developer Build with Tests</h2>
 <p>To build the project with tests enabled:</p>
 <div class="fragment"><div class="line">cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \</div>
@@ -162,8 +163,8 @@ Developer Build with Tests</h2>
 <div class="line">  -Dlwe_DEVELOPER_MODE=ON \</div>
 <div class="line">  -DVCPKG_MANIFEST_FEATURES=test</div>
 <div class="line">cmake --build build</div>
-</div><!-- fragment --><p>This will build the <code>{odlyzko,howgrave_graham}</code> executables and test executables in <code>build/test/</code>.</p>
-<h2><a class="anchor" id="autotoc_md35"></a>
+</div><!-- fragment --><p>This will build the <code>{odlyzko,howgrave_graham,meet_lwe}</code> executables and test executables in <code>build/test/</code>.</p>
+<h2><a class="anchor" id="autotoc_md39"></a>
 Using CMake Presets</h2>
 <p>The project includes several CMake presets for common configurations:</p>
 <div class="fragment"><div class="line"># Ubuntu/Linux build with tests and static analysis</div>
@@ -181,22 +182,22 @@ Using CMake Presets</h2>
 <div class="line"># Sanitizer build (for memory/undefined behavior detection)</div>
 <div class="line">cmake --preset=ci-sanitize</div>
 <div class="line">cmake --build build/sanitize</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md36"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md40"></a>
 Multi-Configuration Generators</h2>
 <p>For multi-configuration generators like Visual Studio or Xcode:</p>
 <div class="fragment"><div class="line">cmake -S . -B build \</div>
 <div class="line">  -DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake</div>
 <div class="line">cmake --build build --config Release</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md37"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md41"></a>
 Building with MSVC</h2>
 <p>Note that MSVC by default is not standards compliant and you need to pass some flags to make it behave properly. See the <code>flags-msvc</code> preset in the <a href="CMakePresets.json">CMakePresets.json</a> file for the flags and with what variable to provide them to CMake during configuration.</p>
-<h2><a class="anchor" id="autotoc_md38"></a>
+<h2><a class="anchor" id="autotoc_md42"></a>
 Building on Apple Silicon</h2>
 <p>CMake supports building on Apple Silicon properly since 3.20.1. Make sure you have the <a href="https://cmake.org/download/">latest version</a> installed.</p>
-<h1><a class="anchor" id="autotoc_md39"></a>
+<h1><a class="anchor" id="autotoc_md43"></a>
 Running Tests</h1>
 <p>After building in developer mode with tests enabled, you can run the test suite:</p>
-<h2><a class="anchor" id="autotoc_md40"></a>
+<h2><a class="anchor" id="autotoc_md44"></a>
 Run All Tests</h2>
 <div class="fragment"><div class="line"># Run all tests</div>
 <div class="line">ctest --test-dir build</div>
@@ -206,7 +207,7 @@ Run All Tests</h2>
 <div class="line"> </div>
 <div class="line"># Run tests in parallel (faster)</div>
 <div class="line">ctest --test-dir build -j $(nproc)</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md41"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md45"></a>
 Run Individual Tests</h2>
 <div class="fragment"><div class="line"># Run specific test executables</div>
 <div class="line">./build/test/binary_test</div>
@@ -216,8 +217,9 @@ Run Individual Tests</h2>
 <div class="line">./build/test/matrix_test</div>
 <div class="line">./build/test/odlyzko_test</div>
 <div class="line">./build/test/howgrave_graham_test</div>
+<div class="line">./build/test/meet_lwe_test</div>
 <div class="line">./build/test/ternary_test</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md42"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md46"></a>
 Run with Catch2 Options</h2>
 <p>Test executables use Catch2, which provides additional options:</p>
 <div class="fragment"><div class="line"># List all test cases</div>
@@ -228,7 +230,7 @@ Run with Catch2 Options</h2>
 <div class="line"> </div>
 <div class="line"># Run with detailed output</div>
 <div class="line">./build/test/binomial_test -s</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md43"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md47"></a>
 Running the Odlyzko Attack Executable</h1>
 <p>After building, the <code>odlyzko</code> executable will be available:</p>
 <div class="fragment"><div class="line"># Basic usage</div>
@@ -251,7 +253,7 @@ Running the Odlyzko Attack Executable</h1>
 <li><code>--seed &lt;value&gt;</code>: Random seed for reproducibility (optional)</li>
 <li><code>--debug</code>: Enable debug logging for detailed output</li>
 </ul>
-<h1><a class="anchor" id="autotoc_md44"></a>
+<h1><a class="anchor" id="autotoc_md48"></a>
 Running the Howgrave Graham's Attack Executable</h1>
 <p>After building, the <code>howgrave_graham</code> executable will be available:</p>
 <div class="fragment"><div class="line"># Basic usage</div>
@@ -270,7 +272,31 @@ Running the Howgrave Graham's Attack Executable</h1>
 <li><code>--seed &lt;value&gt;</code>: Random seed for reproducibility (optional)</li>
 <li><code>--debug</code>: Enable debug logging for detailed output</li>
 </ul>
-<h1><a class="anchor" id="autotoc_md45"></a>
+<h1><a class="anchor" id="autotoc_md49"></a>
+Running the Meet-LWE Attack Executable</h1>
+<p>After building, the <code>meet_lwe</code> executable will be available:</p>
+<div class="fragment"><div class="line"># Basic usage</div>
+<div class="line">./build/apps/meet_lwe &lt;instance_path&gt; --collision_probability &lt;prob&gt;</div>
+<div class="line"> </div>
+<div class="line"># With options</div>
+<div class="line">./build/apps/meet_lwe &lt;instance_path&gt; --balanced \</div>
+<div class="line">    --collision_probability 0.5 --filter_probability 0.05 --seed 42 --debug</div>
+<div class="line"> </div>
+<div class="line"># With permutation file</div>
+<div class="line">./build/apps/meet_lwe &lt;instance_path&gt; --permutation_path &lt;perm_path&gt; \</div>
+<div class="line">    --collision_probability 0.5</div>
+</div><!-- fragment --><p>With command-line options:</p>
+<ul>
+<li><code>path</code>: Path to LWE instance file (required)</li>
+<li><code>--collision_probability &lt;value&gt;</code>: Collision probability for parallel dictionary, 0.0-1.0 (required)</li>
+<li><code>--permutation_path &lt;path&gt;</code>: Path to permutation file (optional)</li>
+<li><code>--balanced</code>: Flag for balanced secrets (default: false)</li>
+<li><code>--filter_probability &lt;value&gt;</code>: Bloom filter false positive rate, 0.0-1.0 (optional)</li>
+<li><code>--no_background_cleaning</code>: If set, disables background memory cleaning.</li>
+<li><code>--seed &lt;value&gt;</code>: Random seed for reproducibility (optional)</li>
+<li><code>--debug</code>: Enable debug logging for detailed output</li>
+</ul>
+<h1><a class="anchor" id="autotoc_md50"></a>
 Install</h1>
 <p>This project doesn't require any special command-line flags to install to keep things simple. As a prerequisite, the project has to be built with the above commands already.</p>
 <p>The below commands require at least CMake 3.15 to run, because that is the version in which <a href="https://cmake.org/cmake/help/latest/manual/cmake.1.html#install-a-project">Install a Project</a> was added.</p>
@@ -278,7 +304,7 @@ Install</h1>
 <div class="fragment"><div class="line">cmake --install build</div>
 </div><!-- fragment --><p>Here is the command for installing the release mode artifacts with a multi-configuration generator, like the Visual Studio ones:</p>
 <div class="fragment"><div class="line">cmake --install build --config Release</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md46"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md51"></a>
 CMake package</h2>
 <p>This project exports a CMake package to be used with the <a href="https://cmake.org/cmake/help/latest/command/find_package.html"><code>find_package</code></a> command of CMake:</p>
 <ul>
@@ -293,7 +319,7 @@ CMake package</h2>
 <div class="line">    project_target PRIVATE</div>
 <div class="line">    lwe::lwe</div>
 <div class="line">)</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md47"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md52"></a>
 Note to packagers</h2>
 <p>The <code>CMAKE_INSTALL_INCLUDEDIR</code> is set to a path other than just <code>include</code> if the project is configured as a top level project to avoid indirectly including other libraries when installed to a common prefix. Please review the <a href="cmake/install-rules.cmake">install-rules.cmake</a> file for the full set of install rules. </p>
 </div></div><!-- contents -->

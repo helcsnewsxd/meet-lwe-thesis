@@ -20,18 +20,23 @@ var index =
     [ "Running the Howgrave Graham's Attack", "index.html#autotoc_md14", [
       [ "Howgrave Graham: Arguments", "index.html#autotoc_md15", null ],
       [ "Howgrave Graham: Options", "index.html#autotoc_md16", null ],
-      [ "Howgrave Graham: Example", "index.html#autotoc_md17", null ],
-      [ "Metrics Collection", "index.html#autotoc_md18", [
-        [ "Combinatorial attack - Metrics Script", "index.html#autotoc_md19", null ],
-        [ "Running on SLURM Clusters (Serafín)", "index.html#autotoc_md20", null ]
+      [ "Howgrave Graham: Example", "index.html#autotoc_md17", null ]
+    ] ],
+    [ "Running the Meet-LWE Attack", "index.html#autotoc_md18", [
+      [ "Meet-LWE: Arguments", "index.html#autotoc_md19", null ],
+      [ "Meet-LWE: Options", "index.html#autotoc_md20", null ],
+      [ "Meet-LWE: Example", "index.html#autotoc_md21", null ],
+      [ "Metrics Collection", "index.html#autotoc_md22", [
+        [ "Combinatorial attack - Metrics Script", "index.html#autotoc_md23", null ],
+        [ "Running on SLURM Clusters (Serafín)", "index.html#autotoc_md24", null ]
       ] ]
     ] ],
-    [ "Implementation Limitations", "index.html#autotoc_md21", [
-      [ "Maximum Dimension (N ≤ 64)", "index.html#autotoc_md22", null ]
+    [ "Implementation Limitations", "index.html#autotoc_md25", [
+      [ "Maximum Dimension (N ≤ 64)", "index.html#autotoc_md26", null ]
     ] ],
-    [ "Running Tests", "index.html#autotoc_md23", null ],
-    [ "Installing", "index.html#autotoc_md24", null ],
-    [ "Development", "index.html#autotoc_md25", null ],
-    [ "Author", "index.html#autotoc_md26", null ],
-    [ "License", "index.html#autotoc_md27", null ]
+    [ "Running Tests", "index.html#autotoc_md27", null ],
+    [ "Installing", "index.html#autotoc_md28", null ],
+    [ "Development", "index.html#autotoc_md29", null ],
+    [ "Author", "index.html#autotoc_md30", null ],
+    [ "License", "index.html#autotoc_md31", null ]
 ];

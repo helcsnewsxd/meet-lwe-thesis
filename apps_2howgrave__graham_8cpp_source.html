@@ -161,88 +161,73 @@ $(document).ready(function(){initNavTree('apps_2howgrave__graham_8cpp_source.htm
 <div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>               is_balanced,</div>
 <div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>               <span class="stringliteral">&quot;Indicates if the secret is balanced (default: false)&quot;</span>);</div>
 <div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span> </div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>  std::optional&lt;double&gt; filter_probability = std::nullopt;</div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>  app.add_option(</div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>      <span class="stringliteral">&quot;--filter_probability&quot;</span>,</div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>      filter_probability,</div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>      <span class="stringliteral">&quot;Probability for False Positive in filter for query (optional)&quot;</span>);</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>  <span class="keywordtype">bool</span> no_background_cleaning = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>  app.add_flag(<span class="stringliteral">&quot;--no_background_cleaning&quot;</span>,</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>               no_background_cleaning,</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>               <span class="stringliteral">&quot;Indicates whether to disable background cleaning for the &quot;</span></div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>               <span class="stringliteral">&quot;dictionaries (default: enabled)&quot;</span>);</div>
 <div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span> </div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>  <span class="keywordtype">bool</span> no_background_cleaning = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>  app.add_flag(<span class="stringliteral">&quot;--no_background_cleaning&quot;</span>,</div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>               no_background_cleaning,</div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>               <span class="stringliteral">&quot;Indicates whether to disable background cleaning for the &quot;</span></div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>               <span class="stringliteral">&quot;dictionaries (default: enabled)&quot;</span>);</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>  std::optional&lt;std::uint32_t&gt; seed = std::nullopt;</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>  app.add_option(<span class="stringliteral">&quot;--seed&quot;</span>,</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>                 seed,</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>                 <span class="stringliteral">&quot;Seed for random number generation to ensure reproducibility &quot;</span></div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>                 <span class="stringliteral">&quot;(optional)&quot;</span>);</div>
 <div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span> </div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>  std::optional&lt;std::uint32_t&gt; seed = std::nullopt;</div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>  app.add_option(<span class="stringliteral">&quot;--seed&quot;</span>,</div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>                 seed,</div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>                 <span class="stringliteral">&quot;Seed for random number generation to ensure reproducibility &quot;</span></div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>                 <span class="stringliteral">&quot;(optional)&quot;</span>);</div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span> </div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>  <span class="keywordtype">bool</span> log_debug = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>  app.add_flag(</div>
-<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>      <span class="stringliteral">&quot;--debug&quot;</span>, log_debug, <span class="stringliteral">&quot;Enable debug logging for detailed output&quot;</span>);</div>
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span> </div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>  <span class="comment">// --- Parsing and checking ---</span></div>
-<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>  CLI11_PARSE(app, argc, argv);</div>
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span> </div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>  <span class="keywordflow">if</span> (public_path.empty()) {</div>
-<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>    <span class="comment">// NOLINTNEXTLINE(misc-include-cleaner)</span></div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>    fmt::print(<span class="stringliteral">&quot;LWE instance path is required and cannot be empty.\n&quot;</span>);</div>
-<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>    <span class="keywordflow">return</span> EXIT_FAILURE;</div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>  }</div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>  <span class="keywordflow">if</span> (collision_probability &lt; 0.0 || collision_probability &gt; 1.0) {</div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>    <span class="comment">// NOLINTNEXTLINE(misc-include-cleaner)</span></div>
-<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>    fmt::print(<span class="stringliteral">&quot;Collision probability must be between 0 and 1.\n&quot;</span>);</div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>    <span class="keywordflow">return</span> EXIT_FAILURE;</div>
-<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>  }</div>
-<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>  <span class="keywordflow">if</span> (filter_probability.has_value()) {</div>
-<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> fp = *filter_probability;</div>
-<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>    <span class="keywordflow">if</span> (fp &lt; 0.0 || fp &gt; 1.0) {</div>
-<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>      <span class="comment">// NOLINTNEXTLINE(misc-include-cleaner)</span></div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>      fmt::print(<span class="stringliteral">&quot;Filter probability must be between 0 and 1.\n&quot;</span>);</div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>      <span class="keywordflow">return</span> EXIT_FAILURE;</div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>    }</div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>  }</div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>  <span class="keywordflow">if</span> (log_debug) {</div>
-<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>    spdlog::set_level(spdlog::level::debug);</div>
-<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>    spdlog::set_pattern(<span class="stringliteral">&quot;[%^%l%$] %v&quot;</span>);</div>
-<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>  }</div>
-<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span> </div>
-<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>  <span class="comment">// --- Read parameters and Attack ---</span></div>
-<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>  <span class="keywordflow">try</span> {</div>
-<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>    <span class="keyword">const</span> <a class="code hl_struct" href="structlwe_1_1lwe__data.html">lwe::lwe_data</a> data = <a class="code hl_function" href="namespacelwe.html#a4bccaec3476be8aeb4be1044912ede1a">lwe::read</a>(public_path);</div>
-<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>    std::optional&lt;std::vector&lt;std::int8_t&gt;&gt; secret =</div>
-<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>        <a class="code hl_function" href="namespacelwe_1_1howgrave__graham.html#aa5e68a21bb3ead017cbe4c70480f96b5">lwe::howgrave_graham::attack</a>(data,</div>
-<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>                                     collision_probability,</div>
-<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>                                     is_balanced,</div>
-<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>                                     filter_probability,</div>
-<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>                                     !no_background_cleaning,</div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>                                     seed);</div>
-<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>    <span class="keywordflow">if</span> (secret.has_value()) {</div>
-<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>      std::string line = <span class="stringliteral">&quot;Secret recovered successfully: &quot;</span>;</div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>      <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; val : secret.value()) {</div>
-<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>        line += std::to_string(<span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(val)) + <span class="stringliteral">&quot; &quot;</span>;</div>
-<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>      }</div>
-<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>      <span class="comment">// NOLINTNEXTLINE(misc-include-cleaner)</span></div>
-<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>      fmt::print(<span class="stringliteral">&quot;{}\n&quot;</span>, line);</div>
-<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>    } <span class="keywordflow">else</span> {</div>
-<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>      <span class="comment">// NOLINTNEXTLINE(misc-include-cleaner)</span></div>
-<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>      fmt::print(<span class="stringliteral">&quot;Failed to recover the secret.\n&quot;</span>);</div>
-<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>    }</div>
-<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>  } <span class="keywordflow">catch</span> (<span class="keyword">const</span> std::exception&amp; e) {</div>
-<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>    <span class="comment">// NOLINTNEXTLINE(misc-include-cleaner)</span></div>
-<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>    fmt::print(<span class="stringliteral">&quot;An error occurred: {}\n&quot;</span>, e.what());</div>
-<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>    <span class="keywordflow">return</span> EXIT_FAILURE;</div>
-<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>  }</div>
-<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span> </div>
-<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>  <span class="keywordflow">return</span> EXIT_SUCCESS;</div>
-<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>}</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>  <span class="keywordtype">bool</span> log_debug = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>  app.add_flag(</div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>      <span class="stringliteral">&quot;--debug&quot;</span>, log_debug, <span class="stringliteral">&quot;Enable debug logging for detailed output&quot;</span>);</div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span> </div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>  <span class="comment">// --- Parsing and checking ---</span></div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>  CLI11_PARSE(app, argc, argv);</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span> </div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>  <span class="keywordflow">if</span> (public_path.empty()) {</div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>    <span class="comment">// NOLINTNEXTLINE(misc-include-cleaner)</span></div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>    fmt::print(<span class="stringliteral">&quot;LWE instance path is required and cannot be empty.\n&quot;</span>);</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>    <span class="keywordflow">return</span> EXIT_FAILURE;</div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>  }</div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>  <span class="keywordflow">if</span> (collision_probability &lt; 0.0 || collision_probability &gt; 1.0) {</div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>    <span class="comment">// NOLINTNEXTLINE(misc-include-cleaner)</span></div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>    fmt::print(<span class="stringliteral">&quot;Collision probability must be between 0 and 1.\n&quot;</span>);</div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>    <span class="keywordflow">return</span> EXIT_FAILURE;</div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>  }</div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>  <span class="keywordflow">if</span> (log_debug) {</div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>    spdlog::set_level(spdlog::level::debug);</div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>    spdlog::set_pattern(<span class="stringliteral">&quot;[%^%l%$] %v&quot;</span>);</div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>  }</div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span> </div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>  <span class="comment">// --- Read parameters and Attack ---</span></div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>  <span class="keywordflow">try</span> {</div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>    <span class="keyword">const</span> <a class="code hl_struct" href="structlwe_1_1lwe__data.html">lwe::lwe_data</a> data = <a class="code hl_function" href="namespacelwe.html#a4bccaec3476be8aeb4be1044912ede1a">lwe::read</a>(public_path);</div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>    std::optional&lt;std::vector&lt;std::int8_t&gt;&gt; secret =</div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>        <a class="code hl_function" href="namespacelwe_1_1howgrave__graham.html#a16603c6edf5da05ab847486b9d436261">lwe::howgrave_graham::attack</a>(data,</div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>                                     collision_probability,</div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>                                     is_balanced,</div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>                                     !no_background_cleaning,</div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>                                     seed);</div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>    <span class="keywordflow">if</span> (secret.has_value()) {</div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>      std::string line = <span class="stringliteral">&quot;Secret recovered successfully: &quot;</span>;</div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>      <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; val : secret.value()) {</div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>        line += std::to_string(<span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(val)) + <span class="stringliteral">&quot; &quot;</span>;</div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>      }</div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>      <span class="comment">// NOLINTNEXTLINE(misc-include-cleaner)</span></div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>      fmt::print(<span class="stringliteral">&quot;{}\n&quot;</span>, line);</div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>    } <span class="keywordflow">else</span> {</div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>      <span class="comment">// NOLINTNEXTLINE(misc-include-cleaner)</span></div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>      fmt::print(<span class="stringliteral">&quot;Failed to recover the secret.\n&quot;</span>);</div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>    }</div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>  } <span class="keywordflow">catch</span> (<span class="keyword">const</span> std::exception&amp; e) {</div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>    <span class="comment">// NOLINTNEXTLINE(misc-include-cleaner)</span></div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>    fmt::print(<span class="stringliteral">&quot;An error occurred: {}\n&quot;</span>, e.what());</div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>    <span class="keywordflow">return</span> EXIT_FAILURE;</div>
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>  }</div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span> </div>
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>  <span class="keywordflow">return</span> EXIT_SUCCESS;</div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>}</div>
 </div>
 <div class="ttc" id="aapps_2howgrave__graham_8cpp_html_a7114aa2dd6837734db57667a298dfcc4"><div class="ttname"><a href="apps_2howgrave__graham_8cpp.html#a7114aa2dd6837734db57667a298dfcc4">main</a></div><div class="ttdeci">auto main(int argc, char *argv[]) -&gt; int</div><div class="ttdoc">Main function for Howgrave Graham's LWE attack application.</div><div class="ttdef"><b>Definition</b> <a href="apps_2howgrave__graham_8cpp_source.html#l00041">howgrave_graham.cpp:41</a></div></div>
 <div class="ttc" id="ahowgrave__graham_8hpp_html"><div class="ttname"><a href="howgrave__graham_8hpp.html">howgrave_graham.hpp</a></div><div class="ttdoc">Header file for Howgrave Graham's LWE attack implementation.</div></div>
 <div class="ttc" id="alwe_8hpp_html"><div class="ttname"><a href="lwe_8hpp.html">lwe.hpp</a></div><div class="ttdoc">Header file for LWE data structures and reading functionalities.</div></div>
-<div class="ttc" id="anamespacelwe_1_1howgrave__graham_html_aa5e68a21bb3ead017cbe4c70480f96b5"><div class="ttname"><a href="namespacelwe_1_1howgrave__graham.html#aa5e68a21bb3ead017cbe4c70480f96b5">lwe::howgrave_graham::attack</a></div><div class="ttdeci">LWE_EXPORT auto attack(const lwe_data &amp;data, double collision_probability, bool is_balanced=false, std::optional&lt; double &gt; filter_probability=std::nullopt, bool background_cleaning=true, std::optional&lt; u32 &gt; seed=std::nullopt) -&gt; std::optional&lt; vi8 &gt;</div><div class="ttdoc">Performs Howgrave Graham's LWE attack on the provided LWE data.</div><div class="ttdef"><b>Definition</b> <a href="source_2howgrave__graham_8cpp_source.html#l00294">howgrave_graham.cpp:294</a></div></div>
+<div class="ttc" id="anamespacelwe_1_1howgrave__graham_html_a16603c6edf5da05ab847486b9d436261"><div class="ttname"><a href="namespacelwe_1_1howgrave__graham.html#a16603c6edf5da05ab847486b9d436261">lwe::howgrave_graham::attack</a></div><div class="ttdeci">LWE_EXPORT auto attack(const lwe_data &amp;data, double collision_probability, bool is_balanced=false, bool background_cleaning=true, std::optional&lt; u32 &gt; seed=std::nullopt) -&gt; std::optional&lt; vi8 &gt;</div><div class="ttdoc">Performs Howgrave Graham's LWE attack on the provided LWE data.</div><div class="ttdef"><b>Definition</b> <a href="source_2howgrave__graham_8cpp_source.html#l00279">howgrave_graham.cpp:279</a></div></div>
 <div class="ttc" id="anamespacelwe_html_a4bccaec3476be8aeb4be1044912ede1a"><div class="ttname"><a href="namespacelwe.html#a4bccaec3476be8aeb4be1044912ede1a">lwe::read</a></div><div class="ttdeci">auto read(std::string_view public_path, std::optional&lt; std::string_view &gt; permutation_path=std::nullopt, std::optional&lt; std::string_view &gt; private_path=std::nullopt) -&gt; lwe_data</div><div class="ttdoc">Reads LWE data from files.</div><div class="ttdef"><b>Definition</b> <a href="lwe_8cpp_source.html#l00112">lwe.cpp:112</a></div></div>
 <div class="ttc" id="astructlwe_1_1lwe__data_html"><div class="ttname"><a href="structlwe_1_1lwe__data.html">lwe::lwe_data</a></div><div class="ttdoc">Structure to hold LWE data components.</div><div class="ttdef"><b>Definition</b> <a href="lwe_8hpp_source.html#l00030">lwe.hpp:31</a></div></div>
 </div><!-- fragment --></div><!-- contents -->

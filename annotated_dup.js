@@ -9,7 +9,8 @@ var annotated_dup =
       [ "dict_entry", "structdict_1_1dict__entry.html", "structdict_1_1dict__entry" ],
       [ "distributed_dict", "classdict_1_1distributed__dict.html", "classdict_1_1distributed__dict" ],
       [ "int_list_dict", "classdict_1_1int__list__dict.html", "classdict_1_1int__list__dict" ],
-      [ "parallel_bday_dict", "classdict_1_1parallel__bday__dict.html", "classdict_1_1parallel__bday__dict" ]
+      [ "parallel_bday_dict", "classdict_1_1parallel__bday__dict.html", "classdict_1_1parallel__bday__dict" ],
+      [ "parallel_vector", "classdict_1_1parallel__vector.html", "classdict_1_1parallel__vector" ]
     ] ],
     [ "lwe", "namespacelwe.html", [
       [ "lwe_data", "structlwe_1_1lwe__data.html", "structlwe_1_1lwe__data" ]

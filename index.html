@@ -138,12 +138,13 @@ Installing Dependencies</h1>
 <li><b>spdlog</b> (≥1.16.0): Logging library</li>
 <li><b>gtl</b> (≥1.2.0): Greg's Template Library (high-performance hash maps and sets)</li>
 <li><b>cli11</b> (≥2.6.1): Command-line parsing</li>
+<li><b>xxhash</b> (&gt;=0.8.3): High-speed hashing library</li>
 <li><b>OpenMP</b>: Parallel computing</li>
 <li><b>Catch2</b> (≥3.7.1): Testing framework (only for development mode)</li>
 </ul>
 <h1><a class="anchor" id="autotoc_md6"></a>
 Building</h1>
-<p>The <code>{odlyzko,howgrave_graham}</code> executables are always built in both release and developer modes.</p>
+<p>The <code>{odlyzko,howgrave_graham,meet_lwe}</code> executables are always built in both release and developer modes.</p>
 <h2><a class="anchor" id="autotoc_md7"></a>
 Standard Build</h2>
 <p>For a release build optimized for your system:</p>
@@ -234,11 +235,46 @@ Howgrave Graham: Example</h2>
 <div class="line"> </div>
 <div class="line"># Attack with debug logging</div>
 <div class="line">./build/apps/howgrave_graham instances/example.txt --collision_probability 0.5 --debug</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md18"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md18"></a>
+Running the Meet-LWE Attack</h1>
+<p>The <code>meet_lwe</code> executable implements the attack:</p>
+<div class="fragment"><div class="line">./build/apps/meet_lwe &lt;instance_path&gt; --collision_probability &lt;prob&gt; [options]</div>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md19"></a>
+Meet-LWE: Arguments</h2>
+<ul>
+<li><code>path</code> (required): Path to LWE instance file containing public parameters</li>
+<li><code>collision_probability &lt;value&gt;</code> (required): Collision probability for parallel dictionary (0.0-1.0)</li>
+</ul>
+<h2><a class="anchor" id="autotoc_md20"></a>
+Meet-LWE: Options</h2>
+<ul>
+<li><code>--permutation_path &lt;path&gt;</code>: Path to permutation file (optional)</li>
+<li><code>--balanced</code>: Flag indicating if the secret is balanced (default: false)</li>
+<li><code>--filter_probability &lt;value&gt;</code>: False positive probability for Bloom filter (0.0-1.0, optional)</li>
+<li><code>--no_background_cleaning</code>: If set, disables background memory cleaning thread (optional)</li>
+<li><code>--seed &lt;value&gt;</code>: Seed for random number generation to ensure reproducibility (optional)</li>
+<li><code>--debug</code>: Enable debug logging for detailed output</li>
+</ul>
+<h2><a class="anchor" id="autotoc_md21"></a>
+Meet-LWE: Example</h2>
+<div class="fragment"><div class="line"># Basic attack</div>
+<div class="line">./build/apps/meet_lwe instances/example.txt --collision_probability 0.5</div>
+<div class="line"> </div>
+<div class="line"># Attack with balanced secret and Bloom filter</div>
+<div class="line">./build/apps/meet_lwe instances/example.txt --balanced \</div>
+<div class="line">  --filter_probability 0.01 --collision_probability 0.5</div>
+<div class="line"> </div>
+<div class="line"># Attack with seed for reproducibility</div>
+<div class="line">./build/apps/meet_lwe instances/example.txt --seed 42 \</div>
+<div class="line">  --collision_probability 0.5</div>
+<div class="line"> </div>
+<div class="line"># Attack with debug logging</div>
+<div class="line">./build/apps/meet_lwe instances/example.txt --collision_probability 0.5 --debug</div>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md22"></a>
 Metrics Collection</h2>
-<h3><a class="anchor" id="autotoc_md19"></a>
+<h3><a class="anchor" id="autotoc_md23"></a>
 Combinatorial attack - Metrics Script</h3>
-<p>The <code>utils/{odlyzko,howgrave_graham}_metrics.sh</code> scripts automate running the corresponding attack on multiple test instances with metrics collection (runtime, memory usage):</p>
+<p>The <code>utils/{odlyzko,howgrave_graham,meet_lwe}_metrics.sh</code> scripts automate running the corresponding attack on multiple test instances with metrics collection (runtime, memory usage):</p>
 <div class="fragment"><div class="line"># Run Odlyzko on unbalanced instances with custom parameters</div>
 <div class="line">./utils/odlyzko_metrics.sh --metric_path metrics/results.txt \</div>
 <div class="line">  --filter_probability 0.01</div>
@@ -253,8 +289,20 @@ Combinatorial attack - Metrics Script</h3>
 <div class="line"># Run Howgrave Graham on balanced instances</div>
 <div class="line">./utils/howgrave_graham_metrics.sh --metric_path metrics/balanced_results.txt \</div>
 <div class="line">  --balanced --collision_probability 0.5</div>
+<div class="line"> </div>
+<div class="line"># Run Meet-LWE on unbalanced instances with custom parameters</div>
+<div class="line">./utils/meet_lwe_metrics.sh --metric_path metrics/results.txt \</div>
+<div class="line">  --filter_probability 0.05 --collision_probability 0.5</div>
+<div class="line"> </div>
+<div class="line"># Run Meet-LWE on balanced instances</div>
+<div class="line">./utils/meet_lwe_metrics.sh --metric_path metrics/balanced_results.txt \</div>
+<div class="line">  --balanced --collision_probability 0.5</div>
+<div class="line"> </div>
+<div class="line"># Run with seed for reproducibility</div>
+<div class="line">./utils/meet_lwe_metrics.sh --metric_path metrics/results.txt \</div>
+<div class="line">  --collision_probability 0.5 --seed 12345</div>
 </div><!-- fragment --><p>The scripts validates secret recovery and collects detailed timing and memory metrics for analysis.</p>
-<h3><a class="anchor" id="autotoc_md20"></a>
+<h3><a class="anchor" id="autotoc_md24"></a>
 Running on SLURM Clusters (Serafín)</h3>
 <p>The <code>utils/slurm_metrics.sh</code> script prepares the build and submits SLURM batch jobs for running metrics on HPC clusters:</p>
 <div class="fragment"><div class="line"># Submit Odlyzko jobs (multiple configurations)</div>
@@ -262,6 +310,12 @@ Running on SLURM Clusters (Serafín)</h3>
 <div class="line"> </div>
 <div class="line"># Submit Howgrave Graham&#39;s jobs (multiple configurations)</div>
 <div class="line">./utils/slurm_metrics.sh howgrave_graham</div>
+<div class="line"> </div>
+<div class="line"># Submit Meet-LWE jobs (multiple configurations)</div>
+<div class="line">./utils/slurm_metrics.sh meet-lwe</div>
+<div class="line"> </div>
+<div class="line"># Submit with seed for reproducibility across all jobs</div>
+<div class="line">./utils/slurm_metrics.sh meet-lwe --seed 12345</div>
 <div class="line"> </div>
 <div class="line"># Submit with debug logging</div>
 <div class="line">./utils/slurm_metrics.sh odlyzko --debug</div>
@@ -273,9 +327,9 @@ Running on SLURM Clusters (Serafín)</h3>
 <li>Submits multiple SLURM jobs with different parameter configurations (balanced/unbalanced, various filter and collision probabilities)</li>
 </ul>
 <p>Results are stored in <code>metrics/results/serafin/&lt;algorithm&gt;/</code> directory.</p>
-<h1><a class="anchor" id="autotoc_md21"></a>
+<h1><a class="anchor" id="autotoc_md25"></a>
 Implementation Limitations</h1>
-<h2><a class="anchor" id="autotoc_md22"></a>
+<h2><a class="anchor" id="autotoc_md26"></a>
 Maximum Dimension (N ≤ 64)</h2>
 <p>The current implementation has a <b>hard limit of N ≤ 64</b> due to the use of <code>uint64_t</code> for representing ternary vector positions in combinatorial attacks. This affects:</p>
 <ul>
@@ -289,7 +343,7 @@ Maximum Dimension (N ≤ 64)</h2>
 <li>N &gt; 64 instances are currently computationally infeasible in a reasonable time and memory</li>
 <li>The exponential growth makes such cases impractical for the foreseeable future</li>
 </ol>
-<h1><a class="anchor" id="autotoc_md23"></a>
+<h1><a class="anchor" id="autotoc_md27"></a>
 Running Tests</h1>
 <p>After building in developer mode, run all tests with:</p>
 <div class="fragment"><div class="line"># Run all tests</div>
@@ -306,19 +360,20 @@ Running Tests</h1>
 <div class="line">./build/test/matrix_test</div>
 <div class="line">./build/test/odlyzko_test</div>
 <div class="line">./build/test/howgrave_graham_test</div>
+<div class="line">./build/test/meet_lwe_test</div>
 <div class="line">./build/test/ternary_test</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md24"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md28"></a>
 Installing</h1>
 <p>To install the library system-wide:</p>
 <div class="fragment"><div class="line">cmake --install build</div>
 </div><!-- fragment --><p>See <a class="el" href="md_BUILDING.html">BUILDING.md</a> for detailed installation instructions.</p>
-<h1><a class="anchor" id="autotoc_md25"></a>
+<h1><a class="anchor" id="autotoc_md29"></a>
 Development</h1>
 <p>For developers working on extending this implementation, see <a class="el" href="md_HACKING.html">HACKING.md</a> for additional information about development workflows and tools.</p>
-<h1><a class="anchor" id="autotoc_md26"></a>
+<h1><a class="anchor" id="autotoc_md30"></a>
 Author</h1>
 <p>Emanuel Nicolás Herrador - FaMAF, Universidad Nacional de Córdoba</p>
-<h1><a class="anchor" id="autotoc_md27"></a>
+<h1><a class="anchor" id="autotoc_md31"></a>
 License</h1>
 <p>This project is licensed under the MIT License - see the <a href="../LICENSE">LICENSE</a> file for details.</p>
 <p>Copyright (c) 2025 Emanuel Nicolás Herrador </p>

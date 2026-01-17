@@ -1,8 +1,12 @@
 var namespacelwe =
 [
     [ "howgrave_graham", "namespacelwe_1_1howgrave__graham.html", [
-      [ "attack", "namespacelwe_1_1howgrave__graham.html#aa5e68a21bb3ead017cbe4c70480f96b5", null ],
-      [ "get_secret", "namespacelwe_1_1howgrave__graham.html#a45edbae933ebccc2a2e47c64c33dc34e", null ]
+      [ "attack", "namespacelwe_1_1howgrave__graham.html#a16603c6edf5da05ab847486b9d436261", null ],
+      [ "get_secret", "namespacelwe_1_1howgrave__graham.html#a9fb2c2a48d7153e313032388bde12f5c", null ]
+    ] ],
+    [ "meet_lwe", "namespacelwe_1_1meet__lwe.html", [
+      [ "attack", "namespacelwe_1_1meet__lwe.html#a078507f5dda53c6cea81d0b75b0ade97", null ],
+      [ "get_secret", "namespacelwe_1_1meet__lwe.html#a3e2f1a5a08939cca9f2130422325492c", null ]
     ] ],
     [ "odlyzko", "namespacelwe_1_1odlyzko.html", [
       [ "attack", "namespacelwe_1_1odlyzko.html#a20d2cb716a7ec6cbc0012b49c7a07da3", null ],

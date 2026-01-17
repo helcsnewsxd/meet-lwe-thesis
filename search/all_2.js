@@ -10,11 +10,11 @@ var searchData=
   ['binomial_2ehpp_7',['binomial.hpp',['../binomial_8hpp.html',1,'']]],
   ['bloom_5ffilter_8',['bloom_filter',['../classdict_1_1bloom__filter.html',1,'dict::bloom_filter'],['../classdict_1_1bloom__filter.html#a21cc9b3582b2be1bfd2c71a640116732',1,'dict::bloom_filter::bloom_filter()']]],
   ['bloom_5ffilter_5fconfig_9',['bloom_filter_config',['../structdict_1_1bloom__filter__config.html',1,'dict']]],
-  ['build_10',['build',['../md_BUILDING.html#autotoc_md32',1,'Build'],['../index.html#autotoc_md7',1,'Standard Build'],['../md_BUILDING.html#autotoc_md33',1,'Standard Release Build']]],
-  ['build_20with_20tests_11',['build with tests',['../index.html#autotoc_md8',1,'Developer Build (with tests)'],['../md_BUILDING.html#autotoc_md34',1,'Developer Build with Tests']]],
+  ['build_10',['build',['../md_BUILDING.html#autotoc_md36',1,'Build'],['../index.html#autotoc_md7',1,'Standard Build'],['../md_BUILDING.html#autotoc_md37',1,'Standard Release Build']]],
+  ['build_20with_20tests_11',['build with tests',['../index.html#autotoc_md8',1,'Developer Build (with tests)'],['../md_BUILDING.html#autotoc_md38',1,'Developer Build with Tests']]],
   ['building_12',['Building',['../index.html#autotoc_md6',1,'']]],
-  ['building_20on_20apple_20silicon_13',['Building on Apple Silicon',['../md_BUILDING.html#autotoc_md38',1,'']]],
+  ['building_20on_20apple_20silicon_13',['Building on Apple Silicon',['../md_BUILDING.html#autotoc_md42',1,'']]],
   ['building_20with_20cmake_14',['Building with CMake',['../md_BUILDING.html',1,'']]],
-  ['building_20with_20msvc_15',['Building with MSVC',['../md_BUILDING.html#autotoc_md37',1,'']]],
+  ['building_20with_20msvc_15',['Building with MSVC',['../md_BUILDING.html#autotoc_md41',1,'']]],
   ['building_2emd_16',['BUILDING.md',['../BUILDING_8md.html',1,'']]]
 ];

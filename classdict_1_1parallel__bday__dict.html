@@ -111,24 +111,30 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a74c8a4a40709c787b889ada1a1feabcf" id="r_a74c8a4a40709c787b889ada1a1feabcf"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classdict_1_1parallel__bday__dict.html#a74c8a4a40709c787b889ada1a1feabcf">parallel_bday_dict</a> (const <a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> &amp;qnt_processes, const <a class="el" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a> &amp;expected_size, const double &amp;collision_probability, const <a class="el" href="structdict_1_1bloom__filter__config.html">bloom_filter_config</a> &amp;config, bool reserve=true)</td></tr>
 <tr class="memdesc:a74c8a4a40709c787b889ada1a1feabcf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs a parallel birthday paradox dictionary with a Bloom filter.  <br /></td></tr>
 <tr class="separator:a74c8a4a40709c787b889ada1a1feabcf"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aa287e0542c9f3bf6e5c7a00d8da08374" id="r_aa287e0542c9f3bf6e5c7a00d8da08374"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classdict_1_1parallel__bday__dict.html#aa287e0542c9f3bf6e5c7a00d8da08374">insert</a> (const <a class="el" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a> &amp;key, const <a class="el" href="dict_8hpp.html#af50a13c91da0494684407e754257804d">pu64</a> &amp;value) -&gt; void</td></tr>
-<tr class="memdesc:aa287e0542c9f3bf6e5c7a00d8da08374"><td class="mdescLeft">&#160;</td><td class="mdescRight">Inserts a key-value pair into the parallel dictionary.  <br /></td></tr>
-<tr class="separator:aa287e0542c9f3bf6e5c7a00d8da08374"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae80a04df098d3692909a7cb12ce7b1bd" id="r_ae80a04df098d3692909a7cb12ce7b1bd"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classdict_1_1parallel__bday__dict.html#ae80a04df098d3692909a7cb12ce7b1bd">insert</a> (const <a class="el" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a> &amp;key, const <a class="el" href="dict_8hpp.html#af50a13c91da0494684407e754257804d">pu64</a> &amp;value, const <a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> &amp;cpu_idx=0) -&gt; void</td></tr>
+<tr class="memdesc:ae80a04df098d3692909a7cb12ce7b1bd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Inserts a key-value pair into the parallel dictionary.  <br /></td></tr>
+<tr class="separator:ae80a04df098d3692909a7cb12ce7b1bd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac8c3cedd6a8f04ab3210e034fa3c248d" id="r_ac8c3cedd6a8f04ab3210e034fa3c248d"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classdict_1_1parallel__bday__dict.html#ac8c3cedd6a8f04ab3210e034fa3c248d">query</a> (const <a class="el" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a> &amp;key, bool block=false) -&gt; <a class="el" href="dict_8hpp.html#ade4a242793d067294c4349418c8c698b">vpu64</a></td></tr>
 <tr class="memdesc:ac8c3cedd6a8f04ab3210e034fa3c248d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Queries the parallel dictionary for values associated with a key.  <br /></td></tr>
 <tr class="separator:ac8c3cedd6a8f04ab3210e034fa3c248d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8cb7e01930c36c604aefa93b0049a7b0" id="r_a8cb7e01930c36c604aefa93b0049a7b0"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classdict_1_1parallel__bday__dict.html#a8cb7e01930c36c604aefa93b0049a7b0">merge_bloom_filters</a> (const <a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> &amp;cpu_idx) -&gt; void</td></tr>
+<tr class="memdesc:a8cb7e01930c36c604aefa93b0049a7b0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Merges the Bloom filters of all local dictionaries.  <br /></td></tr>
+<tr class="separator:a8cb7e01930c36c604aefa93b0049a7b0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab5ecdb67b072ceae9e5d00e21a0c8e2d" id="r_ab5ecdb67b072ceae9e5d00e21a0c8e2d"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classdict_1_1parallel__bday__dict.html#ab5ecdb67b072ceae9e5d00e21a0c8e2d">get_size</a> () const -&gt; <a class="el" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a></td></tr>
 <tr class="memdesc:ab5ecdb67b072ceae9e5d00e21a0c8e2d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the size of the parallel dictionary.  <br /></td></tr>
 <tr class="separator:ab5ecdb67b072ceae9e5d00e21a0c8e2d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4c4adc801f49ba9ca39921ab5fb3a845" id="r_a4c4adc801f49ba9ca39921ab5fb3a845"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classdict_1_1parallel__bday__dict.html#a4c4adc801f49ba9ca39921ab5fb3a845">get_total_qnt</a> () const -&gt; <a class="el" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a></td></tr>
 <tr class="memdesc:a4c4adc801f49ba9ca39921ab5fb3a845"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the total quantity of entries across all local dictionaries.  <br /></td></tr>
 <tr class="separator:a4c4adc801f49ba9ca39921ab5fb3a845"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a006d9d1f2a8067599e0f5c61f3fc32dc" id="r_a006d9d1f2a8067599e0f5c61f3fc32dc"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classdict_1_1parallel__bday__dict.html#a006d9d1f2a8067599e0f5c61f3fc32dc">get_bloom_filter</a> () const -&gt; const std::optional&lt; <a class="el" href="classdict_1_1bloom__filter.html">bloom_filter</a> &gt; &amp;</td></tr>
+<tr class="memdesc:a006d9d1f2a8067599e0f5c61f3fc32dc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Retrieves the Bloom filter associated with the parallel dictionary.  <br /></td></tr>
+<tr class="separator:a006d9d1f2a8067599e0f5c61f3fc32dc"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Implements a parallel dictionary using the birthday paradox technique. </p>
 <p>The parallel birthday paradox dictionary distributes entries across multiple local integer-to-list dictionaries based on hash values, allowing for concurrent insertions and queries. An optional Bloom filter can be used for efficient membership testing. </p>
 
-<p class="definition">Definition at line <a class="el" href="dict_8hpp_source.html#l00305">305</a> of file <a class="el" href="dict_8hpp_source.html">dict.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dict_8hpp_source.html#l00440">440</a> of file <a class="el" href="dict_8hpp_source.html">dict.hpp</a>.</p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a9ac7a20058ee63f5a4296bd485d30950" name="a9ac7a20058ee63f5a4296bd485d30950"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a9ac7a20058ee63f5a4296bd485d30950">&#9670;&#160;</a></span>parallel_bday_dict() <span class="overload">[1/2]</span></h2>
@@ -188,7 +194,7 @@ Public Member Functions</h2></td></tr>
 </dl>
 <p>Initializes the parallel dictionary with the specified number of processes, creating local dictionaries and mutexes for each process. </p>
 
-<p class="definition">Definition at line <a class="el" href="dict_8cpp_source.html#l00257">257</a> of file <a class="el" href="dict_8cpp_source.html">dict.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dict_8cpp_source.html#l00258">258</a> of file <a class="el" href="dict_8cpp_source.html">dict.cpp</a>.</p>
 
 </div>
 </div>
@@ -257,11 +263,43 @@ Public Member Functions</h2></td></tr>
 </dl>
 <p>Initializes the parallel dictionary with the specified number of processes and creates a Bloom filter based on the provided configuration. </p>
 
-<p class="definition">Definition at line <a class="el" href="dict_8cpp_source.html#l00276">276</a> of file <a class="el" href="dict_8cpp_source.html">dict.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dict_8cpp_source.html#l00284">284</a> of file <a class="el" href="dict_8cpp_source.html">dict.cpp</a>.</p>
 
 </div>
 </div>
 <h2 class="groupheader">Member Function Documentation</h2>
+<a id="a006d9d1f2a8067599e0f5c61f3fc32dc" name="a006d9d1f2a8067599e0f5c61f3fc32dc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a006d9d1f2a8067599e0f5c61f3fc32dc">&#9670;&#160;</a></span>get_bloom_filter()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto dict::parallel_bday_dict::get_bloom_filter </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const -&gt; const std::optional&lt;<a class="el" href="classdict_1_1bloom__filter.html">bloom_filter</a>&gt;&amp;
+  </td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Retrieves the Bloom filter associated with the parallel dictionary. </p>
+<dl class="section return"><dt>Returns</dt><dd>An optional reference to the Bloom filter.</dd></dl>
+<p>Returns the Bloom filter if it exists, wrapped in an std::optional. </p>
+
+<p class="definition">Definition at line <a class="el" href="dict_8hpp_source.html#l00538">538</a> of file <a class="el" href="dict_8hpp_source.html">dict.hpp</a>.</p>
+
+</div>
+</div>
 <a id="ab5ecdb67b072ceae9e5d00e21a0c8e2d" name="ab5ecdb67b072ceae9e5d00e21a0c8e2d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab5ecdb67b072ceae9e5d00e21a0c8e2d">&#9670;&#160;</a></span>get_size()</h2>
 
@@ -289,7 +327,7 @@ Public Member Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>The size of the dictionary.</dd></dl>
 <p>Returns the size of the parallel dictionary, which is determined by the number of local dictionaries. </p>
 
-<p class="definition">Definition at line <a class="el" href="dict_8hpp_source.html#l00366">366</a> of file <a class="el" href="dict_8hpp_source.html">dict.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dict_8hpp_source.html#l00514">514</a> of file <a class="el" href="dict_8hpp_source.html">dict.hpp</a>.</p>
 
 </div>
 </div>
@@ -321,12 +359,12 @@ Public Member Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>The total number of entries.</dd></dl>
 <p>Computes and returns the total number of key-value entries stored across all local dictionaries in the parallel structure. </p>
 
-<p class="definition">Definition at line <a class="el" href="dict_8hpp_source.html#l00375">375</a> of file <a class="el" href="dict_8hpp_source.html">dict.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dict_8hpp_source.html#l00523">523</a> of file <a class="el" href="dict_8hpp_source.html">dict.hpp</a>.</p>
 
 </div>
 </div>
-<a id="aa287e0542c9f3bf6e5c7a00d8da08374" name="aa287e0542c9f3bf6e5c7a00d8da08374"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa287e0542c9f3bf6e5c7a00d8da08374">&#9670;&#160;</a></span>insert()</h2>
+<a id="ae80a04df098d3692909a7cb12ce7b1bd" name="ae80a04df098d3692909a7cb12ce7b1bd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae80a04df098d3692909a7cb12ce7b1bd">&#9670;&#160;</a></span>insert()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -341,7 +379,13 @@ Public Member Functions</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">const <a class="el" href="dict_8hpp.html#af50a13c91da0494684407e754257804d">pu64</a> &amp;&#160;</td>
-          <td class="paramname"><em>value</em>&#160;</td>
+          <td class="paramname"><em>value</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> &amp;&#160;</td>
+          <td class="paramname"><em>cpu_idx</em> = <code>0</code>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -355,13 +399,46 @@ Public Member Functions</h2></td></tr>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">key</td><td>The key to insert. </td></tr>
-    <tr><td class="paramname">value</td><td>The value pair to associate with the key.</td></tr>
+    <tr><td class="paramname">value</td><td>The value pair to associate with the key. </td></tr>
+    <tr><td class="paramname">cpu_idx</td><td>The index of the process performing the insertion.</td></tr>
   </table>
   </dd>
 </dl>
 <p>Inserts the specified key and value pair into the appropriate local dictionary based on the hash of the key. Uses mutexes to ensure thread safety during insertions. </p>
 
-<p class="definition">Definition at line <a class="el" href="dict_8cpp_source.html#l00296">296</a> of file <a class="el" href="dict_8cpp_source.html">dict.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dict_8cpp_source.html#l00312">312</a> of file <a class="el" href="dict_8cpp_source.html">dict.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a8cb7e01930c36c604aefa93b0049a7b0" name="a8cb7e01930c36c604aefa93b0049a7b0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8cb7e01930c36c604aefa93b0049a7b0">&#9670;&#160;</a></span>merge_bloom_filters()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto dict::parallel_bday_dict::merge_bloom_filters </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> &amp;&#160;</td>
+          <td class="paramname"><em>cpu_idx</em></td><td>)</td>
+          <td> -&gt; void</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Merges the Bloom filters of all local dictionaries. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">cpu_idx</td><td>The index of the process whose Bloom filter should be merged.</td></tr>
+  </table>
+  </dd>
+</dl>
+<p>Merges the Bloom filter from the specified local dictionary into the main Bloom filter of the parallel dictionary using a bitwise OR operation.</p>
+<dl class="section note"><dt>Note</dt><dd>This operation uses sequential synchronization </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="dict_8cpp_source.html#l00345">345</a> of file <a class="el" href="dict_8cpp_source.html">dict.cpp</a>.</p>
+
+<p class="reference">References <a class="el" href="dict_8hpp_source.html#l00141">dict::bloom_filter::get_block()</a>.</p>
 
 </div>
 </div>
@@ -402,7 +479,7 @@ Public Member Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>A vector of pairs representing the values associated with the key.</dd></dl>
 <p>Queries the appropriate local dictionary for the specified key based on the hash of the key, returning the associated values. </p>
 
-<p class="definition">Definition at line <a class="el" href="dict_8cpp_source.html#l00305">305</a> of file <a class="el" href="dict_8cpp_source.html">dict.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dict_8cpp_source.html#l00327">327</a> of file <a class="el" href="dict_8cpp_source.html">dict.cpp</a>.</p>
 
 </div>
 </div>

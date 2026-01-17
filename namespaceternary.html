@@ -117,6 +117,12 @@ Functions</h2></td></tr>
 <tr class="memitem:a3c812510f376516b6c40db06959405d3" id="r_a3c812510f376516b6c40db06959405d3"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceternary.html#a3c812510f376516b6c40db06959405d3">get_random</a> (<a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> length, <a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> weight, std::mt19937 &amp;rng, std::optional&lt; <a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> &gt; qnt_negative=std::nullopt) -&gt; <a class="el" href="howgrave__graham_8hpp.html#a47cbceb0e8baa98b332228a76d8dee33">vi8</a></td></tr>
 <tr class="memdesc:a3c812510f376516b6c40db06959405d3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generates a random ternary vector of specified length and weight.  <br /></td></tr>
 <tr class="separator:a3c812510f376516b6c40db06959405d3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a387c3c910b422fdf8efbee739ef02200" id="r_a387c3c910b422fdf8efbee739ef02200"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceternary.html#a387c3c910b422fdf8efbee739ef02200">get_all</a> (<a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> length) -&gt; std::generator&lt; <a class="el" href="howgrave__graham_8hpp.html#a47cbceb0e8baa98b332228a76d8dee33">vi8</a> &gt;</td></tr>
+<tr class="memdesc:a387c3c910b422fdf8efbee739ef02200"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generates all ternary vectors of specified length.  <br /></td></tr>
+<tr class="separator:a387c3c910b422fdf8efbee739ef02200"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abc27fe452123c04edaf5b4eef3f05cba" id="r_abc27fe452123c04edaf5b4eef3f05cba"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceternary.html#abc27fe452123c04edaf5b4eef3f05cba">get_all</a> (<a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> length, <a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> weight) -&gt; std::generator&lt; <a class="el" href="howgrave__graham_8hpp.html#a47cbceb0e8baa98b332228a76d8dee33">vi8</a> &gt;</td></tr>
+<tr class="memdesc:abc27fe452123c04edaf5b4eef3f05cba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generates all ternary vectors of specified length and weight.  <br /></td></tr>
+<tr class="separator:abc27fe452123c04edaf5b4eef3f05cba"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:afd829bd1c06ed2c11baea6ba2002a88e" id="r_afd829bd1c06ed2c11baea6ba2002a88e"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceternary.html#afd829bd1c06ed2c11baea6ba2002a88e">get_from_range</a> (<a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> length, <a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> weight, <a class="el" href="classbinomial_1_1binomial.html">binomial::binomial</a> binom, std::optional&lt; <a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> &gt; qnt_negative=std::nullopt, <a class="el" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a> start=0, std::optional&lt; <a class="el" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a> &gt; max_to_get=std::nullopt) -&gt; std::generator&lt; <a class="el" href="howgrave__graham_8hpp.html#a47cbceb0e8baa98b332228a76d8dee33">vi8</a> &gt;</td></tr>
 <tr class="memdesc:afd829bd1c06ed2c11baea6ba2002a88e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generates ternary vectors of specified length and weight.  <br /></td></tr>
 <tr class="separator:afd829bd1c06ed2c11baea6ba2002a88e"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -202,7 +208,86 @@ Functions</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="ternary_8cpp_source.html#l00046">46</a> of file <a class="el" href="ternary_8cpp_source.html">ternary.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="ternary_8cpp_source.html#l00087">get_from_range()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="ternary_8cpp_source.html#l00088">get_all()</a>, <a class="el" href="ternary_8cpp_source.html#l00110">get_all()</a>, and <a class="el" href="ternary_8cpp_source.html#l00158">get_from_range()</a>.</p>
+
+</div>
+</div>
+<a id="a387c3c910b422fdf8efbee739ef02200" name="a387c3c910b422fdf8efbee739ef02200"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a387c3c910b422fdf8efbee739ef02200">&#9670;&#160;</a></span>get_all() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto ternary::get_all </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a>&#160;</td>
+          <td class="paramname"><em>length</em></td><td>)</td>
+          <td> -&gt; std::generator&lt;<a class="el" href="howgrave__graham_8hpp.html#a47cbceb0e8baa98b332228a76d8dee33">vi8</a>&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Generates all ternary vectors of specified length. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">length</td><td>The length of the ternary vectors. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>A generator yielding all ternary vectors of the specified length.</dd></dl>
+<p>This function generates all possible ternary vectors of a given length.</p>
+<dl class="section note"><dt>Note</dt><dd>Maximum length of the vectors is 64. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="ternary_8cpp_source.html#l00088">88</a> of file <a class="el" href="ternary_8cpp_source.html">ternary.cpp</a>.</p>
+
+<p class="reference">References <a class="el" href="ternary_8cpp_source.html#l00046">decompress()</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="source_2meet__lwe_8cpp_source.html#l00701">lwe::meet_lwe::get_secret()</a>.</p>
+
+</div>
+</div>
+<a id="abc27fe452123c04edaf5b4eef3f05cba" name="abc27fe452123c04edaf5b4eef3f05cba"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abc27fe452123c04edaf5b4eef3f05cba">&#9670;&#160;</a></span>get_all() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto ternary::get_all </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a>&#160;</td>
+          <td class="paramname"><em>length</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a>&#160;</td>
+          <td class="paramname"><em>weight</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td> -&gt; std::generator&lt;<a class="el" href="howgrave__graham_8hpp.html#a47cbceb0e8baa98b332228a76d8dee33">vi8</a>&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Generates all ternary vectors of specified length and weight. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">length</td><td>The length of the ternary vectors. </td></tr>
+    <tr><td class="paramname">weight</td><td>The total weight (number of non-zero entries) of the ternary vectors. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>A generator yielding all ternary vectors of the specified configuration.</dd></dl>
+<p>This function generates all possible ternary vectors of a given length and weight.</p>
+<dl class="section note"><dt>Note</dt><dd>Maximum length of the vectors is 64. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="ternary_8cpp_source.html#l00110">110</a> of file <a class="el" href="ternary_8cpp_source.html">ternary.cpp</a>.</p>
+
+<p class="reference">References <a class="el" href="ternary_8cpp_source.html#l00046">decompress()</a>, and <a class="el" href="binary_8cpp_source.html#l00010">binary::next_weighted()</a>.</p>
 
 </div>
 </div>
@@ -272,7 +357,7 @@ Functions</h2></td></tr>
 <p>This function generates ternary vectors of a given length and weight, optionally specifying the number of negative entries. It uses precomputed binomial coefficients for efficient computation and supports pagination through the start and max_to_get parameters.</p>
 <dl class="section note"><dt>Note</dt><dd>Maximum length of the vectors is 64. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="ternary_8cpp_source.html#l00087">87</a> of file <a class="el" href="ternary_8cpp_source.html">ternary.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ternary_8cpp_source.html#l00158">158</a> of file <a class="el" href="ternary_8cpp_source.html">ternary.cpp</a>.</p>
 
 <p class="reference">References <a class="el" href="ternary_8cpp_source.html#l00046">decompress()</a>, <a class="el" href="binary_8cpp_source.html#l00019">binary::get_weighted_ith()</a>, and <a class="el" href="binary_8cpp_source.html#l00010">binary::next_weighted()</a>.</p>
 

@@ -106,396 +106,457 @@ $(document).ready(function(){initNavTree('dict_8cpp_source.html',''); initResiza
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#include &lt;numbers&gt;</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="preprocessor">#include &lt;optional&gt;</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &lt;stdexcept&gt;</span></div>
-<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span> </div>
-<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#include &quot;<a class="code" href="dict_8hpp.html">lwe/dict.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span> </div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="preprocessor">#include &lt;fmt/base.h&gt;</span></div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="preprocessor">#include &lt;fmt/format.h&gt;</span></div>
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span> </div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="preprocessor">#include &quot;<a class="code" href="MurmurHash3_8h.html">internal/MurmurHash3.h</a>&quot;</span></div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span> </div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacedict.html">dict</a></div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>{</div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span> </div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="comment">// === Bloom filter ===</span></div>
-<div class="foldopen" id="foldopen00020" data-start="{" data-end="}">
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno"><a class="line" href="classdict_1_1bloom__filter.html#a21cc9b3582b2be1bfd2c71a640116732">   20</a></span><a class="code hl_function" href="classdict_1_1bloom__filter.html#a21cc9b3582b2be1bfd2c71a640116732">bloom_filter::bloom_filter</a>(<span class="keyword">const</span> <a class="code hl_struct" href="structdict_1_1bloom__filter__config.html">bloom_filter_config</a>&amp; config)</div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>    : m_element_qnt(config.element_qnt)</div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>{</div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>  <span class="keywordflow">if</span> (config.<a class="code hl_variable" href="structdict_1_1bloom__filter__config.html#ae26ac1a03af9034e89313edaf1740c28">false_positive_probability</a> &lt;= 0.0</div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>      || config.<a class="code hl_variable" href="structdict_1_1bloom__filter__config.html#ae26ac1a03af9034e89313edaf1740c28">false_positive_probability</a> &gt;= 1.0)</div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>  {</div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>    <span class="keywordflow">throw</span> std::invalid_argument(fmt::format(<span class="stringliteral">&quot;Invalid probability value: {}&quot;</span>,</div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>                                            config.<a class="code hl_variable" href="structdict_1_1bloom__filter__config.html#ae26ac1a03af9034e89313edaf1740c28">false_positive_probability</a>));</div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>  }</div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span> </div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> ln2 = std::numbers::ln2;</div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>  m_hash_size = <span class="keyword">static_cast&lt;</span><a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a><span class="keyword">&gt;</span>(round(-<span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(m_element_qnt)</div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>                                       * log(config.<a class="code hl_variable" href="structdict_1_1bloom__filter__config.html#ae26ac1a03af9034e89313edaf1740c28">false_positive_probability</a>)</div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>                                       / (ln2 * ln2)));</div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>  m_hash_arr_size = (m_hash_size + 63) / 64;  <span class="comment">// NOLINT</span></div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>  m_hash_qnt = <span class="keyword">static_cast&lt;</span><a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a><span class="keyword">&gt;</span>(round((<span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(m_hash_size) * ln2)</div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>                                      / <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(m_element_qnt)));</div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span> </div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>  m_hash_arr.resize(m_hash_arr_size, 0);</div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>}</div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &lt;vector&gt;</span></div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span> </div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="preprocessor">#include &quot;<a class="code" href="dict_8hpp.html">lwe/dict.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span> </div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="preprocessor">#include &lt;fmt/base.h&gt;</span></div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="preprocessor">#include &lt;fmt/format.h&gt;</span></div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span> </div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="preprocessor">#include &quot;<a class="code" href="MurmurHash3_8h.html">internal/MurmurHash3.h</a>&quot;</span></div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span> </div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacedict.html">dict</a></div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>{</div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span> </div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="comment">// === Bloom filter ===</span></div>
+<div class="foldopen" id="foldopen00021" data-start="{" data-end="}">
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno"><a class="line" href="classdict_1_1bloom__filter.html#a21cc9b3582b2be1bfd2c71a640116732">   21</a></span><a class="code hl_function" href="classdict_1_1bloom__filter.html#a21cc9b3582b2be1bfd2c71a640116732">bloom_filter::bloom_filter</a>(<span class="keyword">const</span> <a class="code hl_struct" href="structdict_1_1bloom__filter__config.html">bloom_filter_config</a>&amp; config)</div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>    : m_element_qnt(config.element_qnt)</div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>{</div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>  <span class="keywordflow">if</span> (config.<a class="code hl_variable" href="structdict_1_1bloom__filter__config.html#ae26ac1a03af9034e89313edaf1740c28">false_positive_probability</a> &lt;= 0.0</div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>      || config.<a class="code hl_variable" href="structdict_1_1bloom__filter__config.html#ae26ac1a03af9034e89313edaf1740c28">false_positive_probability</a> &gt;= 1.0)</div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>  {</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>    <span class="keywordflow">throw</span> std::invalid_argument(fmt::format(<span class="stringliteral">&quot;Invalid probability value: {}&quot;</span>,</div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>                                            config.<a class="code hl_variable" href="structdict_1_1bloom__filter__config.html#ae26ac1a03af9034e89313edaf1740c28">false_positive_probability</a>));</div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>  }</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span> </div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> ln2 = std::numbers::ln2;</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>  m_hash_size = <span class="keyword">static_cast&lt;</span><a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a><span class="keyword">&gt;</span>(round(-<span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(m_element_qnt)</div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>                                       * log(config.<a class="code hl_variable" href="structdict_1_1bloom__filter__config.html#ae26ac1a03af9034e89313edaf1740c28">false_positive_probability</a>)</div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>                                       / (ln2 * ln2)));</div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>  m_hash_arr_size = (m_hash_size + 63) / 64;  <span class="comment">// NOLINT</span></div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>  m_hash_qnt = <span class="keyword">static_cast&lt;</span><a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a><span class="keyword">&gt;</span>(round((<span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(m_hash_size) * ln2)</div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>                                      / <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(m_element_qnt)));</div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span> </div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>  m_hash_arr.resize(m_hash_arr_size, 0);</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>}</div>
 </div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span> </div>
-<div class="foldopen" id="foldopen00041" data-start="{" data-end="}">
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno"><a class="line" href="classdict_1_1bloom__filter.html#a0a8c0a41f807a7b5ff358fdf00935f5d">   41</a></span><span class="keyword">auto</span> <a class="code hl_function" href="classdict_1_1bloom__filter.html#a0a8c0a41f807a7b5ff358fdf00935f5d">bloom_filter::merge</a>(<span class="keyword">const</span> <a class="code hl_class" href="classdict_1_1bloom__filter.html">bloom_filter</a>&amp; other) -&gt; <span class="keywordtype">void</span></div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>{</div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>  <span class="keywordflow">if</span> (m_element_qnt != other.m_element_qnt || m_hash_size != other.m_hash_size</div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>      || m_hash_qnt != other.m_hash_qnt)</div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>  {</div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>    <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;Bloom filters are not compatible for merging&quot;</span>);</div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>  }</div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span> </div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>  <span class="keywordflow">for</span> (<a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> i = 0; i &lt; m_hash_arr_size; ++i) {</div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>    m_hash_arr[i] |= other.m_hash_arr[i];</div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>  }</div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>}</div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span> </div>
+<div class="foldopen" id="foldopen00042" data-start="{" data-end="}">
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno"><a class="line" href="classdict_1_1bloom__filter.html#a0a8c0a41f807a7b5ff358fdf00935f5d">   42</a></span><span class="keyword">auto</span> <a class="code hl_function" href="classdict_1_1bloom__filter.html#a0a8c0a41f807a7b5ff358fdf00935f5d">bloom_filter::merge</a>(<span class="keyword">const</span> <a class="code hl_class" href="classdict_1_1bloom__filter.html">bloom_filter</a>&amp; other) -&gt; <span class="keywordtype">void</span></div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>{</div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>  <span class="keywordflow">if</span> (m_element_qnt != other.m_element_qnt || m_hash_size != other.m_hash_size</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>      || m_hash_qnt != other.m_hash_qnt)</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>  {</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;Bloom filters are not compatible for merging&quot;</span>);</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>  }</div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span> </div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>  <span class="keywordflow">for</span> (<a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> i = 0; i &lt; m_hash_arr_size; ++i) {</div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>    m_hash_arr[i] |= other.m_hash_arr[i];</div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>  }</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>}</div>
 </div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span> </div>
-<div class="foldopen" id="foldopen00054" data-start="{" data-end="}">
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno"><a class="line" href="classdict_1_1bloom__filter.html#ab900819003ae51a4e6dbd8fd15bb5816">   54</a></span><span class="keyword">auto</span> <a class="code hl_function" href="classdict_1_1bloom__filter.html#ab900819003ae51a4e6dbd8fd15bb5816">bloom_filter::hash</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>&amp; key) <span class="keyword">const</span> -&gt; <a class="code hl_typedef" href="dict_8hpp.html#a9c692dba714c7fd9e68495937263bcf6">vu32</a></div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>{</div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>  <a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> h0 = 0;</div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>  <a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> h1 = 0;</div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span> </div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>  <a class="code hl_function" href="MurmurHash3_8cpp.html#a37412933f308bda727603640d9acefba">MurmurHash3_x86_32</a>(&amp;key, <span class="keyword">sizeof</span>(<a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>), 0, &amp;h0);</div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>  <a class="code hl_function" href="MurmurHash3_8cpp.html#a37412933f308bda727603640d9acefba">MurmurHash3_x86_32</a>(&amp;key, <span class="keyword">sizeof</span>(<a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>), 1, &amp;h1);</div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span> </div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>  <a class="code hl_typedef" href="dict_8hpp.html#a9c692dba714c7fd9e68495937263bcf6">vu32</a> hashes;</div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>  <span class="keywordflow">for</span> (<a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> i = 0; i &lt; m_hash_qnt; ++i) {</div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> combined_hash = (h0 + i * h1) % m_hash_size;</div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>    hashes.push_back(combined_hash);</div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>  }</div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span> </div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>  <span class="keywordflow">return</span> hashes;</div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>}</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span> </div>
+<div class="foldopen" id="foldopen00055" data-start="{" data-end="}">
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno"><a class="line" href="classdict_1_1bloom__filter.html#ab900819003ae51a4e6dbd8fd15bb5816">   55</a></span><span class="keyword">auto</span> <a class="code hl_function" href="classdict_1_1bloom__filter.html#ab900819003ae51a4e6dbd8fd15bb5816">bloom_filter::hash</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>&amp; key) <span class="keyword">const</span> -&gt; <a class="code hl_typedef" href="dict_8hpp.html#a9c692dba714c7fd9e68495937263bcf6">vu32</a></div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>{</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>  <a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> h0 = 0;</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>  <a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> h1 = 0;</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span> </div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>  <a class="code hl_function" href="MurmurHash3_8cpp.html#a37412933f308bda727603640d9acefba">MurmurHash3_x86_32</a>(&amp;key, <span class="keyword">sizeof</span>(<a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>), 0, &amp;h0);</div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>  <a class="code hl_function" href="MurmurHash3_8cpp.html#a37412933f308bda727603640d9acefba">MurmurHash3_x86_32</a>(&amp;key, <span class="keyword">sizeof</span>(<a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>), 1, &amp;h1);</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span> </div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>  <a class="code hl_typedef" href="dict_8hpp.html#a9c692dba714c7fd9e68495937263bcf6">vu32</a> hashes;</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>  <span class="keywordflow">for</span> (<a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> i = 0; i &lt; m_hash_qnt; ++i) {</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> combined_hash = (h0 + i * h1) % m_hash_size;</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>    hashes.push_back(combined_hash);</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>  }</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span> </div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>  <span class="keywordflow">return</span> hashes;</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>}</div>
 </div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span> </div>
-<div class="foldopen" id="foldopen00071" data-start="{" data-end="}">
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno"><a class="line" href="classdict_1_1bloom__filter.html#ad75e2573564af9c0e14a168a65e26012">   71</a></span><span class="keyword">auto</span> <a class="code hl_function" href="classdict_1_1bloom__filter.html#ad75e2573564af9c0e14a168a65e26012">bloom_filter::add</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>&amp; key) -&gt; <span class="keywordtype">void</span></div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>{</div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="dict_8hpp.html#a9c692dba714c7fd9e68495937263bcf6">vu32</a> hashes = <a class="code hl_namespace" href="namespacehash.html">hash</a>(key);</div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a>&amp; h : hashes) {</div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="dict_8hpp.html#a63ea6398cfc0811dbc0003ff64b783f8">pu32</a> pos = get_position(h);</div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>    m_hash_arr[pos.first] |= (1ULL &lt;&lt; pos.second);</div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>  }</div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>}</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span> </div>
+<div class="foldopen" id="foldopen00072" data-start="{" data-end="}">
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno"><a class="line" href="classdict_1_1bloom__filter.html#ad75e2573564af9c0e14a168a65e26012">   72</a></span><span class="keyword">auto</span> <a class="code hl_function" href="classdict_1_1bloom__filter.html#ad75e2573564af9c0e14a168a65e26012">bloom_filter::add</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>&amp; key) -&gt; <span class="keywordtype">void</span></div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>{</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="dict_8hpp.html#a9c692dba714c7fd9e68495937263bcf6">vu32</a> hashes = <a class="code hl_namespace" href="namespacehash.html">hash</a>(key);</div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a>&amp; h : hashes) {</div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="dict_8hpp.html#a63ea6398cfc0811dbc0003ff64b783f8">pu32</a> pos = get_position(h);</div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>    m_hash_arr[pos.first] |= (1ULL &lt;&lt; pos.second);</div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>  }</div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>}</div>
 </div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span> </div>
-<div class="foldopen" id="foldopen00080" data-start="{" data-end="}">
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno"><a class="line" href="classdict_1_1bloom__filter.html#ab91211370257d4dc2319d0618ac4dd06">   80</a></span><span class="keyword">auto</span> <a class="code hl_function" href="classdict_1_1bloom__filter.html#ab91211370257d4dc2319d0618ac4dd06">bloom_filter::contains</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>&amp; key) <span class="keyword">const</span> -&gt; <span class="keywordtype">bool</span></div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>{</div>
-<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="dict_8hpp.html#a9c692dba714c7fd9e68495937263bcf6">vu32</a> hashes = <a class="code hl_namespace" href="namespacehash.html">hash</a>(key);</div>
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>  <span class="keywordflow">return</span> contains(hashes);</div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>}</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span> </div>
+<div class="foldopen" id="foldopen00081" data-start="{" data-end="}">
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno"><a class="line" href="classdict_1_1bloom__filter.html#ab91211370257d4dc2319d0618ac4dd06">   81</a></span><span class="keyword">auto</span> <a class="code hl_function" href="classdict_1_1bloom__filter.html#ab91211370257d4dc2319d0618ac4dd06">bloom_filter::contains</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>&amp; key) <span class="keyword">const</span> -&gt; <span class="keywordtype">bool</span></div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>{</div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="dict_8hpp.html#a9c692dba714c7fd9e68495937263bcf6">vu32</a> hashes = <a class="code hl_namespace" href="namespacehash.html">hash</a>(key);</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>  <span class="keywordflow">return</span> contains(hashes);</div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>}</div>
 </div>
-<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span> </div>
-<div class="foldopen" id="foldopen00086" data-start="{" data-end="}">
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno"><a class="line" href="classdict_1_1bloom__filter.html#ab121ebd12d52189c6d82ec8853247138">   86</a></span><span class="keyword">auto</span> <a class="code hl_function" href="classdict_1_1bloom__filter.html#ab91211370257d4dc2319d0618ac4dd06">bloom_filter::contains</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="dict_8hpp.html#a9c692dba714c7fd9e68495937263bcf6">vu32</a>&amp; hashes) <span class="keyword">const</span> -&gt; <span class="keywordtype">bool</span></div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>{</div>
-<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>  <span class="keywordflow">return</span> std::ranges::all_of(</div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>      hashes,</div>
-<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>      [<span class="keyword">this</span>](<span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a>&amp; h) -&gt; <span class="keywordtype">bool</span></div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>      {</div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>        <span class="keyword">const</span> <a class="code hl_typedef" href="dict_8hpp.html#a63ea6398cfc0811dbc0003ff64b783f8">pu32</a> pos = get_position(h);</div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>        <span class="keywordflow">return</span> (m_hash_arr[pos.first] &amp; (1ULL &lt;&lt; pos.second)) != 0;</div>
-<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>      });</div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>}</div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span> </div>
+<div class="foldopen" id="foldopen00087" data-start="{" data-end="}">
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno"><a class="line" href="classdict_1_1bloom__filter.html#ab121ebd12d52189c6d82ec8853247138">   87</a></span><span class="keyword">auto</span> <a class="code hl_function" href="classdict_1_1bloom__filter.html#ab91211370257d4dc2319d0618ac4dd06">bloom_filter::contains</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="dict_8hpp.html#a9c692dba714c7fd9e68495937263bcf6">vu32</a>&amp; hashes) <span class="keyword">const</span> -&gt; <span class="keywordtype">bool</span></div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>{</div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>  <span class="keywordflow">return</span> std::ranges::all_of(</div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>      hashes,</div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>      [<span class="keyword">this</span>](<span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a>&amp; h) -&gt; <span class="keywordtype">bool</span></div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>      {</div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>        <span class="keyword">const</span> <a class="code hl_typedef" href="dict_8hpp.html#a63ea6398cfc0811dbc0003ff64b783f8">pu32</a> pos = get_position(h);</div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>        <span class="keywordflow">return</span> (m_hash_arr[pos.first] &amp; (1ULL &lt;&lt; pos.second)) != 0;</div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>      });</div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>}</div>
 </div>
-<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span> </div>
-<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span><span class="comment">// === Int List Dict ===</span></div>
-<div class="foldopen" id="foldopen00098" data-start="{" data-end="}">
-<div class="line"><a id="l00098" name="l00098"></a><span class="lineno"><a class="line" href="structdict_1_1dict__entry.html#a6f1be7d32b3d9a119ec4b79da388adeb">   98</a></span><span class="keyword">auto</span> <a class="code hl_function" href="structdict_1_1dict__entry.html#a6f1be7d32b3d9a119ec4b79da388adeb">dict_entry::get_values</a>() const -&gt; <a class="code hl_typedef" href="dict_8hpp.html#ade4a242793d067294c4349418c8c698b">vpu64</a></div>
-<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>{</div>
-<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="structdict_1_1dict__entry.html#a3945b51ef374d6865c57e206de78ab62">state</a> == 0) {</div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>    <span class="keywordflow">return</span> {};</div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>  }</div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="structdict_1_1dict__entry.html#a3945b51ef374d6865c57e206de78ab62">state</a> == 1) {</div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>    <span class="keywordflow">return</span> {<a class="code hl_variable" href="structdict_1_1dict__entry.html#a38169a1595a45a944cad8c91f520867c">value</a>};</div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>  }</div>
-<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>  <span class="keywordflow">return</span> <a class="code hl_variable" href="structdict_1_1dict__entry.html#a05fb764728d9846be74e76eb550271be">value_list</a>;</div>
-<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>}</div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span> </div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span><span class="comment">// === Int List Dict ===</span></div>
+<div class="foldopen" id="foldopen00099" data-start="{" data-end="}">
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno"><a class="line" href="structdict_1_1dict__entry.html#a6f1be7d32b3d9a119ec4b79da388adeb">   99</a></span><span class="keyword">auto</span> <a class="code hl_function" href="structdict_1_1dict__entry.html#a6f1be7d32b3d9a119ec4b79da388adeb">dict_entry::get_values</a>() const -&gt; <a class="code hl_typedef" href="dict_8hpp.html#ade4a242793d067294c4349418c8c698b">vpu64</a></div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>{</div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="structdict_1_1dict__entry.html#a3945b51ef374d6865c57e206de78ab62">state</a> == 0) {</div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>    <span class="keywordflow">return</span> {};</div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>  }</div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="structdict_1_1dict__entry.html#a3945b51ef374d6865c57e206de78ab62">state</a> == 1) {</div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>    <span class="keywordflow">return</span> {<a class="code hl_variable" href="structdict_1_1dict__entry.html#a38169a1595a45a944cad8c91f520867c">value</a>};</div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>  }</div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>  <span class="keywordflow">return</span> <a class="code hl_variable" href="structdict_1_1dict__entry.html#a05fb764728d9846be74e76eb550271be">value_list</a>;</div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>}</div>
 </div>
-<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span> </div>
-<div class="foldopen" id="foldopen00109" data-start="{" data-end="}">
-<div class="line"><a id="l00109" name="l00109"></a><span class="lineno"><a class="line" href="structdict_1_1dict__entry.html#a698d34ff1348c3a319bdd58b61f0c476">  109</a></span><span class="keyword">auto</span> <a class="code hl_function" href="structdict_1_1dict__entry.html#a698d34ff1348c3a319bdd58b61f0c476">dict_entry::insert</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="dict_8hpp.html#af50a13c91da0494684407e754257804d">pu64</a>&amp; new_value) -&gt; std::uint8_t</div>
-<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>{</div>
-<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>  <span class="keywordflow">if</span> (state == 0) {</div>
-<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>    value = new_value;</div>
-<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>    state = 1;</div>
-<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (state == 1) {</div>
-<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>    value_list.push_back(value);</div>
-<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>    value_list.push_back(new_value);</div>
-<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>    state = 2;</div>
-<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>  } <span class="keywordflow">else</span> {</div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>    value_list.push_back(new_value);</div>
-<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>  }</div>
-<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span> </div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>  <span class="keywordflow">return</span> state;</div>
-<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>}</div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span> </div>
+<div class="foldopen" id="foldopen00110" data-start="{" data-end="}">
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno"><a class="line" href="structdict_1_1dict__entry.html#a698d34ff1348c3a319bdd58b61f0c476">  110</a></span><span class="keyword">auto</span> <a class="code hl_function" href="structdict_1_1dict__entry.html#a698d34ff1348c3a319bdd58b61f0c476">dict_entry::insert</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="dict_8hpp.html#af50a13c91da0494684407e754257804d">pu64</a>&amp; new_value) -&gt; std::uint8_t</div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>{</div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>  <span class="keywordflow">if</span> (state == 0) {</div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>    value = new_value;</div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>    state = 1;</div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (state == 1) {</div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>    value_list.push_back(value);</div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>    value_list.push_back(new_value);</div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>    state = 2;</div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>  } <span class="keywordflow">else</span> {</div>
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>    value_list.push_back(new_value);</div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>  }</div>
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span> </div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>  <span class="keywordflow">return</span> state;</div>
+<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>}</div>
 </div>
-<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span> </div>
-<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span><a class="code hl_function" href="classdict_1_1int__list__dict.html#a6a26a8d52069cd4df481e98e04450926">int_list_dict::int_list_dict</a>() = <span class="keywordflow">default</span>;</div>
-<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span> </div>
-<div class="foldopen" id="foldopen00127" data-start="{" data-end="}">
-<div class="line"><a id="l00127" name="l00127"></a><span class="lineno"><a class="line" href="classdict_1_1int__list__dict.html#aa2edf174614d7b7ec2023310bb254398">  127</a></span><a class="code hl_function" href="classdict_1_1int__list__dict.html#a6a26a8d52069cd4df481e98e04450926">int_list_dict::int_list_dict</a>(<span class="keyword">const</span> <a class="code hl_struct" href="structdict_1_1bloom__filter__config.html">bloom_filter_config</a>&amp; config)</div>
-<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>    : m_bloom_filter(<a class="code hl_class" href="classdict_1_1bloom__filter.html">bloom_filter</a>(config))</div>
-<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>{</div>
-<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>}</div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span> </div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span><a class="code hl_function" href="classdict_1_1int__list__dict.html#a6a26a8d52069cd4df481e98e04450926">int_list_dict::int_list_dict</a>() = <span class="keywordflow">default</span>;</div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span> </div>
+<div class="foldopen" id="foldopen00128" data-start="{" data-end="}">
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno"><a class="line" href="classdict_1_1int__list__dict.html#aa2edf174614d7b7ec2023310bb254398">  128</a></span><a class="code hl_function" href="classdict_1_1int__list__dict.html#a6a26a8d52069cd4df481e98e04450926">int_list_dict::int_list_dict</a>(<span class="keyword">const</span> <a class="code hl_struct" href="structdict_1_1bloom__filter__config.html">bloom_filter_config</a>&amp; config)</div>
+<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>    : m_bloom_filter(<a class="code hl_class" href="classdict_1_1bloom__filter.html">bloom_filter</a>(config))</div>
+<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>{</div>
+<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>}</div>
 </div>
-<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span> </div>
-<div class="foldopen" id="foldopen00132" data-start="{" data-end="}">
-<div class="line"><a id="l00132" name="l00132"></a><span class="lineno"><a class="line" href="classdict_1_1int__list__dict.html#ae98e7d9149ba326a0f8864bccd8cbeb9">  132</a></span><span class="keyword">auto</span> <a class="code hl_function" href="classdict_1_1int__list__dict.html#ae98e7d9149ba326a0f8864bccd8cbeb9">int_list_dict::reserve</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>&amp; size) -&gt; <span class="keywordtype">void</span></div>
-<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>{</div>
-<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>  m_dict.reserve(size);</div>
-<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>}</div>
+<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span> </div>
+<div class="foldopen" id="foldopen00133" data-start="{" data-end="}">
+<div class="line"><a id="l00133" name="l00133"></a><span class="lineno"><a class="line" href="classdict_1_1int__list__dict.html#ae98e7d9149ba326a0f8864bccd8cbeb9">  133</a></span><span class="keyword">auto</span> <a class="code hl_function" href="classdict_1_1int__list__dict.html#ae98e7d9149ba326a0f8864bccd8cbeb9">int_list_dict::reserve</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>&amp; size) -&gt; <span class="keywordtype">void</span></div>
+<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>{</div>
+<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>  m_dict.reserve(size);</div>
+<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>}</div>
 </div>
-<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span> </div>
-<div class="foldopen" id="foldopen00137" data-start="{" data-end="}">
-<div class="line"><a id="l00137" name="l00137"></a><span class="lineno"><a class="line" href="classdict_1_1int__list__dict.html#aced25dd7a950004361d5519ba98a1d08">  137</a></span><span class="keyword">auto</span> <a class="code hl_function" href="classdict_1_1int__list__dict.html#aced25dd7a950004361d5519ba98a1d08">int_list_dict::insert</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>&amp; key, <span class="keyword">const</span> <a class="code hl_typedef" href="dict_8hpp.html#af50a13c91da0494684407e754257804d">pu64</a>&amp; value) -&gt; <span class="keywordtype">void</span></div>
-<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>{</div>
-<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>  <span class="keyword">const</span> std::uint8_t state = m_dict[key].insert(value);</div>
-<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span>  <span class="keywordflow">if</span> (m_bloom_filter &amp;&amp; state == 1) {</div>
-<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>    m_bloom_filter-&gt;add(key);</div>
-<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>  }</div>
-<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>}</div>
+<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span> </div>
+<div class="foldopen" id="foldopen00138" data-start="{" data-end="}">
+<div class="line"><a id="l00138" name="l00138"></a><span class="lineno"><a class="line" href="classdict_1_1int__list__dict.html#aced25dd7a950004361d5519ba98a1d08">  138</a></span><span class="keyword">auto</span> <a class="code hl_function" href="classdict_1_1int__list__dict.html#aced25dd7a950004361d5519ba98a1d08">int_list_dict::insert</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>&amp; key, <span class="keyword">const</span> <a class="code hl_typedef" href="dict_8hpp.html#af50a13c91da0494684407e754257804d">pu64</a>&amp; value) -&gt; <span class="keywordtype">void</span></div>
+<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>{</div>
+<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span>  <span class="keyword">const</span> std::uint8_t state = m_dict[key].insert(value);</div>
+<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>  <span class="keywordflow">if</span> (m_bloom_filter &amp;&amp; state == 1) {</div>
+<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>    m_bloom_filter-&gt;add(key);</div>
+<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>  }</div>
+<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>}</div>
 </div>
-<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span> </div>
-<div class="foldopen" id="foldopen00145" data-start="{" data-end="}">
-<div class="line"><a id="l00145" name="l00145"></a><span class="lineno"><a class="line" href="classdict_1_1int__list__dict.html#ad2887471b921e1dee2b2fd870db601eb">  145</a></span><span class="keyword">auto</span> <a class="code hl_function" href="classdict_1_1int__list__dict.html#ad2887471b921e1dee2b2fd870db601eb">int_list_dict::query</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>&amp; key, <span class="keyword">const</span> <a class="code hl_typedef" href="dict_8hpp.html#a9c692dba714c7fd9e68495937263bcf6">vu32</a>&amp; hashes) <span class="keyword">const</span> -&gt; <a class="code hl_typedef" href="dict_8hpp.html#ade4a242793d067294c4349418c8c698b">vpu64</a></div>
-<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>{</div>
-<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>  <span class="keywordflow">if</span> (m_bloom_filter</div>
-<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>      &amp;&amp; ((!hashes.empty() &amp;&amp; !m_bloom_filter-&gt;contains(hashes))</div>
-<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>          || (hashes.empty() &amp;&amp; !m_bloom_filter-&gt;contains(key))))</div>
-<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>  {</div>
-<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>    <span class="keywordflow">return</span> {};</div>
-<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>  }</div>
-<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span> </div>
-<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>  <span class="keyword">auto</span> it = m_dict.find(key);</div>
-<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>  <span class="keywordflow">if</span> (it == m_dict.end()) {</div>
-<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>    <span class="keywordflow">return</span> {};</div>
-<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>  }</div>
-<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>  <a class="code hl_typedef" href="dict_8hpp.html#ade4a242793d067294c4349418c8c698b">vpu64</a> values = it-&gt;second.get_values();</div>
-<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>  <span class="keywordflow">return</span> values;</div>
-<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>}</div>
+<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span> </div>
+<div class="foldopen" id="foldopen00146" data-start="{" data-end="}">
+<div class="line"><a id="l00146" name="l00146"></a><span class="lineno"><a class="line" href="classdict_1_1int__list__dict.html#ad2887471b921e1dee2b2fd870db601eb">  146</a></span><span class="keyword">auto</span> <a class="code hl_function" href="classdict_1_1int__list__dict.html#ad2887471b921e1dee2b2fd870db601eb">int_list_dict::query</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>&amp; key, <span class="keyword">const</span> <a class="code hl_typedef" href="dict_8hpp.html#a9c692dba714c7fd9e68495937263bcf6">vu32</a>&amp; hashes) <span class="keyword">const</span> -&gt; <a class="code hl_typedef" href="dict_8hpp.html#ade4a242793d067294c4349418c8c698b">vpu64</a></div>
+<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>{</div>
+<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>  <span class="keywordflow">if</span> (m_bloom_filter</div>
+<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>      &amp;&amp; ((!hashes.empty() &amp;&amp; !m_bloom_filter-&gt;contains(hashes))</div>
+<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>          || (hashes.empty() &amp;&amp; !m_bloom_filter-&gt;contains(key))))</div>
+<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>  {</div>
+<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>    <span class="keywordflow">return</span> {};</div>
+<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>  }</div>
+<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span> </div>
+<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>  <span class="keyword">auto</span> it = m_dict.find(key);</div>
+<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>  <span class="keywordflow">if</span> (it == m_dict.end()) {</div>
+<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>    <span class="keywordflow">return</span> {};</div>
+<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>  }</div>
+<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>  <a class="code hl_typedef" href="dict_8hpp.html#ade4a242793d067294c4349418c8c698b">vpu64</a> values = it-&gt;second.get_values();</div>
+<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>  <span class="keywordflow">return</span> values;</div>
+<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>}</div>
 </div>
-<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span> </div>
-<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span><span class="comment">// === Distributed Dict ===</span></div>
-<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span> </div>
-<div class="foldopen" id="foldopen00164" data-start="{" data-end="}">
-<div class="line"><a id="l00164" name="l00164"></a><span class="lineno"><a class="line" href="classdict_1_1distributed__dict.html#a1b0cd0f84f49c0da31d1d23d7f7dc6ef">  164</a></span><a class="code hl_function" href="classdict_1_1distributed__dict.html#a1b0cd0f84f49c0da31d1d23d7f7dc6ef">distributed_dict::distributed_dict</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a>&amp; qnt_processes,</div>
-<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>                                   <span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>&amp; expected_size)</div>
-<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>    : m_qnt_processes(qnt_processes)</div>
-<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>    , m_bloom_filter(std::nullopt)</div>
-<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>    , m_dicts(qnt_processes, <a class="code hl_class" href="classdict_1_1int__list__dict.html">int_list_dict</a>())</div>
-<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>    , m_merged_until(qnt_processes)</div>
-<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>{</div>
-<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>  <span class="keywordflow">for</span> (<a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a> i = 0; i &lt; qnt_processes; ++i) {</div>
-<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>    m_dicts[i].reserve(expected_size / qnt_processes);</div>
-<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>    m_merged_until[i].store(0);</div>
-<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>  }</div>
-<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>}</div>
+<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span> </div>
+<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span><span class="comment">// === Distributed Dict ===</span></div>
+<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span> </div>
+<div class="foldopen" id="foldopen00165" data-start="{" data-end="}">
+<div class="line"><a id="l00165" name="l00165"></a><span class="lineno"><a class="line" href="classdict_1_1distributed__dict.html#a1b0cd0f84f49c0da31d1d23d7f7dc6ef">  165</a></span><a class="code hl_function" href="classdict_1_1distributed__dict.html#a1b0cd0f84f49c0da31d1d23d7f7dc6ef">distributed_dict::distributed_dict</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a>&amp; qnt_processes,</div>
+<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>                                   <span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>&amp; expected_size)</div>
+<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>    : m_qnt_processes(qnt_processes)</div>
+<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>    , m_bloom_filter(std::nullopt)</div>
+<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>    , m_dicts(qnt_processes, <a class="code hl_class" href="classdict_1_1int__list__dict.html">int_list_dict</a>())</div>
+<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>    , m_merged_until(qnt_processes)</div>
+<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>{</div>
+<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>  <span class="keywordflow">for</span> (<a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a> i = 0; i &lt; qnt_processes; ++i) {</div>
+<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>    m_dicts[i].reserve(expected_size / qnt_processes);</div>
+<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>    m_merged_until[i].store(0);</div>
+<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>  }</div>
+<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>}</div>
 </div>
-<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span> </div>
-<div class="foldopen" id="foldopen00177" data-start="{" data-end="}">
-<div class="line"><a id="l00177" name="l00177"></a><span class="lineno"><a class="line" href="classdict_1_1distributed__dict.html#a555039215d7c71cd6eb4ef27cb713507">  177</a></span><a class="code hl_function" href="classdict_1_1distributed__dict.html#a1b0cd0f84f49c0da31d1d23d7f7dc6ef">distributed_dict::distributed_dict</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a>&amp; qnt_processes,</div>
-<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>                                   <span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>&amp; expected_size,</div>
-<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>                                   <span class="keyword">const</span> <a class="code hl_struct" href="structdict_1_1bloom__filter__config.html">bloom_filter_config</a>&amp; config)</div>
-<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>    : m_qnt_processes(qnt_processes)</div>
-<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>    , m_bloom_filter(<a class="code hl_class" href="classdict_1_1bloom__filter.html">bloom_filter</a>(config))</div>
-<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>    , m_dicts(qnt_processes, <a class="code hl_class" href="classdict_1_1int__list__dict.html">int_list_dict</a>(config))</div>
-<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>    , m_merged_until(qnt_processes)</div>
-<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>{</div>
-<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>  <span class="keywordflow">for</span> (<a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a> i = 0; i &lt; qnt_processes; ++i) {</div>
-<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>    m_dicts[i].reserve(expected_size / qnt_processes);</div>
-<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>    m_merged_until[i].store(0);</div>
-<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>  }</div>
-<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>}</div>
+<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span> </div>
+<div class="foldopen" id="foldopen00178" data-start="{" data-end="}">
+<div class="line"><a id="l00178" name="l00178"></a><span class="lineno"><a class="line" href="classdict_1_1distributed__dict.html#a555039215d7c71cd6eb4ef27cb713507">  178</a></span><a class="code hl_function" href="classdict_1_1distributed__dict.html#a1b0cd0f84f49c0da31d1d23d7f7dc6ef">distributed_dict::distributed_dict</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a>&amp; qnt_processes,</div>
+<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>                                   <span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>&amp; expected_size,</div>
+<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>                                   <span class="keyword">const</span> <a class="code hl_struct" href="structdict_1_1bloom__filter__config.html">bloom_filter_config</a>&amp; config)</div>
+<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>    : m_qnt_processes(qnt_processes)</div>
+<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>    , m_bloom_filter(<a class="code hl_class" href="classdict_1_1bloom__filter.html">bloom_filter</a>(config))</div>
+<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>    , m_dicts(qnt_processes, <a class="code hl_class" href="classdict_1_1int__list__dict.html">int_list_dict</a>(config))</div>
+<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>    , m_merged_until(qnt_processes)</div>
+<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>{</div>
+<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>  <span class="keywordflow">for</span> (<a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a> i = 0; i &lt; qnt_processes; ++i) {</div>
+<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>    m_dicts[i].reserve(expected_size / qnt_processes);</div>
+<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>    m_merged_until[i].store(0);</div>
+<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>  }</div>
+<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>}</div>
 </div>
-<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span> </div>
-<div class="foldopen" id="foldopen00191" data-start="{" data-end="}">
-<div class="line"><a id="l00191" name="l00191"></a><span class="lineno"><a class="line" href="classdict_1_1distributed__dict.html#af6addb68594ebecf655a781432c81bf1">  191</a></span><span class="keyword">auto</span> <a class="code hl_function" href="classdict_1_1distributed__dict.html#af6addb68594ebecf655a781432c81bf1">distributed_dict::insert</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a>&amp; dict_idx,</div>
-<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>                              <span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>&amp; key,</div>
-<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span>                              <span class="keyword">const</span> <a class="code hl_typedef" href="dict_8hpp.html#af50a13c91da0494684407e754257804d">pu64</a>&amp; value) -&gt; <span class="keywordtype">void</span></div>
-<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>{</div>
-<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>  m_dicts[dict_idx].insert(key, value);</div>
-<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>}</div>
+<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span> </div>
+<div class="foldopen" id="foldopen00192" data-start="{" data-end="}">
+<div class="line"><a id="l00192" name="l00192"></a><span class="lineno"><a class="line" href="classdict_1_1distributed__dict.html#af6addb68594ebecf655a781432c81bf1">  192</a></span><span class="keyword">auto</span> <a class="code hl_function" href="classdict_1_1distributed__dict.html#af6addb68594ebecf655a781432c81bf1">distributed_dict::insert</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a>&amp; dict_idx,</div>
+<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span>                              <span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>&amp; key,</div>
+<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>                              <span class="keyword">const</span> <a class="code hl_typedef" href="dict_8hpp.html#af50a13c91da0494684407e754257804d">pu64</a>&amp; value) -&gt; <span class="keywordtype">void</span></div>
+<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>{</div>
+<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>  m_dicts[dict_idx].insert(key, value);</div>
+<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>}</div>
 </div>
-<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span> </div>
-<div class="foldopen" id="foldopen00198" data-start="{" data-end="}">
-<div class="line"><a id="l00198" name="l00198"></a><span class="lineno"><a class="line" href="classdict_1_1distributed__dict.html#a612da5a0be5d8e0251aa645135380788">  198</a></span><span class="keyword">auto</span> <a class="code hl_function" href="classdict_1_1distributed__dict.html#a612da5a0be5d8e0251aa645135380788">distributed_dict::merge_bloom_filters</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a>&amp; dict_idx) -&gt; <span class="keywordtype">void</span></div>
-<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>{</div>
-<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>  <span class="keywordflow">if</span> (!m_bloom_filter) {</div>
-<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>  }</div>
-<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span> </div>
-<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>  <span class="keywordflow">if</span> (dict_idx &gt;= m_qnt_processes) {</div>
-<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>    <span class="keywordflow">throw</span> std::out_of_range(</div>
-<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>        fmt::format(<span class="stringliteral">&quot;Dictionary index {} out of range (max {})&quot;</span>,</div>
-<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>                    dict_idx,</div>
-<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>                    m_qnt_processes - 1));</div>
-<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>  }</div>
-<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span> </div>
-<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> qnt_blocks = m_bloom_filter-&gt;qnt_blocks();</div>
-<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>  <span class="keyword">const</span> std::optional&lt;bloom_filter&gt;&amp; local_bloom =</div>
-<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>      m_dicts[dict_idx].get_bloom_filter();</div>
-<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span> </div>
-<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span>  <span class="keywordflow">if</span> (!local_bloom) {</div>
-<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>  }</div>
-<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span> </div>
-<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>  <span class="keywordflow">for</span> (<a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> i = 0; i &lt; qnt_blocks; ++i) {</div>
-<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>    <span class="keywordflow">if</span> (dict_idx &gt; 0) {</div>
-<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>      <span class="keywordflow">while</span> (m_merged_until[dict_idx - 1].load(std::memory_order_acquire) &lt;= i)</div>
-<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>      {</div>
-<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>        <span class="comment">// wait for previous dict to merge this block</span></div>
-<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>      }</div>
-<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>    }</div>
-<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span> </div>
-<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a> global_block = m_bloom_filter-&gt;get_block(i);</div>
-<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a> local_block = local_bloom-&gt;get_block(i);</div>
-<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>    m_bloom_filter-&gt;set_block(i, global_block | local_block);</div>
-<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span> </div>
-<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>    m_merged_until[dict_idx].store(i + 1, std::memory_order_release);</div>
-<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>  }</div>
-<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>}</div>
+<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span> </div>
+<div class="foldopen" id="foldopen00199" data-start="{" data-end="}">
+<div class="line"><a id="l00199" name="l00199"></a><span class="lineno"><a class="line" href="classdict_1_1distributed__dict.html#a612da5a0be5d8e0251aa645135380788">  199</a></span><span class="keyword">auto</span> <a class="code hl_function" href="classdict_1_1distributed__dict.html#a612da5a0be5d8e0251aa645135380788">distributed_dict::merge_bloom_filters</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a>&amp; dict_idx) -&gt; <span class="keywordtype">void</span></div>
+<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>{</div>
+<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>  <span class="keywordflow">if</span> (!m_bloom_filter) {</div>
+<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>  }</div>
+<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span> </div>
+<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>  <span class="keywordflow">if</span> (dict_idx &gt;= m_qnt_processes) {</div>
+<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>    <span class="keywordflow">throw</span> std::out_of_range(</div>
+<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>        fmt::format(<span class="stringliteral">&quot;Dictionary index {} out of range (max {})&quot;</span>,</div>
+<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>                    dict_idx,</div>
+<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>                    m_qnt_processes - 1));</div>
+<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>  }</div>
+<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span> </div>
+<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> qnt_blocks = m_bloom_filter-&gt;qnt_blocks();</div>
+<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>  <span class="keyword">const</span> std::optional&lt;bloom_filter&gt;&amp; local_bloom =</div>
+<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>      m_dicts[dict_idx].get_bloom_filter();</div>
+<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span> </div>
+<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>  <span class="keywordflow">if</span> (!local_bloom) {</div>
+<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>  }</div>
+<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span> </div>
+<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>  <span class="keywordflow">for</span> (<a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> i = 0; i &lt; qnt_blocks; ++i) {</div>
+<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>    <span class="keywordflow">if</span> (dict_idx &gt; 0) {</div>
+<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>      <span class="keywordflow">while</span> (m_merged_until[dict_idx - 1].load(std::memory_order_acquire) &lt;= i)</div>
+<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>      {</div>
+<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>        <span class="comment">// wait for previous dict to merge this block</span></div>
+<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>      }</div>
+<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>    }</div>
+<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span> </div>
+<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a> global_block = m_bloom_filter-&gt;get_block(i);</div>
+<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a> local_block = local_bloom-&gt;get_block(i);</div>
+<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>    m_bloom_filter-&gt;set_block(i, global_block | local_block);</div>
+<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span> </div>
+<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>    m_merged_until[dict_idx].store(i + 1, std::memory_order_release);</div>
+<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>  }</div>
+<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>}</div>
 </div>
-<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span> </div>
-<div class="foldopen" id="foldopen00235" data-start="{" data-end="}">
-<div class="line"><a id="l00235" name="l00235"></a><span class="lineno"><a class="line" href="classdict_1_1distributed__dict.html#a4147b7e660d4aa1ee7abae601b3f76c0">  235</a></span><span class="keyword">auto</span> <a class="code hl_function" href="classdict_1_1distributed__dict.html#a4147b7e660d4aa1ee7abae601b3f76c0">distributed_dict::query</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>&amp; key) <span class="keyword">const</span> -&gt; <a class="code hl_typedef" href="dict_8hpp.html#ade4a242793d067294c4349418c8c698b">vpu64</a></div>
-<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>{</div>
-<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>  <a class="code hl_typedef" href="dict_8hpp.html#ade4a242793d067294c4349418c8c698b">vpu64</a> values;</div>
-<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span>  <span class="keywordflow">if</span> (m_bloom_filter) {</div>
-<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="dict_8hpp.html#a9c692dba714c7fd9e68495937263bcf6">vu32</a> h = m_bloom_filter-&gt;hash(key);</div>
-<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>    <span class="keywordflow">if</span> (m_bloom_filter-&gt;contains(h)) {</div>
-<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>      <span class="keywordflow">for</span> (<span class="keyword">const</span> <a class="code hl_class" href="classdict_1_1int__list__dict.html">int_list_dict</a>&amp; <a class="code hl_namespace" href="namespacedict.html">dict</a> : m_dicts) {</div>
-<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>        <a class="code hl_typedef" href="dict_8hpp.html#ade4a242793d067294c4349418c8c698b">vpu64</a> local_values = <a class="code hl_namespace" href="namespacedict.html">dict</a>.query(key, h);</div>
-<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>        values.insert(values.end(), local_values.begin(), local_values.end());</div>
-<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>      }</div>
-<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>    }</div>
-<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>  } <span class="keywordflow">else</span> {</div>
-<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <a class="code hl_class" href="classdict_1_1int__list__dict.html">int_list_dict</a>&amp; <a class="code hl_namespace" href="namespacedict.html">dict</a> : m_dicts) {</div>
-<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>      <a class="code hl_typedef" href="dict_8hpp.html#ade4a242793d067294c4349418c8c698b">vpu64</a> local_values = <a class="code hl_namespace" href="namespacedict.html">dict</a>.query(key);</div>
-<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span>      values.insert(values.end(), local_values.begin(), local_values.end());</div>
-<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span>    }</div>
-<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>  }</div>
-<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span> </div>
-<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span>  <span class="keywordflow">return</span> values;</div>
-<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>}</div>
+<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span> </div>
+<div class="foldopen" id="foldopen00236" data-start="{" data-end="}">
+<div class="line"><a id="l00236" name="l00236"></a><span class="lineno"><a class="line" href="classdict_1_1distributed__dict.html#a4147b7e660d4aa1ee7abae601b3f76c0">  236</a></span><span class="keyword">auto</span> <a class="code hl_function" href="classdict_1_1distributed__dict.html#a4147b7e660d4aa1ee7abae601b3f76c0">distributed_dict::query</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>&amp; key) <span class="keyword">const</span> -&gt; <a class="code hl_typedef" href="dict_8hpp.html#ade4a242793d067294c4349418c8c698b">vpu64</a></div>
+<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>{</div>
+<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span>  <a class="code hl_typedef" href="dict_8hpp.html#ade4a242793d067294c4349418c8c698b">vpu64</a> values;</div>
+<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>  <span class="keywordflow">if</span> (m_bloom_filter) {</div>
+<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="dict_8hpp.html#a9c692dba714c7fd9e68495937263bcf6">vu32</a> h = m_bloom_filter-&gt;hash(key);</div>
+<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>    <span class="keywordflow">if</span> (m_bloom_filter-&gt;contains(h)) {</div>
+<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>      <span class="keywordflow">for</span> (<span class="keyword">const</span> <a class="code hl_class" href="classdict_1_1int__list__dict.html">int_list_dict</a>&amp; <a class="code hl_namespace" href="namespacedict.html">dict</a> : m_dicts) {</div>
+<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>        <a class="code hl_typedef" href="dict_8hpp.html#ade4a242793d067294c4349418c8c698b">vpu64</a> local_values = <a class="code hl_namespace" href="namespacedict.html">dict</a>.query(key, h);</div>
+<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>        values.insert(values.end(), local_values.begin(), local_values.end());</div>
+<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>      }</div>
+<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>    }</div>
+<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>  } <span class="keywordflow">else</span> {</div>
+<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <a class="code hl_class" href="classdict_1_1int__list__dict.html">int_list_dict</a>&amp; <a class="code hl_namespace" href="namespacedict.html">dict</a> : m_dicts) {</div>
+<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span>      <a class="code hl_typedef" href="dict_8hpp.html#ade4a242793d067294c4349418c8c698b">vpu64</a> local_values = <a class="code hl_namespace" href="namespacedict.html">dict</a>.query(key);</div>
+<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span>      values.insert(values.end(), local_values.begin(), local_values.end());</div>
+<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>    }</div>
+<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span>  }</div>
+<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span> </div>
+<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>  <span class="keywordflow">return</span> values;</div>
+<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span>}</div>
 </div>
-<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span> </div>
-<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span><span class="comment">// Parallel birthday paradox dict</span></div>
-<div class="foldopen" id="foldopen00257" data-start="{" data-end="}">
-<div class="line"><a id="l00257" name="l00257"></a><span class="lineno"><a class="line" href="classdict_1_1parallel__bday__dict.html#a9ac7a20058ee63f5a4296bd485d30950">  257</a></span><a class="code hl_function" href="classdict_1_1parallel__bday__dict.html#a9ac7a20058ee63f5a4296bd485d30950">parallel_bday_dict::parallel_bday_dict</a>(</div>
-<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a>&amp; qnt_processes,  <span class="comment">// NOLINT(bugprone-easily-swappable-parameters)</span></div>
-<div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>&amp; expected_size,</div>
-<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span>    <span class="keyword">const</span> <span class="keywordtype">double</span>&amp; collision_probability,</div>
-<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span>    <span class="keywordtype">bool</span> reserve)</div>
-<div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span>    : m_qnt_processes(qnt_processes)</div>
-<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>    , m_size(1ULL &lt;&lt; static_cast&lt;<a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>&gt;(std::ceil(std::log2(</div>
-<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span>                 static_cast&lt;double&gt;(qnt_processes * (qnt_processes - 1))</div>
-<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span>                 / (2 * -std::log(1 - collision_probability))))))</div>
-<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span>    , m_mutexes(m_size)</div>
-<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span>    , m_dicts(m_size, <a class="code hl_class" href="classdict_1_1int__list__dict.html">int_list_dict</a>())</div>
-<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span>{</div>
-<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span>  <span class="keywordflow">if</span> (reserve) {</div>
-<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span>    <span class="keywordflow">for</span> (<a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a> i = 0; i &lt; m_size; ++i) {</div>
-<div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span>      m_dicts[i].reserve(expected_size / m_size);</div>
-<div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span>    }</div>
-<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span>  }</div>
-<div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span>}</div>
+<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span> </div>
+<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span><span class="comment">// Parallel birthday paradox dict</span></div>
+<div class="foldopen" id="foldopen00258" data-start="{" data-end="}">
+<div class="line"><a id="l00258" name="l00258"></a><span class="lineno"><a class="line" href="classdict_1_1parallel__bday__dict.html#a9ac7a20058ee63f5a4296bd485d30950">  258</a></span><a class="code hl_function" href="classdict_1_1parallel__bday__dict.html#a9ac7a20058ee63f5a4296bd485d30950">parallel_bday_dict::parallel_bday_dict</a>(</div>
+<div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a>&amp; qnt_processes,  <span class="comment">// NOLINT(bugprone-easily-swappable-parameters)</span></div>
+<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>&amp; expected_size,</div>
+<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span>    <span class="keyword">const</span> <span class="keywordtype">double</span>&amp; collision_probability,</div>
+<div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span>    <span class="keywordtype">bool</span> reserve)</div>
+<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>    : m_qnt_processes(qnt_processes)</div>
+<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span>    , m_size(1ULL &lt;&lt; static_cast&lt;<a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>&gt;(std::ceil(std::log2(</div>
+<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span>                 static_cast&lt;double&gt;(qnt_processes * (qnt_processes - 1))</div>
+<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span>                 / (2 * -std::log(1 - collision_probability))))))</div>
+<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span>    , m_mutexes(m_size)</div>
+<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span>    , m_dicts(m_size, <a class="code hl_class" href="classdict_1_1int__list__dict.html">int_list_dict</a>())</div>
+<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span>    , m_general_filter(std::nullopt)</div>
+<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span>    , m_local_filters(std::nullopt)</div>
+<div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span>    , m_merged_until(qnt_processes)</div>
+<div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span>{</div>
+<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span>  <span class="keywordflow">if</span> (reserve) {</div>
+<div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span>    <span class="keywordflow">for</span> (<a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a> i = 0; i &lt; m_size; ++i) {</div>
+<div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span>      m_dicts[i].reserve(expected_size / m_size);</div>
+<div class="line"><a id="l00276" name="l00276"></a><span class="lineno">  276</span>    }</div>
+<div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span>  }</div>
+<div class="line"><a id="l00278" name="l00278"></a><span class="lineno">  278</span> </div>
+<div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span>  <span class="keywordflow">for</span> (<a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> i = 0; i &lt; qnt_processes; ++i) {</div>
+<div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span>    m_merged_until[i].store(0);</div>
+<div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span>  }</div>
+<div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span>}</div>
 </div>
-<div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span> </div>
-<div class="foldopen" id="foldopen00276" data-start="{" data-end="}">
-<div class="line"><a id="l00276" name="l00276"></a><span class="lineno"><a class="line" href="classdict_1_1parallel__bday__dict.html#a74c8a4a40709c787b889ada1a1feabcf">  276</a></span><a class="code hl_function" href="classdict_1_1parallel__bday__dict.html#a9ac7a20058ee63f5a4296bd485d30950">parallel_bday_dict::parallel_bday_dict</a>(</div>
-<div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a>&amp; qnt_processes,  <span class="comment">// NOLINT(bugprone-easily-swappable-parameters)</span></div>
-<div class="line"><a id="l00278" name="l00278"></a><span class="lineno">  278</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>&amp; expected_size,</div>
-<div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span>    <span class="keyword">const</span> <span class="keywordtype">double</span>&amp; collision_probability,</div>
-<div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span>    <span class="keyword">const</span> <a class="code hl_struct" href="structdict_1_1bloom__filter__config.html">bloom_filter_config</a>&amp; config,</div>
-<div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span>    <span class="keywordtype">bool</span> reserve)</div>
-<div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span>    : m_qnt_processes(qnt_processes)</div>
-<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span>    , m_size(1ULL &lt;&lt; static_cast&lt;<a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>&gt;(std::ceil(std::log2(</div>
-<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span>                 static_cast&lt;double&gt;(qnt_processes * (qnt_processes - 1))</div>
-<div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span>                 / (2 * -std::log(1 - collision_probability))))))</div>
-<div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span>    , m_mutexes(m_size)</div>
-<div class="line"><a id="l00287" name="l00287"></a><span class="lineno">  287</span>    , m_dicts(m_size, <a class="code hl_class" href="classdict_1_1int__list__dict.html">int_list_dict</a>(config))</div>
-<div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span>{</div>
-<div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span>  <span class="keywordflow">if</span> (reserve) {</div>
-<div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span>    <span class="keywordflow">for</span> (<a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a> i = 0; i &lt; m_size; ++i) {</div>
-<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span>      m_dicts[i].reserve(expected_size / m_size);</div>
-<div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span>    }</div>
-<div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span>  }</div>
-<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span>}</div>
+<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span> </div>
+<div class="foldopen" id="foldopen00284" data-start="{" data-end="}">
+<div class="line"><a id="l00284" name="l00284"></a><span class="lineno"><a class="line" href="classdict_1_1parallel__bday__dict.html#a74c8a4a40709c787b889ada1a1feabcf">  284</a></span><a class="code hl_function" href="classdict_1_1parallel__bday__dict.html#a9ac7a20058ee63f5a4296bd485d30950">parallel_bday_dict::parallel_bday_dict</a>(</div>
+<div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a>&amp; qnt_processes,  <span class="comment">// NOLINT(bugprone-easily-swappable-parameters)</span></div>
+<div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>&amp; expected_size,</div>
+<div class="line"><a id="l00287" name="l00287"></a><span class="lineno">  287</span>    <span class="keyword">const</span> <span class="keywordtype">double</span>&amp; collision_probability,</div>
+<div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span>    <span class="keyword">const</span> <a class="code hl_struct" href="structdict_1_1bloom__filter__config.html">bloom_filter_config</a>&amp; config,</div>
+<div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span>    <span class="keywordtype">bool</span> reserve)</div>
+<div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span>    : m_qnt_processes(qnt_processes)</div>
+<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span>    , m_size(1ULL &lt;&lt; static_cast&lt;<a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>&gt;(std::ceil(std::log2(</div>
+<div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span>                 static_cast&lt;double&gt;(qnt_processes * (qnt_processes - 1))</div>
+<div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span>                 / (2 * -std::log(1 - collision_probability))))))</div>
+<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span>    , m_mutexes(m_size)</div>
+<div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span>    , m_dicts(m_size, <a class="code hl_class" href="classdict_1_1int__list__dict.html">int_list_dict</a>())</div>
+<div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span>    , m_general_filter(<a class="code hl_class" href="classdict_1_1bloom__filter.html">bloom_filter</a>(config))</div>
+<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span>    , m_local_filters(</div>
+<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span>          std::vector&lt;<a class="code hl_class" href="classdict_1_1bloom__filter.html">bloom_filter</a>&gt;(qnt_processes, <a class="code hl_class" href="classdict_1_1bloom__filter.html">bloom_filter</a>(config)))</div>
+<div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span>    , m_merged_until(qnt_processes)</div>
+<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>{</div>
+<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>  <span class="keywordflow">if</span> (reserve) {</div>
+<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>    <span class="keywordflow">for</span> (<a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a> i = 0; i &lt; m_size; ++i) {</div>
+<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>      m_dicts[i].reserve(expected_size / m_size);</div>
+<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>    }</div>
+<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>  }</div>
+<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span> </div>
+<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>  <span class="keywordflow">for</span> (<a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> i = 0; i &lt; qnt_processes; ++i) {</div>
+<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>    m_merged_until[i].store(0);</div>
+<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>  }</div>
+<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>}</div>
 </div>
-<div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span> </div>
-<div class="foldopen" id="foldopen00296" data-start="{" data-end="}">
-<div class="line"><a id="l00296" name="l00296"></a><span class="lineno"><a class="line" href="classdict_1_1parallel__bday__dict.html#aa287e0542c9f3bf6e5c7a00d8da08374">  296</a></span><span class="keyword">auto</span> <a class="code hl_function" href="classdict_1_1parallel__bday__dict.html#aa287e0542c9f3bf6e5c7a00d8da08374">parallel_bday_dict::insert</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>&amp; key, <span class="keyword">const</span> <a class="code hl_typedef" href="dict_8hpp.html#af50a13c91da0494684407e754257804d">pu64</a>&amp; value) -&gt; <span class="keywordtype">void</span></div>
-<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span>{</div>
-<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a> dict_idx = key &amp; (m_size - 1);</div>
-<div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span> </div>
-<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>  m_mutexes[dict_idx].lock();</div>
-<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>  m_dicts[dict_idx].insert(key, value);</div>
-<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>  m_mutexes[dict_idx].unlock();</div>
-<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>}</div>
+<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span> </div>
+<div class="foldopen" id="foldopen00312" data-start="{" data-end="}">
+<div class="line"><a id="l00312" name="l00312"></a><span class="lineno"><a class="line" href="classdict_1_1parallel__bday__dict.html#ae80a04df098d3692909a7cb12ce7b1bd">  312</a></span><span class="keyword">auto</span> <a class="code hl_function" href="classdict_1_1parallel__bday__dict.html#ae80a04df098d3692909a7cb12ce7b1bd">parallel_bday_dict::insert</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>&amp; key,</div>
+<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>                                <span class="keyword">const</span> <a class="code hl_typedef" href="dict_8hpp.html#af50a13c91da0494684407e754257804d">pu64</a>&amp; value,</div>
+<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span>                                <span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a>&amp; cpu_idx) -&gt; <span class="keywordtype">void</span></div>
+<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>{</div>
+<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a> dict_idx = key &amp; (m_size - 1);</div>
+<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span> </div>
+<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span>  m_mutexes[dict_idx].lock();</div>
+<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>  m_dicts[dict_idx].insert(key, value);</div>
+<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>  m_mutexes[dict_idx].unlock();</div>
+<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span> </div>
+<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>  <span class="keywordflow">if</span> (m_local_filters.has_value()) {</div>
+<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>    m_local_filters-&gt;at(cpu_idx).add(key);</div>
+<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>  }</div>
+<div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span>}</div>
 </div>
-<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span> </div>
-<div class="foldopen" id="foldopen00305" data-start="{" data-end="}">
-<div class="line"><a id="l00305" name="l00305"></a><span class="lineno"><a class="line" href="classdict_1_1parallel__bday__dict.html#ac8c3cedd6a8f04ab3210e034fa3c248d">  305</a></span><span class="keyword">auto</span> <a class="code hl_function" href="classdict_1_1parallel__bday__dict.html#ac8c3cedd6a8f04ab3210e034fa3c248d">parallel_bday_dict::query</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>&amp; key, <span class="keywordtype">bool</span> block) -&gt; <a class="code hl_typedef" href="dict_8hpp.html#ade4a242793d067294c4349418c8c698b">vpu64</a></div>
-<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>{</div>
-<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a> dict_idx = key &amp; (m_size - 1);</div>
-<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span> </div>
-<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>  <span class="keywordflow">if</span> (block) {</div>
-<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>    m_mutexes[dict_idx].lock();</div>
-<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>    <a class="code hl_typedef" href="dict_8hpp.html#ade4a242793d067294c4349418c8c698b">vpu64</a> result = m_dicts[dict_idx].query(key);</div>
-<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>    m_mutexes[dict_idx].unlock();</div>
-<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>    <span class="keywordflow">return</span> result;</div>
-<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span>  }</div>
-<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span> </div>
-<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>  <span class="keywordflow">return</span> m_dicts[dict_idx].query(key);</div>
-<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span>}</div>
+<div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span> </div>
+<div class="foldopen" id="foldopen00327" data-start="{" data-end="}">
+<div class="line"><a id="l00327" name="l00327"></a><span class="lineno"><a class="line" href="classdict_1_1parallel__bday__dict.html#ac8c3cedd6a8f04ab3210e034fa3c248d">  327</a></span><span class="keyword">auto</span> <a class="code hl_function" href="classdict_1_1parallel__bday__dict.html#ac8c3cedd6a8f04ab3210e034fa3c248d">parallel_bday_dict::query</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a>&amp; key, <span class="keywordtype">bool</span> block) -&gt; <a class="code hl_typedef" href="dict_8hpp.html#ade4a242793d067294c4349418c8c698b">vpu64</a></div>
+<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span>{</div>
+<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a> dict_idx = key &amp; (m_size - 1);</div>
+<div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span> </div>
+<div class="line"><a id="l00331" name="l00331"></a><span class="lineno">  331</span>  <span class="keywordflow">if</span> (m_general_filter.has_value() &amp;&amp; !m_general_filter-&gt;contains(key)) {</div>
+<div class="line"><a id="l00332" name="l00332"></a><span class="lineno">  332</span>    <span class="keywordflow">return</span> {};</div>
+<div class="line"><a id="l00333" name="l00333"></a><span class="lineno">  333</span>  }</div>
+<div class="line"><a id="l00334" name="l00334"></a><span class="lineno">  334</span> </div>
+<div class="line"><a id="l00335" name="l00335"></a><span class="lineno">  335</span>  <span class="keywordflow">if</span> (block) {</div>
+<div class="line"><a id="l00336" name="l00336"></a><span class="lineno">  336</span>    m_mutexes[dict_idx].lock();</div>
+<div class="line"><a id="l00337" name="l00337"></a><span class="lineno">  337</span>    <a class="code hl_typedef" href="dict_8hpp.html#ade4a242793d067294c4349418c8c698b">vpu64</a> result = m_dicts[dict_idx].query(key);</div>
+<div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span>    m_mutexes[dict_idx].unlock();</div>
+<div class="line"><a id="l00339" name="l00339"></a><span class="lineno">  339</span>    <span class="keywordflow">return</span> result;</div>
+<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span>  }</div>
+<div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span> </div>
+<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span>  <span class="keywordflow">return</span> m_dicts[dict_idx].query(key);</div>
+<div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span>}</div>
 </div>
-<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span> </div>
-<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>}  <span class="comment">// namespace dict</span></div>
+<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span> </div>
+<div class="foldopen" id="foldopen00345" data-start="{" data-end="}">
+<div class="line"><a id="l00345" name="l00345"></a><span class="lineno"><a class="line" href="classdict_1_1parallel__bday__dict.html#a8cb7e01930c36c604aefa93b0049a7b0">  345</a></span><span class="keyword">auto</span> <a class="code hl_function" href="classdict_1_1parallel__bday__dict.html#a8cb7e01930c36c604aefa93b0049a7b0">parallel_bday_dict::merge_bloom_filters</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a>&amp; cpu_idx) -&gt; <span class="keywordtype">void</span></div>
+<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span>{</div>
+<div class="line"><a id="l00347" name="l00347"></a><span class="lineno">  347</span>  <span class="keywordflow">if</span> (!m_general_filter.has_value() || !m_local_filters.has_value()) {</div>
+<div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>  }</div>
+<div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span> </div>
+<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span>  <span class="keywordflow">if</span> (cpu_idx &gt;= m_qnt_processes) {</div>
+<div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span>    <span class="keywordflow">throw</span> std::out_of_range(</div>
+<div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span>        fmt::format(<span class="stringliteral">&quot;Dictionary index {} out of range (max {})&quot;</span>,</div>
+<div class="line"><a id="l00354" name="l00354"></a><span class="lineno">  354</span>                    cpu_idx,</div>
+<div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span>                    m_qnt_processes - 1));</div>
+<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span>  }</div>
+<div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span> </div>
+<div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> qnt_blocks = m_general_filter-&gt;qnt_blocks();</div>
+<div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span>  <span class="keyword">const</span> <a class="code hl_class" href="classdict_1_1bloom__filter.html">bloom_filter</a>&amp; local_bloom = m_local_filters-&gt;at(cpu_idx);</div>
+<div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span> </div>
+<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span>  <span class="keywordflow">for</span> (<a class="code hl_typedef" href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a> i = 0; i &lt; qnt_blocks; ++i) {</div>
+<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span>    <span class="keywordflow">if</span> (cpu_idx &gt; 0) {</div>
+<div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span>      <span class="keywordflow">while</span> (m_merged_until[cpu_idx - 1].load(std::memory_order_acquire) &lt;= i) {</div>
+<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span>        <span class="comment">// wait for previous dict to merge this block</span></div>
+<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span>      }</div>
+<div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span>    }</div>
+<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span> </div>
+<div class="line"><a id="l00368" name="l00368"></a><span class="lineno">  368</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a> global_block = m_general_filter-&gt;<a class="code hl_function" href="classdict_1_1bloom__filter.html#aa6a351408e722ad4dd47d3ef32513f4c">get_block</a>(i);</div>
+<div class="line"><a id="l00369" name="l00369"></a><span class="lineno">  369</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a> local_block = local_bloom.<a class="code hl_function" href="classdict_1_1bloom__filter.html#aa6a351408e722ad4dd47d3ef32513f4c">get_block</a>(i);</div>
+<div class="line"><a id="l00370" name="l00370"></a><span class="lineno">  370</span>    m_general_filter-&gt;set_block(i, global_block | local_block);</div>
+<div class="line"><a id="l00371" name="l00371"></a><span class="lineno">  371</span> </div>
+<div class="line"><a id="l00372" name="l00372"></a><span class="lineno">  372</span>    m_merged_until[cpu_idx].store(i + 1, std::memory_order_release);</div>
+<div class="line"><a id="l00373" name="l00373"></a><span class="lineno">  373</span>  }</div>
+<div class="line"><a id="l00374" name="l00374"></a><span class="lineno">  374</span>}</div>
+</div>
+<div class="line"><a id="l00375" name="l00375"></a><span class="lineno">  375</span> </div>
+<div class="line"><a id="l00376" name="l00376"></a><span class="lineno">  376</span>}  <span class="comment">// namespace dict</span></div>
 <div class="ttc" id="aMurmurHash3_8cpp_html_a37412933f308bda727603640d9acefba"><div class="ttname"><a href="MurmurHash3_8cpp.html#a37412933f308bda727603640d9acefba">MurmurHash3_x86_32</a></div><div class="ttdeci">void MurmurHash3_x86_32(const void *key, int len, uint32_t seed, void *out)</div><div class="ttdef"><b>Definition</b> <a href="MurmurHash3_8cpp_source.html#l00055">MurmurHash3.cpp:55</a></div></div>
 <div class="ttc" id="aMurmurHash3_8h_html"><div class="ttname"><a href="MurmurHash3_8h.html">MurmurHash3.h</a></div></div>
 <div class="ttc" id="abinary_8hpp_html_a65cf28726f89e62ccf2f1354bc2716df"><div class="ttname"><a href="binary_8hpp.html#a65cf28726f89e62ccf2f1354bc2716df">u32</a></div><div class="ttdeci">std::uint32_t u32</div><div class="ttdef"><b>Definition</b> <a href="binary_8hpp_source.html#l00019">binary.hpp:19</a></div></div>
 <div class="ttc" id="abinary_8hpp_html_a66e1d499241ccae9a18a20a1f4f0590d"><div class="ttname"><a href="binary_8hpp.html#a66e1d499241ccae9a18a20a1f4f0590d">u64</a></div><div class="ttdeci">std::uint64_t u64</div><div class="ttdef"><b>Definition</b> <a href="binary_8hpp_source.html#l00020">binary.hpp:20</a></div></div>
-<div class="ttc" id="aclassdict_1_1bloom__filter_html"><div class="ttname"><a href="classdict_1_1bloom__filter.html">dict::bloom_filter</a></div><div class="ttdoc">Implements a Bloom filter for probabilistic membership testing.</div><div class="ttdef"><b>Definition</b> <a href="dict_8hpp_source.html#l00062">dict.hpp:63</a></div></div>
-<div class="ttc" id="aclassdict_1_1bloom__filter_html_a0a8c0a41f807a7b5ff358fdf00935f5d"><div class="ttname"><a href="classdict_1_1bloom__filter.html#a0a8c0a41f807a7b5ff358fdf00935f5d">dict::bloom_filter::merge</a></div><div class="ttdeci">auto merge(const bloom_filter &amp;other) -&gt; void</div><div class="ttdoc">Merges another Bloom filter into this one.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00041">dict.cpp:41</a></div></div>
-<div class="ttc" id="aclassdict_1_1bloom__filter_html_a21cc9b3582b2be1bfd2c71a640116732"><div class="ttname"><a href="classdict_1_1bloom__filter.html#a21cc9b3582b2be1bfd2c71a640116732">dict::bloom_filter::bloom_filter</a></div><div class="ttdeci">bloom_filter(const bloom_filter_config &amp;config)</div><div class="ttdoc">Constructs a Bloom filter with the specified configuration.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00020">dict.cpp:20</a></div></div>
-<div class="ttc" id="aclassdict_1_1bloom__filter_html_ab900819003ae51a4e6dbd8fd15bb5816"><div class="ttname"><a href="classdict_1_1bloom__filter.html#ab900819003ae51a4e6dbd8fd15bb5816">dict::bloom_filter::hash</a></div><div class="ttdeci">auto hash(const u64 &amp;key) const -&gt; vu32</div><div class="ttdoc">Hashes a key to obtain multiple hash values.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00054">dict.cpp:54</a></div></div>
-<div class="ttc" id="aclassdict_1_1bloom__filter_html_ab91211370257d4dc2319d0618ac4dd06"><div class="ttname"><a href="classdict_1_1bloom__filter.html#ab91211370257d4dc2319d0618ac4dd06">dict::bloom_filter::contains</a></div><div class="ttdeci">auto contains(const u64 &amp;key) const -&gt; bool</div><div class="ttdoc">Checks if a key is possibly in the Bloom filter.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00080">dict.cpp:80</a></div></div>
-<div class="ttc" id="aclassdict_1_1bloom__filter_html_ad75e2573564af9c0e14a168a65e26012"><div class="ttname"><a href="classdict_1_1bloom__filter.html#ad75e2573564af9c0e14a168a65e26012">dict::bloom_filter::add</a></div><div class="ttdeci">auto add(const u64 &amp;key) -&gt; void</div><div class="ttdoc">Adds a key to the Bloom filter.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00071">dict.cpp:71</a></div></div>
-<div class="ttc" id="aclassdict_1_1distributed__dict_html_a1b0cd0f84f49c0da31d1d23d7f7dc6ef"><div class="ttname"><a href="classdict_1_1distributed__dict.html#a1b0cd0f84f49c0da31d1d23d7f7dc6ef">dict::distributed_dict::distributed_dict</a></div><div class="ttdeci">distributed_dict(const u32 &amp;qnt_processes, const u64 &amp;expected_size)</div><div class="ttdoc">Constructs a distributed dictionary.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00164">dict.cpp:164</a></div></div>
-<div class="ttc" id="aclassdict_1_1distributed__dict_html_a4147b7e660d4aa1ee7abae601b3f76c0"><div class="ttname"><a href="classdict_1_1distributed__dict.html#a4147b7e660d4aa1ee7abae601b3f76c0">dict::distributed_dict::query</a></div><div class="ttdeci">auto query(const u64 &amp;key) const -&gt; vpu64</div><div class="ttdoc">Queries the distributed dictionary for values associated with a key.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00235">dict.cpp:235</a></div></div>
-<div class="ttc" id="aclassdict_1_1distributed__dict_html_a612da5a0be5d8e0251aa645135380788"><div class="ttname"><a href="classdict_1_1distributed__dict.html#a612da5a0be5d8e0251aa645135380788">dict::distributed_dict::merge_bloom_filters</a></div><div class="ttdeci">auto merge_bloom_filters(const u32 &amp;dict_idx) -&gt; void</div><div class="ttdoc">Merges the Bloom filters of all local dictionaries.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00198">dict.cpp:198</a></div></div>
-<div class="ttc" id="aclassdict_1_1distributed__dict_html_af6addb68594ebecf655a781432c81bf1"><div class="ttname"><a href="classdict_1_1distributed__dict.html#af6addb68594ebecf655a781432c81bf1">dict::distributed_dict::insert</a></div><div class="ttdeci">auto insert(const u32 &amp;dict_idx, const u64 &amp;key, const pu64 &amp;value) -&gt; void</div><div class="ttdoc">Inserts a key-value pair into a specific local dictionary.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00191">dict.cpp:191</a></div></div>
-<div class="ttc" id="aclassdict_1_1int__list__dict_html"><div class="ttname"><a href="classdict_1_1int__list__dict.html">dict::int_list_dict</a></div><div class="ttdoc">Implements a dictionary mapping integers to lists of integer pairs.</div><div class="ttdef"><b>Definition</b> <a href="dict_8hpp_source.html#l00226">dict.hpp:227</a></div></div>
+<div class="ttc" id="aclassdict_1_1bloom__filter_html"><div class="ttname"><a href="classdict_1_1bloom__filter.html">dict::bloom_filter</a></div><div class="ttdoc">Implements a Bloom filter for probabilistic membership testing.</div><div class="ttdef"><b>Definition</b> <a href="dict_8hpp_source.html#l00063">dict.hpp:64</a></div></div>
+<div class="ttc" id="aclassdict_1_1bloom__filter_html_a0a8c0a41f807a7b5ff358fdf00935f5d"><div class="ttname"><a href="classdict_1_1bloom__filter.html#a0a8c0a41f807a7b5ff358fdf00935f5d">dict::bloom_filter::merge</a></div><div class="ttdeci">auto merge(const bloom_filter &amp;other) -&gt; void</div><div class="ttdoc">Merges another Bloom filter into this one.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00042">dict.cpp:42</a></div></div>
+<div class="ttc" id="aclassdict_1_1bloom__filter_html_a21cc9b3582b2be1bfd2c71a640116732"><div class="ttname"><a href="classdict_1_1bloom__filter.html#a21cc9b3582b2be1bfd2c71a640116732">dict::bloom_filter::bloom_filter</a></div><div class="ttdeci">bloom_filter(const bloom_filter_config &amp;config)</div><div class="ttdoc">Constructs a Bloom filter with the specified configuration.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00021">dict.cpp:21</a></div></div>
+<div class="ttc" id="aclassdict_1_1bloom__filter_html_aa6a351408e722ad4dd47d3ef32513f4c"><div class="ttname"><a href="classdict_1_1bloom__filter.html#aa6a351408e722ad4dd47d3ef32513f4c">dict::bloom_filter::get_block</a></div><div class="ttdeci">auto get_block(const u32 &amp;block_idx) const -&gt; u64</div><div class="ttdoc">Retrieves the value of a specific block in the bit array.</div><div class="ttdef"><b>Definition</b> <a href="dict_8hpp_source.html#l00141">dict.hpp:141</a></div></div>
+<div class="ttc" id="aclassdict_1_1bloom__filter_html_ab900819003ae51a4e6dbd8fd15bb5816"><div class="ttname"><a href="classdict_1_1bloom__filter.html#ab900819003ae51a4e6dbd8fd15bb5816">dict::bloom_filter::hash</a></div><div class="ttdeci">auto hash(const u64 &amp;key) const -&gt; vu32</div><div class="ttdoc">Hashes a key to obtain multiple hash values.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00055">dict.cpp:55</a></div></div>
+<div class="ttc" id="aclassdict_1_1bloom__filter_html_ab91211370257d4dc2319d0618ac4dd06"><div class="ttname"><a href="classdict_1_1bloom__filter.html#ab91211370257d4dc2319d0618ac4dd06">dict::bloom_filter::contains</a></div><div class="ttdeci">auto contains(const u64 &amp;key) const -&gt; bool</div><div class="ttdoc">Checks if a key is possibly in the Bloom filter.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00081">dict.cpp:81</a></div></div>
+<div class="ttc" id="aclassdict_1_1bloom__filter_html_ad75e2573564af9c0e14a168a65e26012"><div class="ttname"><a href="classdict_1_1bloom__filter.html#ad75e2573564af9c0e14a168a65e26012">dict::bloom_filter::add</a></div><div class="ttdeci">auto add(const u64 &amp;key) -&gt; void</div><div class="ttdoc">Adds a key to the Bloom filter.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00072">dict.cpp:72</a></div></div>
+<div class="ttc" id="aclassdict_1_1distributed__dict_html_a1b0cd0f84f49c0da31d1d23d7f7dc6ef"><div class="ttname"><a href="classdict_1_1distributed__dict.html#a1b0cd0f84f49c0da31d1d23d7f7dc6ef">dict::distributed_dict::distributed_dict</a></div><div class="ttdeci">distributed_dict(const u32 &amp;qnt_processes, const u64 &amp;expected_size)</div><div class="ttdoc">Constructs a distributed dictionary.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00165">dict.cpp:165</a></div></div>
+<div class="ttc" id="aclassdict_1_1distributed__dict_html_a4147b7e660d4aa1ee7abae601b3f76c0"><div class="ttname"><a href="classdict_1_1distributed__dict.html#a4147b7e660d4aa1ee7abae601b3f76c0">dict::distributed_dict::query</a></div><div class="ttdeci">auto query(const u64 &amp;key) const -&gt; vpu64</div><div class="ttdoc">Queries the distributed dictionary for values associated with a key.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00236">dict.cpp:236</a></div></div>
+<div class="ttc" id="aclassdict_1_1distributed__dict_html_a612da5a0be5d8e0251aa645135380788"><div class="ttname"><a href="classdict_1_1distributed__dict.html#a612da5a0be5d8e0251aa645135380788">dict::distributed_dict::merge_bloom_filters</a></div><div class="ttdeci">auto merge_bloom_filters(const u32 &amp;dict_idx) -&gt; void</div><div class="ttdoc">Merges the Bloom filters of all local dictionaries.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00199">dict.cpp:199</a></div></div>
+<div class="ttc" id="aclassdict_1_1distributed__dict_html_af6addb68594ebecf655a781432c81bf1"><div class="ttname"><a href="classdict_1_1distributed__dict.html#af6addb68594ebecf655a781432c81bf1">dict::distributed_dict::insert</a></div><div class="ttdeci">auto insert(const u32 &amp;dict_idx, const u64 &amp;key, const pu64 &amp;value) -&gt; void</div><div class="ttdoc">Inserts a key-value pair into a specific local dictionary.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00192">dict.cpp:192</a></div></div>
+<div class="ttc" id="aclassdict_1_1int__list__dict_html"><div class="ttname"><a href="classdict_1_1int__list__dict.html">dict::int_list_dict</a></div><div class="ttdoc">Implements a dictionary mapping integers to lists of integer pairs.</div><div class="ttdef"><b>Definition</b> <a href="dict_8hpp_source.html#l00241">dict.hpp:242</a></div></div>
 <div class="ttc" id="aclassdict_1_1int__list__dict_html_a6a26a8d52069cd4df481e98e04450926"><div class="ttname"><a href="classdict_1_1int__list__dict.html#a6a26a8d52069cd4df481e98e04450926">dict::int_list_dict::int_list_dict</a></div><div class="ttdeci">int_list_dict()</div><div class="ttdoc">Constructs an empty integer-to-list dictionary.</div></div>
-<div class="ttc" id="aclassdict_1_1int__list__dict_html_aced25dd7a950004361d5519ba98a1d08"><div class="ttname"><a href="classdict_1_1int__list__dict.html#aced25dd7a950004361d5519ba98a1d08">dict::int_list_dict::insert</a></div><div class="ttdeci">auto insert(const u64 &amp;key, const pu64 &amp;value) -&gt; void</div><div class="ttdoc">Inserts a key-value pair into the dictionary.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00137">dict.cpp:137</a></div></div>
-<div class="ttc" id="aclassdict_1_1int__list__dict_html_ad2887471b921e1dee2b2fd870db601eb"><div class="ttname"><a href="classdict_1_1int__list__dict.html#ad2887471b921e1dee2b2fd870db601eb">dict::int_list_dict::query</a></div><div class="ttdeci">auto query(const u64 &amp;key, const vu32 &amp;hashes={}) const -&gt; vpu64</div><div class="ttdoc">Queries the dictionary for values associated with a key.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00145">dict.cpp:145</a></div></div>
-<div class="ttc" id="aclassdict_1_1int__list__dict_html_ae98e7d9149ba326a0f8864bccd8cbeb9"><div class="ttname"><a href="classdict_1_1int__list__dict.html#ae98e7d9149ba326a0f8864bccd8cbeb9">dict::int_list_dict::reserve</a></div><div class="ttdeci">auto reserve(const u64 &amp;size) -&gt; void</div><div class="ttdoc">Reserves space in the dictionary for a specified number of entries.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00132">dict.cpp:132</a></div></div>
-<div class="ttc" id="aclassdict_1_1parallel__bday__dict_html_a9ac7a20058ee63f5a4296bd485d30950"><div class="ttname"><a href="classdict_1_1parallel__bday__dict.html#a9ac7a20058ee63f5a4296bd485d30950">dict::parallel_bday_dict::parallel_bday_dict</a></div><div class="ttdeci">parallel_bday_dict(const u32 &amp;qnt_processes, const u64 &amp;expected_size, const double &amp;collision_probability, bool reserve=true)</div><div class="ttdoc">Constructs a parallel birthday paradox dictionary.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00257">dict.cpp:257</a></div></div>
-<div class="ttc" id="aclassdict_1_1parallel__bday__dict_html_aa287e0542c9f3bf6e5c7a00d8da08374"><div class="ttname"><a href="classdict_1_1parallel__bday__dict.html#aa287e0542c9f3bf6e5c7a00d8da08374">dict::parallel_bday_dict::insert</a></div><div class="ttdeci">auto insert(const u64 &amp;key, const pu64 &amp;value) -&gt; void</div><div class="ttdoc">Inserts a key-value pair into the parallel dictionary.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00296">dict.cpp:296</a></div></div>
-<div class="ttc" id="aclassdict_1_1parallel__bday__dict_html_ac8c3cedd6a8f04ab3210e034fa3c248d"><div class="ttname"><a href="classdict_1_1parallel__bday__dict.html#ac8c3cedd6a8f04ab3210e034fa3c248d">dict::parallel_bday_dict::query</a></div><div class="ttdeci">auto query(const u64 &amp;key, bool block=false) -&gt; vpu64</div><div class="ttdoc">Queries the parallel dictionary for values associated with a key.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00305">dict.cpp:305</a></div></div>
+<div class="ttc" id="aclassdict_1_1int__list__dict_html_aced25dd7a950004361d5519ba98a1d08"><div class="ttname"><a href="classdict_1_1int__list__dict.html#aced25dd7a950004361d5519ba98a1d08">dict::int_list_dict::insert</a></div><div class="ttdeci">auto insert(const u64 &amp;key, const pu64 &amp;value) -&gt; void</div><div class="ttdoc">Inserts a key-value pair into the dictionary.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00138">dict.cpp:138</a></div></div>
+<div class="ttc" id="aclassdict_1_1int__list__dict_html_ad2887471b921e1dee2b2fd870db601eb"><div class="ttname"><a href="classdict_1_1int__list__dict.html#ad2887471b921e1dee2b2fd870db601eb">dict::int_list_dict::query</a></div><div class="ttdeci">auto query(const u64 &amp;key, const vu32 &amp;hashes={}) const -&gt; vpu64</div><div class="ttdoc">Queries the dictionary for values associated with a key.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00146">dict.cpp:146</a></div></div>
+<div class="ttc" id="aclassdict_1_1int__list__dict_html_ae98e7d9149ba326a0f8864bccd8cbeb9"><div class="ttname"><a href="classdict_1_1int__list__dict.html#ae98e7d9149ba326a0f8864bccd8cbeb9">dict::int_list_dict::reserve</a></div><div class="ttdeci">auto reserve(const u64 &amp;size) -&gt; void</div><div class="ttdoc">Reserves space in the dictionary for a specified number of entries.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00133">dict.cpp:133</a></div></div>
+<div class="ttc" id="aclassdict_1_1parallel__bday__dict_html_a8cb7e01930c36c604aefa93b0049a7b0"><div class="ttname"><a href="classdict_1_1parallel__bday__dict.html#a8cb7e01930c36c604aefa93b0049a7b0">dict::parallel_bday_dict::merge_bloom_filters</a></div><div class="ttdeci">auto merge_bloom_filters(const u32 &amp;cpu_idx) -&gt; void</div><div class="ttdoc">Merges the Bloom filters of all local dictionaries.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00345">dict.cpp:345</a></div></div>
+<div class="ttc" id="aclassdict_1_1parallel__bday__dict_html_a9ac7a20058ee63f5a4296bd485d30950"><div class="ttname"><a href="classdict_1_1parallel__bday__dict.html#a9ac7a20058ee63f5a4296bd485d30950">dict::parallel_bday_dict::parallel_bday_dict</a></div><div class="ttdeci">parallel_bday_dict(const u32 &amp;qnt_processes, const u64 &amp;expected_size, const double &amp;collision_probability, bool reserve=true)</div><div class="ttdoc">Constructs a parallel birthday paradox dictionary.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00258">dict.cpp:258</a></div></div>
+<div class="ttc" id="aclassdict_1_1parallel__bday__dict_html_ac8c3cedd6a8f04ab3210e034fa3c248d"><div class="ttname"><a href="classdict_1_1parallel__bday__dict.html#ac8c3cedd6a8f04ab3210e034fa3c248d">dict::parallel_bday_dict::query</a></div><div class="ttdeci">auto query(const u64 &amp;key, bool block=false) -&gt; vpu64</div><div class="ttdoc">Queries the parallel dictionary for values associated with a key.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00327">dict.cpp:327</a></div></div>
+<div class="ttc" id="aclassdict_1_1parallel__bday__dict_html_ae80a04df098d3692909a7cb12ce7b1bd"><div class="ttname"><a href="classdict_1_1parallel__bday__dict.html#ae80a04df098d3692909a7cb12ce7b1bd">dict::parallel_bday_dict::insert</a></div><div class="ttdeci">auto insert(const u64 &amp;key, const pu64 &amp;value, const u32 &amp;cpu_idx=0) -&gt; void</div><div class="ttdoc">Inserts a key-value pair into the parallel dictionary.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00312">dict.cpp:312</a></div></div>
 <div class="ttc" id="adict_8hpp_html"><div class="ttname"><a href="dict_8hpp.html">dict.hpp</a></div><div class="ttdoc">Dictionary mapping integers to lists of integers with Bloom filter support.</div></div>
-<div class="ttc" id="adict_8hpp_html_a63ea6398cfc0811dbc0003ff64b783f8"><div class="ttname"><a href="dict_8hpp.html#a63ea6398cfc0811dbc0003ff64b783f8">pu32</a></div><div class="ttdeci">std::pair&lt; u32, u32 &gt; pu32</div><div class="ttdef"><b>Definition</b> <a href="dict_8hpp_source.html#l00027">dict.hpp:27</a></div></div>
-<div class="ttc" id="adict_8hpp_html_a9c692dba714c7fd9e68495937263bcf6"><div class="ttname"><a href="dict_8hpp.html#a9c692dba714c7fd9e68495937263bcf6">vu32</a></div><div class="ttdeci">std::vector&lt; u32 &gt; vu32</div><div class="ttdef"><b>Definition</b> <a href="dict_8hpp_source.html#l00029">dict.hpp:29</a></div></div>
-<div class="ttc" id="adict_8hpp_html_ade4a242793d067294c4349418c8c698b"><div class="ttname"><a href="dict_8hpp.html#ade4a242793d067294c4349418c8c698b">vpu64</a></div><div class="ttdeci">std::vector&lt; pu64 &gt; vpu64</div><div class="ttdef"><b>Definition</b> <a href="dict_8hpp_source.html#l00031">dict.hpp:31</a></div></div>
-<div class="ttc" id="adict_8hpp_html_af50a13c91da0494684407e754257804d"><div class="ttname"><a href="dict_8hpp.html#af50a13c91da0494684407e754257804d">pu64</a></div><div class="ttdeci">std::pair&lt; u64, u64 &gt; pu64</div><div class="ttdef"><b>Definition</b> <a href="dict_8hpp_source.html#l00028">dict.hpp:28</a></div></div>
+<div class="ttc" id="adict_8hpp_html_a63ea6398cfc0811dbc0003ff64b783f8"><div class="ttname"><a href="dict_8hpp.html#a63ea6398cfc0811dbc0003ff64b783f8">pu32</a></div><div class="ttdeci">std::pair&lt; u32, u32 &gt; pu32</div><div class="ttdef"><b>Definition</b> <a href="dict_8hpp_source.html#l00028">dict.hpp:28</a></div></div>
+<div class="ttc" id="adict_8hpp_html_a9c692dba714c7fd9e68495937263bcf6"><div class="ttname"><a href="dict_8hpp.html#a9c692dba714c7fd9e68495937263bcf6">vu32</a></div><div class="ttdeci">std::vector&lt; u32 &gt; vu32</div><div class="ttdef"><b>Definition</b> <a href="dict_8hpp_source.html#l00030">dict.hpp:30</a></div></div>
+<div class="ttc" id="adict_8hpp_html_ade4a242793d067294c4349418c8c698b"><div class="ttname"><a href="dict_8hpp.html#ade4a242793d067294c4349418c8c698b">vpu64</a></div><div class="ttdeci">std::vector&lt; pu64 &gt; vpu64</div><div class="ttdef"><b>Definition</b> <a href="dict_8hpp_source.html#l00032">dict.hpp:32</a></div></div>
+<div class="ttc" id="adict_8hpp_html_af50a13c91da0494684407e754257804d"><div class="ttname"><a href="dict_8hpp.html#af50a13c91da0494684407e754257804d">pu64</a></div><div class="ttdeci">std::pair&lt; u64, u64 &gt; pu64</div><div class="ttdef"><b>Definition</b> <a href="dict_8hpp_source.html#l00029">dict.hpp:29</a></div></div>
 <div class="ttc" id="anamespacedict_html"><div class="ttname"><a href="namespacedict.html">dict</a></div><div class="ttdoc">Provides data structures and algorithms for a dictionary mapping integers to lists of integers,...</div></div>
 <div class="ttc" id="anamespacehash_html"><div class="ttname"><a href="namespacehash.html">hash</a></div><div class="ttdoc">Namespace for hash functions.</div></div>
-<div class="ttc" id="astructdict_1_1bloom__filter__config_html"><div class="ttname"><a href="structdict_1_1bloom__filter__config.html">dict::bloom_filter_config</a></div><div class="ttdoc">Configuration parameters for the Bloom filter.</div><div class="ttdef"><b>Definition</b> <a href="dict_8hpp_source.html#l00049">dict.hpp:50</a></div></div>
-<div class="ttc" id="astructdict_1_1bloom__filter__config_html_ae26ac1a03af9034e89313edaf1740c28"><div class="ttname"><a href="structdict_1_1bloom__filter__config.html#ae26ac1a03af9034e89313edaf1740c28">dict::bloom_filter_config::false_positive_probability</a></div><div class="ttdeci">double false_positive_probability</div><div class="ttdef"><b>Definition</b> <a href="dict_8hpp_source.html#l00052">dict.hpp:52</a></div></div>
-<div class="ttc" id="astructdict_1_1dict__entry_html_a05fb764728d9846be74e76eb550271be"><div class="ttname"><a href="structdict_1_1dict__entry.html#a05fb764728d9846be74e76eb550271be">dict::dict_entry::value_list</a></div><div class="ttdeci">vpu64 value_list</div><div class="ttdef"><b>Definition</b> <a href="dict_8hpp_source.html#l00190">dict.hpp:190</a></div></div>
-<div class="ttc" id="astructdict_1_1dict__entry_html_a38169a1595a45a944cad8c91f520867c"><div class="ttname"><a href="structdict_1_1dict__entry.html#a38169a1595a45a944cad8c91f520867c">dict::dict_entry::value</a></div><div class="ttdeci">pu64 value</div><div class="ttdef"><b>Definition</b> <a href="dict_8hpp_source.html#l00189">dict.hpp:189</a></div></div>
-<div class="ttc" id="astructdict_1_1dict__entry_html_a3945b51ef374d6865c57e206de78ab62"><div class="ttname"><a href="structdict_1_1dict__entry.html#a3945b51ef374d6865c57e206de78ab62">dict::dict_entry::state</a></div><div class="ttdeci">std::uint8_t state</div><div class="ttdef"><b>Definition</b> <a href="dict_8hpp_source.html#l00188">dict.hpp:188</a></div></div>
-<div class="ttc" id="astructdict_1_1dict__entry_html_a698d34ff1348c3a319bdd58b61f0c476"><div class="ttname"><a href="structdict_1_1dict__entry.html#a698d34ff1348c3a319bdd58b61f0c476">dict::dict_entry::insert</a></div><div class="ttdeci">auto insert(const pu64 &amp;new_value) -&gt; std::uint8_t</div><div class="ttdoc">Inserts a new value into the entry.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00109">dict.cpp:109</a></div></div>
-<div class="ttc" id="astructdict_1_1dict__entry_html_a6f1be7d32b3d9a119ec4b79da388adeb"><div class="ttname"><a href="structdict_1_1dict__entry.html#a6f1be7d32b3d9a119ec4b79da388adeb">dict::dict_entry::get_values</a></div><div class="ttdeci">auto get_values() const -&gt; vpu64</div><div class="ttdoc">Retrieves the list of values associated with the entry.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00098">dict.cpp:98</a></div></div>
+<div class="ttc" id="astructdict_1_1bloom__filter__config_html"><div class="ttname"><a href="structdict_1_1bloom__filter__config.html">dict::bloom_filter_config</a></div><div class="ttdoc">Configuration parameters for the Bloom filter.</div><div class="ttdef"><b>Definition</b> <a href="dict_8hpp_source.html#l00050">dict.hpp:51</a></div></div>
+<div class="ttc" id="astructdict_1_1bloom__filter__config_html_ae26ac1a03af9034e89313edaf1740c28"><div class="ttname"><a href="structdict_1_1bloom__filter__config.html#ae26ac1a03af9034e89313edaf1740c28">dict::bloom_filter_config::false_positive_probability</a></div><div class="ttdeci">double false_positive_probability</div><div class="ttdef"><b>Definition</b> <a href="dict_8hpp_source.html#l00053">dict.hpp:53</a></div></div>
+<div class="ttc" id="astructdict_1_1dict__entry_html_a05fb764728d9846be74e76eb550271be"><div class="ttname"><a href="structdict_1_1dict__entry.html#a05fb764728d9846be74e76eb550271be">dict::dict_entry::value_list</a></div><div class="ttdeci">vpu64 value_list</div><div class="ttdef"><b>Definition</b> <a href="dict_8hpp_source.html#l00205">dict.hpp:205</a></div></div>
+<div class="ttc" id="astructdict_1_1dict__entry_html_a38169a1595a45a944cad8c91f520867c"><div class="ttname"><a href="structdict_1_1dict__entry.html#a38169a1595a45a944cad8c91f520867c">dict::dict_entry::value</a></div><div class="ttdeci">pu64 value</div><div class="ttdef"><b>Definition</b> <a href="dict_8hpp_source.html#l00204">dict.hpp:204</a></div></div>
+<div class="ttc" id="astructdict_1_1dict__entry_html_a3945b51ef374d6865c57e206de78ab62"><div class="ttname"><a href="structdict_1_1dict__entry.html#a3945b51ef374d6865c57e206de78ab62">dict::dict_entry::state</a></div><div class="ttdeci">std::uint8_t state</div><div class="ttdef"><b>Definition</b> <a href="dict_8hpp_source.html#l00203">dict.hpp:203</a></div></div>
+<div class="ttc" id="astructdict_1_1dict__entry_html_a698d34ff1348c3a319bdd58b61f0c476"><div class="ttname"><a href="structdict_1_1dict__entry.html#a698d34ff1348c3a319bdd58b61f0c476">dict::dict_entry::insert</a></div><div class="ttdeci">auto insert(const pu64 &amp;new_value) -&gt; std::uint8_t</div><div class="ttdoc">Inserts a new value into the entry.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00110">dict.cpp:110</a></div></div>
+<div class="ttc" id="astructdict_1_1dict__entry_html_a6f1be7d32b3d9a119ec4b79da388adeb"><div class="ttname"><a href="structdict_1_1dict__entry.html#a6f1be7d32b3d9a119ec4b79da388adeb">dict::dict_entry::get_values</a></div><div class="ttdeci">auto get_values() const -&gt; vpu64</div><div class="ttdoc">Retrieves the list of values associated with the entry.</div><div class="ttdef"><b>Definition</b> <a href="dict_8cpp_source.html#l00099">dict.cpp:99</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 <!-- start footer part -->
