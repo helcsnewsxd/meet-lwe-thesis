@@ -4,5 +4,1719 @@
 
 
 \chapter{Marco teórico}
-%TODO: Complete chapter
-TODO
+Previo al desarrollo y explicación de los algoritmos combinatorios seleccionados
+para resolver instancias de Learning With Errors, será necesario establecer una
+base sólida de notación, definiciones y propiedades fundamentales en las cuales
+basarnos.
+Por este motivo, el presente capítulo será el pilar gracias al cual el trabajo
+de investigación podrá tener forma y desarrollarse adecuadamente.
+
+\section{Números y conjuntos}
+Los conjuntos de números naturales, enteros y reales se denotarán como $\N, \Z, \R$
+respectivamente.
+En particular, para los números naturales, se considerará el $0$ como parte integrante
+del conjunto, es decir $\N = \{0, 1, 2, \dots\}$.
+Los elementos de estos conjuntos serán denotados con letras minúsculas del alfabeto
+latino, es decir, $a, b, x, z$.
+Además, se utilizarán las operaciones sumatoria y productoria dadas por $\sum$ y $\prod$ 
+tales que si $b, e \in \Z$:
+
+\begin{equation*}
+  \begin{aligned}
+    \sum_{i = b}^e x_i &= x_b + x_{b+1} + \dots + x_{e-1} + x_e \\
+    \prod_{i=b}^e x_i &= x_b \times x_{b+1} \times \dots \times x_{e-1} \times x_e
+  \end{aligned}
+\end{equation*}
+
+En caso de que $e < b$, el resultado de estas operaciones son los correspondientes 
+números neutros, $0$ para la sumatoria y $1$ para la productoria.
+
+Para espacios vectoriales, sea $n \in \N$, se definirán los conjuntos
+$\N^n, \Z^n, \R^n$ tales que representan los vectores $n$-dimensionales para cada
+una de las clases de números correspondiente.
+Los elementos de estos conjuntos serán denotados con letras minúsculas del alfabeto
+latino en negrita, es decir, $\vvec{a}, \vvec{b}, \vvec{x}, \vvec{z}$.
+En particular, sea $\vvec{a} \in \N^n$, la indexación es desde el $0$ y se define
+$\vvec{a}_i$ para $i < n \in \N$ tal que es el $i$-ésimo número del vector $\vvec{a}$.
+Además, su definición se expande como $\vvec{a} = \fangle{\vvec{a}_0, \dots,
+		\vvec{a}_{n-1}}$.
+Análogamente se tienen las mismas consideraciones para $\Z^n$ y $\R^n$.
+
+Finalmente, también se incluirán las matrices.
+Por ello, sean $n, m \in \N$, se definen los conjuntos $\N{n}{m},
+	\Z{n}{m}, \R{n}{m}$ tales que representan las matrices de dimensión $(n, m)$ para
+cada una de las clases de números correspondiente.
+Los elementos de estos conjuntos serán denotados con letras mayúsculas del alfabeto
+latino en negrita, es decir, $\mmat{A}, \mmat{B}, \mmat{X}, \mmat{Z}$.
+Sean $\mmat{A} \in \N{n}{m},\ i < n \in \N,\ j < m \in \N$, entonces $\mmat{A}^j$
+representa el $j$-ésimo vector columna mientras que $\mmat{A}_i$ el $i$-ésimo vector
+fila de la matriz $\mmat{A}$.
+Así mismo, sean $\I, \J \subseteq \N$ conjuntos de índices, se define
+$\mmat{A}_{\I, \J}$ como la matriz resultante de seleccionar únicamente los
+vectores filas cuyos índices estaban en $\I$, y los vectores columnas representados
+en $\J$.
+Para casos generales, $\mmat{A}_{*, \J}$ selecciona todas las filas y $\mmat{A}_{\I, *}$
+todas las columnas.
+
+En el aspecto operacional, el producto punto entre dos vectores $\vvec{a}, \vvec{b}$ se 
+denotará como $\fangle{\vvec{a},\vvec{b}}$, y las normas como $\norm{\ }$, en particular 
+de $\norm{\ }_p$ con $p \geq 1 \in \N$ y $\norm{\ }_{\infty}$.
+Las mismas convenciones y definiciones se extienden para $\Z{n}{m}$ y $\R{n}{m}$.
+Como la investigación está enfocada en la parte combinatoria del problema de Learning
+With Errors, no se incluirá mayor información respecto a la parte algebraica.
+
+Además de las operaciones básicas (suma, resta, multiplicación y división), para $\N$ se tomarán en cuenta las operaciones
+realizadas bajo la representación binaria de los números (big endian), tales como AND bit a bit
+($\band$), OR bit a bit ($\bor$), XOR ($\xor$), complemento ($\bnot{\phantom{a}}$),
+desplazamiento a derecha ($\gg$) y desplazamiento a izquierda ($\ll$).
+\begin{remark}
+	Desplazar a derecha es equivalente a la división entera por $2$, mientras que
+	desplazar a izquierda equivale a multiplicar el número por $2$.
+	Ambas operaciones se hacen tantas veces se indique en el operando.
+	Sin embargo, se introduce esta notación más computacional que matemática para
+	una mayor facilidad y sencillez al explicar los algoritmos y las propiedades.
+\end{remark}
+
+En lo respectivo al análisis o cálculo matemático, se utilizarán todas las nociones
+de límite, derivada e integrales ($\int$) sin introducir sus definiciones como 
+parte del marco teórico.
+En cuanto a conjuntos, se usa $\emptyset$ para representar el conjunto vacío
+($\emptyset = \{\}$), $\bnot{\phantom{a}}$ el operador complemento, $\cup$ la unión, $\cap$ la intersección,
+$\setminus$ la diferencia entre conjuntos, $\size{\phantom{a}}$ la cardinalidad
+(con el caso específico de $\size{\phantom{a}}{x}$ para el conteo de $x$'s en el conjunto)
+y $\rand$ el operador de sampleo uniformemente aleatorio.
+Para funciones, se denotará $\circ$ al operador de composición, tal que
+$f \circ g = x \mapsto f(g(x))$.
+
+\section{Combinatoria}
+Dado que en el trabajo va a ser de especial importancia el conteo de elementos 
+en ordenamientos especiales, se introducirán algunos conceptos básicos de combinatoria 
+y propiedades de sus operaciones.
+
+Sea $n \in \N$, si suponemos que tenemos una lista de objetos con $n$ elementos distinguibles
+entre sí, entonces la cantidad de formas de realizar un ordenamiento de ellos es igual a 
+$n \times n-1 \times \dots \times 1$ y se denota como $n!$, el factorial de $n$.
+Es decir, la cantidad total de permutaciones sin repetición es de $n!$.
+
+Sin embargo, si hay algunos elementos que son indistinguibles entre sí, estamos frente 
+a lo que se llama permutaciones con repetición.
+Supongamos que tenemos grupos de elementos que son indistinguibles, y que sus tamaños 
+son $a_0, \dots, a_k$ con $k \in \N$ y tal que $\sum_{i=0}^k a_i < n$.
+Luego, la cantidad total de formas de ordenar la lista es igual a $\frac{n!}{a_1! \dots a_k!}$.
+
+Ahora, si solo nos interesa la cantidad de maneras de ``agrupar'' los elementos independientemente
+del orden, entonces usamos los combinatorios (o coeficientes binomiales).
+Sean $n, m \in \N$ tal que $m \leq n$, entonces se utiliza para contar la cantidad de posibilidades de 
+elección de $m$ objetos diferentes provenientes de una colección mayor de $n$ elementos.
+En este caso, la idea es formar dos grupos de tamaño $m$ y $n-m$ donde no hay un orden.
+Con esta idea y usando permutaciones con repetición, se llega al valor resultante de las combinaciones:
+$\frac{n!}{m!(n-m)!}$.
+Los combinatorios como estos se denotan como $\binom{n}{m}$.
+En el caso especial de que $m > n$, se considerará que $\binom{n}{m} = 0$.
+
+Dado que este último concepto será el de mayor utilidad durante el escrito, se introducirán 
+varias propiedades conocidas de los números combinatorios~\cite{DBLP:books/lib/Knuth97}.
+
+\begin{proposition}[Propiedades de los coeficientes binomiales]
+  \label{prop:binomial_coeff}
+  Sean $n, m \in \N$, entonces se cumplen las siguientes:
+
+  \begin{itemize}
+    \item Simetría: $\binom{n}{k} = \binom{n}{n-k}$ para $k \in \Z$
+    \item Extracción de coeficientes: $\binom{n}{m} = \frac{n}{m}\binom{n-1}{m-1}$ con $m \neq 0$
+    \item Adición o Identidad de Pascal: $\binom{n}{m} = \binom{n-1}{m} + \binom{n-1}{m-1}$ 
+    \item Fórmula de la suma: $\sum\limits_{k=0}^m \binom{n+k}{k} = \binom{n+m+1}{m}$ con $k \in \Z, m \geq 0$
+    \item Binomio de Newton: $(x + y)^n = \sum\limits_k \binom{n}{k} x^ky^{n-k}$ con $x, y \in \Z$
+    \item Simplificación: $\binom{n}{r} \binom{r}{m} = \binom{n}{m} \binom{n-m}{r-m}$ con $r \in \Z$
+    \item Suma de productos: $\sum\limits_k \binom{r}{k}\binom{s}{n-k} = \binom{r+s}{n}$ con $r,s,k \in \Z$
+  \end{itemize}
+\end{proposition}
+
+\section{Probabilidad y distribuciones}
+Otra área importante para tratar como conocimiento base necesario para la investigación,
+son los conceptos de probabilidad y variables aleatorias, con distribuciones de
+probabilidad específicas que usaremos~\cite{degroot2012probability}.
+En particular, la importancia se debe al uso de nociones de probabilidad y de 
+las distribuciones tanto para la definición del problema de Learning With Errors, 
+como así también para el análisis práctico de los algoritmos en base a los
+resultados que obtuvimos.
+
+\subsection{Nociones de probabilidad}
+Un suceso puede ser o bien determinístico (el resultado se puede predecir con exactitud),
+o bien aleatorio.
+Es a este último tipo de eventos, cuando están asociados a un experimentos, a los 
+que se les asigna una probabilidad.
+
+En particular, haremos las siguientes consideraciones:
+\begin{itemize}
+  \item Experimento aleatorio: todo proceso que genera resultados aleatorios 
+  \item Espacio muestral $\Omega$: conjunto de todos los resultados posibles del experimento 
+  \item Evento: cualquier subconjunto de $\Omega$ 
+  \item Familia de eventos de $\Omega(\mathcal{A})$: conjunto de elementos de $\Omega$ no vacío 
+    tal que:
+    \begin{itemize}
+      \item Si $A \in \mathcal{A}$, entonces $\bnot{A} \in \mathcal{A}$
+      \item Si $A_i$ para $i \geq 1 \in \N$ son eventos en $\mathcal{A}$, entonces 
+        $\bigcup\limits_{i=1}^\infty A_i \in \mathcal{A}$
+    \end{itemize}
+\end{itemize}
+
+Con ello, definimos:
+\begin{definition}[Probabilidad]
+  Sea $\Omega$ un espacio muestral y dada una familia de eventos $\Omega(\mathcal{A})$,
+  se define como probabilidad a una función $P: \mathcal{A} \to \R$ tal que:
+  \begin{itemize}
+    \item $0 \leq P(A) \leq 1$ para cada $A \in \mathcal{A}$
+    \item $P(\Omega) = 1$
+    \item $P\left(\bigcup\limits_{i=1}^\infty A_i\right) = \sum\limits_{i=1}^\infty P(A_i)$
+      para $A_i$ con $i \geq 1 \in \N$ eventos disjuntos en $\mathcal{A}$
+  \end{itemize}
+\end{definition}
+\begin{definition}[Modelo probabilístico]
+  Un modelo probabilístico a aquél formado por el espacio muestral 
+  $\Omega$, una familia de eventos de $\Omega(\mathcal{A})$ y una medida de
+  probabilidad $P$.
+  Se denotará como $(\Omega, \mathcal{A}, P)$.
+\end{definition}
+\begin{remark}
+  Si bien la definición requiere especificar el modelo probabilístico, este 
+  será especificado según el contexto y nos centraremos principalmente en 
+  la función de probabilidad.
+\end{remark}
+
+\begin{proposition}[Propiedades fundamentales de la probabilidad]
+  Para cualesquiera $A$ y $B$ eventos se cumple:
+  \begin{itemize}
+    \item Si $A \subset B$ entonces $P(B) = P(A) + P(B \setminus A)$ y $P(B) \geq P(A)$
+    \item $P(\bnot{A}) = 1-P(A)$
+    \item $P(A \cup B) = P(A) + P(B) - P(A \cap B)$
+    \item Si $A, B$ son disjuntos, entonces $P(A \cap B) = 0$
+  \end{itemize}
+\end{proposition}
+
+\subsection{Variables aleatorias}
+Una variable aleatoria es una función que permite asociar valores del espacio 
+muestral con números reales.
+Sea $(\Omega, \mathcal{A}, P)$ un modelo probabilístico, si $x \in \R$ entonces 
+se considerará la siguiente notación:
+\begin{equation*}
+  [X \leq x] = \{w \in \Omega : X(w) \leq x\}
+  \qquad 
+  [X = x] = \{w \in \Omega : X(w) = x\}
+\end{equation*}
+
+Con ello, podemos proceder con las definiciones.
+\begin{definition}[Variable aleatoria: VA]
+  \label{def:va}
+  Sea $(\Omega, \mathcal{A}, P)$ un modelo probabilístico.
+  Se llama variable aleatoria a cualquier función $X : \Omega \to \R$ tal que 
+  $[X \leq x] \in \mathcal{A}$ para todo $x \in \R$.
+\end{definition}
+\begin{definition}[Función de distribución acumulada: FDA]
+  \label{def:FDA}
+  Dada $X$ una VA, entonces se llama función de distribución acumulada a la 
+  función $F: \R \to [0, 1]$ definida como:
+  \begin{equation*}
+    F(x) = P([X \leq x]) \quad \forall x\in\R
+  \end{equation*}
+\end{definition}
+\begin{remark}
+  Dados $a, b \in \R$, el conjunto $[a, b]$ es una notación para abstraer 
+  el conjunto dado por $\{x \in \R : a \leq x \leq b\}$.
+  Del mismo modo, se notan $(a, b],\ [a, b),\ (a, b)$ de manera similar salvo 
+  que no se considera la pertenencia del elemento extremo que tiene paréntesis.
+  Es decir, por ejemplo, $[a, b) = \{x \in \R : a \leq x < b\}$.
+\end{remark}
+
+\subsubsection{Variables aleatorias discretas}
+\begin{definition}[Variable aleatoria discreta: VAD]
+  Sea $(\Omega, \mathcal{A}, P)$ un modelo probabilístico y $X : \Omega \to \R$ una VA,
+  entonces $X$ es una variable aleatoria discreta si toma un número 
+  finito o infinito numerable de valores con probabilidad positiva.
+\end{definition}
+
+Con ello, entonces, se puede introducir la función de probabilidad de masa,
+valores asociados como esperanza, varianza y desviación estándar,
+y distribuciones seleccionadas (que se usarán en posteriores capítulos).
+\begin{definition}[Función de probabilidad de masa para VAD: FPM]
+  \label{def:FPM}
+  Sea $(\Omega,\mathcal{A},P)$ un modelo probabilístico y $X:\Omega\to\R$ una VAD, se
+  llama función de probabilidad de masa a la función $p:\R\to[0,1]$
+  definida como:
+  \begin{equation*}
+    p(x) = P([X = x])\quad\forall x\in\R
+  \end{equation*}
+\end{definition}
+
+Los valores asociados a la FPM se definen como sigue.
+\begin{definition}[Esperanza para VAD]
+  Sea $X$ una VAD con $\im{X} = \{x_i : i \in I\}$ y $p$ su FPM, se define el 
+  valor esperado, valor medio o esperanza de $X$ como 
+  \begin{equation*}
+    E(X) = \sum_{i\in I} x_ip(x_i)
+  \end{equation*}
+  siempre que $\sum\limits_{i\in I} \size{x_i}p(x_i) < \infty$.
+
+  Se denota como $\mu = E(X)$.
+\end{definition}
+\begin{proposition}[Linealidad de la esperanza]
+  Sea $X$ VAD con $E(X) < \infty$ entonces
+  \begin{equation*}
+    E(aX + b) = aE(X) + b \quad \forall a, b \in \R
+  \end{equation*}
+\end{proposition}
+
+\begin{definition}[Varianza y desviación estándar]
+  Sea $X$ una VAD con $\im{X} = \{x_i : i \in I\}$, $p$ una FPM y $E(X) = \mu$,
+  entonces si $E(X^2) < \infty$ se define la varianza de $X$ como:
+  \begin{equation*}
+    V(X) = E(X - \mu)^2 
+  \end{equation*}
+  y la desviación estándar de $X$ como 
+  \begin{equation*}
+    \sqrt{V(X)}
+  \end{equation*}
+
+  Se denotará la varianza con $\sigma^2 = V(X)$ y al desvío estándar con $\sigma = \sqrt{V(X)}$.
+\end{definition}
+\begin{proposition}[Propiedades básicas de la varianza]
+  Sea $X$ una VAD con $E(X^2) < \infty$ entonces:
+  \begin{itemize}
+    \item $0 \leq V(X) = E(X^2) - \mu^2$
+    \item $V(aX + b) = a^2V(X)\ \forall a,b \in \R$
+  \end{itemize}
+\end{proposition}
+
+Para un caso particular de una de las distribuciones, será necesario introducir 
+también el valor de su función generadora de momentos~\cite{degroot2012probability}.
+Para ello, primero la definimos:
+\begin{definition}[Función generadora de momentos: FGM]
+  \label{def:fgm}
+  Sea $X$ una VAD y $E$ su esperanza asociada, entonces se define la función generadora 
+  de momentos como $M_X : \R \to \R$ tal que:
+  \begin{equation*}
+    M_X(t) = E(e^{tX}) \quad t \in \R
+  \end{equation*}
+\end{definition}
+
+Con todos los conceptos ya introducidos, se puede proceder con la descripción 
+de las distribuciones que usaremos.
+En particular, estas serán Binomial y Geométrica.
+
+\paragraph{Distribución Binomial}
+Esta distribución se considera cuando el experimento consta de $n$ ensayos 
+idénticos con solo dos resultados (éxito o fracaso), tal que son independientes 
+uno de otros y la probabilidad de éxito es constante siempre.
+Más formalmente:
+\begin{definition}[Distribución Binomial]
+  \label{def:binomial}
+  Consideremos un experimento Binomial que consta de $n$ ensayos independientes 
+  y probabilidad de éxito $p = P(E)$ en cada uno.
+  Si la VAD $X$ es la que cuenta el número de éxitos en $n$ ensayos independientes,
+  se dice que $X$ tiene distribución Binomial de parámetros $n$ y $p$.
+
+  Se denota $X \sim B(n, p)$.
+\end{definition}
+\begin{proposition}
+  \label{prop:binomial_props}
+  Sea $X$ una VAD tal que $X \sim B(n, p)$ entonces:
+  \begin{itemize}
+    \item La FPM es:
+      \begin{equation*}
+        p(x) = \begin{cases}
+          \binom{n}{x} p^x(1-p)^{n-x} &\forall x \in \{k \in \Z : 0 \leq k \leq n\} \\ 
+          0 &\text{c.c.}
+        \end{cases}
+      \end{equation*}
+    \item $E(X) = np$ y $V(X) = np(1-p)$
+    \item Su FGM es igual a~\cite{degroot2012probability}:
+      \begin{equation*}
+        M_X(t) = \left( 1-p+pe^t \right)^n
+      \end{equation*}
+  \end{itemize}
+\end{proposition}
+
+\paragraph{Distribución Geométrica}
+Esta distribución considera el mismo contexto que el de la distribución binomial.
+Sin embargo, la principal diferencia es que en vez de contar el número de éxitos en $n$
+ensayos independientes, se pretende contar la cantidad de pruebas necesarias hasta 
+obtener el primer éxito.
+Más formalmente:
+\begin{definition}[Distribución Geométrica]
+  \label{def:geometric}
+  Consideremos un experimento Binomial que consta de varios ensayos independientes 
+  y una probabilidad de éxito $p = P(E)$ en cada uno.
+  Si la VAD $X$ es la que cuenta el número de intentos necesarios hasta obtener 
+  el primer éxito, se dice que $X$ tiene distribución Geométrica de parámetro $p$.
+
+  Se denota $X \sim G(p)$.
+\end{definition}
+\begin{proposition}
+  \label{prop:geometric_props}
+  Sea $X$ una VAD tal que $X \sim G(p)$, entonces:
+  \begin{itemize}
+    \item La FPM es:
+      \begin{equation*}
+        p(x) = p(1-p)^{x-1}
+      \end{equation*}
+    \item $E(X) = \frac{1}{p}$ y $V(X) = \frac{1-p}{p^2}$
+  \end{itemize}
+\end{proposition}
+
+\subsubsection{Variables aleatorias continuas}
+\begin{definition}[Variable aleatoria continua: VAC]
+  Sea $X$ una VA sobre un modelo probabilístico $(\Omega,\mathcal{A},P)$,
+  se dice que $X$ es una variable aleatoria continua si
+  \begin{equation*}
+    P(X = x) = 0 \quad \forall x \in \R
+  \end{equation*}
+\end{definition}
+\begin{remark}
+  Si $X$ es una VAC, por \autoref{def:FDA},
+  se cumple que:
+  \begin{itemize}
+    \item $P(a < X \leq b) = P(a \leq X \leq b) = P(a \leq X < b) = P(a < X < b) = F(b) - F(a)$ para $a < b \in \R$
+    \item $P(X \geq a) = P(X > a) = 1 - F(a)$ para $a \in \R$
+  \end{itemize}
+\end{remark}
+
+En este trabajo, se utilizará únicamente la noción de la distribución Normal o 
+de Gauss, por lo que las definiciones brindadas se reducirán únicamente a las 
+variables aleatorias absolutamente continuas.
+Para ello, primero introducimos la definición de función de densidad de probabilidad
+(el equivalente continuo a FPM de \autoref{def:FPM}).
+\begin{definition}[Función de densidad de probabilidad: FDP]
+  Se llama función de densidad de probabilidad a toda función $f : \R \to \R$
+  no negativa tal que $\int_{-\infty}^\infty f(t)dt = 1$.
+\end{definition}
+
+Luego, entonces, podemos definir las variables aleatorias absolutamente continuas.
+\begin{definition}[Variable aleatoria absolutamente continua: VAAC]
+  Sea $X$ una VAC con FDA $F$ y sea $f$ una FDP tal que 
+  \begin{equation*}
+    F(x) = \int_{-\infty}^\infty f(t)dt \quad \forall x \in \R
+  \end{equation*}
+  entonces se dice que $X$ es una variable aleatoria absolutamente continua o,
+  equivalentemente, que $F$ es una FDA absolutamente continua.
+\end{definition}
+\begin{proposition}
+  Si $X$ es una VAAC, entonces $\forall a < b \in R$ se tiene que
+  \begin{equation*}
+    P(a \leq X \leq b) = F(b) - F(a) = \int_a^b f(t)dt
+  \end{equation*}
+\end{proposition}
+\begin{proposition}
+  Si $X$ es una VAC con FDA $F$ tal que tiene derivada continua, salvo en un 
+  conjunto finito de valores, entonces $X$ es VAAC y su FDP está dada por
+  \begin{equation*}
+    f(x) = \begin{cases}
+      F'(x) &\forall x \text{ donde exista la derivada } \\ 
+      0 &\text{c.c.}
+    \end{cases}
+  \end{equation*}
+\end{proposition}
+
+Los valores asociados a la FDP (esperanza, varianza y desvío), se definen a 
+continuación.
+\begin{definition}[Esperanza para VAC]
+  Sea $X$ una VAC sobre $(\Omega,\mathcal{A},P)$ con FDP $f$, se define 
+  el valor esperado, valor medio o esperanza de $X$ como 
+  \begin{equation*}
+    E(X) = \int_{-\infty}^\infty xf(x)dx
+  \end{equation*}
+  siempre que $\int_{-\infty}^\infty \size{x}f(x)dx < \infty$.
+
+  Se denota como $\mu = E(X)$.
+\end{definition}
+\begin{proposition}[Linealidad de la esperanza]
+  Sea $X$ VAC con $E(X) < \infty$ entonces
+  \begin{equation*}
+    E(aX + b) = aE(X) + b \quad \forall a, b \in \R
+  \end{equation*}
+\end{proposition}
+
+\begin{definition}[Varianza y desviación estándar]
+  Sea $X$ una VAC con FDP $f$, entonces se define la varianza de $X$ como 
+  \begin{equation*}
+    V(X) = E\left((X-\mu)^2\right) = \int_{-\infty}^\infty (x-\mu)^2f(x)dx 
+  \end{equation*}
+  siempre que $E(X^2) < \infty$ y donde $\mu = E(X)$.
+  Se llama desviación estándar de $X$ a la raíz cuadrada de la varianza.
+
+  Se denota con $\sigma^2$ a la varianza y con $\sigma$ al desvío estándar.
+\end{definition}
+\begin{proposition}[Propiedades básicas de la varianza]
+  Sea $X$ una VAC con $E(X^2) < \infty$ entonces:
+  \begin{itemize}
+    \item $0 \leq V(X) = E(X^2) - \mu^2$
+    \item $V(aX + b) = a^2V(X)\ \forall a,b \in \R$
+  \end{itemize}
+\end{proposition}
+
+Con todos los conceptos ya introducidos, se puede proceder con la descripción 
+de la distribución que usaremos.
+En particular, esta será la Distribución Normal o Gaussiana.
+
+\paragraph{Distribución Normal}
+Esta distribución es una de las más importantes dentro de la Teoría de la Probabilidad 
+y Estadística porque muchas variables pueden ser aproximadas por ella.
+\begin{definition}[Distribución Normal]
+  \label{def:gauss_distrib}
+  Sea $X$ una VAC, diremos que tiene distribución Normal de parámetros $\mu$ y
+  $\sigma^2$ si su FDP es 
+  \begin{equation*}
+    f(x) = \frac{1}{\sqrt{2\pi\sigma^2}} e^{-\frac{(x-\mu)^2}{2\sigma^2}}
+    \quad 
+    \forall x \in \R
+  \end{equation*}
+
+  Se denota como $X \sim N(\mu, \sigma^2)$.
+\end{definition}
+
+\section{Entropía y relación con coeficientes binomiales}
+Para lo referente al análisis asintótico de los algoritmos y los espacios de búsqueda
+de cada uno de ellos, se introducirá en esta sección las nociones de entropía.
+Especialmente, se hará enfoque en la función de entropía binaria y su relación 
+con los coeficientes binomiales~\cite{Mitzenmacher_Upfal}.
+
+Entropía de una variable aleatoria es una función de su distribución que da una 
+medida de la aleatoriedad de la distribución.
+Más formalmente:
+\begin{definition}[Entropía en bits]
+  La entropía en bits de una variable aleatoria discreta $X$ está dada por 
+  \begin{equation*}
+    H(X) = -\sum_x P(X = x) \log_2\left(P(X = x)\right)
+  \end{equation*}
+  donde la sumatoria sobre todos los valores $x$ en el rango de $X$.
+  Equivalentemente, se escribe 
+  \begin{equation*}
+    H(X) = E\left(\log_2 \frac{1}{P(X)}\right)
+  \end{equation*}
+\end{definition}
+\begin{definition}[Función de entropía binaria]
+  \label{def:binary_entropy}
+  La función de entropía binaria $H$ para una variable aleatoria que asume solo
+  dos posibles resultados, uno de los cuales ocurre con probabilidad $p$, está 
+  dada por 
+  \begin{equation*}
+    H(p) = -p \log_2(p) - (1-p) \log_2(1-p)
+  \end{equation*}
+\end{definition}
+\begin{remark}
+  La función $H$ es continua en el intervalo entre $0$ y $1$, tiene forma de 
+  campana y cumple que $H(0) = H(1) = 0$ y $H\left(\frac{1}{2}\right) = 1$
+\end{remark}
+
+La relación que tiene con los coeficientes binomiales puede verse con la 
+siguiente proposición.
+\begin{proposition}[Cota de entropía para coeficiente binomial]
+  \label{prop:entropy_and_binomial}
+  Sean $n, m \in \N$ tales que $m \leq n$ entonces 
+  \begin{equation*}
+    \frac{2^{nH(m/n)}}{n+1} \leq \binom{n}{m} \leq 2^{nH(m/n)}
+  \end{equation*}
+\end{proposition}
+
+
+\section{Análisis del crecimiento de funciones}
+Para el análisis asintótico del espacio de búsqueda, tiempo de ejecución y uso
+de memoria, se utilizaran aproximaciones basadas en el crecimiento de las 
+funciones que caracterizan cada caso.
+En particular, se introducirán las definiciones y relaciones para $\Theta$,
+$\mathcal{O}$ y $\Omega$~\cite{DBLP:books/daglib/0023376}.
+
+Las nociones que se utilizan para describir el tiempo de ejecución asintótico 
+de un algoritmo (u otra función en general), son definidas en términos de funciones
+cuyos dominios son $\N$.
+Se puede hacer un abuso de notación para estas, extendiéndolas a $\R$ si es necesario.
+A continuación, se introducirá cada una de las notaciones para el análisis de
+crecimiento de una función.
+
+\begin{figure}[htbp]
+  \centering 
+  \includegraphics[width=0.9\textwidth]{asymptotic_notions.png}
+  \caption{Ejemplos gráficos de las notaciones asintóticas $\Theta$, $\mathcal{O}$ y $\Omega$.}
+  \label{fig:asymptotic_notions}
+\end{figure}
+
+\begin{definition}[Notación $\Theta$]
+  Sea $n \in \N$ y $g : \N \to \N$ una función, entonces se denota por $\Theta(g(n))$
+  al conjunto de funciones dado por 
+  \begin{equation*}
+    \begin{aligned}
+      \Theta(g(n)) = \{f(n) : &\ \exists c_1, c_2 \in \R^+ \land n_0 \in \N_{\geq 1}
+              \text{ constantes, tales que } \\
+              &0 \leq c_1g(n) \leq f(n) \leq c_2g(n) \text{ para todo } n \geq n_0\}
+    \end{aligned}
+  \end{equation*}
+\end{definition}
+
+\begin{definition}[Notación $\mathcal{O}$]
+  Sea $n \in \N$ y $g : \N \to \N$ una función, entonces se denota por $\bigo{g(n)}$
+  al conjunto de funciones dado por 
+  \begin{equation*}
+    \begin{aligned}
+      \bigo{g(n)} = \{f(n) : &\ \exists c \in \R^+ \land n_0 \in \N_{\geq 1}
+              \text{ constantes, tales que } \\
+              &0 \leq f(n) \leq cg(n) \text{ para todo } n \geq n_0\}
+    \end{aligned}
+  \end{equation*}
+\end{definition}
+
+\begin{definition}[Notación $\Omega$]
+  Sea $n \in \N$ y $g : \N \to \N$ una función, entonces se denota por $\Omega(g(n))$
+  al conjunto de funciones dado por 
+  \begin{equation*}
+    \begin{aligned}
+      \Omega(g(n)) = \{f(n) : &\ \exists c \in \R^+ \land n_0 \in \N_{\geq 1}
+              \text{ constantes, tales que } \\
+              &0 \leq cg(n) \leq f(n) \text{ para todo } n \geq n_0\}
+    \end{aligned}
+  \end{equation*}
+\end{definition}
+
+\begin{remark}
+  Dado que $\Theta(g(n))$ es un conjunto, entonces se 
+  debería escribir $f(n) \in \Theta(g(n))$ para expresar la pertenencia.
+  Sin embargo, usualmente se escribe $f(n) = \Theta(g(n))$ como abuso de notación 
+  debido a que facilita el manejo de las aproximaciones del crecimiento de las
+  funciones.
+  Es análogo para $\mathcal{O}$ y $\Omega$.
+\end{remark}
+\begin{remark}
+  En base a las definiciones, puede notarse que $\Theta$ refiere a una cota superior 
+  asintóticamente ajustada (tanto superior como inferiormente), $\mathcal{O}$
+  es una cota asintótica superior y $\Omega$ es una cota asintótica inferior.
+  Ver \autoref{fig:asymptotic_notions}.
+\end{remark}
+
+De las definiciones de notaciones asintóticas presentadas, es fácil probar
+el siguiente teorema.
+\begin{theorem}[Relación entre $\Theta$, $\mathcal{O}$ y $\Omega$]
+  Sea $n \in \N$ y $f, g : \N \to \N$ dos funciones, entonces $f(n) = \Theta(g(n))$
+  si y solo si $f(n) = \bigo{g(n)}$ y $f(n) = \Omega(g(n))$.
+\end{theorem}
+
+\begin{remark}[Notación asintótica reducida]
+  El operador $\approx$ hará referencia a la aproximación asintótica y el objetivo
+  de este es facilitar la notación y el análisis de los algoritmos.
+  Para ello, se considerará que, sean $n \in \N$ y $f, g : \N \to \N$ entonces:
+  \begin{equation*}
+    \begin{aligned}
+      f(n) \atheta g(n) &\iff f(n) = \Theta(g(n)) \\ 
+      f(n) \abigo g(n) &\iff f(n) = \bigo{g(n)} \\ 
+      f(n) \aomega g(n) &\iff f(n) = \Omega(g(n))
+    \end{aligned}
+  \end{equation*}
+\end{remark}
+\begin{remark}[Notación logarítmica]
+  Si se pretende reducir la expresión completa a una potencia de $2$, lo importante
+  es enfocarse en el exponente de la misma.
+  Motivo de ello, se introducen las notaciones de $\log_2(\Theta),\ \log_2(\mathcal{O}),\ \log_2(\Omega)$,
+  las cuales refieren a un conjunto similar al de las definiciones originales.
+  La diferencia radica en que, dado $f(n)$ perteneciente a uno de los conjuntos,
+  la condición se hace sobre $2^{f(n)}$.
+\end{remark}
+
+\section{Alfabeto, lenguaje y palabras}
+Se introducirán los conceptos de alfabeto y lenguaje para uso fundamentalmente
+de notación~\cite{DBLP:books/daglib/0016921}.
+Un alfabeto es un conjunto finito de símbolos.
+Si $\Sigma$ es un alfabeto, entonces $\Sigma^*$ denotará el conjunto de todas
+las palabras formadas con símbolos de $\Sigma$.
+Las palabras de longitud $1$ son exactamente los elementos de $\Sigma$ y la única
+palabra de longitud $0$ es denotada como $\varepsilon$.
+\begin{remark}
+	$\emptyset$ es un alfabeto, $\varepsilon \in \Sigma^*$ para cualquier alfabeto
+	y $\emptyset^* = \{\varepsilon\}$.
+\end{remark}
+
+Las palabras serán denotadas con letras del alfabeto griego, es decir, $\alpha, \beta, \gamma$.
+Sea $\alpha \in \Sigma^*, \sigma \in \Sigma$, entonces usaremos $\size{\alpha}$ para
+denotar la longitud de la palabra $\alpha$ y $\size{\alpha}{\sigma}$ para denotar
+la cantidad de ocurrencias de $\sigma$ en $\alpha$.
+
+Si $\alpha_1,\dots,\alpha_n \in \Z^*$ para $n \in \N$, usaremos $\alpha_1\dots\alpha_n$
+para denotar la concatenación de las palabras $\alpha_1, \dots, \alpha_n$.
+Si $n = 0$ entonces $\alpha_1\dots\alpha_n = \varepsilon$, y si $\alpha_1 = \dots = \alpha_n$
+entonces se escribirá $\alpha^n$ en lugar de $\alpha_1\dots\alpha_n$.
+
+Un lenguaje sobre $\Sigma$ es un subconjunto de $\Sigma^*$.
+Si $L$ es un lenguaje sobre $\Sigma$, entonces denotaremos con $L^+$
+al conjunto formado por todas las concatenaciones de sucesiones finitas no nulas de
+elementos de $L$, es decir:
+\begin{equation*}
+	L^+ = \{\alpha_1\dots\alpha_n : \alpha_1,\dots,\alpha_n \in L \land n \geq 1\}.
+\end{equation*}
+En particular, $\Sigma^+ = \Sigma^* - \{\varepsilon\}$.
+
+De forma análoga, se denotará como $\Sigma^k$ para $k \in \N$ al lenguaje sobre $\Sigma$
+tal que todas las palabras contienen exactamente $k$ símbolos.
+Es decir:
+\begin{equation*}
+	\begin{aligned}
+		\Sigma^k & = \{\sigma_1\dots\sigma_k : \sigma_1,\dots,\sigma_k \in \Sigma\} \\
+		         & = \{\alpha : \alpha \in \Sigma^* \land \size{\alpha} = k\}
+	\end{aligned}
+\end{equation*}
+
+\section{Ordenamiento}
+Además de las definiciones correspondientes al álgebra, al lenguaje y a los conjuntos
+en general, se hace necesaria la especificación de un tipo de elemento con las
+mismas propiedades que los conjuntos pero tal que tiene una noción de orden.
+En particular, a este tipo de elemento lo llamaremos ``ordenamiento''.
+
+\begin{definition}[Ordenamiento]
+	\label{def:order}
+	Sea $R$ un conjunto, un ordenamiento $S$ de $R$ se define como un etiquetado
+	de los elementos.
+	En particular, $S$ se define como una función biyectiva con dominio $R$ e imagen
+	$\{n : n \in \N \land n < \size{R}\}$.
+
+	El conjunto de todos los ordenamientos de $R$ se denotará como $\ord{R}$.
+	En particular, $S \in \ord{R}$.
+\end{definition}
+
+Por más que tengamos el etiquetado de los elementos, es importante dar una
+noción del orden.
+Para ello, se define:
+
+\begin{definition}[Noción de orden]
+	\label{def:order-notion}
+	Sea $R$ un conjunto y $S \in \ord{R}$.
+	Sean $a, b \in R$, decimos que en el ordenamiento $a$ está ``antes'' que $b$
+	si $S(a) < S(b)$, ``en el mismo lugar'' si $S(a) = S(b)$ y ``después''
+	si $S(a) > S(b)$.
+
+	Estas relaciones se denotan como $<_S, =_S, >_S$ respectivamente.
+	También se definen $\leq_S$ y $\geq_S$ combinando las definiciones anteriores.
+\end{definition}
+\begin{remark}
+	Sean $R = \{a, b, c\}$ tal que $S = \{(a, 0), (b, 1), (c, 2)\} \in \ord{R}$,
+	entonces la expansión de $S$ se denotará como $\ordexp{a, b, c}$.
+\end{remark}
+
+Para mayor facilidad al abstraer conceptos y detallarlos, se
+define el tipo de elemento subordenamiento, y los operadores de concatenación
+e indexación.
+
+\begin{definition}[Subordenamiento]
+	Sea $R$ un conjunto, un subordenamiento $S$ de $R$ es un ordenamiento de un
+	subconjunto de $R$.
+	Es decir, $S \in \ord{T}$ tal que $T \subseteq R$.
+
+	El conjunto de todos los subordenamientos de $R$ se denotará como $\subord{R}$.
+	En particular, $\ord{R} \subseteq \subord{R}$.
+\end{definition}
+
+\begin{definition}[Indexación]
+	Sea $R$ un conjunto y $S \in \subord{R}$.
+	Sea $n = |S| \in \N$, entonces para $i \in \N$ tal que $i < n$ se denota como
+	$S_i$ al $i$-ésimo elemento del subordenamiento $S$.
+	Es decir, $S_i \in R$ y $(S_i, i) \in S$.
+\end{definition}
+
+\begin{definition}[Concatenación]
+	Sean $R$ un conjunto y $S, T \in \subord{R}$ tal que $S$ y $T$ tienen dominio
+	disjunto, i.e., $\dom{S} \cap \dom{T} = \emptyset$.
+	Entonces la concatenación entre $S$ con $T$ se define tal que los elementos de
+	$S$ se mantienen intactos y a las etiquetas de los elementos de $T$ se les
+	suma $|S|$.
+	Esta operación se denotará como $\concat$ y en este caso tendríamos
+	$S \concat T$.
+\end{definition}
+\begin{remark}
+	Esta operación no es conmutativa, i.e., $S \concat T \neq T \concat S$ a
+	menos que $S = \emptyset$ o $T = \emptyset$.
+	Además, se puede pensar a esta operación con la expansión de los subordenamientos.
+	Sean $S = \ordexp{a_0, \dots, a_{n-1}}$ y $T = \ordexp{b_0, \dots, b_{m-1}}$
+	con $n, m \in \N$, entonces
+	$S \concat T = \ordexp{a_0, \dots, a_{n-1}, b_0, \dots, b_{m-1}}$.
+\end{remark}
+
+Otra forma de definir un ordenamiento es constructivamente, es decir,
+se requiere un inicio, un final y una función de transición.
+
+\begin{definition}[Ordenamiento - Alternativo]
+	\label{def:alt-order}
+	Sean $R$ un conjunto, $b, e \in R$ y una función $\sig : R\times\N \to R\times\N$,
+	se denota alternativamente como $\orddef{b}{e}{\sig}$ al ordenamiento $S$ tal
+	que $S_0 = b$, $S_{\size{R}-1} = e$ y
+	$$
+		S_i = \overbrace{\sig \circ \dots \circ \sig}^{i \text{ veces}}(b, 0)_0
+		\qquad
+		i \in N : i < \size{R}
+	$$
+\end{definition}
+\begin{remark}
+	Se requiere que al aplicar $\sig$ varias veces partiendo desde $(b, 0)$, se
+	recorran todos los elementos de $R$ exactamente una vez y el segundo valor
+	incremente de a $1$ (será el valor de la etiqueta).
+\end{remark}
+
+Para hacer más sencilla la descripción de los algoritmos, se tendrá en cuanta la
+siguiente observación.
+\begin{remark}
+  Sea $R$ un conjunto, cuando se invoque un subordenamiento $S \in \subord{R}$ para 
+  la iteración ordenada de los elementos en la cláusula \textbf{for} dentro 
+  del entorno de descripción de un algoritmo, se considerará que se itera sobre 
+  los elementos de $R$ en el orden definido por $<_S$.
+\end{remark}
+
+\section{Permutaciones}
+De manera análoga al ordenamiento, se introduce el concepto de permutación.
+Si bien es un concepto sencillo de comprender, debido a que refiere a un ordenamiento 
+de una lista ordenada de objetos, será de suma importancia formalizarlo para hacer 
+más sencilla la explicación de los algoritmos y su correspondiente implementación.
+
+\begin{definition}[Permutación]
+  Dado un conjunto $R$ y sea $S \in \ord{R}$ un ordenamiento del mismo, entonces una 
+  permutación de $S$ es una función biyectiva $P$ tal que 
+  \begin{equation*}
+    \begin{aligned}
+      P : \{n : n \in \N \land n < \size{R}\} &\to \{n : n \in \N \land n < \size{R}\} \\
+      S \circ P &\in \ord{R}
+    \end{aligned}
+  \end{equation*}
+\end{definition}
+
+En particular, esta función no se usará directamente sobre un ordenamiento, sino más 
+bien sobre un objeto matemático que tiene un sentido del orden.
+Precisamente, se usará sobre vectores y matrices.
+\begin{remark}[Caso con vectores]
+  Sea $\vvec{v} \in \Z{n}$ un vector de enteros de tamaño $n \in \N$,
+  entonces se considerará que su ordenamiento por defecto es aquel cuya 
+  extensión es igual a $S = \ordexp{\vvec{v}_0, \dots, \vvec{v}_{n-1}}$.
+  Luego, entonces, si $P$ es una permutación que permuta los elementos de $\vvec{v}$,
+  será denotado como $P(\vvec{v})$ de tal modo que su resultado equivale al 
+  vector $\vvec{v'} \in \Z{n}$ cuyo ordenamiento por defecto es $S \circ P$.
+
+  Es decir, sean $\vvec{v}, \vvec{v'} \in \Z{n}$ y $P$ una permutación de $S$, entonces 
+  $P(\vvec{v}) = \vvec{v'}$ si y solo si $P^{-1}$ es una permutación de
+  $S' = \ordexp{\vvec{v'}_0, \dots, \vvec{v'}_{n-1}}$
+\end{remark}
+\begin{remark}[Caso con matrices]
+  Es totalmente análogo a lo anterior, con la única consideración de que 
+  los elementos pertenecientes al ordenamiento por defecto son las columnas 
+  de la matriz.
+\end{remark}
+
+Debido a ello, se considerará a partir de ahora el abuso de notación de las 
+permutaciones sobre los elementos con algún sentido del orden o indexación.
+
+\section{Número, vector y palabras binarias}
+El espacio de números sobre los cuales matemáticamente se define de forma directa la
+representación binaria (base $2$) es $\N$.
+En cuanto al espacio vectorial, este está dado por $\{0,1\}^n$ con $n \in \N$ y $0, 1 \in \N$.
+Finalmente, para el caso del lenguaje de palabras binarias, su definición es
+similar a la del espacio vectorial pero con una sutileza: si bien el conjunto
+es $\{0, 1\}^*$, aquí $0, 1$ no son números sino símbolos (es decir, el contexto
+es diferente).
+
+Para facilitar la escritura de los lenguajes de palabras binarias a considerar,
+denotaremos:
+\begin{equation*}
+	\begin{aligned}
+		\B       & = \{0, 1\}                                                                  \\
+		\B{*}    & = \{0, 1\}^*                                                                \\
+		\B{n}    & = \{0, 1\}^n                                & \text{donde } n \in \N        \\
+		\B{n}{w} & = \{\beta \in \B{n} : \size{\beta}{1} = w\} & \text{donde } w \leq n \in \N
+	\end{aligned}
+\end{equation*}
+
+Primero definiremos las relaciones entre números, vectores y palabras binarias
+para facilitar su uso durante el desarrollo del trabajo, y luego se mostrarán
+diferentes subordenamientos conocidos para $\B{*}$.
+
+\subsection{Correspondencia entre los conceptos}
+Sea $n \in \Z$, su representación binaria va a ser una palabra $\beta \in \B{*}$.
+Como $n$ es un número, son posibles las operaciones definidas sobre él,
+como suma, resta, multiplicación y división.
+Como así también las correspondientes a su representación binaria, tales como
+AND bit a bit, OR bit a bit, XOR, complemento y desplazamientos a derecha e
+izquierda.
+Para facilitar la escritura y desarrollo de los conceptos, se extienden las
+definiciones de las operaciones sobre representaciones binarias, a palabras
+con alfabeto $\{0, 1\}$, es decir, a elementos de $\B{*}$.
+Esta extensión es directa y sale de la definición de cada una de las operaciones.
+
+La correspondencia entre números enteros y palabras binarias es directa cuando
+son números en $\N$.
+Sin embargo, para considerar también los negativos es necesario tomar en cuenta
+algunas convenciones.
+Computacionalmente, la solución a esta situación es el ``complemento a dos'',
+una convención que establece que un número es positivo si el bit más a la
+izquierda en su representación binaria es $0$, y negativo en caso de que este
+sea $1$~\cite{DBLP:books/daglib/0028245}.
+
+Con ello en mente, entonces, se agregan las siguientes funciones de equivalencia
+entre números y palabras binarias:
+
+\begin{definition}[Equivalencia entre números y palabras binarias]
+	\label{def:equiv_bin_num}
+	Se define $\bin : \Z \to \B{*}$ tal que si $n \in \N$, entonces $\bin{n}$ es
+	la representación binaria de $n$ con un cero a la izquierda.
+	En caso de que $n \in \Z^{-}$, entonces $\bin{n}$ es la representación
+	binaria de $\bnot{n} + 1$ con un uno a la izquierda.
+
+	Del otro lado, sea $\beta \in \B{*}$, se define $\num : \B{*} \to \Z$
+	tal que $\num{\beta}$ es el número natural representado por la palabra
+	binaria $\beta$ si el símbolo más a la izquierda es un $0$.
+	En caso contrario, si el símbolo más a la izquierda es un $1$, $\num{\beta}$
+	es el número negativo dado por $\bnot{\beta - 1}$.
+\end{definition}
+\begin{remark}
+	Notar que se usa la definición de negativo según el complemento
+	a 2.
+	Es decir, $-\beta = \bnot{\beta} + 1$~\cite{DBLP:books/daglib/0028245}.
+\end{remark}
+
+Si bien se definieron estas funciones para extender la relación entre números
+y palabras binarias para todo el conjunto de los enteros, en la gran parte
+del trabajo se tratará únicamente con números naturales.
+Por ello mismo, la anterior definición se acotará por defecto a los naturales (sin
+tener consideración del caso negativo y de la diferenciación del bit más a la izquierda)
+a menos que se explicite lo contrario.
+
+Finalmente, para la correspondencia entre el espacio vectorial y las palabras
+binarias hacemos un abuso de notación extendiendo la definición de $\bin$ y
+agregando $\tovec$.
+
+\begin{definition}[Equivalencia entre vectores y palabras binarias]
+	Sea $n \in \N$, se extiende la definición de $\bin$ para $\{0,1\}^n$ con $0,1$ números.
+	Con ello, entonces, para $\vvec{a} \in \{0, 1\}^n$ se tiene que
+	$\bin(\vvec{a}) = \sigma_{\vvec{a}_0}\dots\sigma_{\vvec{a}_{n-1}}$ donde
+	$\sigma_{\vvec{a}_i} \in \{0, 1\}$ representa al símbolo correspondiente según
+	el valor del número.
+
+	Del otro lado, se define $\tovec : \B{*} \to \bigcup\limits_{i = 0}^\infty \{0, 1\}^i$
+	tal que si $n \in \N$ y $\beta \in \B{n}$, entonces
+	$\tovec{\beta} = \fangle{\num{\beta_0},\dots,\num{\beta_{n-1}}}$.
+\end{definition}
+
+Finalmente, entonces, la relación de equivalencia entre números y vectores sale
+directa extendiendo $\tovec$ y $\num$:
+
+\begin{definition}[Equivalencia entre números y vectores binarios]
+	Se extiende $\tovec$ tal que si $n \in \Z$ entonces $\tovec{n} = \tovec \circ \bin{n}$.
+	Se extiende $\num$ tal que si $n \in \N$ y $\vvec{v} \in \{0, 1\}^n$ entonces
+	$\num{\vvec{v}} = \num \circ \bin{\vvec{v}}$.
+\end{definition}
+
+Luego de las extensiones, las funciones cumplen que
+\begin{equation*}
+	\begin{array}{@{}lcl@{\qquad\qquad}lcl@{}}
+		\dom{\bin}   & =           &
+		\left(\bigcup\limits_{i = 0}^\infty \{0, 1\}^i\right) \cup \Z
+		             & \im{\bin}   & = & \B{*}   \\[0.7ex]
+    \
+		\dom{\tovec} & =           &
+		\B{*} \cup \Z
+		             & \im{\tovec} & = &
+		\bigcup\limits_{i = 0}^\infty \{0, 1\}^i \\[0.7ex]
+    \
+		\dom{\num}   & =           &
+		\B{*} \cup \left(\bigcup\limits_{i = 0}^\infty \{0, 1\}^i\right)
+		             & \im{\num}   & = & \Z
+	\end{array}
+\end{equation*}
+
+Para posteriores usos, se considera este abuso de notación para tomar en cuenta
+cualquiera de los casos de clase según el contexto.
+
+\subsection{Código Gray}
+El código Gray es un ordenamiento que puede ser definido como:
+
+\begin{definition}[Código Gray]
+	\label{def:gray_code}
+	Un código gray es un ordenamiento de objetos combinatorios tales que dos objetos
+	sucesivos difieren por alguna cantidad fijada anteriormente.
+	Esta cantidad de cambio entre los elementos es llamada \emph{distancia de Hamming}.
+	\cite{DBLP:journals/endm/SawadaW07}
+\end{definition}
+
+En particular, en este trabajo nos centraremos en el caso clásico del código Gray,
+que es aquel que se aplica a palabras binarias de longitud fija:
+
+\begin{definition}[Código Gray binario de longitud fija]
+	\label{def:gray_code_binary}
+	Sea $n \in \N$, entonces $\gray{n}$ es un ordenamiento de las $2^n$ palabras
+	binarias de longitud $n$ ordenadas en base a
+	\autoref{def:gray_code} donde la
+	distancia Hamming entre dos elementos sucesivos es $1$.
+
+	Sea $i < 2^n \in \N$, se denotará como $\gray{n}{i}$ al
+	i-ésimo elemento de $\gray{n}$.
+\end{definition}
+\begin{remark}
+	$\gray{n} \in \ord{\left(\B{n}\right)}$ y $\gray{n}{i} = \gray{n}_i$ para
+	$i < 2^n \in \N$.
+\end{remark}
+
+\begin{example}
+	El orden Gray sobre $\B{3}$, es decir $\gray{3}$, puede verse en \autoref{tab:gray_example}.
+
+	\begin{table}[h]
+		\centering
+		\begin{tabular}{|c||c|c|c|}
+			\hline
+			\textbf{Índice} & \textbf{0}            & \textbf{1}           & \textbf{2}            \\
+			\hline
+			0               & 0                     & 0                    & \cellcolor{green!25}0 \\
+			\hline
+			1               & 0                     & \cellcolor{red!25}0  & \cellcolor{green!25}1 \\
+			\hline
+			2               & 0                     & \cellcolor{red!25}1  & \cellcolor{blue!25}1  \\
+			\hline
+			3               & \cellcolor{green!25}0 & 1                    & \cellcolor{blue!25}0  \\
+			\hline
+			4               & \cellcolor{green!25}1 & 1                    & \cellcolor{red!25}0   \\
+			\hline
+			5               & 1                     & \cellcolor{blue!25}1 & \cellcolor{red!25}1   \\
+			\hline
+			6               & 1                     & \cellcolor{blue!25}0 & \cellcolor{green!25}1 \\
+			\hline
+			7               & 1                     & 0                    & \cellcolor{green!25}0 \\
+			\hline
+		\end{tabular}
+		\caption{Código Gray para $n = 3$}
+		\label{tab:gray_example}
+	\end{table}
+\end{example}
+
+Una característica y propiedad fundamental de este ordenamiento es la facilidad
+en la conversión entre números (índice/etiqueta) y su correspondiente
+representación en código Gray.
+Dado que el orden de Gray es un ordenamiento de $\B{n}$, al igual que lo es el
+orden lexicográfico dado por $\ordexp{\bin{0}, \bin{1}, \dots, \bin{2^n-1}}$, entonces
+existe biyección entre ambos ordenamientos.
+
+La función de ida (de representación binaria a código Gray) es dada por la\
+siguiente proposición:
+
+\begin{proposition}[Binario a Gray]
+	\label{prop:binary_to_gray}
+	Sea $\beta \in \B{n}$ una palabra binaria de longitud $n$, entonces su
+	representación en código Gray es dada por $g = \beta \xor (\beta \gg 1)$.
+	\cite{DBLP:journals/jucs/Doran07}
+\end{proposition}
+
+Con esta propiedad, se puede obtener el siguiente resultado que detalla
+cuál es exactamente el bit/símbolo a modificar en cada paso del ordenamiento del
+código Gray:
+
+\begin{proposition}[Bit modificado en incremento del código Gray]
+	\label{prop:gray_bit_change}
+	Sean $i, n \in \N$ tal que $i < 2^n-1$ y $g = \gray{n}{i}$.
+	Si $s \in \N$ es la cantidad de unos finales consecutivos en la representación binaria
+	de $i$, entonces $\gray{n}{i+1} = g \xor \bin{2^s}$ donde $\bin{2^s} = 10^{s} \in \B{s+1}$.
+\end{proposition}
+\begin{proof}
+	Sea $i, n \in \N$ tales que $i < 2^n-1$, definimos $\iota = \bin{i}$.
+	Luego, por \autoref{prop:binary_to_gray}
+	se tiene que:
+	\begin{equation*}
+		\begin{aligned}
+			g_i     & = \gray{n}{i} = \iota \xor (\iota \gg 1)               \\
+			g_{i+1} & = \gray{n}{i+1} = (\iota + 1) \xor ((\iota + 1) \gg 1)
+		\end{aligned}
+	\end{equation*}
+
+	Sea $s \in \N$ la cantidad de $1$ finales consecutivos en la representación binaria de $i$,
+	entonces $\iota \in \{0,1\}^* 0 1^s$.
+	Consideremos $\alpha \in \B^{*} : \iota = \alpha 0 1^s$.
+	Luego, si $s = 0$ entonces $\iota = \alpha 0$, $\iota + 1 = \alpha 1$,
+	$\iota \gg 1 = \alpha$ y $(\iota + 1) \gg 1 = \alpha$.
+	Esto significa que:
+	\begin{equation*}
+		\begin{aligned}
+			g_i \xor g_{i+1} & = \iota \xor (\iota \gg 1) \xor (\iota + 1) \xor ((\iota + 1) \gg 1) \\
+			                 & = \alpha 0 \xor \alpha \xor \alpha 1 \xor \alpha                     \\
+			                 & = 1 = \bin{2^0} = \bin{2^s}
+		\end{aligned}
+	\end{equation*}
+
+	Con ello, se cumple para el caso $s = 0$.
+	Ahora, si $s > 1$ entonces tenemos que:
+	\begin{equation*}
+		\begin{aligned}
+			\iota = \alpha 0 1^s     & \qquad \iota \gg 1 = \alpha 0 1^{s-1}       \\
+			\iota + 1 = \alpha 1 0^s & \qquad (\iota + 1) \gg 1 = \alpha 1 0^{s-1}
+		\end{aligned}
+	\end{equation*}
+
+	De esta forma, se obtiene que:
+	\begin{equation*}
+		\begin{aligned}
+			\iota \xor (\iota + 1)                & = \alpha 0 1^s \xor \alpha 1 0^s                                     \\
+			                                      & = 1^{s+1}                                                            \\
+			\\
+			(\iota \gg 1) \xor ((\iota +1) \gg 1) & = \alpha 0 1^{s-1} \xor \alpha 1 0^{s-1}                             \\
+			                                      & = 1^s                                                                \\
+			\\
+			g_i \xor g_{i+1}                      & = \iota \xor (\iota \gg 1) \xor (\iota + 1) \xor ((\iota + 1) \gg 1) \\
+			                                      & = 1^{s+1} \xor 1^s                                                   \\
+			                                      & = 1 0^s = \bin{2^s}
+		\end{aligned}
+	\end{equation*}
+	Y se demuestra también para el caso general.
+
+	En particular, puede observarse que el bit que se cambia se corresponde con
+	el cero más a la derecha en la representación binaria de $i$.
+	Luego, queda claro que $g_{i+1} = g_i \xor \bin{2^s}$ y se demuestra.
+\end{proof}
+\begin{remark}
+	\label{remark:gray_orddef}
+	Sea $n \in \N$, entonces
+	\begin{equation*}
+		\gray{n} = \orddef{0^n}{10^{n-1}}{(\gamma, i) \mapsto (\gamma \xor 10^{s(i)}, i+1)}
+	\end{equation*}
+	donde $s(i)$ es la cantidad de $1$s finales consecutivos en la representación
+	binaria de $i$.
+\end{remark}
+
+\subsection{Gosper's Hack}
+Al igual que antes, se presenta otro ordenamiento de palabras binarias.
+En particular, el orden a considerar se hace sobre palabras con un peso fijo.
+Por definición, lo consideraremos como:
+
+\begin{definition}[Orden de Gosper]
+	\label{def:gosper_order}
+	Sean $n, w \in \N$ con $w \leq n$ fijos.
+	El orden de Gosper se define como un ordenamiento sobre $\B{n}{w}$ tal que
+	sigue un orden lexicográfico ascendente, comenzando desde
+	$0^{n-w} 1^w$ y terminando en $1^w 0^{n-w}$.
+
+	A este ordenamiento se lo denotará como $\gosper{n}{w}$ y a su $i$-ésimo elemento,
+	tal que $i < \binom{n}{w} \in \N$, como $\gosper{n}{w}{i}$.
+\end{definition}
+\begin{remark}
+	Notar que $\gosper{n}{w} \in \ord{\left(\B{n}{w}\right)}$ y $\gosper{n}{w}{i} = \gosper{n}{w}_i$
+	para $i < \binom{n}{w} \in \N$.
+\end{remark}
+
+\begin{example}
+	El ordenamiento dado por $\gosper{5}{2}$ puede observarse en \autoref{tab:gosper_example}.
+\end{example}
+
+\begin{table}[h]
+	\centering
+	\begin{tabular}{|c||c|c|c|c|c|}
+		\hline
+		\textbf{Índice} & \textbf{0}           & \textbf{1}           & \textbf{2}           & \textbf{3}           & \textbf{4} \\
+		\hline
+		0               & 0                    & 0                    & 0                    & \cellcolor{blue!25}1 & 1          \\
+		\hline
+		1               & 0                    & 0                    & \cellcolor{blue!25}1 & 0                    & 1          \\
+		\hline
+		2               & 0                    & 0                    & \cellcolor{blue!25}1 & 1                    & 0          \\
+		\hline
+		3               & 0                    & \cellcolor{blue!25}1 & 0                    & 0                    & 1          \\
+		\hline
+		4               & 0                    & \cellcolor{blue!25}1 & 0                    & 1                    & 0          \\
+		\hline
+		5               & 0                    & \cellcolor{blue!25}1 & 1                    & 0                    & 0          \\
+		\hline
+		6               & \cellcolor{blue!25}1 & 0                    & 0                    & 0                    & 1          \\
+		\hline
+		7               & \cellcolor{blue!25}1 & 0                    & 0                    & 1                    & 0          \\
+		\hline
+		8               & \cellcolor{blue!25}1 & 0                    & 1                    & 0                    & 0          \\
+		\hline
+		9               & \cellcolor{blue!25}1 & 1                    & 0                    & 0                    & 0          \\
+		\hline
+	\end{tabular}
+	\caption{Orden de Gosper para $n = 5$ y $w = 2$}
+	\label{tab:gosper_example}
+\end{table}
+
+En base a este orden establecido, se procura buscar un método para iterar
+eficientemente sobre el conjunto ordenado.
+Una primera idea es iterar sobre todas las palabras $\B{n}$ en orden lexicográfico
+y tener en cuenta únicamente a aquellas con peso $w$.
+Sin embargo, esto resulta ineficiente.
+
+Un método que recorre el ordenamiento de forma cerrada y sin repetir elementos, ejecuta
+varias veces el algoritmo conocido como Gosper's Hack~\cite{book:Applegate_Cook_Dash_Johnson_2014}.
+Un pseudocódigo de este mismo puede observarse en \autoref{alg:gosper_hack}.
+
+\vspace{1em}
+\begin{algorithm}[H]
+	\DontPrintSemicolon
+	\caption{Gosper's Hack}
+	\label{alg:gosper_hack}
+
+	\KwIn{$\alpha \in \B{n}{w} : \exists i \in \N : \alpha = \gosper{n}{w}{i}$}
+	\KwOut{$\beta \in \B{n}{w} : \beta = \gosper{n}{w}{(i+1)\mod{\binom{n}{w}}}$}
+	\BlankLine
+
+	$\mu \leftarrow \alpha\ \& -\alpha$ \nllabel{ln:gosper_hack_1} \\
+	$\gamma \leftarrow \mu + \alpha$ \nllabel{ln:gosper_hack_2} \\
+	\If{$\gamma = 0^n$}{
+		$\beta \leftarrow 0^n$ \nllabel{ln:gosper_hack_4}
+	}\Else{
+		$\beta \leftarrow \gamma + (((\gamma \oplus \alpha) / \mu) \gg 2)$ \nllabel{ln:gosper_hack_6}
+	}
+	\KwRet{$\beta$}
+\end{algorithm}
+\vspace{1em}
+
+\begin{remark}
+  \label{rem:gosper_alt_def}
+	Sean $n, w \in \N$ tal que $w \leq n$, y $\sig : \B{n}{w} \times \N \to \B{n}{w} \times \N$.
+	Si definimos $\sig$ en base a \autoref{alg:gosper_hack}
+	(agregando los índices como segunda coordenada), entonces:
+	\begin{equation*}
+		\gosper{n}{w} = \orddef{0^{n-w}1^w}{1^w0^{n-w}}{\sig}
+	\end{equation*}
+\end{remark}
+
+Para validar el algoritmo, nos enfocaremos en demostrar su correctitud.
+Primero, probemos el siguiente lema:
+
+\begin{lemma}[Bit prendido más a la derecha]
+	\label{lemma:rightmost_bit}
+	Sea $\alpha \in \B^{*} \setminus 0^*$, entonces $\alpha \band -\alpha$ es
+	la palabra que contiene un solo $1$, el cual es el que se encuentra más
+	a la derecha en $\alpha$.
+\end{lemma}
+\begin{proof}
+	Supongamos $n, w \in \N$ tales que $1 \leq w \leq n$ y $\alpha \in \B{n}{w}$.
+	Luego, consideraremos la representación de números enteros en palabras binarias.
+	Por ello, se considera el complemento de a dos y $-\alpha = \bnot{\alpha} + 1$.
+	En particular, hay dos casos principales.
+	Sea $k \in \N$ tal que $1 \leq k \leq w$ y $\chi \in \B{*}$, los casos son si
+	$\alpha = \chi 01^k$ o si $\alpha = \chi 10^k$.
+	Veamos cada uno de ellos.
+
+	\begin{subproof}{Caso $\alpha = \chi 01^k$}
+		\begin{equation*}
+			\begin{aligned}
+				\alpha \band -\alpha & = \alpha \band (\bnot{\alpha} + 1)      \\
+				                     & = \chi 01^k \band (\bnot{\chi}10^k + 1) \\
+				                     & = \chi 01^k \band \bnot{\chi}10^{k-1}1  \\
+				                     & = 1                                     \\
+			\end{aligned}
+		\end{equation*}
+	\end{subproof}
+
+	\begin{subproof}{Caso $\alpha = \chi 10^k$}
+		\begin{equation*}
+			\begin{aligned}
+				\alpha \band -\alpha & = \alpha \band (\bnot{\alpha} + 1)      \\
+				                     & = \chi 10^k \band (\bnot{\chi}01^k + 1) \\
+				                     & = \chi 10^k \band \bnot{\chi}10^k       \\
+				                     & = 10^k
+			\end{aligned}
+		\end{equation*}
+	\end{subproof}
+
+	Finalmente, al probar ambos casos, se demuestra el lema.
+\end{proof}
+\begin{remark}
+	\label{remark:rightmost_bit_for_zero}
+	Para $\alpha \in \{0\}^*$, notar que $\alpha \band -\alpha = \alpha$,
+	por lo que no tiene ningún $1$.
+\end{remark}
+
+Gracias al lema, la demostración de la correctitud será más directa.
+
+\begin{proposition}[Correctitud de Gosper's Hack]
+	\label{prop:gosper_correctness}
+	Sean $n, w \in \N$ tales que $w \leq n$, y sea $\alpha \in \B{n}{w}$.
+	Luego, la palabra $\beta \in \B{n}{w}$ obtenida después de aplicar
+	\autoref{alg:gosper_hack} es la lexicográficamente
+	siguiente, según se define para el orden de Gosper, si $\alpha \neq 1^w0^{n-w}$.
+	Caso contrario, $\beta = 0^{n-w}1^w$.
+\end{proposition}
+\begin{proof}
+	Hay tres casos principales a demostrar: peso nulo, última palabra del ordenamiento
+	y caso general.
+	Veamos cada uno por separado.
+
+	\begin{subproof}{Caso $w = 0$}
+		Dado que $\B{n}{0} = \{0^n\}$, entonces $\gosper{n}{0} = \ordexp{0^n}$.
+		Para demostrar el correcto funcionamiento del algoritmo, supongamos $\alpha = 0^n$.
+		Por \nlref{ln:gosper_hack_1} y \autoref{remark:rightmost_bit_for_zero},
+		$\mu = \alpha \band -\alpha = 0^n$.
+		Con ello, dado que por \nlref{ln:gosper_hack_2}, $\gamma = \mu + \alpha = 0^n$,
+		el algoritmo ``entra'' en la primera condición y retorna $\beta = 0^n$ por
+		\nlref{ln:gosper_hack_4}.
+		Luego, se demuestra.
+	\end{subproof}
+
+	\begin{subproof}{Caso $0 < w$ y $\alpha$ última palabra de $\gosper{n}{w}$}
+		Tenemos $\alpha = 1^w0^{n-w}$.
+		Por \autoref{lemma:rightmost_bit},
+		en \nlref{ln:gosper_hack_1} tenemos $\mu = \alpha \band -\alpha = 10^{n-w}$.
+		Como consecuencia, en \nlref{ln:gosper_hack_2} se llega a que
+    \begin{equation*}
+      \gamma = \mu + \alpha = 10^{n-w} + 1^w0^{n-w} = 0^n
+    \end{equation*}
+		Si bien la suma daría $10^n$, es importante notar que dado que el universo son las
+		palabras binarias de longitud $n$, esto significa que por complemento
+		a dos el resultado es $0^n$.
+		En particular, por \autoref{def:equiv_bin_num},
+		en esta ocasión $\num{10^n} = 0$ dado que internamente es un número ``negativo''.
+		Finalmente, al igual que el caso anterior, ``entra'' en la primera condición
+		y devuelve $\beta = 0^n$ por \nlref{ln:gosper_hack_4}, demostrándose.
+	\end{subproof}
+
+	\begin{subproof}{Caso $0 < w$ y $\alpha$ NO última palabra de $\gosper{n}{w}$}
+		Tenemos $\alpha \neq 1^w0^{n-w}$.
+		Supongamos $\alpha = \chi 01^k0^r$ con $k, r \in \N$ tales que $1 \leq k \leq w$,
+		$k + r + 1 \leq n$ y $\chi \in \B{n-k-r-1}{w-k}$.
+
+		Viendo \nlref{ln:gosper_hack_1} y por \autoref{lemma:rightmost_bit},
+		tenemos $\mu = \alpha \band -\alpha = 10^r$.
+
+		En \nlref{ln:gosper_hack_2}, podemos notar que se elimina el bloque de $1$s consecutivos
+		más a la derecha de $\alpha$ y se prende el bit nulo inmediatamente a la
+		izquierda del mismo.
+		Es decir, $\gamma = \mu + \alpha = 10^r + \chi 01^k0^r = \chi 10^{k+r}$.
+
+		Dado que $\gamma \neq 0^n$, se ``entra'' en la segunda condición.
+		Por ello, queda ver \nlref{ln:gosper_hack_6}.
+		Inicialmente, se extiende el bloque de $1$s de $\alpha$ mediante
+		$\gamma \xor \alpha = \chi 10^{k+r} \xor \chi 01^k0^r = 1^{k+1}0^r$,
+		y se eliminan todos los ceros a derecha dividiendo por $\mu$.
+		De este modo, $(\gamma \xor \alpha) / \mu = 1^{k+1}0^r / 10^r = 1^{k+1}$.
+		Dado que nos excedimos en la cantidad de $1$s respecto al peso estimado ($w$),
+		se sacan los últimos dos con $(\dots \gg 2)$.
+		Si sumamos a esto $\gamma$, entonces llegamos a
+		$\beta = \chi 10^{k+r} + 1^{k-1} = \chi 10^{r+1}1^{k-1}$.
+
+		Con ello en mente, como la transición fue $\chi 01^k0^r \to \chi 10^{r+1}1^{k-1}$
+		se demuestra que el paso es correcto y sigue el orden de Gosper al ser
+		la palabra lexicográficamente siguiente (en orden ascendente) en $\B{n}{w}$.
+	\end{subproof}
+
+	Finalmente, dado que se corroboraron los tres casos, se demuestra la correctitud
+	de \autoref{alg:gosper_hack}.
+\end{proof}
+
+En el presente trabajo se considerará una implementación alternativa pero
+equivalente para Gosper's Hack~\cite{URL:GosperHack}, la cual aprovecha las
+instrucciones a nivel de hardware y manejo de bits para mayor eficiencia,
+como así también evitar instrucciones ``pesadas'' como la división entera.
+En particular, una de las funciones a nivel de bits que utiliza es $\ctz$,
+la cual se define como aquella tal que dada una palabra binaria, devuelve la
+cantidad de $0$s consecutivos a derecha.
+
+El algoritmo alternativo que se considerará para Gosper's Hack puede observarse
+en \autoref{alg:alternative_gosper_hack}
+y está basado en una implementación enfocada para GCC~\cite{URL:GosperHack}.
+
+\vspace{1em}
+\begin{algorithm}[H]
+	\DontPrintSemicolon
+	\caption{Gosper's Hack alternativo}
+	\label{alg:alternative_gosper_hack}
+
+	\KwIn{$\alpha \in \B{n}{w} : \exists i \in \N : \alpha = \gosper{n}{w}{i}$}
+	\KwOut{$\beta \in \B{n}{w} : \beta = \gosper{n}{w}{(i+1)\mod{\binom{n}{w}}}$}
+	\BlankLine
+
+	$\gamma \leftarrow \alpha \bor (\alpha - 1)$ \nllabel{ln:alternative_gosper_hack_1} \\
+	$\beta \leftarrow (\gamma + 1) \bor (((\bnot{\gamma} \band -\bnot{\gamma}) - 1) \gg (\ctz{\alpha} + 1))$ \nllabel{ln:alternative_gosper_hack_2} \\
+	\KwRet{$\beta$}
+\end{algorithm}
+\vspace{1em}
+
+Para mayor completitud, se va a demostrar también la correctitud de este algoritmo
+alternativo.
+La proposición y demostración serán análogos a los del algoritmo original.
+
+\begin{proposition}[Correctitud de Gosper's Hack alternativo]
+	\label{prop:alternative_gosper_correctness}
+	Sean $n, w \in \N$ tales que $w \leq n$, y sea $\alpha \in \B{n}{w}$.
+	Luego, la palabra $\beta \in \B{n}{w}$ obtenida después de aplicar
+	\autoref{alg:alternative_gosper_hack} es la lexicográficamente
+	siguiente, según se define para el orden de Gosper, si $\alpha \neq 1^w0^{n-w}$.
+	Caso contrario, $\beta = 0^{n-w}1^w$.
+\end{proposition}
+\begin{proof}
+	Hay tres casos principales a demostrar: peso nulo, última palabra del ordenamiento
+	y caso general.
+	Veamos cada uno por separado.
+
+	\begin{subproof}{Caso $w = 0$}
+		Dado que $\B{n}{0} = \{0^n\}$, entonces $\gosper{n}{0} = \ordexp{0^n}$.
+		Para demostrar el correcto funcionamiento del algoritmo, supongamos $\alpha = 0^n$.
+
+		Dado que $\alpha - 1 = 0^n - 1 = 1^n$ porque estamos en el contexto de palabras
+		binarias de tamaño $n$ y la representación de números negativos se hace en
+		base al complemento de a dos según \autoref{def:equiv_bin_num},
+		entonces en \nlref{ln:alternative_gosper_hack_1},
+		$\gamma = \alpha \bor (\alpha-1) = 0^n \bor 1^n = 1^n$.
+		Con ello, para \nlref{ln:alternative_gosper_hack_2} veamos los siguientes resultados:
+		\begin{equation*}
+			\begin{aligned}
+				\gamma + 1                                          & = 1^n + 1 = 0^n                                                                                      \\
+				\\
+				\left(\bnot{\gamma} \band -\bnot{\gamma}\right) - 1 & = \left(\bnot{1^n} \band -\bnot{1^n}\right) - 1                                                      \\
+				                                                    & = \left(0^n \band -0^n\right) - 1                                                                    \\
+				                                                    & = 0^n - 1                                       & \text{por \autoref{remark:rightmost_bit_for_zero}} \\
+				                                                    & = 1^{n+1}                                       & \text{por ser negativo}                            \\
+				\\
+				\ctz(\alpha) + 1                                    & = \ctz{0^n} + 1                                                                                      \\
+				                                                    & = n + 1                                         & \text{por definición de }\ctz
+			\end{aligned}
+		\end{equation*}
+		Luego, se cumple que:
+		\begin{equation*}
+			\begin{aligned}
+				\beta & = (\gamma + 1) \bor (((\bnot{\gamma} \band -\bnot{\gamma}) - 1) \gg (\ctz{\alpha} + 1)) \\
+				      & = 0^n \bor \left( 1^{n+1} \gg (n + 1) \right)
+				= 0^n
+			\end{aligned}
+		\end{equation*}
+		por lo que se demuestra.
+	\end{subproof}
+
+	\begin{subproof}{Caso $0 < w$ y $\alpha$ última palabra de $\gosper{n}{w}$}
+		Tenemos $\alpha = 1^w0^{n-w}$.
+		Como $\alpha - 1 = 1^w0^{n-w} - 1 = 1^{w-1}01^{n-w}$, entonces en \nlref{ln:alternative_gosper_hack_1}
+		tenemos que $\gamma = \alpha \bor (\alpha - 1) = 1^w0^{n-w} \bor 1^{w-1}01^{n-w} = 1^n$.
+		Siguiendo el mismo argumento que el caso anterior, dado que en ambos $\gamma = 1^n$,
+		entonces se llega a que $\left(\bnot{\gamma} \band -\bnot{\gamma}\right) - 1 = 1^{n+1}$.
+		Como $\ctz{\alpha} = \ctz{1^w0^{n-w}} = n-w$, entonces se cumple que:
+		\begin{equation*}
+			\begin{aligned}
+				\beta & = (\gamma + 1) \bor (((\bnot{\gamma} \band -\bnot{\gamma}) - 1) \gg (\ctz{\alpha} + 1)) \\
+				      & = 0^n \bor \left( 1^{n+1} \gg (n-w+1) \right)
+				= 1^w
+			\end{aligned}
+		\end{equation*}
+		por lo que se demuestra dado que $\gosper{n}{w}{0} = 0^{n-w}1^w$.
+	\end{subproof}
+
+	\begin{subproof}{Caso $0 < w$ y $\alpha$ NO última palabra de $\gosper{n}{w}$}
+		Tenemos $\alpha \neq 1^w0^{n-w}$.
+		Supongamos $\alpha = \chi 01^k0^r$ con $k, r \in \N$ tales que $1 \leq k \leq w$,
+		$k + r + 1 \leq n$ y $\chi \in \B{n-k-r-1}{w-k}$.
+
+		Como $\alpha - 1 = \chi 01^k0^r - 1 = \chi 01^{k-1}01^r$, entonces para \nlref{ln:alternative_gosper_hack_1}
+		tenemos que $\gamma = \alpha \bor (\alpha - 1) = \chi 01^k0^r \bor \chi 01^{k-1}01^r = \chi 01^{k+r}$.
+		Con ello, para \nlref{ln:alternative_gosper_hack_2} veamos los siguientes resultados:
+		\begin{equation*}
+			\begin{aligned}
+				\gamma + 1   & = \chi 01^{k+r} + 1 = \chi 10^{k+r}                                                                            \\
+				\\
+				\left(\bnot{\gamma} \band -\bnot{\gamma}\right) - 1
+				             & = \left(\bnot{\chi 01^{k+r}} \band -\bnot{\chi 01^{k+r}}\right) - 1                                            \\
+				             & = \left(\bnot{\chi} 10^{k+r} \band -\bnot{\chi} 10^{k+r}\right) - 1                                            \\
+				             & = 10^{k+r} - 1                                                      & \text{por \autoref{lemma:rightmost_bit}} \\
+				             & = 1^{k+r}                                                                                                      \\
+				\\
+				\ctz{\alpha} & = \ctz{\chi 01^k0^r} = r                                            & \text{por definición de }\ctz
+			\end{aligned}
+		\end{equation*}
+
+		Luego, se cumple que:
+		\begin{equation*}
+			\begin{aligned}
+				\beta & = (\gamma + 1) \bor (((\bnot{\gamma} \band -\bnot{\gamma}) - 1) \gg (\ctz{\alpha} + 1)) \\
+				      & = \chi 10^{k+r} \bor \left( 1^{k+r} \gg (r+1) \right)
+				= \chi 10^{k+r} \bor 1^{k-1}
+				= \chi 10^{r+1}0^{k-1}
+			\end{aligned}
+		\end{equation*}
+
+		Con ello en mente, como la transición fue $\chi 01^k0^r \to \chi 10^{r+1}1^{k-1}$
+		se demuestra que el paso es correcto y sigue el orden de Gosper al ser
+		la palabra lexicográficamente siguiente (en orden ascendente) en $\B{n}{w}$.
+	\end{subproof}
+
+	Finalmente, dado que se corroboraron los tres casos, se demuestra la correctitud
+	de \autoref{alg:alternative_gosper_hack}.
+\end{proof}
+
+\section{Vector y palabras ternarias}
+El espacio vectorial ternario está dado por $\{-1,0,1\}^n$ con $n \in \N$ y $-1,0,1 \in \Z$.
+Para el lenguaje de palabras ternarias, su definición es similar a la del espacio
+vectorial pero con la sutileza de que si bien el conjunto es $\{-1,0,1\}^*$, aquí
+$-1,0,1$ no son números sino símbolos.
+
+Para facilitar la escritura de los lenguajes de palabras ternarias a considerar,
+denotaremos:
+\begin{equation*}
+	\begin{aligned}
+		\T       & = \{-1,0,1\}                                                                                      \\
+		\T^*     & = \{-1,0,1\}^*                                                                                    \\
+		\T^n     & = \{-1,0,1\}^n                                                    & \text{donde } n \in \N        \\
+		\T{n}{w} & = \{\theta \in \T{n} : \size{\theta}{1} + \size{\theta}{-1} = w\} & \text{donde } w \leq n \in \N \\
+    \T{n}{w}{k} & = \{\theta \in \T{n}{w} : \size{\theta}{-1} = k\} & \text{donde } k \leq w \leq n \in \N
+	\end{aligned}
+\end{equation*}
+
+Para facilitar el uso indistinto de vector y palabra ternaria dependiendo del
+contexto, es necesario definir la relación de equivalencia entre estos.
+
+\subsection{Correspondencia entre conceptos}
+Sea $\theta \in \T{*}$, se extienden a las palabras ternarias las operaciones
+básicas entre vectores ternarios, como la suma y la resta.
+En caso de ser necesario el producto punto, cruz o matricial, este será usado
+bajo el contexto del espacio vectorial, no de palabras.
+
+Para la correspondencia entre vectores ternarios y palabras, se extiende la
+definición de $\tovec$ y se define $\trin$.
+
+\begin{definition}[Equivalencia entre vectores y palabras ternarias]
+	Se define $\trin : \bigcup\limits_{i=0}^\infty \{-1,0,1\}^i \to \T{*}$ tal que
+	para $n \in \N$, si $\vvec{a} \in \{-1,0,1\}^n$ entonces se tiene que
+	$\trin(\vvec{a}) = \sigma_{\vvec{a}_0}\dots\sigma_{\vvec{a}_{n-1}}$ donde
+	$\sigma_{\vvec{a}_i} \in \{-1,0,1\}$ representa el símbolo correspondiente
+	según el valor del número.
+
+	Del otro lado, se extiende la definición de $\tovec$ para el dominio $\T{*}$,
+	tal que si $\theta \in \T{n}$ entonces $\tovec{\theta} = \fangle{\theta'_0,\dots,\theta'_{n-1}}$
+	donde $\theta'_i$ es el número correspondiente al valor del símbolo.
+\end{definition}
+
+De este modo, dado que $\B{*} \subseteq \T{*}$, con la definición y extensión tenemos:
+\begin{equation*}
+	\begin{array}{@{}lcl@{\qquad\qquad}lcl@{}}
+		\dom{\trin}  & =           & \bigcup\limits_{i = 0}^\infty \{-1, 0, 1\}^i
+		             & \im{\trin}  & =                                            & \T{*}                                      \\[0.5ex]
+		\dom{\tovec} & =           & \T{*} \cup \Z
+		             & \im{\tovec} & =                                            & \bigcup\limits_{i = 0}^\infty \{-1,0,1\}^i
+	\end{array}
+\end{equation*}
+
+Para posteriores usos, se considera este abuso de notación para tener en cuenta
+cualquiera de los casos de clase según el contexto.
+
+\section{Funciones de Hash}
+Se introducen las definiciones y propiedades de funciones de hash~\cite{DBLP:books/crc/MenezesOV96}
+debido a que serán clave en el desarrollo y descripción de los algoritmos 
+presentados en la investigación.
+
+Una función de hash $h$ mapea palabras binarias de una longitud arbitraria a 
+palabras de longitud fija, dígase $n$ bits.
+Para un domino $D$ y rango $R$ con $h : D \to R$ y $\size{D} > \size{R}$,
+la función es \emph{many-to-one}, implicando que la existencia de colisiones
+(pares de entradas con igual salida) es inevitable.
+En particular, si se restringe $h$ al dominio de entradas de tamaño $t$ ($t > n$),
+si $h$ es aleatoria (en el sentido de que todas las salidas son equiprobables),
+entonces cerca de $2^{t-n}$ entradas van a mapear a cada salida, y dos 
+entradas elegidas de manera aleatoria tendrán la misma salida con una probabilidad 
+de $2^{-n}$ (independiente de $t$).
+
+La idea básica de funciones de hash criptográficas es que los valores de hash sirven
+como una imagen representativa compacta de la entrada, y pueden ser usadas como si 
+fuera únicamente identificable con esta palabra.
+Un valor de hash debe ser unívocamente identificable con una sola entrada en la
+práctica, y las colisiones deben ser computacionalmente difíciles de encontrar
+(esencialmente, que nunca ocurran en la práctica).
+
+\begin{definition}[Función de Hash]
+  \label{def:hash_function}
+  Una función de hash es una función $h$ que tiene, como mínimo, las siguientes 
+  dos propiedades:
+  \begin{enumerate}
+    \item \emph{Compresión}:
+      $h$ mapea una entrada $x$ de longitud arbitraria a una salida $h(x)$ de 
+      tamaño fijo $n$.
+    \item \emph{Facilidad de cómputo}:
+      Dada $h$ y una entrada $x$, entonces $h(x)$ es fácil de computar.
+  \end{enumerate}
+\end{definition}
+
+\begin{definition}[Propiedades básicas de las funciones de Hash]
+  Dada una función de hash $h : D \to R$ y sean $x, x' \in D$, $y, y' \in R$,
+  entonces se definen las siguientes propiedades que $h$ puede tener
+  \begin{enumerate}
+    \item \emph{Resistencia de preimagen}:
+      Dada una salida $y$ para la cual no se conoce su entrada correspondiente,
+      es computacionalmente difícil o inviable encontrar alguna preimagen $x'$
+      tal que $h(x') = y$.
+    \item \emph{Resistencia a 2da-preimagen}:
+      Dada una entrada $x$, es computacionalmente difícil o inviable encontrar 
+      una diferente segunda entrada que tenga la misma salida, es decir,
+      un $x' \neq x$ tal que $h(x) = h(x')$.
+    \item \emph{Resistencia a colisiones}:
+      Es computacionalmente difícil o inviable encontrar dos entradas distintas 
+      $x, x'$ de modo que tengan la misma salida, es decir, $h(x) = h(x')$.
+  \end{enumerate}
+\end{definition}
+\begin{remark}
+  Las propiedades son llamadas en la literatura de manera equivalente como \emph{una-vía}
+  para ``Resistencia de preimagen'', \emph{Resistencia a colisiones débil} para 
+  ``Resistencia a 2da-preimagen'', y \emph{Resistencia a colisiones fuerte} para 
+  ``Resistencia a colisiones''.
+\end{remark}
+
+En esta investigación en particular, se hará uso de un tipo de función de hash
+particular llamada \emph{función de hash sensitiva localmente}.
+Para ello, se introducirá el concepto de funciones sensitivas localmente~\cite{DBLP:books/cu/LeskovecRU14}.
+
+\begin{definition}[Familia de funciones sensitivas localmente]
+  \label{def:locality_sensitive_function}
+  Sean $d_1 < d_2$ dos distancias respecto a alguna medida de distancia $d$.
+  Una familia $\mathbf{F}$ de funciones es llamada $(d_1, d_2, p_1, p_2)-\text{sensitiva}$
+  si para cada función $f$ en $\mathbf{F}$ se cumple que 
+  \begin{enumerate}
+    \item Si $d(x,y) \leq d_1$, entonces la probabilidad de que $f(x) = f(y)$
+      es al menos $p_1$.
+    \item Si $d(x,y) \geq d_2$, entonces la probabilidad de que $f(x) = f(y)$
+      es a lo sumo $p_2$.
+  \end{enumerate}
+\end{definition}
+
+Finalmente, dado que los algoritmos se concentran en encontrar colisiones de
+la función de hash propuesta, será de suma utilidad establecer un método para
+saber la probabilidad de hallar dicha colisión.
+Este método se basa en una generalización de la paradoja del cumpleaños 
+(\emph{birthday paradox})~\cite{DBLP:books/crc/MenezesOV96}.
+
+\begin{proposition}[Probabilidad de colisiones para una función de Hash]
+  \label{prop:hash_collision_prob}
+  Sea $h : D \to R$ una función de hash tal que $\size{D} = N$.
+  Si se consideran $k \in \N$, con $k \ll N$, pares $(x_i, y_i) \in D \times R$
+  tales que $h(x_i) = y_i$ para todo $i = 0, \dots, k-1$.
+  Entonces el evento de que exista una colisión en el conjunto 
+  seleccionado se denota $\coll{h}{k}$ y su probabilidad se aproxima por 
+  \begin{equation*}
+    P\left(\coll{h}{k}\right) \approx 1 - e^{-\frac{k^2}{2N}}
+  \end{equation*}
+\end{proposition}
+\begin{proof}
+  Sea $\neg\coll{h}{k}$ el evento negativo a $\coll{h}{k}$, es decir, aquél donde 
+  no se encuentra ninguna colisión.
+  Entonces su probabilidad puede expresarse como
+  $P\left(\neg\coll{h}{k}\right) = \prod\limits_{i=0}^{k-1} \left(1-\frac{i}{N}\right)$.
+  
+  Se va a trabajar sobre el logaritmo natural de la serie multiplicativa para
+  cambiar a una serie aditiva y así facilitar los cálculos.
+  Nótese que, sea $r \in \R$ con $\size{r} < 1$ entonces:
+  \begin{equation*}
+    \begin{aligned}
+      \sum_{i=1}^\infty r^{i-1} &= \frac{1}{1-r} &&\text{ por convergencia de Serie Geométrica~\cite{stewart2015calculus}} \\ 
+      \int \sum_{i=1}^\infty r^{i-1} \,\mathrm{d}r &= \int \frac{1}{1-r} \,\mathrm{d}r &&\text{ integrando en ambos lados} \\ 
+      \sum_{i=1}^\infty \frac{r^i}{i} &= - \ln(1-r) &&\text{ sin considerar términos ctes.} \\ 
+    \end{aligned}
+  \end{equation*}
+
+  Sea $r \ll 1$, entonces como $-\ln(1-r) = r + \frac{r^2}{2} + \frac{r^3}{3} + \dots$,
+  el término dominante es $r$ y el error de aproximar por $r$ es del orden de $r^2$.
+  En particular, $-\ln(1-r) \approx r + \bigo{r^2}$.
+  Si se obvia el término de error, se aproximará mediante el término dominante:
+  \begin{equation}
+    \label{eq:ln_approximation}
+    (r \ll 1) \quad \Rightarrow \quad \ln(1 - r) \approx -r
+  \end{equation}
+
+  Dado lo anterior, entonces, se vuelve al problema original:
+  \begin{equation*}
+    \begin{aligned}
+      \ln P\left(\neg \coll{h}{k}\right)
+        &= \ln \prod_{i=0}^{k-1} \left(1-\frac{i}{N}\right) &&\text{ aplicando }\ln \\ 
+        &= \sum_{i=0}^{k-1} \ln\left(1-\frac{i}{N}\right) \\ 
+        &\approx - \sum_{i=0}^{k-1} \frac{i}{N} &&\text{ por \autoref{eq:ln_approximation}  dado que }k \ll N \\ 
+        &= - \frac{(k-1)k}{2N}
+        \approx - \frac{k^2}{2N} \\ 
+        &\Downarrow \\
+      P\left(\neg \coll{h}{k}\right)
+        &\approx e^{-\frac{k^2}{2N}} &&\text{ elevando por }e
+    \end{aligned}
+  \end{equation*}
+
+  Como $P\left(\coll{h}{k}\right) = 1 - P\left(\neg\coll{h}{k}\right)$, entonces si se 
+  reemplaza por su valor se llega a que $P\left(\coll{h}{k}\right) \approx 1 - e^{-\frac{k^2}{2N}}$
+  con lo que se demuestra.
+\end{proof}
+
+\begin{proposition}[Cantidad de muestras para colisionar una función de Hash]
+  \label{prop:hash_collision_exp}
+  Sea $h : D \to R$ una función de hash tal que $\size{D} = N$.
+  La cantidad de muestras necesarias para que sea mayormente probable encontrar
+  al menos una colisión (probabilidad mayor al $\frac{1}{2}$) está dada por
+  $\sqrt{N}$.
+  Es decir, sea $P\left(\coll{h}{k}\right) = \frac{1}{2}$ entonces $k \approx \sqrt{N}$.
+\end{proposition}
+\begin{proof}
+  Dado que se analiza la probabilidad de $\frac{1}{2}$ para la colisión y 
+  por la anterior proposición, entonces 
+  \begin{equation*}
+    \begin{aligned}
+      P\left( \coll{h}{k} \right) &= \frac{1}{2} = 1 - e^{-\frac{k^2}{2N}} &&\text{ por \autoref{prop:hash_collision_prob}} \\ 
+      e^{-\frac{k^2}{2N}} &= \frac{1}{2} \\ 
+      -\frac{k^2}{2N} &= \ln\left(\frac{1}{2}\right) = -\ln(2) &&\text{ aplicando }\ln \\ 
+      k &= \sqrt{2N\ln 2} \approx \sqrt{N} &&\text{ ya que }\sqrt{2\ln(2)} \approx 1.177
+    \end{aligned}
+  \end{equation*}
+  Observar que la última aproximación se realiza debido a que se considera un valor 
+  de $N$ lo suficientemente grande para el cual el factor pierde relevancia.
+  Luego, con ello se demuestra.
+\end{proof}
+\begin{remark}
+  Se considera el umbral de probabilidad de $\frac{1}{2}$ para hacer la distinción 
+  de que el evento de colisión es más probable que suceda respecto a que 
+  no lo haga.
+\end{remark}
+
+\section{Learning With Errors}
+Learning With Errors es un problema computacional formalizado por Regev en 
+2005~\cite{DBLP:conf/stoc/Regev05}, y que se transformó en una de las piedras 
+angulares y puntos más importantes de la criptografía basada en \emph{lattices} (retículos).
+Se conjetura que LWE es un problema computacionalmente difícil en promedio~\cite{fvirdia_thesis}.
+
+Más formalmente, la definición general del problema es como sigue:
+\begin{definition}[Learning With Errors: LWE]
+  \label{def:lwe_general}
+  Sean $n, q \in \N$, $\chi$ una distribución de probabilidad en $\Z$ y 
+  $\vvec{s} \in \Z{n}_q$ el vector secreto.
+  Denotamos la distribución LWE como $L_{\vvec{s},\chi,q}$ y tal que es la distribución 
+  en $\Z{n}_q \times \Z_q$ de modo que:
+  \begin{itemize}
+    \item Se elige $\vvec{a} \rand \Z{n}_q$
+    \item Se elige $e \rand \chi$ tal que $e \in \Z_q$
+    \item Devuelve $(\vvec{a}, \fangle{\vvec{a}, \vvec{s}}-e) \in \Z{n}_q\times\Z_q$.
+  \end{itemize}
+
+  \emph{Decision-LWE} es el problema de distinguir si las muestras de
+  $\{(\vvec{a}_i, b_i)\ : 1 \leq i \leq m \in \N\}$ provienen de la 
+  distribución $L_{\vvec{s}, \chi, q}$ o son obtenidas uniformemente 
+  de $\Z{n}_q \times \Z_q$.
+
+  \emph{Search-LWE} es el problema de recuperar el vector $\vvec{s}$ desde
+  una colección de muestras $\{ (\vvec{a}_i, b_i) : 1 \leq i \leq m \in \N \}$
+  proveniente de $L_{\vvec{s}, \chi, q}$.
+\end{definition}
+
+En particular, en nuestra investigación nos centraremos en el problema 
+\emph{Search-LWE}.
+Para ello, será de utilidad agrupar todos los elementos de la muestra
+convirtiendo la definición en un problema matricial.
+Dadas $m \in \N$ muestras de LWE, $\{(\vvec{a}_i, b_i) \leftarrow L_{\vvec{s}, \chi, q} : 1 \leq i \leq m\}$,
+estas pueden ser representadas matricialmente como $(\mmat{A},\vvec{b}) \in \Z{m}{n}_q \times \Z{m}_q$ 
+donde la $i$-ésima fila de $\mmat{A}$ es $\vvec{a}_i$, y la $i$-ésima componente 
+de $\vvec{b}$ es $b_i$.
+Luego, $\vvec{b} = \mmat{A}\vvec{s} + \vvec{e} \mod q$ donde la $i$-ésima 
+componente de $\vvec{e}$ es el término de error de la $i$-ésima muestra~\cite{fvirdia_thesis}.
+
+Más precisamente, nos enfocaremos en la recuperación de la clave secreta 
+en los casos donde esta tiene un valor pequeño de norma máxima.
+\begin{definition}[Clave secreta de LWE con Norma Máxima pequeña]
+  \label{def:lwe_small}
+  Sean $n, m, q \in \N$.
+  Una clave pública de LWE es una tupla $(\mmat{A}, \vvec{b}) \in \Z{m}{n}_q \times \Z{m}_q$ 
+  que satisface 
+  \begin{equation*}
+    \mmat{A}\vvec{s} = \vvec{b} + \vvec{e} \mod q
+  \end{equation*}
+  para algunos vectores secretos $\vvec{s} \in \Z{n}_q$ y $\vvec{e} \in \Z{m}_q$.
+
+  Decimos que $\vvec{s}, \vvec{e}$ son claves secretas de LWE con norma máxima 
+  pequeña si $\norm{\vvec{s}}_\infty = \norm{\vvec{e}}_\infty = \bigo{1}$.
+  Si la norma máxima es $1$, llamamos a los vectores como ternarios.
+ ~\cite{DBLP:conf/crypto/May21}
+\end{definition}
+
+Los casos de claves de LWE con norma máxima pequeña permiten una corroboración 
+simple de la correctitud de la clave.
+Por decirlo de otra manera, con una contundente y muy grande probabilidad (sobre 
+la aleatoriedad de $\mmat{A}$) existe un único $\vvec{s}$ tal que $\mmat{A}\vvec{s} - \vvec{b}$
+tiene norma máxima pequeña~\cite{DBLP:conf/crypto/May21}.
+
