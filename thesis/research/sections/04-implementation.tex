@@ -4,22 +4,919 @@
 
 
 \chapter{Implementación de los algoritmos}
+En el anterior capítulo se presentó y describió tres algoritmos combinatorios
+conocidos y principales para obtener el vector ternario secreto de las instancias
+de Learning With Errors.
+Sumado a lo anterior, se realizó una prueba de correctitud y un análisis asintótico
+del espacio de búsqueda requerido para cada uno de ellos.
+
+Con ello en mente, en este capítulo trataremos cómo llevarlos a la práctica, es decir,
+será sobre su implementación.
+Nos enfocaremos primero en la estructura e implementación de los módulos base para
+los algoritmos (vectores binarios y ternarios, funciones de hash, diccionarios),
+y luego en cómo combinar estos módulos para implementar cada uno de los diferentes
+algoritmos posibles: Odlyzko, Howgrave Graham y Meet-LWE (únicamente la versión
+REP-0).
+
+Como en posteriores capítulos el enfoque y prioridad será el análisis práctico de la
+complejidad de tiempo de ejecución y de uso de memoria, como así también su
+aproximación, será de especial necesidad obtener la mayor cantidad de datos posible
+de cada ejecución de los algoritmos para diferentes instancias de LWE.
+Por ello mismo, si bien los algoritmos tienen un espacio de búsqueda con complejidad
+exponencial, se desarrollaron varias optimizaciones para reducir complejidades polinomiales
+y factores, para permitir la ejecución de una mayor cantidad de instancias menores
+que favorezcan este análisis práctico.
 
 \section{Módulos de base}
+Primeramente, nos enfocaremos en los módulos de base, es decir, las ``piezas''
+requeridas para la posterior construcción de los algoritmos.
+Consideraremos los módulos y funciones para vectores binarios, vectores ternarios,
+listas y función de hash.
 
 \subsection{Vectores y palabras binarias}
+Como se mencionó anteriormente, no es realista resolver instancias de LWE ``grandes'',
+cuyo límite de memoria sea superior al disponible durante la ejecución de los algoritmos,
+o si el tiempo necesario para ello son varios días.
+Esto es una consideración hecha para facilitar el desarrollo e implementación de
+los algoritmos, como así también maximizar las instancias de LWE simples para su
+ejecución y análisis.
+Por este motivo, todas las instancias que se considerarán cumplen con el hecho de
+que su tamaño $n$ no supera $64$.
+Esto es debido a que la ejecución de los algoritmos para instancias de
+$\T{n}{\floor{n/2}}$ con $n \geq 64 \in \N$ termina fallando y excediendo la cantidad
+de memoria RAM disponible.
+Para el análisis efectivo, se decidió que la mejor opción es reducir los tamaños
+en vez de escribir información a disco debido a su lentitud, ineficiencia y a que
+pocas instancias más serían agregadas (por su crecimiento exponencial).
+
+Con ello, entonces, las palabras binarias de $\{\beta : \beta \in \B{*} \land \size{\beta} < 64\}$
+son representadas mediante
+el uso de \emph{enteros sin signo de 64 bits}, es decir, $\texttt{std::uint64\_t}$.
+Como beneficio de esta representación, se facilita su manipulación y se reduce el
+tiempo y memoria requeridos en funciones que los involucren.
+
+Sin embargo, en caso de requerir ampliar la representación para palabras binarias
+de mayor tamaño, se debe considerar una lista de enteros sin signo de $64$ bits.
+Luego, las operaciones de este espacio se derivan de forma directa.
+
+Los usos de los vectores binarios en la implementación de los módulos base y los
+algoritmos se reducen principalmente a la iteración progresiva en diferentes conjuntos
+con o sin pesos definidos, tanto para la generación de palabras ternarias como
+para iteración en la función de hash propuesta.
 
 \subsubsection{Generación sin peso: Gray}
+La primer funcionalidad a tener en cuenta es la generación de palabras binarias
+con tamaño definido y sin peso fijo.
+Sea $n \in \N$, el objetivo es la iteración sobre un ordenamiento de $\B{n}$,
+es decir, un elemento de $\ord{\left(\B{n}\right)}$.
+
+En base a \autoref{def:alt-order},
+podemos definir el ordenamiento fijando un inicio, un final
+y una función $\sig : \B{n} \times \N \to \B{n} \times \N$ que garantice usar
+solo todos los elementos de $\B{n}$ y $\N$ exactamente $1$ vez.
+Para ello mismo, la primera solución que surge es la directa: iterar sobre
+$\B{n}$ sobre su orden lexicográfico ascendente partiendo desde $0^n$ y finalizando
+en $1^n$.
+Para seguir el orden lexicográfico ascendente, la función $\sig$ debe incrementar
+las palabras en $1$:
+\begin{equation*}
+	\sig(\iota, i) = (\iota + 1, i + 1) \qquad \forall \iota \in \B{n} \setminus \{1^n\}
+\end{equation*}
+Con ello, el ordenamiento directo es $\orddef{0^n}{1^n}{(\iota, i) \mapsto (\iota+1,i+1)}$.
+
+Si bien esta idea es sencilla de implementar, requiere cambiar varios símbolos de las palabras
+a la vez, lo cual se volverá ineficiente para una ejecución exponencial de las
+iteraciones.
+
+Por este motivo, se propone otra idea, una solución optimizada.
+Aquí, se itera $\B{n}$ en base al orden del Código Gray dado por \autoref{def:gray_code_binary}.
+La propiedad de este orden es que palabras adyacentes en la secuencia difieren en
+exactamente un solo símbolo.
+Luego, solo será necesario cambiar un elemento en cada momento y se puede reutilizar
+el mismo vector sin necesidad de crear uno nuevo en cada ocasión.
+
+Por \autoref{remark:gray_orddef}, la iteración de las palabras
+binarias estará dada por el ordenamiento
+$$\gray{n} = \orddef{0^n}{10^{n-1}}{(\gamma,i) \mapsto (\gamma \xor 10^{s(i)}, i+1)}$$
+donde $s(i)$ es la cantidad de $1$s finales consecutivos en la representación
+binaria de $i$.
+
+Con ello, entonces, es posible iterar sobre $\B{n}$ de manera
+eficiente, generando cada elemento de esta exactamente una vez y procurando
+el menor cambio entre cada palabra consecutiva.
 
 \subsubsection{Generación con peso definido: Gosper}
+Luego de definir la forma de iteración para palabras binarias de tamaño fijo
+pero sin peso fijo, ahora nos concentraremos en aquellas secuencias donde el
+peso se encuentra definido.
+De este modo, entonces, sea $n, w \in \N : w \leq n$, se busca una secuencia
+sobre $\B{n}{w}$ sobre la cual se pueda iterar de manera eficiente y práctica.
+Al igual que para la anterior secuencia, se requiere definir una palabra inicio,
+una final y una función $\sig : \B{n}{w} \times \N \to \B{n}{w} \times \N$ que sea biyectiva sobre
+$\B{n}{w} \times \N$ y de tal modo que la secuencia resultante sea circular.
+
+Además de lo anterior, para nuestra implementación será de suma necesidad
+definir una función $\idx : \N \to \B{n}{w}$ tal que dado un número $i \in \N$
+se devuelva la $i$-ésima palabra en la secuencia.
+
+Esta generación de palabras con peso fijo se utiliza en la implementación de
+generación de vectores ternarios completa y por rangos.
+Es decir, son casos donde la iteración es secuencial y se hace de forma completa
+(primero) o es paralelizada de a bloques (segunda).
+Por ello mismo resulta importante la introducción de la función $\idx$ para
+marcar el inicio de cada uno de los bloques.
+
+Para la solución, se decidió establecer el orden de Gosper dado por \autoref{def:gosper_order}.
+Este mismo es un orden lexicográfico de forma ascendente.
+Por ello mismo, entonces, la palabra inicial es $0^{n-w}1^w$ mientras que la final
+es $1^w0^{n-w}$.
+
+La función $\sig$ es implementada usando Gosper's Hack \cite{book:Applegate_Cook_Dash_Johnson_2014}.
+En particular, se utiliza una versión alternativa del algoritmo \cite{URL:GosperHack},
+cuyo pseudocódigo puede encontrarse en \autoref{alg:alternative_gosper_hack}.
+La correctitud de este algoritmo, su versión original, está dada por \autoref{prop:gosper_correctness}.
+
+Finalmente, resta detallar la función índice.
+Como se mencionó, la idea es que dado un índice $i \in \N$ se pueda recuperar la
+$i$-ésima palabra binaria $\alpha \in \B{n}{w}$ en la secuencia de Gosper.
+Es decir, la función es tal que $\idx = i \mapsto \gosper{n}{w}{i}$.
+
+Para ello, supongamos $n', w' \in \N : w' \leq n'$.
+Luego, se cumple que $\size{\gosper{n'}{w'}} = \binom{n'}{w'}$ debido a que la cantidad de
+palabras binarias de tamaño $n'$ con $w'$ símbolos $1$ puede pensarse como la
+cantidad de formas de elegir $w'$ posiciones donde prender un bit dentro de un
+total de $n'$ posibilidades.
+
+Luego, la idea del algoritmo para la función $\idx$ consta en que se parte de
+$\alpha = \gosper{n}{w}{0} = 0^{n-w}1^w \in \B{n}{w}$, un número $i = 0 \in \N$
+que indica la posición en la palabra y un número $j = 0 \in \N$ que muestra el índice 
+actual en la secuencia.
+Sea $t \in \N$ nuestro índice objetivo en la secuencia, entonces
+el algoritmo itera sobre los símbolos de $\alpha$ de izquierda a derecha (es
+decir, desde el bit más significativo al menos significativo).
+En cada paso se ve que si el $i$-ésimo elemento de $\gosper{n}{w}{t}$ es $0$ entonces el
+índice en la secuencia se mantiene igual ($j$).
+Sin embargo, si el $i$-ésimo elemento de $\gosper{n}{w}{t}$ es $1$, entonces
+sea $k = \size{\alpha_0 \dots \alpha_{i-1}}{1}$ se cumple que
+el índice $j$ es incrementado en $\size{\gosper{n-(i+1)}{w-k}} = \binom{n-(i+1)}{w-k}$,
+lo cual significa que se ``pasaron'' todos los elementos de la forma
+$\alpha_0\dots\alpha_{i-1} 0\chi : \chi \in \B{n-(i+1)}{w-k}$.
+La decisión de qué bit tomar ($0$ o $1$) para la $i$-ésima posición en la palabra
+será dada según si $j + \binom{i}{w-k} \leq t$ (se toma $1$) o
+si $j + \binom{i}{w-k} > t$ (se queda con $0$).
+En el primer caso se actualiza $\alpha$ y $j$ (de modo que el $1$ que se setea se ``pasa'' desde 
+el bloque inicial con $1$s a derecha de la palabra) mientras que en el segundo no,
+como así también se itera al siguiente bit disminuyendo $i$ en una unidad.
+
+Siguiendo el anterior paso mencionado de forma recursiva, se llega a la palabra final
+$\alpha' \in \B{n}{w} : \gosper{n}{w}{t} = \alpha'$.
+El algoritmo puede describirse en pseudocódigo como se muestra en
+\autoref{alg:binary_weighted_index}.
+
+\vspace{1em}
+\begin{algorithm}[H]
+	\DontPrintSemicolon
+	\caption{Indexación para el orden Gosper}
+	\label{alg:binary_weighted_index}
+
+	\KwIn{$t < \binom{n}{w} \in \N$}
+	\KwOut{$\alpha \in \B{n}{w} : \alpha = \gosper{n}{w}{t}$}
+	\BlankLine
+
+  $\alpha \leftarrow 0^{n-w}1^w$ \\
+	$j \leftarrow 0$ \\ 
+  \For{$i = 0, \dots, n-1$}{
+    $k \leftarrow \size{\alpha_0\dots\alpha_{i-1}}{1}$ \nllabel{ln:binary_weighted_index_4} \\
+		$c \leftarrow \binom{n-(i+1)}{w-k}$ \nllabel{ln:binary_weighted_index_5} \\ 
+		\If{$j + c \leq t$}{ \nllabel{ln:binary_weighted_index_6}
+      $\alpha \leftarrow \alpha \band 1^{n-w+k-1}0 \qquad (\text{equivalente a }\alpha_{n-w+k} = 0)$ \\
+      $\alpha \leftarrow \alpha \xor 0^i1 \qquad (\text{equivalente a }\alpha_i = 1)$ \\
+			$j \leftarrow j + c$
+		}
+  }
+	\tbassert{$j = t$} \\
+	\KwRet{$\alpha$}
+\end{algorithm}
+\vspace{1em}
+
+\begin{proposition}[Correctitud de $\idx$]
+  Sean $n, w, t \in \N$ tales que $w \leq n$ y $t < \binom{n}{w}$, entonces
+  $\idx{t} = \gosper{n}{w}{t} \in \B{n}{w}$, donde $\idx$ es la función 
+  definida en base a \autoref{alg:binary_weighted_index}.
+\end{proposition}
+\begin{proof}
+  La demostración es directa y se hará mediante inducción en $n \in \N$.
+  Se considerarán $\alpha, \beta \in \B{n}$ tales que $\alpha$ es la palabra intermedia usada 
+  en el algoritmo y $\beta$ el resultado esperado final.
+
+  \begin{subproof}{Caso base $n = 1$}
+    Si $\alpha \in \B{n}{w}$, entonces se cumple que independientemente de $w$, $t = 0$.
+    Supongamos primero $w = 0$ y $\beta = 0$.
+    En la iteración resulta que por \nlref{ln:binary_weighted_index_4} y \nlref{ln:binary_weighted_index_5}
+    $k = \size{\varepsilon}{1} = 0$ y $c = \binom{1-(0+1)}{0-0} = 1$.
+    Como $0 + 1 \not\leq 0$ en \nlref{ln:binary_weighted_index_6}, entonces
+    $\alpha = 0$ y $j = 0 = t$.
+    Luego, $\alpha = \gosper{1}{0}{0} = 0$ y se cumple.
+
+    El otro caso es $w = 1$ y $\beta = 1$.
+    Por \nlref{ln:binary_weighted_index_4} y \nlref{ln:binary_weighted_index_5} entonces 
+    $k = \size{\varepsilon}{1} = 0$ y $c = \binom{1-(0+1)}{1-1} = 1$.
+    Al igual que antes, $0 + 1 \not\leq 0$ en \nlref{ln:binary_weighted_index_6}
+    por lo que entonces $\alpha = 1$.
+    Luego, $\alpha = \gosper{1}{1}{0} = 1$ y se cumple.
+
+    Con ello, se demuestra para el caso base.
+  \end{subproof}
+
+  \begin{subproof}{Hipótesis y paso inductivo}
+    Como hipótesis inductiva se considerará que:
+    \begin{equation} \tag{HI} \label{eq:idx_correctness_proof_hi}
+      \begin{aligned}
+        \exists n \in \N \text{ tal que } &\forall t, w \in \N \text{ con } w \leq n \text{ y } t < \binom{n}{w} \text{se cumple } \\
+                         &\text{que } \idx{t} = \gosper{n}{w}{t}
+      \end{aligned}
+    \end{equation}
+
+    Tomando este $n$ y viendo ahora $n+1$, entonces hay dos casos principales que ver.
+    Si $\beta = 1^{n+1}$ entonces $t = 0$ dado que $n+1 = w$.
+    Luego, por \nlref{ln:binary_weighted_index_4} y \nlref{ln:binary_weighted_index_5}
+    tenemos $k = \size{\varepsilon}{1} = 0$ y $c = \binom{n+1-(0+1)}{w-k} = \binom{n}{n+1-0} = 0$.
+    Dado que $0 + 0 \leq 0$, por \nlref{ln:binary_weighted_index_6} tenemos que se actualiza $\alpha = 1^w = 1^{n+1}$
+    de tal modo que $\alpha_0 = 0$ y $\alpha_{n+1-(n+1)+0} = \alpha_0 = 1$ secuencialmente, por lo que 
+    se mantiene seteado en $1$.
+    Posteriormente, $j$ es incrementado $c = 0$ veces y se continúa con la siguiente iteración 
+    para $i = 1$.
+    Como este caso corresponde a la palabra $\alpha_1\dots\alpha_{n} \in \B{n}$, entonces se aplica
+    \ref{eq:idx_correctness_proof_hi} 
+    y se demuestra que se llega a $\gosper{n}{w}{t} = 1^{w+1}$.
+
+    El otro caso es el general con $\beta \in \B{n+1}{w}$ tal que $w < n+1$.
+    Al igual que antes, si $t \geq \binom{n}{w}$, entonces eso significa que en el orden 
+    Gosper la $t$-ésima palabra contiene un $1$ al principio.
+    Notar que sale del hecho de que $\size{\gosper{n}{w}} = \binom{n}{w}$.
+    Teniendo ello en cuenta, independientemente de la primera elección para $\alpha_0$ y las 
+    posteriores actualizaciones, todo se reduce a \ref{eq:idx_correctness_proof_hi}
+    por lo que se demuestra.
+    Lo clave para poder usar la HI es que siempre el $t$ objetivo cumpla que $t < \binom{n'}{w'}$
+    donde $n'$ es el largo de la palabra y $w'$ el peso.
+    Por ello, si $\alpha_0 = 0$ entonces $t \leq \binom{n}{w}$ por lo que la transición 
+    a HI es válida.
+    Si $\alpha_0 = 1$ entonces $t > \binom{n}{w}$ por lo que por \nlref{ln:binary_weighted_index_6} se actualiza tal que 
+    $j = 0+\binom{n}{w}$.
+    Luego, para la HI el $t'$ objetivo es $t-j = t-\binom{n}{w}$ donde se cumple 
+    $t < \binom{n+1}{w}$ y se debe cumplir $t-j < \binom{n}{w-1}$.
+    Por la regla de Pascal en \autoref{prop:binomial_coeff}, tenemos
+    \begin{equation*}
+      \begin{aligned}
+        t < \binom{n+1}{w} &= \binom{n}{w} + \binom{n}{w-1} = j + \binom{n}{w-1} \\ 
+                           &\Downarrow \\ 
+        t-j &< \binom{n}{w-1}
+      \end{aligned}
+    \end{equation*}
+    Y se demuestra la posibilidad de aplicar HI.
+    Finalmente, y como una observación importante, notar que cuando se setea a $1$ un bit de la palabra,
+    se apaga el bit más a la izquierda del bloque continuo de $1$s al final (i.e., más a la derecha),
+    es decir, de los $1$s iniciales colocados en $\alpha$.
+
+    Con ello, se prueba para el paso inductivo.
+  \end{subproof}
+
+  Finalmente, entonces, todo ello demuestra la correctitud del algoritmo para funcionar como 
+  $\idx$ de $\gosper$.
+\end{proof}
+
+
+\begin{remark}
+	La función de indexación es la inversa a la función que dada una palabra $\alpha \in \B{n}{w}$,
+	devuelve su índice en la secuencia de Gosper.
+	Aquí, el índice es directo:
+	\begin{equation*}
+    t = \sum_{i = 0}^{n-1} \alpha_i * \binom{n-i-1}{\size{\alpha_{i+1}\dots\alpha_{n-1}}{1}}
+	\end{equation*}
+	Luego, puede notarse que \autoref{alg:binary_weighted_index}
+	usa la idea inversa de esta sumatoria.
+\end{remark}
+
+\begin{remark}
+  Cuando sea necesario utilizar \autoref{alg:binary_weighted_index} 
+  en la descripción de otro algoritmo, en vez de utilizar la función $\idx$, directamente
+  se invocará la notación $\gosper{n}{w}{i}$, considerando que ``por debajo'' el funcionamiento 
+  para obtener la palabra requerida es como se mencionó en esta sección.
+\end{remark}
 
 \subsection{Vectores ternarios}
+El enfoque de este trabajo de investigación está en la implementación de algoritmos
+que obtengan el secreto para instancias de LWE tales que tanto el secreto como el
+error provengan de una distribución de vectores ternarios.
+Por ello mismo, en la implementación de los módulos base es necesario especificar
+cómo se representarán estos elementos ternarios.
+En particular, esta sección tratará sobre los elementos pertenecientes al conjunto
+de palabras ternarias dado por $\T$.
+
+A diferencia de la representación de las palabras binarias, las ternarias serán
+representadas computacionalmente como una lista de números cortos con signo.
+Es decir, como un $\texttt{std::vector\textless std::int8\_t\textgreater}$.
+Así mismo, para los casos en los que sea necesario almacenar las palabras ternarias,
+se optará por una forma descompuesta de estas en dos palabras binarias.
+Dado que estas últimas son representadas solo como enteros sin signo, entonces se
+puede reducir un vector de enteros cortos con signo a un par de enteros sin signo.
+Posteriormente se detallará más en profundidad.
+
+Visto cómo se representan los elementos de $\T$, debe quedar claro que su uso es a
+lo largo de toda la implementación, desde módulos base como la función hash, hasta
+los algoritmos en sí mismos.
+En particular, en este módulo nos enfocamos en la generación de $\T$ para su iteración
+progresiva, tanto de forma secuencial como por rangos (para paralelización).
 
 \subsubsection{Descomposición a pares de vectores binarios: (des)comprimir}
+El primer punto es la descomposición a pares de vectores binarios y su posterior
+composición (función de vuelta) desde este par a una palabra ternaria.
+El objetivo de uso de esta funcionalidad está en la reducción de uso de memoria al
+guardar las palabras ternarias, como así también una mayor rapidez para una búsqueda
+en una lista ordenada de un subconjunto de $\T$.
+En particular, es mucho más rápido comparar un par de enteros que un vector de enteros
+cortos, debido a que la complejidad se multiplica por la cantidad de elementos en el
+vector.
+
+Teniendo en cuenta lo anterior, sea $n \in \N$, se buscan dos funciones
+$\compress : \T{n} \to \B'_2$ y $\decompress : \B'_2 \to \T{n}$
+donde $\B'_2 = \{(\alpha, \beta) : \alpha, \beta \in \B{n} \land \nexists i \in \N : \alpha_i = \beta_i = 1\}$
+y tales que las funciones son biyectivas y una es la inversa de la otra.
+
+Una de las soluciones es directa, la primera palabra binaria representará
+los $-1$ mientras que la segunda los $+1$.
+Aquellas posiciones donde ninguna de las palabras tenga un símbolo $1$, representarán
+el $0$ en la palabra ternaria final.
+De este modo, tenemos que sea $\alpha \in \T{n}$ entonces $\compress{\alpha} \in \B'_2$.
+Sea $\compress{\alpha} = (\beta, \gamma)$ con $\beta,\gamma \in \B{n}$, entonces se cumple que:
+
+\begin{equation*}
+	\forall i \in \N,\ \begin{cases}
+		\alpha_i = -1 \iff \beta_i = 1 \\
+		\alpha_i = 1 \iff \gamma_i = 1 \\
+		\alpha_i = 0 \iff \beta_i = \gamma_i = 0
+	\end{cases}
+\end{equation*}
+
+De forma análoga pero a la inversa, se obtiene la definición de $\decompress$.
+
+Sin embargo, y para mayor facilidad a la hora de la implementación, se terminó considerando
+una versión alternativa donde el segundo número entero en el par de palabras binarias
+representa las posiciones con $+1$ de forma compacta.
+Es decir, la palabra binaria para los positivos es un elemento de $\B{\left(n-\size{\alpha}{-1}\right)}$.
+De este modo, entonces, la definición de las funciones pasa a ser:
+
+\begin{equation*}
+	\begin{aligned}
+		\compress   & : \T{n}{w}{k} \to \B{n}{k} \times \B{n-k}{w-k} \\
+		\decompress & : \B{n}{k} \times \B{n-k}{w-k} \to \T{n}{w}{k}
+	\end{aligned}
+\end{equation*}
+
+Las cuales son biyectivas y una la inversa de la otra.
+La definición para estas es similar a la anterior, solo que para el caso positivo
+se eliminan las posiciones de los símbolos que serán los negativos en la palabra
+ternaria.
+Es decir, sea $n, w, k \in \N : k \leq w \leq n$ entonces si $\alpha \in \T{n}{w}{k}$
+se tiene $\compress{\alpha} = (\beta, \gamma)$ tales que
+
+\begin{equation*}
+	\forall i \in \N,\ \begin{cases}
+		\alpha_i = -1 \iff \beta_i = 1     \\
+		\alpha_i = 1 \iff \gamma_{i-r} = 1 \\
+		\alpha_i = 0 \iff \beta_i = \gamma_{i-r} = 0
+	\end{cases}
+\end{equation*}
+donde $r = \size{\alpha_0\dots\alpha_{i-1}}{-1}$.
+De forma análoga pero a la inversa, se obtiene la definición de $\decompress$.
+
+De manera formal y para poder ser utilizada en siguientes secciones, definimos:
+
+\begin{definition}[(Des)compresión de ternario a par de binario]
+	\label{def:ternary_compress}
+
+	Se definen
+	\begin{equation*}
+		\begin{aligned}
+			\compress   & : \T{n}{w}{k} \to \B{n}{k} \times \B{n-k}{w-k} \\
+			\decompress & : \B{n}{k} \times \B{n-k}{w-k} \to \T{n}{w}{k}
+		\end{aligned}
+	\end{equation*}
+	funciones biyectivas e inversas una de la otra, tales que:
+	\begin{equation*}
+		\begin{aligned}
+      \text{Si }\alpha \in \T{n}{w}{k} \text{ y } (\beta, \gamma)                                     & \in \B{n}{k} \times \B{n-k}{w-k} \text{tales que}                          \\
+			\compress{\alpha}                                                           & = (\beta,\gamma) \land \decompress{(\beta,\gamma)} = \alpha \\
+                                                                                  & \Downarrow\ \text{(entonces)}                                                  \\
+      \forall i < n \in \N \text{ y } r = \size{\alpha_0\dots\alpha_{i-1}}{-1}, \text{se cumple} & \begin{cases}
+				                                                                              \alpha_i = -1 \iff \beta_i = 1     \\
+				                                                                              \alpha_i = 1 \iff \gamma_{i-r} = 1 \\
+				                                                                              \alpha_i = 0 \iff \beta_i = \gamma_{i-r} = 0
+			                                                                              \end{cases}
+		\end{aligned}
+	\end{equation*}
+\end{definition}
+\begin{remark}
+	La sutileza de la diferencia entre las dos definiciones provistas y el porqué se
+	selecciona la última, será más claro con la explicación de los algoritmos para
+	generación de palabras ternarias.
+	Sin embargo, esto fue realizado de este modo para facilitar la iteración sobre
+	las palabras binarias que representan los símbolos positivos.
+\end{remark}
 
 \subsubsection{Generación secuencial: sin peso definido} %get_all
+Como primera utilidad en la generación de palabras ternarias, nos enfocamos en
+la generación secuencial de estas.
+La función de generación está hecha sobre palabras de un tamaño fijo y es posible
+fijar o no el peso de la misma (i.e., la cantidad de elementos no negativos).
+
+Nos concentremos primero en el caso general, sin especificar el peso.
+El objetivo es generar una secuencia de elementos ternarios sobre $\T{n}$ de tal
+modo que la secuencia sea cerrada y se recorra cada palabra exactamente
+una vez.
+Para ello, se hará uso de las representaciones detalladas en \autoref{def:ternary_compress},
+dado que:
+\begin{equation*}
+	\T{n} = \left\{
+	\decompress{\alpha}{\beta} : \alpha \in \B{n} \land
+	\beta \in \B{\left(n-\size{\alpha}{1}\right)}
+	\right\}
+\end{equation*}
+
+La validez de esta igualdad se sustenta en cómo está definido $\decompress$.
+Luego, la generación consta de iterar sobre $\B{n}$ y posteriormente sobre $\B{\left(n-\size{\alpha}{-1}\right)}$
+para cada $\alpha \in \B{n}$, devolviendo como resultado la descompresión del par
+en una palabra ternaria.
+Un pseudocódigo para el algoritmo descripto puede encontrarse en \autoref{alg:ternary_get_all}.
+
+\vspace{1em}
+\begin{algorithm}[H]
+	\DontPrintSemicolon
+  \caption{Secuencia de $\T{n}$ sin especificar peso: $\ternary{n}$}
+	\label{alg:ternary_get_all}
+
+  \KwIn{$n \in \N$}
+  \KwOut{$\alpha_1,\dots,\alpha_{3^n} : \forall i, \alpha_i \in \T{n} \land \nexists j : \alpha_i = \alpha_j$}
+	\BlankLine
+
+  \For{$\eta \in \B{n}$}{
+    \For{$\rho \in \B{n}{n - \size{\eta}_{-1}}$}{
+      $\alpha \leftarrow \decompress{\eta}{\rho}$ \\ 
+      \tbyield{$\alpha$}
+    }
+  }
+\end{algorithm}
+\vspace{1em}
+\begin{remark}
+  La demostración del funcionamiento del algoritmo es directa de la definición de
+  $\decompress$ mencionada anteriormente.
+\end{remark}
+
+En base a lo anterior, se provee la primera definición de $\ternary$.
+
+\begin{definition}[$\ternary$ sin peso]
+  Sea $n \in \N$, se define $\ternary{n} \in \ord{(\T{n})}$ tal que $\ternary{n}$ es el 
+  ordenamiento que cumple que su extensión es igual a la secuencia obtenida por 
+  \autoref{alg:ternary_get_all}.
+
+  En particular, $\ternary{n} : \T{n} \to \N$ y cumple que, sean $\alpha_1,\dots,\alpha_{3^n} \in \T{n}$ 
+  las palabras obtenidas por \autoref{alg:ternary_get_all},
+  entonces $\ternary{n} = \ordexp{\alpha_1,\dots,\alpha_{3^n}}$.
+\end{definition}
+
+\begin{remark}
+  Esta es la primera definición para $\ternary$.
+  A continuación se extenderá para los casos con peso definido y para iteración 
+  por rangos.
+  Notar que si bien son tres definiciones que requerirán diferentes ``parámetros'',
+  i.e. que tendrán diferente dominio, para simplificar la escritura se abusará de
+  notación conservando el mismo nombre.
+\end{remark}
+
+\subsubsection{Generación secuencial: con peso definido} %get_all
+
+Una vez brindado el caso para la secuencia ternaria sin peso definido, resta ver 
+cómo se generarán los conjuntos con peso fijo, es decir, los de la forma $\T{n}{w}$.
+De manera similar a antes, el objetivo es generar una secuencia de elementos ternarios 
+sobre $\T{n}{w}$ de tal modo que la secuencia sea cerrada y se recorra cada palabra 
+exactamente una vez.
+
+Usando \autoref{def:ternary_compress},
+de manera similar al caso anterior, se obtiene que:
+\begin{equation*}
+  \T{n}{w} = \{ (\alpha, \beta) :
+    \alpha \in \B{n} \land \beta \in \B{n - \size{\alpha}{1}}
+  \land \size{\alpha}{1} + \size{\beta}{1} = w \}
+\end{equation*}
+
+En base a ello, una manera directa de resolver la iteración secuencial de vectores 
+ternarios con peso definido es usar el mismo \autoref{alg:ternary_get_all}
+pero filtrando de modo que solo se consideren los casos donde $\size{\eta}{1} + \size{\rho}{1} = w$.
+Debido a que es ineficiente por la gran existencia de combinaciones que no cumplen esta 
+condición, se buscará otra forma de obtener esta iteración.
+
+Para esta nueva idea, la forma de pensarlo será similar a como se hace el conteo para 
+calcular $\size{\T{n}{w}}$.
+Es decir, primero seleccionamos la cantidad de posibilidades de palabras ternarias 
+con peso $w$, i.e., $\binom{n}{w}$.
+Una vez hecho esto, para cada una de ellas habrá $2^w$ formas de distribuir en estas 
+posiciones elegidas los $-1$ y $+1$ correspondientes.
+Finalmente, $\size{\T{n}{w}} = \binom{n}{w} \times 2^w$ y bajo la misma idea del 
+procedimiento para el cálculo, se hará la iteración sobre el conjunto.
+
+Ahora, tenemos que dada la longitud $n$ y el peso objetivo $w$, se itera
+primero sobre palabras de $\B{n}{w}$ donde el bit prendido implica que el símbolo 
+en la palabra ternaria final será distinto de $0$.
+Para esta iteración, se usa $\gosper{n}{w}$.
+Una vez obtenida la palabra que representa las posiciones distintas a cero, digamos 
+$\texttt{noCeroPos}$, se iterará sobre las distintas posibilidades de distribuir 
+$+1$ y $-1$ en cada lugar.
+Para ello, consideraremos una palabra de $\B{w}$ donde los $1$s representen que la 
+posición será negativa, mientras que los $0$ representan que será positiva.
+Digamos que esta palabra es $\texttt{negPos}$.
+
+Con $\texttt{noCeroPos}$ y $\texttt{negPos}$ a disposición, la pregunta es cómo 
+construir la representación del par de palabras binarias para poder utilizar $\decompress$
+y obtener nuestra palabra ternaria.
+Para ello, sea $\texttt{cntNeg} = \size{\texttt{negPos}}{1}$ la cantidad de elementos 
+negativos en la palabra ternaria final, y $\texttt{cntPos} = w - \texttt{cntNeg}$ la 
+cantidad de positivos, entonces nuestro objetivo es construir la representación en 
+pares usando $\texttt{negRep} \in \B{n}{\texttt{cntNeg}}$ y
+$\texttt{posRep} \in \B{n - \texttt{cntNeg}}{\texttt{cntPos}}$.
+En este caso, se construirán de modo que $\forall 0 \leq i < n \in \N$ se cumpla que 
+si $k = \size{\texttt{noCeroPos}_0 \dots \texttt{noCeroPos}_{i-1}}{1}$ y 
+$t = i - \size{\texttt{negPos}_0 \dots \texttt{negPos}_{k-1}}{1}$ entonces:
+\begin{equation} \label{eq:ternary_get_all_weighted_reps}
+  \begin{aligned}
+    \texttt{noCeroPos}_i &= 1 \land \texttt{negPos}_k = 1 &&\iff \texttt{negRep}_i = 1 \\ 
+    \texttt{noCeroPos}_i &= 1 \land \texttt{negPos}_k = 0 &&\iff &&&\texttt{posRep}_t = 1 \\ 
+    \texttt{noCeroPos}_i &= 0 &&\iff \texttt{negRep}_i = 0\ \land &&&\texttt{posRep}_t = 0
+  \end{aligned}
+\end{equation}
+
+Finalmente, de este modo, obtendremos de manera correcta nuestra palabra ternaria 
+con $\decompress{\texttt{negRep}}{\texttt{posRep}}$.
+El conjunto final obtenido luego de la descompresión de la representación de a pares 
+para cada combinación iterada, será igual a $\T{n}{w}$.
+Primero planteemos el algoritmo y luego se procederá a la correspondiente demostración 
+del mismo.
+
+\vspace{1em}
+\begin{algorithm}[H]
+	\DontPrintSemicolon
+  \caption{Secuencia de $\T{n}{w}$ especificando peso: $\ternary{n}{w}$}
+	\label{alg:ternary_get_all_weighted}
+
+  \KwIn{$n, w \in \N : w \leq n$}
+  \KwOut{$\alpha_1,\dots,\alpha_{\binom{n}{w} \times 2^w} : \forall i, \alpha_i \in \T{n}{w} \land \nexists j : \alpha_i = \alpha_j$}
+	\BlankLine
+
+  \For{$\texttt{noCeroPos} \in \gosper{n}{w}$}{ \nllabel{ln:ternary_get_all_weighted_1}
+    \For{$\texttt{negPos} \in \B{w}$}{ \nllabel{ln:ternary_get_all_weighted_2}
+      \tcp{Construcción de $\texttt{negRep}, \texttt{posRep}$ según \autoref{eq:ternary_get_all_weighted_reps}}
+      $\texttt{cntNoCero}, \texttt{cntNeg} \leftarrow 0, 0$ \\ 
+      $\texttt{negRep}, \texttt{posRep} \leftarrow 0^n, 0^{n - \size{\texttt{negPos}}{1}}$ \\ 
+      \For{$i = 0, \dots, n-1$}{
+        \If{$\texttt{noCeroPos}_i = 1 \land \texttt{negPos}_{\texttt{cntNoCero}} = 1$}{
+          $\texttt{negRep}_i \leftarrow 1$ \\ 
+          $\texttt{cntNeg} \leftarrow \texttt{cntNeg} + 1$ \\
+          $\texttt{cntNoCero} \leftarrow \texttt{cntNoCero} + 1$
+        }
+        \ElseIf{$\texttt{noCeroPos}_i = 1 \land \texttt{negPos}_{\texttt{cntNoCero}} = 0$}{
+          $\texttt{posRep}_{i - \texttt{cntNeg}} \leftarrow 1$ \\
+          $\texttt{cntNoCero} \leftarrow \texttt{cntNoCero} + 1$
+        }
+      }
+      \tbyield{$\decompress{\texttt{negRep}}{\texttt{posRep}}$}
+    }
+  }
+\end{algorithm}
+\vspace{1em}
+
+Una vez detallado el algoritmo anterior, resta demostrar su correctitud.
+\begin{proposition}[Correctitud de \autoref{alg:ternary_get_all_weighted}]
+  Sean $n, w \in \N$ tales que $w \leq n$, entonces la secuencia obtenida como 
+  salida de \autoref{alg:ternary_get_all_weighted}
+  con parámetros $n, w$ es una permutación de $\T{n}{w}$.
+\end{proposition}
+\begin{proof}
+  Notar que $\size{\T{n}{w}} = \binom{n}{w} \times 2^w$ por lo visto anteriormente en la 
+  explicación de la idea del algoritmo; $\gosper{n}{w}$ es un ordenamiento de
+  $\B{n}{w}$ y $\size{\B{n}{w}} = \binom{n}{w}$; y $\size{\B{w}} = 2^w$.
+  Por \nlref{ln:ternary_get_all_weighted_1} y \nlref{ln:ternary_get_all_weighted_2}
+  tenemos que se iteran todos los elementos de $\B{n}{w} \times \B{w}$.
+  Es decir, la cantidad de iteraciones realizadas es de $\binom{n}{w} \times 2^w$.
+  Como en cada una de estas se genera un vector ternario gracias a $\decompress$,
+  entonces resta ver que siempre es distinto.
+
+  En el cuerpo de cada iteración se genera el par correspondiente a $(\texttt{negRep}, \texttt{posRep})$,
+  y este es dependiente de los valores de $(\texttt{noCeroPos}, \texttt{negPos})$.
+  Como paso intermedio, se debe probar que el cuerpo corresponde con la descripción 
+  de \autoref{eq:ternary_get_all_weighted_reps}.
+  Esta prueba es directa de la definición.
+
+  Dado lo anterior, como se cumple que:
+  \begin{itemize}
+    \item $\decompress$ es una función biyectiva por \autoref{def:ternary_compress}
+    \item La construcción de $(\texttt{negRep}, \texttt{posRep})$ respecto a
+      $(\texttt{noCeroPos}, \texttt{negPos})$ es biyectiva por \autoref{eq:ternary_get_all_weighted_reps}
+    \item En cada iteración el par $(\texttt{noCeroPos}, \texttt{negPos})$ es distinto
+  \end{itemize}
+  entonces en cada iteración se genera una palabra ternaria diferente.
+
+  Finalmente, entonces, como la secuencia tiene igual tamaño que $\T{n}{w}$ y cada 
+  elemento de esta es uno diferente de $\T{n}{w}$, entonces se demuestra que es 
+  una permutación de $\T{n}{w}$.
+\end{proof}
+
+Una vez detallado el algoritmo que corresponde a $\ternary{n}{w}$ y probada su correctitud,
+se extiende la definición de $\ternary$ bajo abuso de notación.
+\begin{definition}[$\ternary$ con peso]
+  Sean $n, w \in \N$ tales que $w \leq n$, se define $\ternary{n}{w} \in \ord{(\T{n}{w})} \subseteq \subord{(\T{n})}$
+  tal que $\ternary{n}{w}$ es el ordenamiento de $\T{n}{w}$ que cumple que su extensión es igual a la 
+  secuencia obtenida por \autoref{alg:ternary_get_all_weighted}.
+  
+  En particular, $\ternary{n}{w} : \T{n}{w} \to \N$ y cumple que, sean $\alpha_1, \dots, \alpha_{\binom{n}{w} \times 2^w} \in \T{n}{w}$
+  las palabras obtenidas por \autoref{alg:ternary_get_all_weighted},
+  entonces $\ternary{n}{w} = \ordexp{\alpha_1, \dots, \alpha_{\binom{n}{w} \times 2^w}}$.
+\end{definition}
+
 
 \subsubsection{Generación por rangos} %get_from_range
+Finalmente, nos encontramos en la generación de vectores ternarios por rangos.
+Si bien con los anteriores algoritmos podemos generar todos los elementos de
+$\T{n}$ y $\T{n}{w}$ de forma secuencial, esto no nos permitiría paralelizar el 
+trabajo.
+Por este mismo motivo, entonces, se introduce la generación por rangos.
+La idea es que, dada una tarea que implique ejecutar un cálculo independiente 
+para cada elemento de $\T{n}{w}$ o $\T{n}{w}{k}$ (i.e., longitud $n$, peso $w$
+y $k$ cantidad de $-1$), se pueda dividir la carga de trabajo 
+entre $m$ núcleos distintos, con $m \geq 1 \in \N$.
+Para ello, entonces, se busca poder distribuir los elementos de $\T{n}{w}$ o $\T{n}{w}{k}$
+equitativamente entre estos $m$ núcleos.
+
+La forma directa de lograrlo es generando todos de forma secuencial y luego dividiéndolo.
+Sin embargo, es claro notar que no tendría sentido porque el tamaño crece exponencialmente 
+y sería una pérdida de recursos tener que establecer un sistema de comunicación entre
+los núcleos con el proceso padre para recibir cada palabra ternaria.
+Por ello mismo, la mejor forma es que cada núcleo itere sobre un conjunto disjunto 
+de palabras ternarias.
+Lo importante aquí es garantizar completitud (se recorre todo $\T{n}{w}$ o $\T{n}{w}{k}$ según 
+corresponda) y unicidad (no hay dos núcleos que compartan alguna palabra ternaria).
+
+Primero, si nos olvidamos del rango y queremos iterar sobre los elementos de $\T{n}{w}$, 
+podemos usar \autoref{alg:ternary_get_all_weighted}.
+Sin embargo, dado que queremos permitir también la posibilidad de fijar la cantidad de símbolos $-1$
+en los vectores ternarios de la secuencia, entonces la idea es primero iterar sobre 
+todas las posibilidades de los valores de $\texttt{cntNeg}$.
+En caso de querer generar $\T{n}{w}{k}$, se considerará solo $\{k\}$, mientras que si
+se pretende generar $\T{n}{w}$ entonces serán todas las posibilidades: $\{0, \dots, w\}$.
+
+Con esta primera iteración, entonces, se fija para cada caso el valor de $\texttt{cntNeg}$.
+Luego, los pares de representación descomprimida de los vectores ternarios son todos 
+los pertenecientes al conjunto $\B{n}{\texttt{cntNeg}} \times \B{n-\texttt{cntNeg}}{w-\texttt{cntNeg}}$.
+Por ende, se iterará primero sobre $\gosper{n}{\texttt{cntNeg}}$ y luego sobre $\gosper{n-\texttt{cntNeg}}{w-\texttt{cntNeg}}$.
+Una vez hecho esto, para cada par se devuelve la palabra ternaria correspondiente.
+Dado que siempre los pares son distintos en cada caso y $\decompress$ es biyectiva 
+por \autoref{def:ternary_compress},
+entonces todos los vectores ternarios son distintos.
+La completitud en este caso se comprueba notando que la cantidad de pares generados
+para $\T{n}{w}$ es igual a:
+\begin{equation*}
+  \begin{aligned}
+    \sum_{i = 0}^w \binom{n}{i} \times \binom{n-i}{w-i}
+      &= \sum_{i=0}^w \binom{n}{w} \times \binom{w}{i} &&\text{ por simplificación en \autoref{prop:binomial_coeff}} \\ 
+      &= \binom{n}{w} \sum_{i = 0}^w \binom{w}{i} \\ 
+      &= \binom{n}{w} \times (1 + 1)^w &&\text{ por Binomio de Newton en \autoref{prop:binomial_coeff}} \\ 
+      &= \binom{n}{w} \times 2^w = \size{\T{n}{w}}
+  \end{aligned}
+\end{equation*}
+
+Mientras que para $\T{n}{w}{k}$ tenemos que la cantidad es $\binom{n}{k} \times \binom{n-k}{w-k}$,
+lo cual es igual a $\binom{n}{w} \times \binom{w}{k}$ por simplificación en \autoref{prop:binomial_coeff}.
+Con ello, se llega también a que la cantidad generada es igual a $\size{\T{n}{w}{k}}$.
+
+Habiendo visto lo anterior, se comprueba que la idea es correcta sin considerar los rangos.
+Ahora introducimos nuevas variables $b, l \in \N$ tales que $b$ refiere al índice desde 
+el que se comienza la secuencia y $l$ la cantidad máxima de valores ternarios para 
+retornar.
+\begin{remark}
+  La secuencia de salida tiene menos de $l$ elementos si y solo si $b+l \geq \T{n}{w}$
+  o $b+l \geq \T{n}{w}{k}$ según corresponda.
+\end{remark}
+
+Para considerar los rangos, entonces el primer objetivo es encontrar la representación 
+binaria de a pares descomprimida para el $b$-ésimo vector de la secuencia generada.
+Esto es importante, debido a que si tenemos los correspondientes valores índice 
+para la representación negativa $\texttt{negRep}$ y la positiva $\texttt{posRep}$,
+entonces se puede proseguir con una versión similar al algoritmo anterior pero 
+con pares lexicográficamente mayores a $(\texttt{negRep}, \texttt{posRep})$, 
+lo cual es sencillo debido a que $\gosper$ se define alternativamente con una 
+función $\sig$ según \autoref{rem:gosper_alt_def}.
+
+Para encontrar estas palabras binarias iniciales, primero nos enfocamos en saber 
+la cantidad de símbolos negativos que contendrían.
+Esto se puede realizar con una búsqueda lineal restando a $b$ en cada paso la cantidad 
+$\size{\T{n}{w}{k}}$.
+En caso de que esta cantidad sea mayor a $b$, entonces significa que llegamos a 
+nuestro valor de $\texttt{cntNegIni}$.
+
+Ahora, obtener los índices hay que notar que, por cómo está construida la idea
+del algoritmo (primero iterar sobre la representación negativa y luego la positiva),
+entonces el índice de la representación binaria negativa es igual a la división entera 
+entre $b$ y la cantidad de palabras positivas, i.e., $\binom{n-\texttt{cntNegIni}}{w-\texttt{cntNegIni}}$.
+Bajo la misma idea, entonces, se obtiene que el índice de la representación binaria positiva 
+es igual a $b$ módulo la cantidad de palabras binarias.
+
+Con todo lo anterior, entonces, se describe la idea del algoritmo a seguir para la iteración 
+tanto de $\T{n}{w}$ como de $\T{n}{w}{k}$.
+Más detalle de este se puede observar en la descripción dada en \autoref{alg:ternary_get_all_weighted_ranges}.
+
+\vspace{1em}
+\begin{algorithm}[H]
+	\DontPrintSemicolon
+  \caption{Secuencia de longitud objetivo $l$ de $\T{n}{w}$ o $\T{n}{w}{k}$ iniciando desde índice $b$: $\ternary{n}{w}{k}{b}{l}$}
+	\label{alg:ternary_get_all_weighted_ranges}
+
+  \KwIn{$n, w, b, l \in \N, k \in \N \cup \{\varepsilon\} : 
+        w \leq n \land b < t \text{ donde }
+        \left(t = \binom{n}{w} \times 2^w \iff k = \varepsilon\right) \text{ y }
+        \left(t = \binom{n}{w} \times \binom{w}{k} \land k \leq w \iff k \in \N\right)
+      $}
+      \KwOut{$\alpha_1,\dots,\alpha_{\min(l, t-b+1)} :
+        \forall i, \left(\alpha_i \in \T{n}{w} \iff k = \varepsilon\right) \land
+        \left(\alpha_i \in \T{n}{w}{k} \iff k \in \N\right) \land
+        \nexists j : \alpha_i = \alpha_j
+      $}
+	\BlankLine
+
+  \tcp{1. Buscar la $b$-ésima palabra ternaria de la secuencia total}
+  \tcp{1.1. Obtener la cantidad de valores $-1$: $\texttt{cntNegIni}$}
+  $\texttt{cntNegPosib} \leftarrow \{k\} \texttt{ if } k \neq \varepsilon \texttt{ else } \{0, \dots, w\}$ \nllabel{ln:ternary_get_all_weighted_ranges_1} \\
+  \For{$i \in \texttt{cntNegPosib}$}{
+    $\texttt{total} \leftarrow \binom{n}{i} \times \binom{n-i}{w-i}$ \\
+    \If{$b < \texttt{total}$}{
+      $\texttt{cntNegIni} \leftarrow i$ \\ 
+      \tbbreak
+    }
+    $b \leftarrow b - \texttt{total}$
+  }
+
+  \tcp{1.2. Obtener los índices para representación en palabras binarias}
+  $\texttt{negIdxIni} \leftarrow \floor{b / \binom{n-\texttt{cntNegIni}}{w-\texttt{cntNegIni}}}$ \nllabel{ln:ternary_get_all_weighted_ranges_8} \\ 
+  $\texttt{posIdxIni} \leftarrow b \% \binom{n-\texttt{cntNegIni}}{w-\texttt{cntNegIni}}$ \nllabel{ln:ternary_get_all_weighted_ranges_9} \\
+
+  \tcp{2. Iterar y devolver vectores ternarios}
+  $\texttt{esPrimerIter} \leftarrow \texttt{True}$ \\
+  \For{$\texttt{cntNeg} \in \texttt{cntNegPosib} \text{ donde } \texttt{cntNeg} \geq \texttt{cntNegIni}$}{ \nllabel{ln:ternary_get_all_weighted_ranges_11}
+    \For{$\texttt{negRep} \in \{\gosper{n}{\texttt{cntNeg}}{i} :
+      i \geq j \text{ con } j = \texttt{negIdxIni} \text{ if } \texttt{esPrimerIter} \text{ else } 0\}$
+    }{ \nllabel{ln:ternary_get_all_weighted_ranges_12}
+      \For{$\texttt{posRep} \in \{\gosper{n-\texttt{cntNeg}}{w-\texttt{cntNeg}}{i} : 
+        i \geq j \text{ con } j = \texttt{posIdxIni} \text{ if } \texttt{esPrimerIter} \text{ else } 0\}
+      $}{ \nllabel{ln:ternary_get_all_weighted_ranges_13}
+        \tbyield{$\decompress{\texttt{negRep}, \texttt{posRep}}$} \nllabel{ln:ternary_get_all_weighted_ranges_14} \\ 
+        $l \leftarrow l - 1$ \\ 
+        \If{$l = 0$}{
+          \KwRet
+        }
+      }
+      $\texttt{esPrimerIter} \leftarrow \texttt{False}$
+    }
+  }
+\end{algorithm}
+\vspace{1em}
+
+Si bien se explicó el porqué de la correctitud del algoritmo durante la descripción 
+de la idea del mismo, resta formalizarlo en una prueba.
+\begin{proposition}[Correctitud de \autoref{alg:ternary_get_all_weighted_ranges} con cantidad de negativos fija]
+  Sean $n, w, k, b, l \in \N$ tales que $k \leq w \leq n$, $t = \binom{n}{w} \times \binom{w}{k}$ y $b < t$,
+  parámetros de \autoref{alg:ternary_get_all_weighted_ranges},
+  entonces al ejecutarlo se obtiene como salida una secuencia de $\min(l, t-b+1)$ vectores 
+  ternarios distintos con $k$ símbolos $-1$.
+  Es decir, elementos de $\T{n}{w}{k}$.
+
+  Además, para otra ejecución con rango de índices válidos y disjuntos, es decir con
+  $b', l' \in \N$ tales que $\{b, \dots, \min(t, b+l)-1\} \cap \{b', \dots, \min(t, b'+l')-1\} = \emptyset$
+  entonces las secuencias retornadas no comparten ninguna palabra ternaria en común.
+\end{proposition}
+\begin{proof}
+  Hay dos pruebas principales que realizar.
+  Por un lado está la prueba de correctitud del algoritmo en sí mismo para una sola
+  ejecución, mientras que por el otro está la correctitud teniendo en cuenta 
+  varias ejecuciones con rangos disjuntos.
+
+  Veamos cada una de las pruebas por separado.
+  \begin{subproof}{Correctitud en una ejecución}
+    El objetivo es demostrar que una vez ejecutado el algoritmo, se obtiene una
+    secuencia de $\min(l, t-b+1)$ vectores distintos de $\T{n}{w}{k}$.
+
+    En la sección 1.1 del algoritmo, gracias a \nlref{ln:ternary_get_all_weighted_ranges_1},
+    se tiene que el único valor posible asignable a $\texttt{cntNegIni}$ es $k$.
+    Siempre se asigna debido a que $b < t = \binom{n}{w} \times \binom{w}{k}$ y por 
+    simplificación en \autoref{prop:binomial_coeff},
+    $t = \binom{n}{k} \times \binom{n-k}{w-k}$.
+
+    En la sección 1.2, se obtienen los índices correspondientes al orden $\gosper$
+    para las palabras binarias de la representación negativa y la positiva,
+    respectivamente.
+    Tanto en \nlref{ln:ternary_get_all_weighted_ranges_8} como en \nlref{ln:ternary_get_all_weighted_ranges_9}
+    se considera como punto central el valor $\binom{n-k}{w-k}$ dado que es la cantidad
+    de palabras posibles para la representación positiva.
+    Notar que como en el algoritmo primero se itera por $\texttt{negRep}$ y luego 
+    por $\texttt{posRep}$, entonces en el orden de la secuencia generada esto 
+    tiene especial importancia.
+    Esto es debido a que si se visualiza la representación descompuesta para una 
+    sección de la secuencia devuelta, entonces va a haber bloques continuos donde 
+    la primer palabra esté fija mientras la segunda aumenta lexicográficamente.
+    Motivo de ello, entonces, para el índice de $\texttt{negRep}$ se busca saber 
+    el índice del bloque continuo mencionado, mientras que para $\texttt{posRep}$ solo 
+    se busca el índice dentro del bloque específico.
+    Es decir, entonces, los índices serán $\floor{b/\binom{n-k}{w-k}}$ y $b\%\binom{n-k}{w-k}$
+    respectivamente, tal y como se presentan en el algoritmo.
+
+    Una vez comprobado que los índices obtenidos son los correspondientes a la $b$-ésima 
+    palabra en la secuencia total (i.e., con un rango de $(0, 1, \dots, t)$), entonces 
+    resta analizar la sección (2).
+    Debido a que solo estamos tratando con $k$ como valor de cantidad de $-1$s,
+    \nlref{ln:ternary_get_all_weighted_ranges_11} no nos brinda mucha información.
+    Sin embargo, para \nlref{ln:ternary_get_all_weighted_ranges_12} y \nlref{ln:ternary_get_all_weighted_ranges_13}
+    tenemos que observar que se iteran sobre todos los pares de representaciones descompuestas 
+    posibles, usando el ordenamiento extendido de $\gosper$, y teniendo en cuenta la primera 
+    vez donde se itera desde una posición ya avanzada en el ordenamiento.
+    Comprobar que la iteración sobre los pares de representaciones descompuestas se realiza 
+    correctamente es directo de cómo está escrito en el algoritmo.
+
+    Finalmente, entonces, en \nlref{ln:ternary_get_all_weighted_ranges_14} se retorna 
+    la palabra ternaria para la correspondiente representación.
+
+    Dado que los índices de la representación fueron obtenidos correctamente para 
+    la $b$-ésima palabra, la iteración para posteriores pares está bien hecha y
+    se decrementa el valor de $l$ cada vez que se agrega una palabra a la salida, entonces 
+    se prueba que la cantidad devuelta es $\min(l, t-b+1)$.
+    Además de ello, debido a que cada par de representación generado es distinto,
+    como $\decompress$ es biyectiva por \autoref{def:ternary_compress},
+    entonces todas las palabras ternarias generadas son distintas.
+
+    Con ello, finalmente, se demuestra este primer caso.
+  \end{subproof}
+  \begin{subproof}{Sin colisión entre ejecuciones con rangos disjuntos}
+    Para probar no hay colisión entre las salidas de ejecuciones con rangos disjuntos,
+    únicamente se debe tomar en consideración la anterior prueba de correctitud del
+    algoritmo, i.e., que está bien definido para rangos $(b, \dots, \min(t, b+l)-1)$.
+    Por ello mismo, como para $b = 0$ y $l = t$ se obtiene una permutación de 
+    $\T{n}{w}{k}$, entonces es claro que no hay repeticiones en la generación.
+  \end{subproof}
+
+  Con ello, entonces, se demuestra que el algoritmo es correcto en su totalidad 
+  para el caso donde se define la cantidad de símbolos negativos.
+\end{proof}
+
+La única prueba que resta es la generalización de este algoritmo para el caso 
+donde no se especifica o fija una cantidad $k$ de símbolos negativos.
+Es decir, cuando $k = \varepsilon$.
+\begin{proposition}[Correctitud de \autoref{alg:ternary_get_all_weighted_ranges} generalizado]
+  Sean $n, w, b, l \in \N$ y $k = \varepsilon$ tales que $w \leq n$, $t = \binom{n}{w} \times 2^w$
+  y $b < t$, parámetro de \autoref{alg:ternary_get_all_weighted_ranges},
+  entonces al ejecutarlo se obtiene como salida una secuencia de $\min(l, t-b+1)$ vectores
+  ternarios distintos, todos elementos de $\T{n}{w}$.
+
+  Además, para otra ejecución con rango de índices válidos y disjuntos, las secuencias
+  retornadas no comparten ninguna palabra en común.
+\end{proposition}
+\begin{remark}
+  La prueba de la esta proposición es la generalización de la anterior.
+  Dado que no se presentan grandes cambios en el algoritmo más que el conjunto de 
+  valores en \nlref{ln:ternary_get_all_weighted_ranges_1} y la iteración de estos 
+  en \nlref{ln:ternary_get_all_weighted_ranges_11}, entonces la demostración es
+  totalmente análoga a la realizada con anterioridad.
+\end{remark}
+
+Finalmente, una vez detallado el algoritmo que se corresponde con
+$\ternary{n}{w}{k}{b}{l}$ y probada su correctitud, se extiende la definición de 
+$\ternary$ bajo abuso de notación.
+\begin{definition}[$\ternary$ con peso y por rangos]
+  Sean $n, w, k, b, b', l \in \N$ tales que se cumple $t = \binom{n}{w} \times \binom{w}{k}$,
+  $t' = \binom{n}{w} \times 2^w$, $k \leq w \leq n$, $b < t$ y $b' < t'$,
+  entonces se define $\ternary{n}{w}{k}{b}{l} \in \subord{(\T{n}{w}{k})}$
+  tal que $\ternary{n}{w}{k}{b}{l}$ es un subordenamiento de $\T{n}{w}{k}$ con 
+  $\min(l, t-b+1)$ elementos y tal que su extensión es igual a la secuencia obtenida
+  por \autoref{alg:ternary_get_all_weighted_ranges}.
+
+  Si no se fija la cantidad de $-1$s, entonces se define $\ternary{n}{w}{\varepsilon}{b'}{l} \in \subord{(\T{n}{w})}$
+  tal que es un subordenamiento de $\T{n}{w}$ con $\min(l, t'-b'+1)$ elementos y tal que 
+  su extensión es igual a la secuencia obtenida por \autoref{alg:ternary_get_all_weighted_ranges}.
+
+  En particular, $\ternary{n}{w}{k}{b}{l} : \T{n}{w}{k} \to \N$ y cumple que, si
+  las palabras obtenidas por \autoref{alg:ternary_get_all_weighted_ranges}
+  son $\alpha_1, \dots, \alpha_{\min(l,t-b+1)} \in \T{n}{w}{k}$,
+  entonces vale la expansión $\ternary{n}{w}{k}{b}{l} = \ordexp{\alpha_1, \dots, \alpha_{\min(l, t-b+1)}}$.
+
+  Análogamente, $\ternary{n}{w}{\varepsilon}{b'}{l} : \T{n}{w} \to \N$ y cumple que,
+  si las palabras obtenidas por \autoref{alg:ternary_get_all_weighted_ranges}
+  son $\alpha_1, \dots, \alpha_{\min(l, t'-b'+1)} \in \T{n}{w}$,
+  entonces vale la expansión $\ternary{n}{w}{\varepsilon}{b'}{l} = \ordexp{\alpha_1, \dots, \alpha_{\min(l, t'-b'+1)}}$.
+\end{definition}
 
 \subsection{Estructura de datos de listas}
 \subsubsection{Uso de la interfaz de listas} %binary vector pair as key
