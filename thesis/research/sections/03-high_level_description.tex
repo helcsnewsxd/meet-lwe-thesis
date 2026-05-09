@@ -4,30 +4,1332 @@
 
 
 \chapter{Descripción de alto nivel}
+Learning With Errors es una suposición de dificultad computacional en el sector 
+de criptografía moderna basada en lattices.
+En el presente trabajo de investigación nos estamos centrando en el caso particular 
+de análisis, implementación y mejora de una selección de algoritmos combinatorios 
+con complejidad exponencial que resuelven instancias de LWE en espacios ternarios,
+es decir, con secreto y error que siguen una distribución ternaria $\T{*}$.
+
+En particular, la selección realizada contiene a algoritmos como Odlyzko \cite{DBLP:conf/ants/HoffsteinPS98},
+Howgrave-Graham \cite{DBLP:conf/crypto/Howgrave-Graham07} y Meet-LWE \cite{DBLP:conf/crypto/May21}.
+Más específicamente, las adaptaciones hechas por Alexander May para el caso ternario \cite{DBLP:conf/crypto/May21}.
+
+En este capítulo se presentará cada uno de los algoritmos mencionados, se detallará
+su funcionamiento de forma exhaustiva, como así también se prooverá de un pseudo-algoritmo
+para mayor detalle.
+Además, se hará un análisis de correctitud y un análisis asintótico para cada caso.
+Se consideró de especial importancia en esta investigación hacer este paso exhaustivamente
+debido a la vaguedad encontrada en las explicaciones en gran parte de las publicaciones
+(especialmente el más moderno, Meet-LWE).
 
 \section{Problema a resolver}
+Como primer punto, y el más importante de todos, se describirá en detalle cuál es el 
+problema a ser resuelto por los algoritmos.
+Anteriormente se mencionó que se resolverán instancias de LWE con espacio de claves 
+ternario, pero ahora lo formalizaremos.
+
+Según \autoref{def:lwe_general}, existen 
+dos problemas computacionalmente difíciles y polinomialmente equivalentes: \emph{Decision-LWE} y \emph{Search-LWE}.
+La investigación se enfocará en este último problema y, además, se representará de forma 
+matricial para claves secretas de máxima norma pequeña como en \autoref{def:lwe_small}.
+
+En particular, se considerará $\mmat{A} \in \Z{n}{n}_q$ matriz cuadrada asumiendo que 
+todas las entradas de $\mmat{A}$ son uniformemente aleatorias y obtenidas de $\Z_q$.
+La norma máxima será igual a $1$ y el vector secreto tendrá un peso fijo $w$ con $w \in \N : w \leq n$.
+Es decir, $\vvec{e} \in \T{n}$ y $\vvec{s} \in \T{n}{w}$.
+
+Alexander May formalizó e introdujo los tres algoritmos para el caso donde el vector 
+secreto está balanceado (i.e., igual cantidad de $-1$ que de $+1$) \cite{DBLP:conf/crypto/May21}.
+Aquí se detallará tanto este caso como el general donde no se requiere un balanceo entre 
+los valores distintos de cero del vector.
+Más formalmente:
+\begin{definition}[Instancias de LWE a resolver]
+  \label{def:lwe_instance}
+  Sean $n, w, q \in \N$ con $w \leq n$.
+  Una instancia de LWE a resolver es aquella donde la clave pública $(\mmat{A}, \vvec{b})$ es 
+  tal que $\mmat{A} \rand \Z{n}{n}_q$ y $\vvec{b} \in \Z{n}_q$; y donde los valores 
+  privados son el término de error $e \rand \T{n}$ y el vector secreto $s \rand \T{n}{w}$,
+  de modo que se satisface
+  \begin{equation*}
+    \mmat{A}\vvec{s} = \vvec{b}+\vvec{e} \mod{q}
+  \end{equation*}
+
+  En el caso especial donde $\vvec{s} \in \T{n}{w}{\floor{\frac{w}{2}}}$, esta instancia 
+  será llamada \emph{balanceada}.
+  Caso contrario, será \emph{no balanceada} o \emph{caso general}.
+\end{definition}
+\begin{remark}
+  Sean $n, w \in \N$ con $w \leq n$ los parámetros de una instancia, entonces
+  se considerará $\w = \frac{w}{n}$ como el peso relativo.
+\end{remark}
+\begin{remark}
+  Se garantiza que los algoritmos mencionados encuentren un vector ternario que resuelva 
+  la instancia de LWE.
+  Sin embargo, no se garantiza que dicho $s' \in \T{n}$ obtenido corresponda al 
+  vector secreto $s \in \T{n}$ con el que se generó dicha instancia.
+
+  Es importante tener en cuenta este detalle, aunque en lo general el vector secreto 
+  es único debido a la baja probabilidad de colisión si se considera $A$ obtenida 
+  de manera uniformemente aleatoria.
+\end{remark}
 
 \section{Odlyzko}
+Odlyzko es un agoritmo combinatorio que usa la idea de Meet-in-the-Middle, es decir,
+una técnica de optimización que reduce la complejidad de problemas exponenciales 
+a su raíz, dividiendo el conjunto de entrada en dos mitades, calculando soluciones 
+para cada parte por separado y combinándolas.
+
+Originalmente \cite{DBLP:conf/ants/HoffsteinPS98} fue diseñado para los casos con vectores binarios, pero la generalización
+a vectores ternarios (o incluso de pequeña norma máxima) es directa \cite{DBLP:conf/crypto/May21}.
 
 \subsection{Funcionamiento}
+En Odlyzko, el MitM es aplicado en la búsqueda de $\vvec{s}$ sobre su longitud $n$
+y su peso $w$.
+Como primer paso, se explicará el funcionamiento para el caso general, es decir,
+cuando $\vvec{s} \in \T{n}{w}$.
+Posteriormente, se mostrarán las modificaciones necesarias en el algoritmo para 
+la optimización de este cuando el vector secreto se encuentra balanceado.
+
+\subsubsection{Caso general o no balanceado}
+Tenemos $\vvec{s} \in \T{n}{w}$.
+El objetivo es dividir $\vvec{s}$ en dos partes $\vvec{s}_1$ y $\vvec{s}_2$
+tal que
+\begin{equation}
+  \label{eq:odlyzko_s_equaldiv}
+  \begin{aligned}
+    \vvec{s} &= \left(\vvec{s}_1 | \vvec{s}_2\right) \\ 
+    \vvec{s}_1 &\in \T{\floor{\frac{n}{2}}}{\floor{\frac{w}{2}}} \\ 
+    \vvec{s}_2 &\in \T{\floor{\frac{n+1}{2}}}{\floor{\frac{w+1}{2}}}
+  \end{aligned}
+\end{equation}
+
+Dado que es una propiedad que no siempre cumple el vector secreto (dado que no 
+necesariamente están distribuidos equitativamente en las dos partes los valores 
+distintos de cero), se necesita una permutación de este.
+Es decir, se busca obtener una permutación de $\vvec{s}$ de tal modo que pueda 
+ser dividido en las dos partes que se mencionaron anteriormente.
+
+Supongamos que $P : \N_{< n} \to \N_{< n}$ es una permutación de $\vvec{s}$
+de tal modo que $P(\vvec{s}) = \vvec{s'} \in \T{n}{w}$ y cumple \autoref{eq:odlyzko_s_equaldiv}.
+Luego, entonces, se aplicará la misma permutación a la matriz
+para que la ecuación siga siendo válida.
+Es decir, se obtiene que $\mmat{A'}\vvec{s'} = \vvec{b} + \vvec{e} \mod q$ con 
+$\mmat{A'} = P(\mmat{A})$.
+Si las permutaciones $P$ son generadas de manera uniformemente aleatoria, entonces
+luego de una cantidad polinómica (respecto a $n$) de intentos se obtiene aquella que permite cumplir 
+\autoref{eq:odlyzko_s_equaldiv}.
+La cota será demostrada durante el análisis asintótico.
+
+Debido a que existe una permutación $P$ que cumple \autoref{eq:odlyzko_s_equaldiv},
+por simplicidad de la explicación se considerará que el esquema actual tiene esta propiedad.
+Motivo de ello, se continuará con las variables originales de la instancia.
+
+Sea $\vvec{s} = (\vvec{s}_1 | \vvec{s}_2)$ dividido como en \autoref{eq:odlyzko_s_equaldiv},
+entonces se considerará $\mmat{A} = (\mmat{A}_1 | \mmat{A}_2)$ tal que 
+$\mmat{A}_1 \in \Z{\floor{\frac{n}{2}}}{n}$ y $\mmat{A}_2 \in \Z{\floor{\frac{n+1}{2}}}{n}$,
+correspondientes a las primeras $\floor{\frac{n}{2}}$ columnas de $\mmat{A}$ y a las 
+últimas $\floor{\frac{n+1}{2}}$, respectivamente.
+Consecuentemente, se llega a la siguiente igualdad:
+\begin{equation}
+  \label{eq:odlyzko_diveq_1}
+  \begin{aligned}
+    \mmat{A}\vvec{s} = \begin{pmatrix} \mmat{A}_1 & \mmat{A}_2 \end{pmatrix} \begin{pmatrix} \vvec{s}_1 \\ \vvec{s}_2 \end{pmatrix}
+                    &= \mmat{A}_1\vvec{s}_1 + \mmat{A}_2\vvec{s}_2 \\ 
+                     &\Downarrow \\ 
+    \mmat{A}_1\vvec{s_1} + \mmat{A}_2\vvec{s}_2 &= \vvec{b} + \vvec{e} \mod{q} \\ 
+    \mmat{A}_1\vvec{s}_1 &= \vvec{b} - \mmat{A}_2\vvec{s}_2 + \vvec{e} \mod{q}
+  \end{aligned}
+\end{equation}
+
+Por \autoref{eq:odlyzko_diveq_1}, como $\vvec{e} \in \T{n}$ entonces 
+los términos de $\mmat{A}_1\vvec{s}_1$ y los de $\vvec{b} - \mmat{A_2}\vvec{s}_2$
+difieren en, a lo sumo, $\pm 1$.
+Sean $\vvec{e}_1, \vvec{e}_2 \in \B{n}$, se puede reescribir la igualdad como:
+\begin{equation}
+  \label{eq:odlyzko_diveq_2}
+  \mmat{A}_1\vvec{s}_1 + \vvec{e}_1 = \vvec{b} - \mmat{A}_2\vvec{s}_2 + \vvec{e}_2 \mod{q}
+\end{equation}
+
+Dado que se desconocen los valores de $\vvec{e}_1, \vvec{e}_2 \in \B{n}$, Odlyzko
+propuso un método que utiliza una función de hash sensible a la localidad~\cite{DBLP:conf/vldb/GionisIM99}
+(\autoref{def:hash_function}, \autoref{def:locality_sensitive_function}).
+Es decir, una técnica para aproximar la búsqueda de ``vecinos'' más cercanos en
+el espacio de manera eficiente.
+Esta función está diseñada para mantener la similitud entre los puntos 
+en el espacio original y las representaciones hash de estos puntos.
+
+\begin{definition}[Función Hash para Odlyzko]
+  \label{def:odlyzko_hash}
+  Sea $\vvec{x} = \fangle{\vvec{x}_0, \dots, \vvec{x}_{n-1}} \in \Z{n}_q$, se considera la siguiente 
+  función de \emph{label} $\lab'$ coordenada a coordenada tal que
+  \begin{equation*}
+    \begin{aligned}
+      \lab' : \Z_q &\to \mathcal{P}(\B) \\ 
+      \lab'(y) &= \begin{cases}
+        \{0\} &\text{ si } 0 \leq y < \floor{\frac{q}{2}}-1 \\ 
+        \{1\} &\text{ si }\floor{\frac{q}{2}} \leq y < q-1 \\ 
+        \{0, 1\} &\text{ si } y \in \{\floor{\frac{q}{2}}-1, q-1\}
+      \end{cases}
+    \end{aligned}
+  \end{equation*}
+
+  Se extiende su definición para la función de \emph{label} de vectores ternarios
+  $\lab$ tal que 
+  \begin{equation*}
+    \begin{aligned}
+      \lab : \Z{n}_q &\to \mathcal{P}(\B{n}) \\ 
+      \lab(\vvec{x}) &= \lab'(\vvec{x}_0) \times \dots \times \lab'(\vvec{x}_{n-1})
+    \end{aligned}
+  \end{equation*}
+\end{definition}
+\begin{remark}
+  Los valores $\floor{\frac{q}{2}}-1$ y $q-1$ serán llamados, de ahora en más,
+  como \emph{valores límite} o \emph{valores borde}.
+\end{remark}
+\begin{remark}
+  \label{rem:odlyzko_hash}
+  Sea $x \in \Z_q$, la función $\lab'$ cumple que
+  \begin{equation*}
+    \lab'(x) \cap \lab'(x+1 \mod{q}) \neq \emptyset
+    \qquad\land\qquad
+    \lab'(x) \cap \lab'(x-1 \mod{q}) \neq \emptyset
+  \end{equation*}
+  por cómo está definido.
+  Por extensión, se cumple de manera similar para $\lab$ cuando algunos 
+  términos son $\pm 1$, dado que $\lab'$ es su versión coordenada a coordenada.
+  Es decir, sea $\vvec{e} \in \T{n}$ entonces:
+  \begin{equation*}
+    \lab(\vvec{x})\ \cap\ \lab(\vvec{x} + \vvec{e}) \neq \emptyset
+  \end{equation*}
+\end{remark}
+\begin{example}
+  Sean $q = 4096$ y $\vvec{x} = \fangle{0, 2047, 3000, 4095}$, entonces
+  $2047, 4095$ son los valores límite.
+  Luego, los valores label asignados estarán dados por:
+  \begin{equation*}
+    \begin{aligned}
+      \lab(\vvec{x}) &= \{0\} \times \{0,1\} \times \{1\} \times \{0,1\} \\ 
+                     &= \{0010, 0011, 0110, 0111\}
+    \end{aligned}
+  \end{equation*}
+\end{example}
+
+El peor caso es cuando todos los valores son borde, donde se guardaría 
+un total de $2^n$ valores.
+Sin embargo, como se verá en el análisis asintótico del espacio de búsqueda,
+dado que la cantidad de valores límite sigue una distribución binomial, entonces 
+se puede observar que el valor esperado de palabras binarias asignadas es 
+igual a $\left( 1+\frac{2}{q} \right)^n$.
+Mientras mayor sea el valor de $q$, menor cantidad de palabras serán asignadas.
+
+Volviendo a \autoref{eq:odlyzko_diveq_2} y aplicando la función 
+hash dada por \autoref{def:odlyzko_hash},
+se obtiene que, por lo visto en \autoref{rem:odlyzko_hash}:
+\begin{equation*}
+  \lab(\mmat{A}_1\vvec{s}_1) \cap \lab(\vvec{b}-\mmat{A}_2\vvec{s}_2) \neq \emptyset
+\end{equation*}
+
+Finalmente, entonces, la idea del algoritmo es tener dos listas $L_1, L_2$
+tales que $L_1 \in \T{\floor{\frac{n}{2}}}{\floor{\frac{w}{2}}} \times \B{n}$
+y $L_2 \in \T{\floor{\frac{n+1}{2}}}{\floor{\frac{w+1}{2}}} \times \B{n}$.
+Con ello, se itera sobre todas las posibilidades de $\vvec{s}_1$ guardando 
+las tuplas $(\vvec{s}_1, h)$ con $h \in \lab(\mmat{A}_1\vvec{s}_1)$ en $L_1$.
+De manera similar, se itera sobre $\vvec{s}_2$ guardando $(\vvec{s}_2, h)$
+con $h \in \lab(\vvec{b}-\mmat{A}_2\vvec{s}_2)$ en $L_2$.
+Finalmente, el MitM de Odlyzko se produce buscando los valores $\vvec{s}_1$ y $\vvec{s}_2$
+tales que comparten una asignación de palabras binaria igual y tal que el término del 
+error es ternario.
+
+\subsubsection{Caso balanceado}
+El esquema de la idea del algoritmo para el caso balanceado es similar al caso 
+general salvo algunas modificaciones.
+En particular, la división en partes realizada para $\vvec{s}$ difiere de
+\autoref{eq:odlyzko_s_equaldiv} en que
+\begin{equation}
+  \label{eq:odlyzko_s_equaldiv_balanced}
+  \begin{aligned}
+    \vvec{s} &= (\vvec{s}_1 | \vvec{s}_2) \in \T{n}{w}{\floor{\frac{w}{2}}} \\ 
+    \vvec{s}_1 &\in \T{\floor{\frac{n}{2}}}{\floor{\frac{w}{2}}}{\floor{\frac{\floor{\frac{w}{2}}}{2}}} \\
+    \vvec{s}_2 &\in \T{\floor{\frac{n+1}{2}}}{\floor{\frac{w+1}{2}}}{\floor{\frac{\floor{\frac{w}{2}}+1}{2}}}
+  \end{aligned}
+\end{equation}
+
+El resto del algoritmo sigue de igual forma.
 
 \subsection{Pseudo-algoritmo}
+El primer algoritmo a tener en cuenta es la visión general del algoritmo donde se
+permuta sobre la matriz y los vectores de la instancia de LWE, y luego se ejecuta 
+el cuerpo de Odlyzko.
+Este se describe en \autoref{alg:odlyzko_perm}.
+
+\vspace{1em}
+\begin{algorithm}[H]
+	\DontPrintSemicolon
+  \caption{Visión general $\odlyzko{n}{w}{q}{\mmat{A}}{\vvec{b}}{\texttt{esBalanceado}}$}
+	\label{alg:odlyzko_perm}
+
+  \KwIn{$n, w, q \in \N : w \leq n$, $\mmat{A} \in \Z{n}{n}_q$, $\vvec{b} \in \Z{n}_q$ y $\texttt{esBalanceado} \in \{\texttt{True}, \texttt{False}\}$}
+  \KwOut{$\vvec{s} \in \T{n}{w}$ tal que $\vvec{e} = \mmat{A}\vvec{s}-\vvec{b} \mod{q} \in \T{n}$}
+	\BlankLine
+
+  \nllabel{ln:odlyzko_perm_1}
+  \For{$P \rand \N_{< n} \times \N_{< n}$}{
+    \nllabel{ln:odlyzko_perm_2}
+    $\mmat{A}' \leftarrow P(\mmat{A})$ \\ 
+    $\vvec{s}' \leftarrow \odlyzkoBody{n}{w}{q}{\mmat{A'}}{\vvec{b}}{\texttt{esBalanceado}}$ \\ 
+    \If{$\vvec{s}' \neq \bot$}{
+      \nllabel{ln:odlyzko_perm_5}
+      $\vvec{s} \leftarrow P^{-1}(\vvec{s}')$ \\ 
+      \KwRet{$\vvec{s}$}
+    }
+  }
+\end{algorithm}
+\vspace{1em}
+\begin{remark}
+  \label{rem:odlyzko_perm_improvement}
+  Como mejora, en vez de iterar sobre todas las permutaciones posibles $P$,
+  basta con iterar sobre un subconjunto de ellas de modo que recorran todas 
+  las posibilidades de dividir $\N_{<n}$ en dos partes.
+  De este modo, en vez de tener un total de $n!$ casos, se cuenta 
+  con $\binom{n}{\floor{n/2}}$, siendo una cantidad mucho menor.
+\end{remark}
+
+Con ello, si se tienen en cuenta las ideas para el caso general y el balanceado,
+se obtienen las descripciones de \autoref{alg:odlyzko_general}
+y \autoref{alg:odlyzko_balanced}.
+
+\vspace{1em}
+\begin{algorithm}[H]
+	\DontPrintSemicolon
+  \caption{Caso general $\odlyzkoBody{n}{w}{q}{\mmat{A}}{\vvec{b}}{\texttt{False}}$}
+	\label{alg:odlyzko_general}
+
+  \KwIn{$n, w, q \in \N : w \leq n$, $\mmat{A} \in \Z{n}{n}_q$ y $\vvec{b} \in \Z{n}_q$}
+  \KwOut{$\vvec{s} \in \T{n}{w}$ tal que $\vvec{e} = \mmat{A}\vvec{s}-\vvec{b} \mod{q} \in \T{n}$}
+	\BlankLine
+
+  \nllabel{ln:odlyzko_general_1}
+  \For{$\vvec{s}_1 \in \T{\floor{\frac{n}{2}}}{\floor{\frac{w}{2}}}$}{
+    \For{$h_1 \in \lab(\mmat{A}_1\vvec{s}_1)$}{
+      Guardar $(\vvec{s}_1, h_1)$ en $L_1$
+    }
+  }
+  \nllabel{ln:odlyzko_general_4}
+  \For{$\vvec{s}_2 \in \T{\floor{\frac{n+1}{2}}}{\floor{\frac{w+1}{2}}}$}{
+    \For{$h_2 \in \lab(\vvec{b}-\mmat{A}_2\vvec{s}_2)$}{
+      Guardar $(\vvec{s}_2, h_2)$ en $L_2$
+    }
+  }
+  \nllabel{ln:odlyzko_general_7}
+  \For{$\left((\vvec{s}_1, h_1), (\vvec{s}_2, h_2)\right) \in L_1 \times L_2$ tal que $h_1 = h_2$}{
+    \nllabel{ln:odlyzko_general_8}
+    \If{$\mmat{A}\begin{pmatrix}\vvec{s}_1\\ \vvec{s}_2\end{pmatrix}-\vvec{b}\mod{q} \in \T{n}$}{
+      \KwRet{$\vvec{s} = (\vvec{s}_1 | \vvec{s}_2)$}
+    }
+  }
+\end{algorithm}
+\vspace{1em}
+
+\vspace{1em}
+\begin{algorithm}[H]
+	\DontPrintSemicolon
+  \caption{Caso balanceado $\odlyzkoBody{n}{w}{q}{\mmat{A}}{\vvec{b}}{\texttt{True}}$}
+	\label{alg:odlyzko_balanced}
+
+  \KwIn{$n, w, q \in \N : w \leq n$, $\mmat{A} \in \Z{n}{n}_q$ y $\vvec{b} \in \Z{n}_q$}
+  \KwOut{$\vvec{s} \in \T{n}{w}{\floor{\frac{w}{2}}}$ tal que $\vvec{e} = \mmat{A}\vvec{s}-\vvec{b} \mod{q} \in \T{n}$}
+	\BlankLine
+
+  \For{$\vvec{s}_1 \in \T{\floor{\frac{n}{2}}}{\floor{\frac{w}{2}}}{\floor{\frac{\floor{\frac{w}{2}}}{2}}}$}{
+    \For{$h_1 \in \lab(\mmat{A}_1\vvec{s}_1)$}{
+      Guardar $(\vvec{s}_1, h_1)$ en $L_1$
+    }
+  }
+  \For{$\vvec{s}_2 \in \T{\floor{\frac{n+1}{2}}}{\floor{\frac{w+1}{2}}}{\floor{\frac{\floor{\frac{w}{2}}+1}{2}}}$}{
+    \For{$h_2 \in \lab(\vvec{b}-\mmat{A}_2\vvec{s}_2)$}{
+      Guardar $(\vvec{s}_2, h_2)$ en $L_2$
+    }
+  }
+  \For{$\left((\vvec{s}_1, h_1), (\vvec{s}_2, h_2)\right) \in L_1 \times L_2$ tal que $h_1 = h_2$}{
+    \If{$\mmat{A}\begin{pmatrix}\vvec{s}_1\\ \vvec{s}_2\end{pmatrix}-\vvec{b}\mod{q} \in \T{n}$}{
+      \KwRet{$\vvec{s} = (\vvec{s}_1 | \vvec{s}_2)$}
+    }
+  }
+\end{algorithm}
+\vspace{1em}
 
 \subsection{Correctitud}
+Una vez escritas las ideas para ambos casos del algoritmo y detallados estos 
+mismos, resta completar la prueba de correctitud para estos.
+Se construirán primero desde el cuerpo y luego el caso general con las permutaciones.
+\begin{remark}
+  Se demostrará la correctitud del algoritmo, no la unicidad de la solución.
+  Es decir, se comprobará que devuelve un vector que puede formar una instancia de LWE 
+  con la clave pública brindada.
+\end{remark}
+
+\begin{proposition}[Correctitud de $\func{OdlyzkoCuerpo}$ para el caso general]
+  \label{prop:odlyzko_general_correctness}
+  Sean $n, w, q \in \N$ tales que $w \leq n$.
+  Si se considera la instancia general de LWE dada por la clave pública
+  $(\mmat{A}, \vvec{b})$ y el vector secreto $\vvec{s}$ tales que 
+  \begin{equation*}
+    \begin{aligned}
+      \mmat{A} \in \Z{n}{n}_q &\land \vvec{b} \in \Z{n}_q \\ 
+      \vvec{s} = (\vvec{s}_1 | \vvec{s}_2) &\in \T{n}{w} \\ 
+      \vvec{s}_1 \in \T{\floor{\frac{n}{2}}}{\floor{\frac{w}{2}}}
+               &\land 
+      \vvec{s}_2 \in \T{\floor{\frac{n+1}{2}}}{\floor{\frac{w+1}{2}}}
+    \end{aligned}
+  \end{equation*}
+
+  Entonces si se ejecuta \autoref{alg:odlyzko_general}
+  con los parámetros públicos $n, w, q, \mmat{A}, \vvec{b}$, se obtiene como 
+  resultado un vector secreto $\vvec{s'}$ equivalente para la instancia.
+
+  En particular, $\odlyzkoBody{n}{w}{q}{\mmat{A}}{\vvec{b}}{\texttt{False}} = \vvec{s'}$
+  con $\vvec{s'}$ tal que cumple \autoref{eq:odlyzko_s_equaldiv}
+  y \autoref{eq:odlyzko_diveq_2}.
+\end{proposition}
+\begin{proof}
+  La instancia de LWE brindada es del caso general y, además, es tal que cumple 
+  con \autoref{eq:odlyzko_s_equaldiv}.
+  En \nlref{ln:odlyzko_general_1} se recorren todos los valores posibles $\vvec{s}'_1$
+  para la primer parte del vector secreto
+  y se guardan junto con sus hashes respectivos $\lab(\mmat{A}_1\vvec{s}'_1)$.
+  Análogamente, en \nlref{ln:odlyzko_general_4} se itera sobre todos los posibles valores
+  $\vvec{s}'_2$ para la segunda parte del vector secreto
+  y se guardan con los hashes $\lab(\vvec{b}-\mmat{A}_2\vvec{s}'_2)$.
+
+  Finalmente, en \nlref{ln:odlyzko_general_7} se itera sobre todos los pares de 
+  vectores $(\vvec{s}_1', \vvec{s}_2')$ pertenecientes a las listas $L_1$ y $L_2$
+  respectivamente, y de modo tal que comparten un valor de hash en común.
+
+  Con el método en el que fueron construidas $L_1$ y $L_2$ se puede probar completitud 
+  sobre todo el espacio posible de búsqueda.
+  Motivo de ello, entonces $(\vvec{s}_1, h_1) \in L_1$ y $(\vvec{s}_2, h_2) \in L_2$
+  para $h_1 \in \lab(\vvec{A_1}\vvec{s}_1)$ y $h_2 \in \lab(\vvec{b}-\mmat{A}_2\vvec{s}_2)$.
+
+  Para correctitud, debe demostrarse que $\lab(\vvec{A_1}\vvec{s}_1) \cap \lab(\vvec{b}-\mmat{A}_2\vvec{s}_2) \neq \emptyset$
+  para que el par pueda ser iterado en \nlref{ln:odlyzko_general_7} y tenido en
+  cuenta como posible solución a retornar.
+  Esto se comprueba por \autoref{def:odlyzko_hash}
+  y \autoref{rem:odlyzko_hash}.
+
+  Finalmente, resta probar que \autoref{alg:odlyzko_general}
+  no retorna un vector secreto incorrecto antes de poder llegar a iterar sobre
+  $(\vvec{s}_1, \vvec{s}_2)$.
+  Esto es directo de \nlref{ln:odlyzko_general_8} dado que comprueba la instancia por 
+  \autoref{def:lwe_instance}
+  buscando que el vector de error sea ternario.
+
+  Con ello, entonces, se demuestra el correcto funcionamiento del algoritmo, dado que 
+  al menos encuentra un vector secreto que soluciona la instancia ($\vvec{s}$) y siempre
+  se garantiza que es correcta la solución.
+\end{proof}
+
+\begin{proposition}[Correctitud de $\func{OdlyzkoCuerpo}$ para el caso balanceado]
+  \label{prop:odlyzko_balanced_correctness}
+  Sean $n, w, q \in \N$ tales que $w \leq n$.
+  Si se considera la instancia balanceada de LWE dada por la clave pública
+  $(\mmat{A}, \vvec{b})$ y el vector secreto $\vvec{s}$ tales que 
+  \begin{equation*}
+    \begin{aligned}
+      \mmat{A} \in \Z{n}{n}_q &\land \vvec{b} \in \Z{n}_q \\ 
+      \vvec{s} = (\vvec{s}_1 | \vvec{s}_2) &\in \T{n}{w}{\floor{\frac{w}{2}}} \\ 
+      \vvec{s}_1 \in \T{\floor{\frac{n}{2}}}{\floor{\frac{w}{2}}}{\floor{\frac{\floor{\frac{w}{2}}}{2}}}
+               &\land 
+               \vvec{s}_2 \in \T{\floor{\frac{n+1}{2}}}{\floor{\frac{w+1}{2}}}{\floor{\frac{\floor{\frac{w}{2}}+1}{2}}}
+    \end{aligned}
+  \end{equation*}
+
+  Entonces si se ejecuta \autoref{alg:odlyzko_balanced}
+  con los parámetros públicos $n, w, q, \mmat{A}, \vvec{b}$, se obtiene como 
+  resultado un vector secreto $\vvec{s'}$ equivalente para la instancia.
+
+  En particular, $\odlyzkoBody{n}{w}{q}{\mmat{A}}{\vvec{b}}{\texttt{True}} = \vvec{s'}$ con $\vvec{s'}$
+  tal que cumple \autoref{eq:odlyzko_s_equaldiv_balanced}
+  y \autoref{eq:odlyzko_diveq_2}.
+\end{proposition}
+\begin{proof}
+  La demostración es análoga a la de \autoref{prop:odlyzko_general_correctness},
+  salvo que los conjuntos sobre los que se iteran las partes son distintos y se 
+  corresponden con \autoref{eq:odlyzko_s_equaldiv_balanced}.
+\end{proof}
+
+\begin{proposition}[Correctitud de $\func{Odlyzko}$]
+  \label{prop:odlyzko_perm_correctness}
+  Sean $n, w, q \in \N$ tales que $w \leq n$.
+  Consideramos una instancia de LWE (independientemente de si es general o balanceada)
+  dada por la clave pública $(\mmat{A}, \vvec{b}) \in \Z{n}{n}_q \times \Z{n}_q$ y
+  con vector secreto $\vvec{s}$.
+  Entonces, si se ejecuta \autoref{alg:odlyzko_perm}
+  con los parámetros públicos $n, w, q, \mmat{A}, \vvec{b}$, se obtiene como resultado 
+  un vector secreto $\vvec{s'}$ equivalente para dicha instancia.
+
+  En particular, $\odlyzko{n}{w}{q}{\mmat{A}}{\vvec{b}}{\texttt{esBalanceado}} = \vvec{s'}$,
+  donde se indica cuál tipo de instancia de LWE es con la variable
+  $\texttt{esBalanceado} \in \{\texttt{True}, \texttt{False}\}$, y tal que $\vvec{s'}$
+  cumple con las propiedades de la instancia (tipo de vector ternario e igualdad de LWE).
+\end{proposition}
+\begin{proof}
+  Por \nlref{ln:odlyzko_perm_1}, se recorren todas las permutaciones $P$ con los valores 
+  $\{0, \dots, n-1\}$.
+  Luego es aplicada sobre las columnas de $\mmat{A}$ por 
+  \nlref{ln:odlyzko_perm_2}, obteniendo la nueva clave pública permutada 
+  $(P(\mmat{A}), \vvec{b})$.
+
+  Por \autoref{def:lwe_instance}
+  y dada la nueva clave permutada, entonces se cumple que si $\vvec{e} \in \T{n}$ es el 
+  término de error:
+  \begin{equation*}
+    \begin{aligned}
+      \mmat{A}\vvec{s} &= \vvec{b} + \vvec{e} \mod{q} \\ 
+      P(\mmat{A})P(\vvec{s}) &= \vvec{b} + \vvec{e} \mod{q}
+    \end{aligned}
+  \end{equation*}
+
+  Con ello, entonces, se establece que en el loop se recorrerán (en el peor caso) todas 
+  las permutaciones posibles de $\vvec{s}$.
+  Esto significa que en el caso de instancia general existirá un $\vvec{s}'$
+  en una de las iteraciones que cumple con \autoref{eq:odlyzko_s_equaldiv}.
+  Análogamente, en el caso balanceado existirá una permutación de $\vvec{s}$
+  en una de las iteraciones, de modo que cumple con \autoref{eq:odlyzko_s_equaldiv_balanced}.
+
+  En ambos casos se cumplen las condiciones para proceder con
+  \autoref{alg:odlyzko_general}
+  y \autoref{alg:odlyzko_balanced}
+  respectivamente.
+  Luego, por \autoref{prop:odlyzko_balanced_correctness}
+  y \autoref{prop:odlyzko_general_correctness}
+  se encontrará el secreto $\vvec{s}'$ permutado.
+  Finalmente, el original se obtiene aplicando la inversa de la permutación en \nlref{ln:odlyzko_perm_5}
+  de modo que $P^{-1}(\vvec{s}') = P^{-1} \circ P (\vvec{s}) = \vvec{s}$.
+  Con ello, se demuestra que el algoritmo es capaz de llegar a, al menos, una solución (correspondiente
+  al vector secreto original).
+  Finalmente, se garantiza correctitud (pero no unicidad).
+\end{proof}
 
 \subsection{Análisis asintótico}
+Por cómo es la idea de Odlyzko y se detallaron los algoritmos, el principal 
+``peso'' tanto en tiempo de ejecución como en memoria está dado por los tamaños
+de las listas $L_1$ y $L_2$.
+Por este mismo motivo se resalta la importancia del cálculo asintótico para el
+cálculo del espacio de búsqueda, tiempo de ejecución y memoria requerida.
+
+En particular, dado que en \autoref{alg:odlyzko_perm}
+se itera sobre las permutaciones (se tomará la mejora de \autoref{rem:odlyzko_perm_improvement}),
+y tanto en \autoref{alg:odlyzko_general}
+como en \autoref{alg:odlyzko_balanced}
+se construyen las listas $L_1$ y $L_2$ correspondientes a cada una de las mitades del secreto,
+entonces el espacio de búsqueda considerado tendrá en cuenta la cantidad esperada de 
+permutaciones, $\size{L_1}$ y $\size{L_2}$.
+Se verá primero cada una de las partes como lemas independientes para luego construir la 
+proposición general referente al análisis por completo.
+
+\begin{lemma}[Cantidad de permutaciones totales en Odlyzko]
+  \label{lem:odlyzko_qnt_perm}
+  Sea una instancia de LWE con parámetros $n, w, q \in \N$ tal que $w \leq n$,
+  entonces para \autoref{alg:odlyzko_perm},
+  la cantidad total de permutaciones recorridas en total es igual 
+  a $C_P$, mientras que aquellas que cumplen con las condiciones para los casos 
+  general y balanceado son $C_{Pg}$ y $C_{Pb}$ respectivamente, y tales que 
+  \begin{equation*}
+    \begin{aligned}
+      C_P &= \binom{n}{\floor{n/2}} \\ 
+      C_{Pg} &= \binom{w}{\floor{w/2}}
+                \binom{n-w}{\floor{n/2}-\floor{w/2}} \\ 
+      C_{Pb} &= \binom{\floor{w/2}}{\floor{\frac{\floor{w/2}}{2}}}
+                \binom{\floor{(w+1)/2}}{\floor{\frac{\floor{w/2}+1}{2}}}
+                \binom{n-w}{\floor{n/2}-\floor{w/2}}
+    \end{aligned}
+  \end{equation*}
+\end{lemma}
+\begin{remark}
+  Dado que los valores combinatorios se obtienen directamente de la cómo fueron 
+  pensados para el conteo, en vez de demostrar se detallará el pensamiento para 
+  su obtención.
+  Supongamos que tenemos $\vvec{s} = (\vvec{s}_1 | \vvec{s}_2) \in \T{n}{w}$.
+  Los combinatorios referirán a la construcción de $\vvec{s}_1$ debido a que 
+  $\vvec{s}_2$ se construye en cada caso como complemento.
+
+  Para la cantidad total de permutaciones $C_P$ se busca el total de maneras de
+  dividir $\vvec{s}$ en dos partes con longitud similar: $\floor{n/2}$ y $\floor{(n+1)/2}$.
+  El combinatorio refiere al conteo de posibilidades para la selección de términos 
+  para la primera mitad $\vvec{s}_1$.
+
+  Para el caso de instancia general $C_{Ph}$, se busca dividir $\vvec{s}$ en 
+  dos partes con longitud y peso similar.
+  Por ello, primero dentro de las $w$ posiciones no nulas se selecciona un total 
+  de $\floor{w/2}$ que irán a $\vvec{s}_1$.
+  Luego, el resto de posiciones de $\vvec{s}_1$ serán rellenados con los términos 
+  nulos.
+
+  Para el caso de instancia balanceada $C_{Pb}$, se tiene $\vvec{s} \in \T{n}{w}{\floor{w/2}}$
+  y se busca dividirlo en dos partes con longitud y peso similar, y de tal modo que se 
+  realiza una distribución equitativa de $\pm 1$.
+  En particular, dado que $\vvec{s}$ tiene $\floor{w/2}$ cantidad de $-1$, primero 
+  se elige un total de $\floor{\frac{\floor{w/2}}{2}}$ de ellos para $\vvec{s}_1$.
+  Como el peso de $\vvec{s}_1$ es $\floor{w/2}$, el resto de posiciones no
+  nulas se completa con valores $+1$.
+  Finalmente, las posiciones restantes se llenan con los términos nulos.
+\end{remark}
+\begin{remark}
+  \label{rem:odlyzko_qnt_perm_asym}
+  En el análisis asintónico no se tendrá en cuenta la distinción de los casos usando
+  la función piso, y se aplicará la aproximación gracias a \autoref{prop:entropy_and_binomial}.
+  Veamos cada caso por separado:
+  \begin{itemize}
+    \item Cantidad de combinaciones totales $C_P$:
+      \begin{equation*}
+        C_P = \binom{n}{\floor{n/2}}
+            \atheta \binom{n}{n/2}
+            \abigo 2^{nH(1/2)}
+            = 2^n
+      \end{equation*}
+    \item Cantidad de combinaciones para el caso general $C_{Pg}$:
+      \begin{equation*}
+        \begin{aligned}
+          C_{Pg} &= \binom{w}{\floor{w/2}} \binom{n-w}{\floor{n/2}-\floor{w/2}}
+                \atheta \binom{w}{w/2} \binom{n-w}{(n-w)/2} \\
+                &\abigo 2^{wH(1/2)} 2^{(n-w)H(1/2)}
+                = 2^n
+        \end{aligned}
+      \end{equation*}
+    \item Cantidad de combinaciones para el caso balanceado $C_{Pb}$:
+      \begin{equation*}
+        \begin{aligned}
+          C_{Pb} &= \binom{\floor{w/2}}{\floor{\frac{\floor{w/2}}{2}}} \binom{\floor{(w+1)/2}}{\floor{\frac{\floor{w/2}+1}{2}}} \binom{n-w}{\floor{n/2}-\floor{w/2}}
+                \atheta \binom{w/2}{w/4}^2 \binom{n-w}{(n-w)/2} \\
+                 &\abigo \left(2^{\frac{w}{2}H(1/2)}\right)^2 2^{(n-w)H(1/2)}
+                = 2^n
+        \end{aligned}
+      \end{equation*}
+  \end{itemize}
+
+  Con ello, entonces, se llega a que $\lgbigo{C_P} = \lgbigo{C_{Pg}} = \lgbigo{C_{Pb}} = n$.
+\end{remark}
+\begin{lemma}[Cantidad de permutaciones esperadas en Odlyzko]
+  \label{lem:odlyzko_qnt_expected_perm}
+  Sea una instancia de LWE con parámetros $n, w, q \in \N$ tal que $w \leq n$,
+  entonces la cantidad esperada de iteraciones en \autoref{alg:odlyzko_perm}
+  es igual a $E_{Pg} = \frac{C_P}{C_{Pg}}$ y $E_{Pb} = \frac{C_P}{C_{Pb}}$
+  para los casos general y balanceado, respectivamente.
+\end{lemma}
+\begin{proof}
+  Sea $X$ la variable aleatoria que representa la cantidad de iteraciones hasta 
+  llegar a aquella que retorna un valor, entonces puede abstraerse como un 
+  experimento de ensayos independientes que se repiten hasta obtener un éxito.
+  Luego, $X$ sigue una distribución Geométrica (\autoref{def:geometric})
+  tal que $X \sim G(p)$ y con $p = \frac{C_x}{C_P}$ donde $C_x$ refiere a $C_{Pg}$
+  para el caso general y $C_{Pb}$ para el balanceado.
+
+  Por \autoref{prop:geometric_props}, $E(X) = \frac{1}{p} = \frac{C_P}{C_X}$.
+  Finalmente, si se reemplaza para cada caso el valor de $C_X$, se llega al resultado 
+  del lema.
+\end{proof}
+
+\begin{lemma}[Cantidad esperada de hashes]
+  \label{lem:odlyzko_qnt_expected_hashes}
+  Sean $n, q \in \N$ y sea $\vvec{v} \in \Z{n}_q$ obtenido de manera uniformemente aleatoria,
+  entonces la cantidad esperada de hashes asignados a $\vvec{v}$ está dada por
+  \begin{equation*}
+    C_H = E(\size{\lab(\vvec{v})}) = \left(1+\frac{2}{q}\right)^n
+  \end{equation*}
+\end{lemma}
+\begin{proof}
+  Sea $X$ la variable aleatoria que representa la cantidad de elementos borde en 
+  un vector obtenido de manera uniformemente aleatoria desde $\Z{n}_q$.
+  Como se puede representar como un experimento con $n$ ensayos independientes donde 
+  la probabilidad de éxito es $p = \frac{2}{q}$ (ser elemento borde, i.e., $\floor{q/2}-1$
+  o $q-1$), entonces $X$ sigue una distribución Binomial (\autoref{def:binomial}).
+  Luego, la cantidad esperada de valores borde es de $E(X) = np = \frac{2n}{q}$ por
+  \autoref{prop:binomial_props}.
+
+  Sea $Y$ la variable aleatoria que representa la cantidad total de hashes generados 
+  por un vector obtenido de manera uniformemente aleatoria desde $\Z{n}_q$,
+  entonces $Y = 2^X$ por cómo se define en \autoref{def:odlyzko_hash}.
+  Luego, la cantidad esperada está dada por $E(2^X)$.
+  Por \autoref{def:fgm} y \autoref{prop:binomial_props},
+  aplicando la función generadora de momentos de una Binomial para $t = \log 2$, tenemos
+  \begin{equation*}
+    \begin{aligned}
+      E(Y) &= E\left( 2^X \right) = E\left( e^{(\log 2) \cdot X} \right) = M_X(\log 2) \\
+                  &= (1-p+pe^{\log 2})^n = (1-p+2p)^n = \left(1+\frac{2}{q}\right)^n
+    \end{aligned}
+  \end{equation*}
+  Luego, como $C_H = E(2^X) = \left(1+\frac{2}{q}\right)^n$, se demuestra.
+\end{proof}
+\begin{remark}
+  \label{rem:odlyzko_qnt_expected_hashes_asym}
+  Para el análisis asintótico se tendrá en cuenta la definición de $e = \lim\limits_{n\to\infty} \left(1+\frac{1}{x}\right)^x$
+  y su generalización para $e^k = \lim\limits_{n\to\infty} \left(1+\frac{k}{x}\right)^x$~\cite{stewart2015calculus}.
+  Si suponemos $q \to \infty$, entonces
+  \begin{equation*}
+    \left(1+\frac{2}{q}\right)^q \approx_\Theta e^2
+  \end{equation*}
+
+  Luego, si elevamos el término anterior para tener $n$ como exponente:
+  \begin{equation*}
+    C_H = \left(1+\frac{2}{q}\right)^n = \left(1+\frac{2}{q}\right)^{q \times \frac{n}{q}}
+        \approx_\Theta e^{\frac{2n}{q}}
+  \end{equation*}
+
+  Finalmente, entonces, $C_H = \Theta\left( e^{\frac{2n}{q}} \right)$.
+  Notar que para $q$ pequeños, la aproximación es una cota superior.
+  En caso de querer aproximar bajo una potencia de $2$, como
+  $e^{\frac{2n}{q}} = 2^{\frac{2n}{q\ln 2}}$, entonces $C_H = \Theta\left( 2^{\frac{2n}{q\ln 2}} \right)$.
+\end{remark}
+
+\begin{lemma}[Tamaño de $L_1$ y $L_2$ en Odlyzko]
+  \label{lem:odlyzko_list_size}
+  Sean $n, w, q \in \N$ tales que $w \leq n$ y se corresponden con los parámetros 
+  de una instancia de LWE.
+  Sean $L_1, L_2$ las dos listas generadas por Odlyzko.
+  En caso de que la instancia sea general y se aplique \autoref{alg:odlyzko_general},
+  entonces 
+  \begin{equation*}
+    \begin{aligned}
+      \size{L_1} &= \binom{\floor{n/2}}{\floor{w/2}} \times 2^{\floor{w/2}} \times \left(1+\frac{2}{q}\right)^n \\ 
+      \size{L_2} &= \binom{\floor{(n+1)/2}}{\floor{(w+1)/2}} \times 2^{\floor{(w+1)/2}} \times \left(1+\frac{2}{q}\right)^n
+    \end{aligned}
+  \end{equation*}
+
+  Si la instancia es balanceada y se aplica \autoref{alg:odlyzko_balanced},
+  entonces 
+  \begin{equation*}
+    \begin{aligned}
+      \size{L_1} &= \binom{\floor{n/2}}{\floor{w/2}} \times \binom{\floor{w/2}}{\floor{\frac{\floor{w/2}}{2}}} \times \left(1+\frac{2}{q}\right)^n \\ 
+      \size{L_2} &= \binom{\floor{(n+1)/2}}{\floor{(w+1)/2}} \times \binom{\floor{(w+1)/2}}{\floor{\frac{\floor{w/2}+1}{2}}} \times \left(1+\frac{2}{q}\right)^n
+    \end{aligned}
+  \end{equation*}
+\end{lemma}
+\begin{remark}
+  El resultado es una combinación directa del cálculo de tamaño de para conjuntos $\T{n}{w}$
+  y $\T{n}{w}{k}$, como así también el resultado de \autoref{lem:odlyzko_qnt_expected_hashes}.
+\end{remark}
+\begin{remark}
+  \label{rem:odlyzko_list_size_asym}
+  En el análisis asintótico no se tendrá en cuenta la distinción de los casos usando 
+  la función piso, y se aplicará la aproximación gracias a \autoref{prop:entropy_and_binomial}.
+  Además, para aproximar la cantidad de hashes generados es usará \autoref{rem:odlyzko_qnt_expected_hashes_asym}.
+  Veamos cada uno de los casos por separado.
+  \begin{itemize}
+    \item Caso general:
+      Dado que $\size{L_1} \atheta \size{L_2} \atheta \binom{n/2}{w/2} \times 2^{w/2} \times \left(1+\frac{2}{q}\right)^n$,
+      entonces
+      \begin{equation*}
+        \begin{aligned}
+          \size{L_1}, \size{L_2} &\atheta \binom{n/2}{w/2} \times 2^{w/2} \times 2^{\frac{2n}{q\ln 2}} \\
+                               &\abigo 2^{\frac{n}{2}H(w/n)} \times 2^{\frac{w}{2}} \times 2^{\frac{2n}{q\ln 2}} 
+                                = 2^{\frac{nH(w/n)+w}{2} + \frac{2n}{q\ln 2}} \\ 
+                               &= 2^{\frac{n}{2} \left(H(\w) + \w\right) + \frac{2n}{q\ln 2}}
+        \end{aligned}
+      \end{equation*}
+    \item Caso balanceado:
+      Dado que $\size{L_1} \atheta \size{L_2} \atheta \binom{n/2}{w/2} \times \binom{w/2}{w/4} \times \left(1+\frac{2}{q}\right)^n$,
+      entonces
+      \begin{equation*}
+        \begin{aligned}
+          \size{L_1}, \size{L_2} &\atheta \binom{n/2}{w/2} \times \binom{w/2}{w/4} \times 2^{\frac{2n}{q\ln 2}} \\
+                               &\abigo 2^{\frac{n}{2}H(w/n)} \times 2^{\frac{w}{2}H(1/2)} \times 2^{\frac{2n}{q\ln 2}} 
+                                = 2^{\frac{nH(w/n)+w}{2} + \frac{2n}{q\ln 2}} \\
+                               &= 2^{\frac{n}{2} \left(H(\w) + \w\right) + \frac{2n}{q\ln 2}}
+        \end{aligned}
+      \end{equation*}
+  \end{itemize}
+
+  Con ello, entonces, se llega en ambos casos a que
+  \begin{equation*}
+    \lgbigo{\size{L_1}} = \lgbigo{\size{L_2}} = \frac{n}{2}\left(H(\w) + \w\right) + \frac{2n}{q\ln 2}
+  \end{equation*}
+\end{remark}
+
+Una vez demostradas por separado cada una de las partes integrantes del cálculo del 
+espacio de búsqueda para Odlyzko, se procederá a combinar los resultados.
+Estos mismos serán aproximados para facilitar su manejo.
+\begin{proposition}[Tamaño del espacio de búsqueda para Odlyzko]
+  \label{prop:odlyzko_search_space}
+  Sean $n, w, q \in \N$ con $w \leq n$, los parámetros de una instancia de LWE,
+  entonces el espacio de búsqueda para el vector secreto se aproxima por 
+  $\sspace = \bigo{2^{n\left(H(\w) + \w\right)}}$.
+\end{proposition}
+\begin{proof}
+  El espacio de búsqueda $\sspace$ para el caso general es igual a $\size{\T{n}{w}}$,
+  mientras que para el balanceado es $\size{\T{n}{w}{\floor{\frac{w}{2}}}}$.
+  Si se expanden estos valores y se aproximan por \autoref{prop:entropy_and_binomial}
+  para cada uno de los casos:
+  \begin{itemize}
+    \item Caso general:
+      Dado que $\size{\T{n}{w}} = \binom{n}{w} \times 2^w$, entonces 
+      \begin{equation*}
+        \begin{aligned}
+          \size{\T{n}{w}} &\abigo 2^{nH(w/n)} \times 2^w
+                           = 2^{nH(w/n)+w}
+                           = 2^{n\left(H(\w) + \w\right)}
+        \end{aligned}
+      \end{equation*}
+    \item Caso balanceado:
+      Dado que $\size{\T{n}{w}{\floor{\frac{w}{2}}}} = \binom{n}{w} \binom{w}{\floor{w/2}} \atheta \binom{n}{w} \binom{w}{w/2}$,
+      entonces 
+      \begin{equation*}
+        \begin{aligned}
+          \size{\T{n}{w}{\floor{\frac{w}{2}}}} &\abigo 2^{nH(w/n)} \times 2^{wH(1/2)}
+                                                = 2^{nH(w/n) + w}
+                                                = 2^{n\left(H(\w) + \w\right)}
+        \end{aligned}
+      \end{equation*}
+  \end{itemize}
+
+  Luego, se demuestra para ambos casos que la aproximación vale.
+\end{proof}
+
+\begin{proposition}[Tiempo de ejecución y memoria requerida para Odlyzko]
+  \label{prop:odlyzko_runtime_memory}
+  Sean $n, w, q \in \N$ con $w \leq n$, los parámetros de una instancia de LWE.
+  Tanto el tiempo de ejecución como el consumo de memoria están dominados
+  por el tamaño de las listas, y son $\mathcal{O}\left(\sqrt{\sspace} \times 2^{\frac{2n}{q\ln 2}}\right)$.
+  Si $q \gg n$, entonces son $\mathcal{O}\left(\sqrt{\sspace}\right)$.
+\end{proposition}
+\begin{proof}
+  Dadas las descripciones y detalle de
+  \autoref{alg:odlyzko_perm},
+  \autoref{alg:odlyzko_general}
+  y \autoref{alg:odlyzko_balanced},
+  se observa que el tiempo de ejecución es fuertemente dependiente de los tamaños
+  de las listas y la cantidad de veces que se repite el cuerpo de Odlyzko (i.e.,
+  la cantidad de permutaciones distintas usadas).
+  En el caso de la memoria, las permutaciones no son importantes si se considera que 
+  se limpia antes de cada iteración.
+
+  Por \autoref{lem:odlyzko_qnt_expected_perm}
+  y debido a que la aproximación para la cantidad esperada de permutaciones es
+  $\poly{n, w}$, no se tomará en consideración debido a que se hará especial enfoque
+  en el aspecto exponencial del algoritmo.
+  Luego, la dependencia del runtime y memoria pasa a ser exclusivamente del tamaño
+  de las listas.
+
+  Por \autoref{rem:odlyzko_list_size_asym}, los tamaños de las listas
+  se aproximan para ambos casos a
+  \begin{equation*}
+    \sqrt{2^{n\left(H(\w) + \w\right)}} \times 2^{\frac{2n}{q\ln 2}}
+  \end{equation*}
+  Gracias a \autoref{prop:odlyzko_search_space},
+  esto se reduce a $\sqrt{\sspace} \times 2^{\frac{2n}{q\ln 2}}$.
+  Finalmente, si $q \gg n$, se aproxima por $\sqrt{\sspace}$ y se demuestra.
+\end{proof}
+\begin{remark}
+  En la cantidad de hash creados y en cómo figura $q$ en el valor referido a la 
+  complejidad de ejecución y memoria, se puede observar cómo el algoritmo funciona
+  mejor mientras mayor sea el espacio de vectores y matrices para la clave pública 
+  de LWE.
+\end{remark}
+
+En resumen, entonces, el algoritmo de Odlyzko con MitM ofrece una mejora cuadrática 
+clásica sobre el espacio de búsqueda siempre y cuando $q$ sea un valor mucho más grande
+que $n$.
 
 \section{Howgrave-Graham}
+El segundo algoritmo combinatorio que utiliza la idea de Meet-in-the-Middle
+es Howgrave-Graham \cite{howgrave_techreport}.
+Este algoritmo fue descripto inicialmente como ``Odlyzko's MitM'' \cite{DBLP:conf/crypto/Howgrave-Graham07},
+lo que permitió a las personas mezclar y confundir ambas técnicas en la literatura.
+
+Para nuestro caso donde se analizan las instancias con espacio de claves ternario y 
+con un peso definido, este algoritmo en comparación tiene una peor performance que Odlyzko.
+Sin embargo, es presentado e introducido ya que es el primer paso para entender
+la idea y el funcionamiento del novedoso algoritmo Meet-LWE.
+Dado que ambas técnicas (Howgrave-Graham y Meet-LWE) están basadas en sumas 
+ambiguas de representaciones, son conocidos también como \emph{técnicas de representación}.
 
 \subsection{Funcionamiento}
+A diferencia de Odlyzko donde el MitM es aplicado en la búsqueda de $\vvec{s}$ sobre su 
+longitud $n$ y su peso $w$, para Howgrave-Graham se considerarán solo las representaciones
+de vectores ternarios con tamaño $n$ y el peso dividido en dos partes.
+Es decir, MitM se aplica solo respecto al peso $w$.
+Como primer paso, se explicará el funcionamiento para el caso general y luego 
+se mostrarán las modificaciones necesarias cuando el vector secreto es balanceado.
+
+\subsubsection{Caso general o no balanceado}
+Tenemos $\vvec{s} \in \T{n}{w}$.
+El objetivo es dividir $\vvec{s}$ en dos representaciones $\vvec{s}_1$ y $\vvec{s}_2$ en un 
+esquema aditivo tales que
+\begin{equation}
+  \label{eq:howgrave_s_equaldiv}
+  \begin{aligned}
+    \vvec{s} &= \vvec{s}_1 + \vvec{s}_2 \\ 
+    \vvec{s}_1 &\in \T{n}{\floor{\frac{w}{2}}} \\ 
+    \vvec{s}_2 &\in \T{n}{\floor{\frac{w+1}{2}}}
+  \end{aligned}
+\end{equation}
+
+Se dice que las representaciones generadas por Howgrave-Graham son ambiguas porque 
+para cada una de las coordenadas con valor $1$, existen dos posibles representaciones:
+$1 + 0$ y $0 + 1$.
+De manera análoga sucede con las coordenadas de valor $-1$, teniendo $(-1) + 0$ y $0 + (-1)$.
+
+Debido a que la combinación de las dos partes del MitM se combinan mediante la 
+adición (a diferencia de la concatenación en Odlyzko), resulta innecesario el 
+permutar las columnas de $\mmat{A}$.
+Ahora, sea $\vvec{s} = \vvec{s}_1 + \vvec{s}_2$ una representación que cumple
+\autoref{eq:howgrave_s_equaldiv},
+entonces con un procedimiento análogo a \autoref{eq:odlyzko_diveq_1}
+y \autoref{eq:odlyzko_diveq_2}, se llega a la siguiente 
+igualdad con $\vvec{e}_1, \vvec{e}_2 \in \B{n}$:
+\begin{equation}
+  \label{eq:howgrave_diveq}
+  \begin{aligned}
+    \mmat{A}\vvec{s}_1 + \vvec{e}_1 = \vvec{b} - \mmat{A}\vvec{s}_2 + \vvec{e}_2 \mod{q}
+  \end{aligned}
+\end{equation}
+
+Como los valores de $\vvec{e}_1,\vvec{e}_2 \in \B{n}$ se desconocen, el método a usar 
+será, del mismo modo, usando la función de hash sensible a la localidad $\lab$ 
+descripta en \autoref{def:odlyzko_hash}.
+De este modo, si $(\vvec{s}_1, \vvec{s}_2)$ es una representación del vector secreto
+tal que cumple \autoref{eq:howgrave_diveq}, entonces:
+\begin{equation*}
+  \lab(\mmat{A}\vvec{s}_1)\ \cap\ \lab(\vvec{b}-\mmat{A}\vvec{s}_2) \neq \emptyset
+\end{equation*}
+
+Dada esta implicación, se hará especial atención en los pares cuyo hash colisione en 
+al menos un elemento.
+Estas colisiones se encontrarán usando dos listas $L_1, L_2$ tales que
+$L_1 \in \T{n}{\floor{\frac{w}{2}}} \times \B{n}$ y $L_2 \in \T{n}{\floor{\frac{w+1}{2}}} \times \B{n}$.
+Para completar las listas, se generan sucesivamente los pares $(\vvec{s}_1, \vvec{s}_2)$
+de forma uniformemente aleatoria hasta que se encuentre alguna colisión entre $L_1$ y $L_2$,
+de modo que sea una representación válida.
+A diferencia de Odlyzko donde se iteran sobre todos los elementos de la parte, aquí 
+se decidió con la generación aleatoria ya que el espacio de claves es mucho más 
+grande (debido a que la longitud no se divide entre cada parte).
+
+Las iteraciones terminan cuando las listas $L_1, L_2$ son tal que existen
+$(\vvec{s}_1, h) \in L_1$ y $(\vvec{s}_2, h) \in L_2$ con $h \in \B{n}$ el hash
+compartido.
+Además, debe valer que $\vvec{s}_1 + \vvec{s}_2 \in \T{n}{w}$ (i.e., es una representación válida),
+y que $\mmat{A}(\vvec{s}_1+\vvec{s}_2)-\vvec{b}\mod{q}\in\T{n}$ (i.e., el término
+del error es ternario).
+
+\subsubsection{Caso balanceado}
+El esquema de la idea del algoritmo para el caso balanceado es similar al caso general
+salvo algunas modificaciones.
+En particular, la división en partes realizada para $\vvec{s}$ difiere de \autoref{eq:howgrave_s_equaldiv}
+en que 
+\begin{equation}
+  \label{eq:howgrave_s_equaldiv_balanced}
+  \begin{aligned}
+    \vvec{s} &= \vvec{s}_1 + \vvec{s}_2 \in \T{n}{w}{\floor{\frac{w}{2}}} \\ 
+    \vvec{s}_1 &\in \T{n}{\floor{\frac{w}{2}}}{\floor{\frac{\floor{\frac{w}{2}}}{2}}} \\ 
+    \vvec{s}_2 &\in \T{n}{\floor{\frac{w+1}{2}}}{\floor{\frac{\floor{\frac{w}{2}+1}}{2}}}
+  \end{aligned}
+\end{equation}
+
+El resto del algoritmo sigue de igual forma.
 
 \subsection{Pseudo-algoritmo}
+Se considerarán dos descripciones de algoritmos distintas pero similares para cada
+uno de los casos: general y balanceada.
+Estos serán descriptos a continuación en \autoref{alg:howgrave_general}
+y \autoref{alg:howgrave_balanced}.
+
+\vspace{1em}
+\begin{algorithm}[H]
+	\DontPrintSemicolon
+  \caption{Caso general $\howgrave{n}{w}{q}{\mmat{A}}{\vvec{b}}{\texttt{False}}$}
+	\label{alg:howgrave_general}
+
+  \KwIn{$n, w, q \in \N : w \leq n$, $\mmat{A} \in \Z{n}{n}_q$ y $\vvec{b} \in \Z{n}_q$}
+  \KwOut{$\vvec{s} \in \T{n}{w}$ tal que $\vvec{e} = \mmat{A}\vvec{s}-\vvec{b} \mod{q} \in \T{n}$}
+	\BlankLine
+
+  \Repeat{
+    \nllabel{ln:howgrave_general_8}
+    $\exists ((\vvec{s}_1, h_1), (\vvec{s}_2, h_2)) \in L_1 \times L_2$
+    tal que $h_1 = h_2$, $\vvec{s}_1 + \vvec{s}_2 \in \T{n}{w}$
+    y $\mmat{A}(\vvec{s}_1+\vvec{s}_2)-\vvec{b} \mod{q} \in \T{n}$
+  }{
+    \nllabel{ln:howgrave_general_2}
+    $\vvec{s}_1 \rand \T{n}{\floor{\frac{w}{2}}}$ \\ 
+    \For{$h_1 \in \lab(\mmat{A}\vvec{s}_1)$}{
+      Guardar $(\vvec{s}_1, h_1)$ en $L_1$
+    }
+    \nllabel{ln:howgrave_general_5}
+    $\vvec{s}_2 \rand \T{n}{\floor{\frac{w+1}{2}}}$ \\ 
+    \For{$h_2 \in \lab(\vvec{b}-\mmat{A\vvec{s}_2})$}{
+      Guardar $(\vvec{s}_2, h_2)$ en $L_2$
+    }
+  }
+  \KwRet{$\vvec{s} = \vvec{s}_1 + \vvec{s}_2$ con $(\vvec{s}_1, \vvec{s}_2)$ el par de la 
+  condición de corte}
+\end{algorithm}
+\vspace{1em}
+
+\vspace{1em}
+\begin{algorithm}[H]
+	\DontPrintSemicolon
+  \caption{Caso balanceado $\howgrave{n}{w}{q}{\mmat{A}}{\vvec{b}}{\texttt{True}}$}
+	\label{alg:howgrave_balanced}
+
+  \KwIn{$n, w, q \in \N : w \leq n$, $\mmat{A} \in \Z{n}{n}_q$ y $\vvec{b} \in \Z{n}_q$}
+  \KwOut{$\vvec{s} \in \T{n}{w}{\floor{\frac{w}{2}}}$ tal que $\vvec{e} = \mmat{A}\vvec{s}-\vvec{b} \mod{q} \in \T{n}$}
+	\BlankLine
+
+  \Repeat{
+    \nllabel{ln:howgrave_balanced_8}
+    $\exists ((\vvec{s}_1, h_1), (\vvec{s}_2, h_2)) \in L_1 \times L_2$
+    tal que $h_1 = h_2$, $\vvec{s}_1 + \vvec{s}_2 \in \T{n}{w}{\floor{\frac{w}{2}}}$
+    y $\mmat{A}(\vvec{s}_1+\vvec{s}_2)-\vvec{b} \mod{q} \in \T{n}$
+  }{
+    \nllabel{ln:howgrave_balanced_2}
+    $\vvec{s}_1 \rand \T{n}{\floor{\frac{w}{2}}}{\floor{\frac{\floor{\frac{w}{2}}}{2}}}$ \\ 
+    \For{$h_1 \in \lab(\mmat{A}\vvec{s}_1)$}{
+      Guardar $(\vvec{s}_1, h_1)$ en $L_1$
+    }
+    \nllabel{ln:howgrave_balanced_5}
+    $\vvec{s}_2 \rand \T{n}{\floor{\frac{w+1}{2}}}{\floor{\frac{\floor{\frac{w}{2}}+1}{2}}}$ \\ 
+    \For{$h_2 \in \lab(\vvec{b}-\mmat{A\vvec{s}_2})$}{
+      Guardar $(\vvec{s}_2, h_2)$ en $L_2$
+    }
+  }
+  \KwRet{$\vvec{s} = \vvec{s}_1 + \vvec{s}_2$ con $(\vvec{s}_1, \vvec{s}_2)$ el par de la 
+  condición de corte}
+\end{algorithm}
+\vspace{1em}
 
 \subsection{Correctitud}
+Una vez detalladas las ideas para ambos casos del algoritmo, resta completar la 
+prueba de correctitud.
+\begin{proposition}[Correctitud de $\func{Howgrave}$ para el caso general]
+  \label{prop:howgrave_general_correctness}
+  Sean $n, w, q \in \N$ tales que $w \leq n$.
+  Si se considera la instancia general de LWE dada por la clave pública
+  $(\mmat{A}, \vvec{b})$ y el vector secreto $\vvec{s}$ tales que 
+  \begin{equation*}
+    \begin{aligned}
+      \mmat{A} \in \Z{n}{n}_q &\land \vvec{b} \in \Z{n}_q \\ 
+      \vvec{s} = \vvec{s}_1 + \vvec{s}_2 &\in \T{n}{w} \\ 
+      \vvec{s}_1 \in \T{n}{\floor{\frac{w}{2}}} &\land \vvec{s}_2 \in \T{n}{\floor{\frac{w+1}{2}}}
+    \end{aligned}
+  \end{equation*}
+  Entonces si se ejecuta \autoref{alg:howgrave_general}
+  con los parámetros públicos $n, w, q, \mmat{A}, \vvec{b}$, se obtiene como resultado 
+  al vector secreto $\vvec{s}$ de la instancia.
+
+  En particular, $\howgrave{n}{w}{q}{\mmat{A}}{\vvec{b}}{\texttt{False}} = \vvec{s}$.
+\end{proposition}
+\begin{proof}
+  La instancia de LWE brindada es del caso general, por lo que cumple con 
+  \autoref{eq:howgrave_s_equaldiv}.
+  En \nlref{ln:howgrave_general_2} se samplea un valor aleatorio $\vvec{s}_1$ para
+  la primer parte de la representación del vector secreto, y se guarda junto con sus
+  hashes respectivos $\lab(\mmat{A}\vvec{s'}_1)$.
+  Análogamente, en \nlref{ln:howgrave_general_5} se samplea de manera uniformemente 
+  aleatoria $\vvec{s}_2$ para la segunda parte de la representación del vector secreto,
+  y se guarda con los hashes $\lab(\vvec{b}-\mmat{A}\vvec{s'}_2)$.
+
+  Este proceso se repite en cada iteración hasta que se cumpla la condición de salida
+  de \nlref{ln:howgrave_general_8}.
+  Por cómo es esta condición, se busca la existencia de un par de vectores $(\vvec{s'}_1, \vvec{s'}_2)$
+  pertenecientes a las listas $L_1$ y $L_2$ respectivamente, y de modo tal que
+  \begin{itemize}
+    \item Comparten un hash en común: $\lab(\mmat{A}\vvec{s'}_1)\ \cap\ \lab(\vvec{b}-\mmat{A}\vvec{s'}_2) \neq \emptyset$
+    \item La representación aditiva es correcta: $\vvec{s'} = \vvec{s'}_1 + \vvec{s'}_2 \in \T{n}{w}$
+    \item El vector de error proviene de una distribución ternaria: $\mmat{A}\vvec{s'}-\vvec{b} \mod{q} \in \T{n}$
+  \end{itemize}
+  Es decir, son las condiciones que garantizan la correctitud y completitud del algoritmo para resolver 
+  la instancia de LWE.
+
+  Luego, resta demostrar que es posible cumplir con la condición en la guarda del 
+  loop.
+  Para ello, se demostrará por absurdo.
+  Supongamos que la guarda no se cumple nunca, es decir, se itera en el loop 
+  infinitamente.
+  Entonces resulta que $L_1$ contendrá todas las partes correspondientes a
+  $\T{n}{\floor{\frac{w}{2}}}$ en su completitud, mientras que
+  $L_2$ a $\T{n}{\floor{\frac{w+1}{2}}}$.
+  Dado que se garantiza la existencia de un vector $\vvec{s} \in \T{n}{w}$ que
+  cumple con \autoref{eq:howgrave_s_equaldiv} y 
+  \autoref{eq:howgrave_diveq},
+  entonces por \autoref{rem:odlyzko_hash} se comprueba que
+  existe una colisión de hash entre $\vvec{s}_1$ y $\vvec{s}_2$ de tal modo 
+  que $\vvec{s} = \vvec{s}_1 + \vvec{s}_2$.
+  Luego, se llega a un absurdo que vino de suponer que no se cumple nunca la guarda.
+
+  Finalmente, como en algún momento la guarda de \nlref{ln:howgrave_general_8}
+  se cumple, y dado que esta garantiza la correctitud del algoritmo, se demuestra 
+  la proposición.
+\end{proof}
+
+\begin{proposition}[Correctitud de $\func{Howgrave}$ para el caso balanceado]
+  \label{prop:howgrave_balanced_correctness}
+  Sean $n, w, q \in \N$ tales que $w \leq n$.
+  Si se considera la instancia balanceada de LWE dada por la clave pública
+  $(\mmat{A}, \vvec{b})$ y el vector secreto $\vvec{s}$ tales que 
+  \begin{equation*}
+    \begin{aligned}
+      \mmat{A} \in \Z{n}{n}_q &\land \vvec{b} \in \Z{n}_q \\ 
+      \vvec{s} = \vvec{s}_1 + \vvec{s}_2 &\in \T{n}{w}{\floor{\frac{w}{2}}} \\ 
+      \vvec{s}_1 \in \T{n}{\floor{\frac{w}{2}}}{\floor{\frac{\floor{\frac{w}{2}}}{2}}} &\land \vvec{s}_2 \in \T{n}{\floor{\frac{w+1}{2}}}{\floor{\frac{\floor{\frac{w}{2}}+1}{2}}}
+    \end{aligned}
+  \end{equation*}
+  Entonces si se ejecuta \autoref{alg:howgrave_balanced}
+  con los parámetros públicos $n, w, q, \mmat{A}, \vvec{b}$, se obtiene como resultado 
+  al vector secreto $\vvec{s}$ de la instancia.
+
+  En particular, $\howgrave{n}{w}{q}{\mmat{A}}{\vvec{b}}{\texttt{True}} = \vvec{s}$.
+\end{proposition}
+\begin{proof}
+  La demostración es análoga a la de \autoref{prop:howgrave_general_correctness},
+  salvo que los conjuntos sobre los que se samplea de manera uniformemente aleatoria en 
+  cada iteración son distintos y se corresponden con \autoref{eq:howgrave_s_equaldiv_balanced}.
+\end{proof}
+
+\begin{proposition}[Correctitud de $\func{Howgrave}$]
+  \label{prop:howgrave_correctness}
+  Sean $n, w, q \in \N$ tales que $w \leq n$.
+  Consideramos una instancia de LWE (independientemente de si es general o balanceada)
+  dada por la clave pública $(\mmat{A}, \vvec{b}) \in \Z{n}{n}_q \times \Z{n}_q$.
+  Entonces, si se ejecuta \autoref{alg:howgrave_general}
+  o \autoref{alg:howgrave_balanced}
+  (según corresponda), con los parámetros públicos $n, w, q, \mmat{A}, \vvec{b}$,
+  se obtiene como resultado al vector secreto $\vvec{s} \in \T{n}{w}$ de la instancia.
+
+  En particular, $\howgrave{n}{w}{q}{\mmat{A}}{\vvec{b}}{\texttt{esBalanceado}} = \vvec{s}$,
+  donde se indica cuál tipo de instancia de LWE es con la variable $\texttt{esBalanceado} \in \{\texttt{True}, \texttt{False}\}$.
+\end{proposition}
+\begin{proof}
+  La prueba es directa y por casos, tomando los resultados de \autoref{prop:howgrave_general_correctness}
+  y \autoref{prop:howgrave_balanced_correctness}.
+\end{proof}
 
 \subsection{Análisis asintótico}
+En Howgrave-Graham, por cómo es la idea y fueron detallados los algoritmos,
+el factor que tiene más importancia en el tiempo de ejecución y el uso de la
+memoria está dado por la cantidad de iteraciones realizadas en el loop.
+Es decir, a diferencia de Odlyzko donde el análisis se centra en el tamaño de
+las listas, aquí se hace un especial enfoque en la cantidad esperada de iteraciones
+para el algoritmo.
+
+Primero veamos algunos lemas independientes que serán de utilidad para luego
+construir la proposición general referente al análisis completo del algoritmo.
+
+\begin{proposition}[Tamaño del espacio de búsqueda para Howgrave-Graham]
+  \label{prop:howgrave_search_space}
+  Sean $n, w, q \in \N$ con $w \leq n$, los parámetros de una instancia de LWE,
+  entonces el espacio de búsqueda para el vector secreto se aproxima por 
+  $\lgbigo{S} = n\left(H(\w) + \w\right)$.
+\end{proposition}
+\begin{proof}
+  Análogo a \autoref{prop:odlyzko_search_space}.
+\end{proof}
+
+Cada vez que se realiza una nueva representación del secreto para dividir la búsqueda,
+se dirá que la búsqueda sube un nivel, haciendo referencia a que la profundidad será 
+un grado mayor a la anterior.
+En Odlyzko se hizo especial enfoque en la búsqueda de grado $0$ y el tamaño del espacio 
+para el análisis asintótico.
+No se hizo mayor enfoque en el tamaño de la búsqueda de grado $1$ debido 
+a que no era necesario para el cálculo.
+Sin embargo, para Howgrave-Graham sí será de utilidad y por ello se incluye la distinción.
+
+Cada vez que el secreto se divide, hay dos conjuntos importantes a tener en cuenta:
+el espacio de búsqueda y el conjunto de representaciones.
+El primero refiere a todas las partes designadas (por ejemplo, $\vvec{s}_1$) y sus posibles
+valores, mientras que la segunda hace referencia a la cantidad de combinaciones de partes 
+distintas que conformarán $\vvec{s}$.
+Cuando la división es directa, solo habrá una representación, pero si es ambigua como 
+en Howgrave-Graham entonces habrá más de una.
+El conjunto de $i$-ésima profundidad de espacio de búsqueda se denotará por $\sspace{i}$,
+mientras que el de representaciones será $\rspace{i}$.
+
+\begin{lemma}[Tamaño del espacio de búsqueda de 1er nivel para Howgrave-Graham]
+  \label{lem:howgrave_search_space_1st_level}
+  Sean $n, w, q \in \N$ con $w \leq n$, los parámetros de una instancia de LWE,
+  entonces el espacio de búsqueda de primer nivel para el vector secreto
+  se aproxima por
+  \begin{equation*}
+    \lgbigo{\sspace{1}} = n\left(H\left(\frac{\w}{2}\right) + \frac{\w}{2}\right)
+  \end{equation*}
+\end{lemma}
+\begin{proof}
+  El espacio de búsqueda $\sspace{1}$ refiere a los conjuntos sobre los que las
+  listas $L_1$ y $L_2$ iteran.
+  Para el caso general son $\T{n}{\floor{\frac{w}{2}}}$ y $\T{n}{\floor{\frac{w+1}{2}}}$,
+  mientras que para el balanceado son $\T{n}{\floor{\frac{w}{2}}}{\floor{\frac{\floor{w/2}}{2}}}$
+  y $\T{n}{\floor{\frac{w+1}{2}}}{\floor{\frac{\floor{w/2}+1}{2}}}$.
+  Dado que los tamaños son equivalentes en $\Theta$, entonces si se aproxima por 
+  \autoref{prop:entropy_and_binomial}
+  cada uno de los casos se tiene lo siguiente:
+  \begin{itemize}
+    \item Caso general:
+      Dado que $\size{\T{n}{\floor{\frac{w}{2}}}} = \binom{n}{\floor{w/2}} \times 2^{\floor{w/2}} \atheta \binom{n}{w/2} \times 2^{w/2}$,
+      entonces
+      \begin{equation*}
+        \sspace{1}  \abigo 2^{nH\left( \frac{w}{2n} \right)} \times 2^{\frac{w}{2}}
+                    = 2^{n\left( H\left( \frac{w}{2n} \right) + \frac{w}{2n} \right)}
+                    = 2^{n\left(H\left(\frac{\w}{2}\right) + \frac{\w}{2}\right)}
+      \end{equation*}
+    \item Caso balanceado:
+      Dado que $\size{\T{n}{\floor{\frac{w}{2}}}{\floor{\frac{\floor{w/2}}{2}}}} = \binom{n}{\floor{w/2}} \binom{\floor{w/2}}{\floor{\frac{\floor{w/2}}{2}}} \atheta \binom{n}{w/2} \binom{w/2}{w/4}$,
+      entonces
+      \begin{equation*}
+        \sspace{1}  \abigo 2^{nH\left( \frac{w}{2n} \right)} \times 2^{\frac{w}{2}H\left( \frac{1}{2} \right)}
+                    = 2^{n\left( H\left( \frac{w}{2n} \right) + \frac{w}{2n} \right)}
+                    = 2^{n\left(H\left(\frac{\w}{2}\right) + \frac{\w}{2}\right)}
+      \end{equation*}
+  \end{itemize}
+  Luego, se demuestra para ambos casos que la aproximación vale.
+\end{proof}
+
+\begin{lemma}[Tamaño del espacio de representaciones de 1er nivel para Howgrave-Graham]
+  \label{lem:howgrave_rep_space_1st_level}
+  Sean $n, w, q \in \N$ con $w \leq n$, los parámetros de una instancia de LWE,
+  entonces el espacio de representaciones de primer nivel para el vector secreto
+  se aproxima por
+  \begin{equation*}
+    \lgbigo{\rspace{1}} = w = n\w
+  \end{equation*}
+\end{lemma}
+\begin{proof}
+  Para probarlo, se hará el conteo de representaciones de primer nivel, es decir,
+  bajo el primer tipo de representación $\vvec{s} = \vvec{s}_1 + \vvec{s}_2$.
+  Para el caso general, y teniendo en cuenta \autoref{eq:howgrave_s_equaldiv},
+  la idea es seleccionar los valores no nulos de $\vvec{s}$ que ``irán'' a $\vvec{s}_1$.
+  Es decir, $\binom{w}{\floor{w/2}}$.
+  Para el caso balanceado, y por \autoref{eq:howgrave_s_equaldiv_balanced}.
+  la idea es seleccionar primero los $-1$s de $\vvec{s}$ que ``irán'' a $\vvec{s}_1$,
+  y luego los $1$.
+  Por ello, se tiene $\binom{\floor{w/2}}{\floor{\frac{\floor{w/2}}{2}}} \binom{\floor{(w+1)/2}}{\floor{\frac{\floor{w/2}+1}{2}}}$.
+  Notar que el $\vvec{s}_2$ se llena con el resto de valores que quedaron luego de la 
+  selección.
+
+  Teniendo en cuenta lo anterior, si se analiza cada caso por separado aplicando 
+  \autoref{prop:entropy_and_binomial},
+  se tiene:
+  \begin{itemize}
+    \item Caso general:
+      \begin{equation*}
+        \rspace{1}  \atheta \binom{w}{\frac{w}{2}}
+                    \abigo 2^{w H(1/2)}
+                    = 2^w
+      \end{equation*}
+    \item Caso balanceado:
+      \begin{equation*}
+        \rspace{1}  \atheta \binom{\frac{w}{2}}{\frac{w}{4}}^2
+                    \abigo \left( 2^{\frac{w}{2}H(1/2)} \right)^2
+                    = 2^w
+      \end{equation*}
+  \end{itemize}
+  Con lo que se demuestra que la aproximación es correcta.
+\end{proof}
+
+\begin{lemma}[Cantidad esperada de iteraciones para Howgrave-Graham]
+  \label{lem:howgrave_iterations_exp}
+  Sean $n, w, q \in \N$ con $w \leq n$ los parámetros de una instancia de LWE,
+  entonces la cantidad de iteraciones esperadas para encontrar una 
+  colisión y completar tanto \autoref{alg:howgrave_general}
+  como \autoref{alg:howgrave_balanced}
+  se aproxima por
+  \begin{equation*}
+    \lgbigo{C_{\text{it}}} = n H\left(\frac{\w}{2}\right)
+  \end{equation*}
+\end{lemma}
+\begin{proof}
+  Para la prueba es importante recordar que se está considerando $\mathcal{O}$
+  respecto al término exponencial dominante, ignorando los factores polinomiales.
+  Motivo de ello, tanto la aproximación de $\sspace{1}$ como de $\rspace{1}$
+  obtenidas en \autoref{lem:howgrave_search_space_1st_level}
+  y \autoref{lem:howgrave_rep_space_1st_level}
+  equivaldrían a $\Theta$ bajo esta idea.
+
+  La probabilidad de que en una iteración se obtenga de forma aleatoria un vector 
+  $\vvec{s}_1$ o $\vvec{s}_2$ tal que forme parte de la representación $(\vvec{s}_1, \vvec{s}_2)$
+  de $\vvec{s}$, es de $p = \frac{\rspace{1}}{\sspace{1}}$.
+  Sea $X$ la variable aleatoria que representa la cantidad de iteraciones hasta 
+  llegar a alguna donde se muestree una parte de la representación del vector secreto,
+  entonces puede abstraerse como un experimento de ensayos independientes que se repiten 
+  hasta obtener un éxito.
+  Luego, $X$ sigue una distribución Geométrica (\autoref{def:geometric})
+  tal que $X \sim G(p)$.
+  Por \autoref{prop:geometric_props} se tiene que $E(X) = \frac{1}{p} = \frac{\sspace{1}}{\rspace{1}}$.
+
+  Se sabe la cantidad de iteraciones necesarias para obtener un elemento perteneciente a la representación.
+  Resta saber la cantidad suficiente de este tipo de elementos de modo que se llegue a una colisión para
+  esta representación.
+  Dado que se basa en una función de hash y en la búsqueda de colisiones, según 
+  \autoref{prop:hash_collision_exp}
+  es necesario aproximadamente una cantidad $\sqrt{\rspace{1}}$ de este tipo 
+  de iteraciones ``especiales''.
+
+  Con ello, la cantidad de iteraciones se traduce en:
+  \begin{equation*}
+      C_{\text{it}} = E(X) \times \sqrt{\rspace{1}}
+              = \frac{\sspace{1}}{\rspace{1}} \times \sqrt{\rspace{1}}
+  \end{equation*}
+  Por \autoref{lem:howgrave_search_space_1st_level}
+  y \autoref{lem:howgrave_rep_space_1st_level},
+  este valor se aproxima a:
+  \begin{equation*}
+    \lgbigo{C_{\text{it}}} = n\left(H\left(\frac{\w}{2}\right) + \frac{\w}{2}\right) - n\w + \frac{n\w}{2}
+                    = nH\left(\frac{\w}{2}\right)
+  \end{equation*}
+  Por lo que se demuestra la propiedad.
+\end{proof}
+
+Una vez demostradas por separado cada una de las propiedades importantes para el 
+cálculo del tiempo de ejecución de Howgrave-Graham, se procederá a combinar los 
+resultados.
+
+\begin{proposition}[Tiempo de ejecución y memoria requerida para Howgrave-Graham]
+  Sean $n, w, q \in \N$ con $w \leq n$ los parámetros de una instancia de LWE.
+  Tanto el tiempo de ejecución como el consumo de memoria se aproximan 
+  por $\bigo{2^{nH\left(\frac{\w}{2}\right) + \frac{2n}{q\ln 2}}}$.
+  Si $q \gg n$, entonces son $\bigo{2^{nH\left(\frac{\w}{2}\right)}}$.
+\end{proposition}
+\begin{proof}
+  Tanto en \autoref{alg:howgrave_general}
+  como en \autoref{alg:howgrave_balanced}
+  se itera sobre todos los hashes individuales generados para cada muestreo
+  aleatorio de las posibles representaciones de $\vvec{s}$.
+  Luego, el tiempo de ejecución y la memoria están basados en la cantidad de iteraciones 
+  necesarias y la cantidad de hashes que se almacenan en cada ocasión.
+
+  De \autoref{lem:odlyzko_qnt_expected_hashes}
+  y \autoref{lem:howgrave_iterations_exp}
+  se llega directamente a que ambos se aproximan por $\bigo{2^{nH\left(\frac{\w}{2}\right) + \frac{2n}{q\ln 2}}}$.
+  Si $q \gg n$, entonces son $\bigo{2^{nH\left(\frac{\w}{2}\right)}}$.
+  Luego, se demuestra.
+\end{proof}
 
 \section{Meet-LWE}
+Como tercer y último algoritmo combinatorio a presentar, se encuentra el objetivo 
+principal de esta investigación: Meet-LWE~\cite{DBLP:conf/crypto/May21}.
+Este algoritmo está basado en sumas ambiguas de representaciones, por lo que su 
+clave son las \emph{técnicas de representación}.
+Así como en los anteriores algoritmos, este utiliza la idea de Meet-in-the-Middle
+(como su nombre indica) pero bajo un enfoque de tipo \emph{subset sum} en las 
+representaciones, como se hace en el trabajo conjunto entre N. Howgrave y A. Joux~\cite{cryptoeprint:2010/189}.
+
+En este nuevo enfoque, la idea es construir las listas recursivamente con el objetivo
+de que $L_1 \times L_2$ tenga una sola representación, de donde podamos obtener el 
+vector secreto solución.
+Sin embargo, debido a la no linealidad de la función de hash de Odlyzko $\lab$
+(\autoref{def:odlyzko_hash})
+no es posible una implementación directa de este enfoque.
+Por ello mismo, entonces, se introducen las proyecciones bajo un valor de coordenadas
+reducido.
+
+En general, puede pensarse a Meet-LWE como una combinación inteligente de Howgrave-Graham
+(forma de las representaciones) y Odlyzko (construcción recursiva de listas) bajo un 
+espacio reducido (proyecciones).
+Además, existen tres versiones fundamentales
+del algoritmo: REP-0, REP-1 y REP-2.
+Todas comparten el mismo funcionamiento general pero se distinguen en el modo en que 
+se realizan las representaciones del vector secreto.
+Por este motivo, entonces, si bien el funcionamiento general es el mismo, la construcción 
+recursiva de las listas $L_1, L_2$ va a diferir en cada caso.
+Cada tipo de variación del algoritmo dispondrá de su propia sección para ser introducida.
 
 \subsection{Funcionamiento general}
 \subsection{Instanciaciones de listas}
