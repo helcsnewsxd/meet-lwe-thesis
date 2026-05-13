@@ -15,7 +15,7 @@ será sobre su implementación.
 Nos enfocaremos primero en la estructura e implementación de los módulos base para
 los algoritmos (vectores binarios y ternarios, funciones de hash, diccionarios),
 y luego en cómo combinar estos módulos para implementar cada uno de los diferentes
-algoritmos posibles: Odlyzko, Howgrave Graham y Meet-LWE (únicamente la versión
+algoritmos posibles: Odlyzko, Howgrave-Graham y Meet-LWE (únicamente la versión
 REP-0).
 
 Como en posteriores capítulos el enfoque y prioridad será el análisis práctico de la
@@ -162,8 +162,8 @@ el índice $j$ es incrementado en $\size{\gosper{n-(i+1)}{w-k}} = \binom{n-(i+1)
 lo cual significa que se ``pasaron'' todos los elementos de la forma
 $\alpha_0\dots\alpha_{i-1} 0\chi : \chi \in \B{n-(i+1)}{w-k}$.
 La decisión de qué bit tomar ($0$ o $1$) para la $i$-ésima posición en la palabra
-será dada según si $j + \binom{i}{w-k} \leq t$ (se toma $1$) o
-si $j + \binom{i}{w-k} > t$ (se queda con $0$).
+será dada según si $j + \binom{n-(i+1)}{w-k} \leq t$ (se toma $1$) o
+si $j + \binom{n-(i+1)}{w-k} > t$ (se queda con $0$).
 En el primer caso se actualiza $\alpha$ y $j$ (de modo que el $1$ que se setea se ``pasa'' desde 
 el bloque inicial con $1$s a derecha de la palabra) mientras que en el segundo no,
 como así también se itera al siguiente bit disminuyendo $i$ en una unidad.
@@ -189,8 +189,8 @@ El algoritmo puede describirse en pseudocódigo como se muestra en
     $k \leftarrow \size{\alpha_0\dots\alpha_{i-1}}{1}$ \nllabel{ln:binary_weighted_index_4} \\
 		$c \leftarrow \binom{n-(i+1)}{w-k}$ \nllabel{ln:binary_weighted_index_5} \\ 
 		\If{$j + c \leq t$}{ \nllabel{ln:binary_weighted_index_6}
-      $\alpha \leftarrow \alpha \band 1^{n-w+k-1}0 \qquad (\text{equivalente a }\alpha_{n-w+k} = 0)$ \\
-      $\alpha \leftarrow \alpha \xor 0^i1 \qquad (\text{equivalente a }\alpha_i = 1)$ \\
+      $\alpha \leftarrow \alpha \band 1^{n-w+k}01^{w-k-1} \qquad (\text{equivalente a }\alpha_{n-w+k} = 0)$ \\
+      $\alpha \leftarrow \alpha \bor 0^i10^{n-i-1} \qquad (\text{equivalente a }\alpha_i = 1)$ \\
 			$j \leftarrow j + c$
 		}
   }
@@ -198,6 +198,40 @@ El algoritmo puede describirse en pseudocódigo como se muestra en
 	\KwRet{$\alpha$}
 \end{algorithm}
 \vspace{1em}
+
+\begin{example}
+  Supóngase $\gosper{4}{2}$, de tal modo que se quiera indexar el valor en la posición $t = 4$.
+  El comportamiento del algoritmo de indexación a nivel general en cada iteración puede observarse en 
+  \autoref{fig:gosper_indexing_example}.
+
+  \begin{figure}[htbp]
+    \centering 
+    \input{assets/gosper_indexing_example.tex}
+    \caption{Particiones de $\gosper{4}{2}$ por \autoref{alg:binary_weighted_index}
+             para $t = 4$.}
+    \label{fig:gosper_indexing_example}
+  \end{figure}
+
+  Se comienza con $\alpha = 0011$ y $j = 0$.
+  Luego, para cada nivel se tiene lo siguiente:
+  \begin{itemize}
+    \item $\mathbf{\left[i = 0\right]}$
+      Como $0 + \binom{4-(0+1)}{2-0} \leq 4$ entonces $\alpha \leftarrow (0011 \band 1101) \bor 1000 = 1001$
+      y $j \leftarrow 0+3 = 3$.
+    \item $\mathbf{\left[i = 1\right]}$
+      Como $3 + \binom{4-(1+1)}{2-1} \not\leq 4$ entonces se mantienen los valores, i.e.,
+      $\alpha = 1001$ y $j = 3$.
+    \item $\mathbf{\left[i = 2\right]}$
+      Como $3 + \binom{4-(2+1)}{2-1} \leq 4$ entonces 
+      $\alpha \leftarrow (1001 \band 1110) \bor 0010 = 1010$
+      y $j \leftarrow 3+1 = 4$.
+    \item $\mathbf{\left[i = 3\right]}$
+      Como $4 + \binom{4-(3+1)}{2-2} \not\leq 4$ entonces se mantienen los valores, i.e.,
+      $\alpha = 1010$ y $j = 4$.
+  \end{itemize}
+
+  Con ello, se obtiene que $\gosper{4}{2}{4}$ es $1010$, lo cual es correcto.
+\end{example}
 
 \begin{proposition}[Correctitud de $\idx$]
   Sean $n, w, t \in \N$ tales que $w \leq n$ y $t < \binom{n}{w}$, entonces
@@ -352,8 +386,8 @@ Sea $\compress{\alpha} = (\beta, \gamma)$ con $\beta,\gamma \in \B{n}$, entonces
 
 \begin{equation*}
 	\forall i \in \N,\ \begin{cases}
-		\alpha_i = -1 \iff \beta_i = 1 \\
-		\alpha_i = 1 \iff \gamma_i = 1 \\
+		\alpha_i = -1 \iff \beta_i = 1 \land \gamma_i = 0 \\
+		\alpha_i = 1 \iff \beta_i = 0 \land \gamma_i = 1 \\
 		\alpha_i = 0 \iff \beta_i = \gamma_i = 0
 	\end{cases}
 \end{equation*}
@@ -383,12 +417,19 @@ se tiene $\compress{\alpha} = (\beta, \gamma)$ tales que
 \begin{equation*}
 	\forall i \in \N,\ \begin{cases}
 		\alpha_i = -1 \iff \beta_i = 1     \\
-		\alpha_i = 1 \iff \gamma_{i-r} = 1 \\
+		\alpha_i = 1 \iff \beta_i = 0 \land \gamma_{i-r} = 1 \\
 		\alpha_i = 0 \iff \beta_i = \gamma_{i-r} = 0
 	\end{cases}
 \end{equation*}
 donde $r = \size{\alpha_0\dots\alpha_{i-1}}{-1}$.
 De forma análoga pero a la inversa, se obtiene la definición de $\decompress$.
+
+\begin{example}
+  Dado $\fangle{-1, 0, 1, 1, 0, -1}$, su compresión estará dada por 
+  $\left( 100001, 0110 \right)$.
+  Para dar una muestra de la descompresión, dado $(1110001, 110)$
+  entonces se representa $\fangle{-1, -1, -1, 1, 1, 0, -1}$.
+\end{example}
 
 De manera formal y para poder ser utilizada en siguientes secciones, definimos:
 
@@ -410,7 +451,7 @@ De manera formal y para poder ser utilizada en siguientes secciones, definimos:
                                                                                   & \Downarrow\ \text{(entonces)}                                                  \\
       \forall i < n \in \N \text{ y } r = \size{\alpha_0\dots\alpha_{i-1}}{-1}, \text{se cumple} & \begin{cases}
 				                                                                              \alpha_i = -1 \iff \beta_i = 1     \\
-				                                                                              \alpha_i = 1 \iff \gamma_{i-r} = 1 \\
+				                                                                              \alpha_i = 1 \iff \beta_i = 0 \land \gamma_{i-r} = 1 \\
 				                                                                              \alpha_i = 0 \iff \beta_i = \gamma_{i-r} = 0
 			                                                                              \end{cases}
 		\end{aligned}
@@ -460,7 +501,7 @@ Un pseudocódigo para el algoritmo descripto puede encontrarse en \autoref{alg:t
 	\BlankLine
 
   \For{$\eta \in \B{n}$}{
-    \For{$\rho \in \B{n}{n - \size{\eta}_{-1}}$}{
+    \For{$\rho \in \B{n - \size{\eta}_{1}}$}{
       $\alpha \leftarrow \decompress{\eta}{\rho}$ \\ 
       \tbyield{$\alpha$}
     }
@@ -471,6 +512,21 @@ Un pseudocódigo para el algoritmo descripto puede encontrarse en \autoref{alg:t
   La demostración del funcionamiento del algoritmo es directa de la definición de
   $\decompress$ mencionada anteriormente.
 \end{remark}
+
+\begin{example}
+  Supóngase que se desea generar $\T{2}$ usando \autoref{alg:ternary_get_all}.
+  Los pares $(\eta, \rho)$ obtenidos serán 
+  \begin{equation*}
+    (00, 00), (00, 01), (00, 10), (00, 11), (01, 0), (01, 1), (10, 0), (10, 1), (11, \varepsilon)
+  \end{equation*}
+  Quienes representan respectivamente a
+  \begin{equation*}
+    \fangle{0, 0}, \fangle{0, 1}, \fangle{1, 0}, \fangle{1, 1},
+    \fangle{0, -1}, \fangle{1, -1}, \fangle{-1, 0}, \fangle{-1, 1},
+    \fangle{-1, -1}
+  \end{equation*}
+  Con lo que se genera todo $\T{2}$ correctamente.
+\end{example}
 
 En base a lo anterior, se provee la primera definición de $\ternary$.
 
@@ -558,8 +614,8 @@ Finalmente, de este modo, obtendremos de manera correcta nuestra palabra ternari
 con $\decompress{\texttt{negRep}}{\texttt{posRep}}$.
 El conjunto final obtenido luego de la descompresión de la representación de a pares 
 para cada combinación iterada, será igual a $\T{n}{w}$.
-Primero planteemos el algoritmo y luego se procederá a la correspondiente demostración 
-del mismo.
+Primero planteemos el \autoref{alg:ternary_get_all_weighted}
+y luego se procederá a la correspondiente demostración del mismo.
 
 \vspace{1em}
 \begin{algorithm}[H]
@@ -592,6 +648,24 @@ del mismo.
   }
 \end{algorithm}
 \vspace{1em}
+
+\begin{example}
+  Supóngase que se desea generar $\T{2}{1}$.
+  Los pares $(\texttt{noCeroPos}, \texttt{negPos})$ generados son
+  \begin{equation*}
+    (01, 0),\ (01, 1),\ (10, 0),\ (10, 1)
+  \end{equation*}
+  Cada uno de ellos se procesa y se transforma en la correspondiente 
+  representación $(\texttt{negRep}, \texttt{posRep})$
+  \begin{equation*}
+    (00, 01),\ (01, 0),\ (00, 10),\ (10, 0)
+  \end{equation*}
+  Quienes, una vez que se descomprimen, conducen a los vectores ternarios dados por
+  \begin{equation*}
+    \fangle{0, 1},\ \fangle{0, -1},\ \fangle{1, 0},\ \fangle{-1, 0}
+  \end{equation*}
+  Luego, se genera todo $\T{2}{1}$.
+\end{example}
 
 Una vez detallado el algoritmo anterior, resta demostrar su correctitud.
 \begin{proposition}[Correctitud de \autoref{alg:ternary_get_all_weighted}]
@@ -786,6 +860,101 @@ Más detalle de este se puede observar en la descripción dada en \autoref{alg:t
   }
 \end{algorithm}
 \vspace{1em}
+
+\begin{remark}
+  Supóngase el caso general donde no se define la cantidad $k$ de valores negativos.
+  Luego, la secuencia total (i.e., donde $b = 0$ y $l = \size{\T{n}{w}}$) es un ordenamiento 
+  de $\T{n}{w}$ de tal modo que los criterios tomados en cuenta para ello son, en orden de prioridad:
+  \begin{enumerate}
+    \item Cantidad de valores $-1$
+    \item Representación de los valores negativos en la compresión 
+    \item Representación de los valores positivos en la compresión
+  \end{enumerate}
+
+  Esta afirmación es correcta y se deduce directamente del funcionamiento de \autoref{alg:ternary_get_all_weighted_ranges}.
+\end{remark}
+\begin{example}
+  \label{ex:ternary_get_all_weighted_ranges}
+  Sea $\T{3}{2}$, entonces la secuencia total generada por \autoref{alg:ternary_get_all_weighted_ranges}
+  está dada por
+  \begin{equation*}
+    \begin{aligned}
+      [
+        &\fangle{0,1,1},\ \fangle{1,0,1},\ \fangle{1,1,0}, \\
+        &\fangle{0,1,-1},\ \fangle{1,0,-1},\ \fangle{0,-1,1},\ \fangle{1,-1,0},\ \fangle{-1,0,1},\ \fangle{-1,1,0}, \\
+        &\fangle{0,-1,-1},\ \fangle{-1,0,-1},\ \fangle{-1,-1,0}\
+      ]
+    \end{aligned}
+  \end{equation*}
+
+  Notar que el ordenamiento se cumple debido a que si se escribe la cantidad de valores 
+  $-1$, la representación negativa y la representación positiva de cada palabra de la
+  secuencia, se tendría respectivamente lo siguiente
+  \begin{equation*}
+    \begin{aligned}
+      [\ 
+        &(0, 000, 011),\ (0, 000, 101),\ (0, 000, 110), \\ 
+        &(1, 001, 01),\ (1, 001, 10),\ (1, 010, 01),\ (1, 010, 10),\ (1, 100, 01),\ (1, 100, 10), \\ 
+        &(2, 011, 0),\ (2, 101, 0),\ (2, 110, 0)\
+      ]
+    \end{aligned}
+  \end{equation*}
+\end{example}
+\begin{example}
+  Supóngase $\T{3}{2}$ tal que se busca el rango $[8, 11)$ en la secuencia de vectores 
+  ternarios generada por \autoref{alg:ternary_get_all_weighted_ranges}.
+  Es decir, se busca el resultado de $\ternary{3}{2}{\varepsilon}{8}{3}$.
+  Según \autoref{ex:ternary_get_all_weighted_ranges}, el resultado debería ser 
+  $\ordexp{\fangle{-1,1,0},\ \fangle{0,-1,-1},\ \fangle{-1,0,-1}}$.
+
+  Para facilitar la comprensión del funcionamiento del algoritmo, se describirá cómo ejecuta 
+  cada parte dividiéndose según los comentarios provistos en él.
+  En \textbf{(1)} se buscan los índices que señalan a la palabra con índice $8$ en la secuencia, es decir,
+  $\fangle{-1,1,0}$.
+  En \textbf{(1.1)} primero se busca la cantidad de valores negativos que esta palabra contiene.
+  Partiendo de $\texttt{cntNegPosib} = \{0, 1, 2\}$ debido a que $k = \varepsilon$, cada iteración resulta en:
+  \begin{itemize}
+    \item $\left[ \mathbf{i = 0} \right]\ $
+      Como $8 \not< \binom{3}{0}\binom{3-0}{2-0} = 3$ entonces $b \leftarrow 8-3 = 5$.
+    \item $\left[ \mathbf{i = 1} \right]\ $:
+      Como $5 < \binom{3}{1}\binom{3-1}{2-1} = 6$ entonces $\texttt{cntNegIni} \leftarrow 1$
+      y se termina de iterar.
+  \end{itemize}
+  Luego, se llega a que el punto inicial contiene solo un $-1$, lo cual es correcto.
+
+  Con ello, en \textbf{(1.2)} se buscan ahora los índices correspondientes a las representaciones negativas 
+  y positivas del punto inicial.
+  Según \autoref{ex:ternary_get_all_weighted_ranges}, la representación de 
+  la palabra $8$ es $(100, 10)$, las cuales tienen índice $2$ y $1$ en su correspondiente 
+  ordenamiento $\gosper$.
+  Si se expanden las fórmulas, se obtiene
+  \begin{equation*}
+    \texttt{negIdxIni} \leftarrow \floor{\frac{5}{\binom{3-1}{2-1}}} = 2 
+    \qquad 
+    \texttt{posIdxIni} \leftarrow 5 \% \binom{3-1}{2-1} = 1
+  \end{equation*}
+  Lo que se corresponde con lo mencionado.
+
+  Finalmente, resta \textbf{(2)}, siendo la iteración y obtención de los tres elementos.
+  Los valores $(\texttt{cntNeg}, \texttt{negRep}, \texttt{posRep})$ iterados son
+  \begin{equation*}
+    \begin{aligned}
+      \begin{array}{l}
+        [\
+          \left( 1, \gosper{3}{1}{2}, \gosper{3-1}{2-1}{1} \right) \\
+          \left( 2, \gosper{3}{2}{0}, \gosper{3-2}{2-2}{0} \right) \\
+          \left( 2, \gosper{3}{2}{1}, \gosper{3-2}{2-2}{0} \right)\ 
+        ]
+      \end{array}
+      &
+      \ \Rightarrow\
+      &
+      [\ (1, 100, 10),\ (2, 011, 0),\ (2,101, 0)\ ]
+    \end{aligned}
+  \end{equation*}
+  Y representan $\fangle{-1, 1, 0},\ \fangle{0, -1, -1},\ \fangle{-1, 0, -1}$
+  respectivamente, coincidiendo con lo esperado de este ejemplo.
+\end{example}
 
 Si bien se explicó el porqué de la correctitud del algoritmo durante la descripción 
 de la idea del mismo, resta formalizarlo en una prueba.

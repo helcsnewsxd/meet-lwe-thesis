@@ -124,8 +124,20 @@
 \providecommand{\propositionautorefname}{Proposición}
 
 \theoremstyle{plain}
+\newtheoremstyle{exampleplain}
+  {}   % Space above
+  {}   % Space below
+  {\itshape} % Body font
+  {}   % Indent amount
+  {\normalfont} % Theorem head font
+  {.}  % Punctuation after theorem head
+  {.5em} % Space after theorem head
+  {}   % Theorem head spec
+
+\theoremstyle{exampleplain}
 \newtheorem{example}{Ejemplo}[chapter]
 \providecommand{\propositionautorefname}{Ejemplo}
+\providecommand{\exampleautorefname}{Ejemplo}
 
 \theoremstyle{remark}
 \newtheorem{remark}{Observación}[chapter]
@@ -382,6 +394,8 @@
 
 % \graphicspath{ {figures/} {../art/} }% For details see: https://latexref.xyz/dev/latex2e.html#g_t_005cgraphicspath
 \graphicspath{ {assets/} }
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathreplacing, calc}
 
 
 %%%%%%%%%  Representative set-up for biblatex  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%
