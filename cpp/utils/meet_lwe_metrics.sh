@@ -266,7 +266,7 @@ extract_n_from_test_case() {
 extract_secret_from_private_file() {
 	local private_file="$1"
 	local n="$2"
-	tail -n "$n" "$private_file" | tr '\n' ' ' | sed 's/ $//'
+	tail -n "$n" "$private_file" | tr -d '\015' | tr '\n' ' ' | sed 's/ $//'
 }
 
 validate_secret_recovery() {
@@ -290,7 +290,7 @@ validate_secret_recovery() {
 	fi
 
 	local recovered_secret
-	recovered_secret=$(grep "Secret recovered successfully: " "$stdout_file" | sed 's/Secret recovered successfully: //' | sed 's/ $//')
+	recovered_secret=$(grep "Secret recovered successfully: " "$stdout_file" | tr -d '\015' | sed 's/Secret recovered successfully: //' | sed 's/ $//')
 
 	local expected_secret
 	expected_secret=$(extract_secret_from_private_file "$private_file" "$n")
@@ -329,7 +329,7 @@ build_command() {
 	fi
 
 	# Si tiene permutation path y no es balanced
-	if [[ -n "$permutation_path" && "$BALANCED" == false ]]; then
+	if [[ -n "$permutation_path" ]]; then
 		cmd+=("--permutation_path" "$permutation_path")
 	fi
 
@@ -381,7 +381,7 @@ run_all_attacks() {
 		# Check for required files
 		local public_file="${test_dir}/0-public.txt"
 		local private_file="${test_dir}/0-private.txt"
-		local permutation_file="${test_dir}/0-permutation.txt"
+		local permutation_file="${test_dir}/0-permutation-meetlwe.txt"
 
 		if [[ ! -f "$public_file" ]]; then
 			log_error "Public file not found: $public_file"
@@ -419,6 +419,9 @@ run_all_attacks() {
 		# Execute with time measurement
 		if $TIME -v -o "$time_file" bash -c "$cmd" >"$stdout_file"; then
 			log_success "Attack completed successfully"
+			local elapsed_time
+			elapsed_time=$(grep -m 1 'Elapsed (wall clock) time' "$time_file" | sed 's/^[[:space:]]*//')
+			log_info "$elapsed_time"
 
 			# Validate secret recovery
 			if validate_secret_recovery "$stdout_file" "$private_file" "$test_name"; then
