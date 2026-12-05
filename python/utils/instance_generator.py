@@ -39,8 +39,12 @@ def main(
                 permutations = np.concatenate(
                     (permutation_data[0], permutation_data[1])
                 )
+                permutations_meetlwe = np.concatenate(
+                    (permutation_data[0], permutation_data[2])
+                )
             else:
                 permutations = permutation_data[1]
+                permutations_meetlwe = permutation_data[2]
 
             lwe.write(
                 (f"{instance_dir}/{str(t).zfill(t_digits)}-public.txt", public_data),
@@ -48,6 +52,10 @@ def main(
                 (
                     f"{instance_dir}/{str(t).zfill(t_digits)}-permutation.txt",
                     permutations,
+                ),
+                (
+                    f"{instance_dir}/{str(t).zfill(t_digits)}-permutation-meetlwe.txt",
+                    permutations_meetlwe,
                 ),
             )
 

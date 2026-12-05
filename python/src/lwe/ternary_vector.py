@@ -114,7 +114,7 @@ def decompress_v2(rep: Tuple[int, int], n: int) -> npt.NDArray[np.int8]:
 
 # === Permutation utilities ===
 def get_good_combinations(
-    v: npt.NDArray[np.int8], is_balanced: bool = False
+    v: npt.NDArray[np.int8], is_balanced: bool = False, meetlwe: bool = False
 ) -> Iterator[npt.NDArray[np.intp]]:
     """
     Generate all good combinations of a ternary vector `v` of length `n`.
@@ -128,6 +128,11 @@ def get_good_combinations(
         Ternary vector to permute.
     is_balanced: bool, optional
         If True, the generated combinations will have w//2 quantity of -1
+    meetlwe: bool, optional
+        If True, the generated combinations will be suitable for the MeetLWE algorithm.
+        I.e., if balanced is True, the generated combinations will have (w//8 + (w//2 + 1)//4)
+        quantity of -1 in the first n//2 coordinates, and ((w//4 + 1) // 2 + (((w//2 + 1) // 2) + 1) // 2)
+        quantity of -1 in the last (n + 1)//2 coordinates.
 
     Returns
     -------
@@ -144,16 +149,25 @@ def get_good_combinations(
     w = non_zero_positions.shape[0]
 
     if is_balanced:
-        # w//2 non-zero values with (w//2)//2 negative ones
         negative_positions = np.where(v == -1)[0]
         positive_positions = np.where(v == 1)[0]
 
-        for neg_part in itertools.combinations(negative_positions, (w // 2) // 2):
+        if meetlwe:
+            non_zero_count = w // 4 + (w + 1) // 4
+            negative_count = w // 8 + (w // 2 + 1) // 4
+        else:
+            non_zero_count = w // 2
+            negative_count = (w // 2) // 2
+
+        positive_count = non_zero_count - negative_count
+        zero_count = n // 2 - non_zero_count
+
+        for neg_part in itertools.combinations(negative_positions, negative_count):
             for pos_part in itertools.combinations(
-                positive_positions, (w // 2 + 1) // 2
+                positive_positions, positive_count
             ):
                 for zero_part in itertools.combinations(
-                    zero_positions, n // 2 - w // 2
+                    zero_positions, zero_count
                 ):
                     fst = np.array(
                         tuple(itertools.chain(neg_part, pos_part, zero_part)),
@@ -163,8 +177,9 @@ def get_good_combinations(
                     yield np.concatenate((fst, snd))
     else:
         # w//2 non-zero values with arbitrary negative ones
-        for non_zero_part in itertools.combinations(non_zero_positions, w // 2):
-            for zero_part in itertools.combinations(zero_positions, n // 2 - w // 2):
+        non_zero_count = w // 4 + (w + 1) // 4 if meetlwe else w // 2
+        for non_zero_part in itertools.combinations(non_zero_positions, non_zero_count):
+            for zero_part in itertools.combinations(zero_positions, n // 2 - non_zero_count):
                 fst = np.array(
                     tuple(itertools.chain(non_zero_part, zero_part)),
                     dtype=np.intp,
@@ -316,8 +331,8 @@ def get_from_range(
         return
 
     # 1. Search ith ternary vector
-    ## 1.1 Get quantity of negative values (isn't necessary binSearch 'cause
-    ## LWE W parameter is small)
+    # 1.1 Get quantity of negative values (isn't necessary binSearch 'cause
+    # LWE W parameter is small)
     i = start
     neg_range = [qnt_negative] if qnt_negative is not None else list(range(w + 1))
     jneg = 0
@@ -328,13 +343,13 @@ def get_from_range(
             break
         i -= c
 
-    ## 1.2 Get number of binary permutation for negative and positive position
-    ## representations
+    # 1.2 Get number of binary permutation for negative and positive position
+    # representations
     qnt_positive_vectors = binomial.get(n - neg_range[jneg], w - neg_range[jneg])
     neg_perm_idx = i // qnt_positive_vectors
     pos_perm_idx = i - neg_perm_idx * qnt_positive_vectors
 
-    ## 1.3 Get binary permutations with specific indexes
+    # 1.3 Get binary permutations with specific indexes
     neg_perm = binary_vector.get_weighted_ith(neg_perm_idx, n, neg_range[jneg])
     pos_perm = binary_vector.get_weighted_ith(
         pos_perm_idx, n - neg_range[jneg], w - neg_range[jneg]
