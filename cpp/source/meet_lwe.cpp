@@ -491,10 +491,10 @@ auto instance(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
   { return a.mul_mod<i8>(s_vec, q).get_vector(); };
 
   // Dict declaration
-  // T(n, w/2, (w/2+1)/2)
+  // T(n, w/2, w/4)
   const u64 l1_approx_size =
       (binom.get(n, w / 2)
-       * (is_balanced ? binom.get(w / 2, (w / 2 + 1) / 2) : (1ULL << (w / 2))))
+       * (is_balanced ? binom.get(w / 2, w / 4) : (1ULL << (w / 2))))
       / qnt_representations;
   const u64 l1_approx_range_size = (l1_approx_size + 1 - 1) / 1;
 
@@ -512,9 +512,9 @@ auto instance(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
   // Building
   auto l1_start_time = std::chrono::high_resolution_clock::now();
   construct_list({n / 2, (n + 1) / 2},
-                 {w / 4, (w + 1) / 4},
+                 {w / 4, (w / 2 + 1) / 2},
                  is_balanced ? std::optional<std::array<u32, 2>>(
-                                   {w / 4 / 2, (w / 2 + 1) / 4})
+                                   {w / 8, (w / 4 + 1) / 2})
                              : std::nullopt,
                  q,
                  binom,
@@ -568,16 +568,16 @@ auto instance(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
   { return b.substract_mod(a.mul_mod<i8>(s_vec, q), q).get_vector(); };
 
   // Dict declaration
-  // T(n, (w+1)/2, w/4)
+  // T(n, (w+1)/2, (w/2+1)/2)
   custom_list_dict l2_dict;
   l2_dict.list_dict = dict::parallel_vector<std::pair<u64, pu64>>(cpu_count);
 
   // Building
   auto l2_start_time = std::chrono::high_resolution_clock::now();
   construct_list({n / 2, (n + 1) / 2},
-                 {(w / 2 + 1) / 2, ((w + 1) / 2 + 1) / 2},
+                 {(w + 1) / 4, ((w + 1) / 2 + 1) / 2},
                  is_balanced ? std::optional<std::array<u32, 2>>(
-                                   {(w / 4 + 1) / 2, ((w / 2 + 1) / 2 + 1) / 2})
+                                   {(w / 2 + 1) / 4, ((w / 2 + 1) / 2 + 1) / 2})
                              : std::nullopt,
                  q,
                  binom,
@@ -720,18 +720,12 @@ auto get_secret(u32 n,  // NOLINT(bugprone-easily-swappable-parameters)
   if (is_balanced) {
     qnt_representations =
         // Negative (-1) in s1
-        binom.get(w / 2, (w / 8) + ((w / 2 + 1) / 4))
+        binom.get(w / 2, w / 4)
         // Positive (+1) in s1
         * binom.get((w + 1) / 2,
-                    (w / 4) + ((w + 1) / 4) - (w / 8) - ((w / 2 + 1) / 4));
+                    ((w / 2) + 1) / 2);
   } else {
-    for (u32 neg = 0; neg <= w / 2; neg++) {
-      qnt_representations +=
-          // Negative (-1) in s1
-          binom.get(w / 2, neg)
-          // Positive (+1) in s1
-          * binom.get((w + 1) / 2, (w / 4) + ((w + 1) / 4) - neg);
-    }
+    qnt_representations = binom.get(w, w / 2);
   }
   const u32 r = static_cast<u32>(log(static_cast<double>(qnt_representations))
                                  / log(static_cast<double>(q)));
