@@ -1,48 +1,171 @@
-# Meet-LWE implementation for ternary key space
+# Meet-LWE para espacios de claves ternarios
 
-> [!note] This repository contains the research project (undergraduate thesis)
-> required to obtain the "Licenciado" degree in Computer Science at FAMAF -
-> Universidad Nacional de Córdoba.
->
-> All materials are in English, except for the official academic documents (the
-> proposal and the thesis), which are in Spanish as required for submission.
+Este repositorio reúne el código, los datos experimentales y la documentación
+académica de una tesis de grado en Ciencias de la Computación de la Facultad de
+Matemática, Astronomía, Física y Computación (FaMAF), Universidad Nacional de
+Córdoba. El trabajo implementa y estudia ataques combinatorios contra instancias
+de **Learning With Errors (LWE)** cuyo secreto pertenece al espacio ternario
+\($\{-1,0,1\}^n$\), con foco en el algoritmo **Meet-LWE** y su comparación con
+los ataques de Odlyzko y Howgrave-Graham.
 
-## Resources
+La implementación de referencia en Python facilita la experimentación y
+validación; la implementación en C++ está orientada al rendimiento y a
+experimentos de mayor escala. La tesis desarrolla el contexto matemático, las
+ideas de los algoritmos, sus costos teóricos y los resultados experimentales.
 
-All experiments were executed on the following machines:
+## Contenido del repositorio
 
-- durga (FAMAF):
-  - CPU: Intel(R) Xeon(R) CPU E5-2680 v4 @ 2.40GHz
-    - 2 sockets, 14 cores per socket, 2 threads per core (56 available threads)
-  - RAM: 251Gi
-  - DISK: 1.7T
-  - SO: Linux durga 6.12.48+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.48-1
-    (2025-09-20) x86_64 GNU/Linux
-- [Serafín (CCAD - UNC)](https://supercomputo.unc.edu.ar/equipamiento/cluster-serafin/),
-  that is a cluster for High Performance Computing conformed by 60 nodes with
-  following specifications (example with rome07 node):
-  - CPU: AMD EPYC 7532 32-Core Processor
-    - 2 sockets, 32 cores per socket, 1 thread per core (64 available threads)
-  - RAM: 251Gi
-  - DISK: 1.8T
-  - SO: Linux rome07.rome.ccad.unc.edu.ar 4.18.0-553.40.1.el8_10.x86_64 #1 SMP
-    Thu Feb 13 13:28:49 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+| Directorio o archivo                                                                                                                                                       | Contenido y propósito                                                                                                                                                                                                                              |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`cpp/`](cpp/)                                                                                                                                                             | Biblioteca y programas ejecutables en C++23 para los ataques, utilidades, pruebas, documentación y scripts de medición. Consultar [`cpp/README.md`](cpp/README.md) y [`cpp/BUILDING.md`](cpp/BUILDING.md) para instrucciones de compilación y uso. |
+| [`python/`](python/)                                                                                                                                                       | Biblioteca Python para generación y lectura de instancias, estructuras auxiliares y ataques; incluye pruebas y herramientas de medición. Ver [`python/README.md`](python/README.md).                                                               |
+| [`metrics/`](metrics/)                                                                                                                                                     | Notebooks de análisis y resultados de ejecuciones, incluyendo métricas en CSV y registros de experimentos realizados en Serafín.                                                                                                                   |
+| [`instances/`](instances/)                                                                                                                                                 | Espacio para almacenar instancias LWE de uso general, organizadas en casos `balanced` y `unbalanced`; incluye un archivo ZIP con instancias empaquetadas.                                                                                          |
+| [`thesis/proposal/`](thesis/proposal/)                                                                                                                                     | Propuesta académica de tesis en LaTeX, su bibliografía y el PDF compilado.                                                                                                                                                                         |
+| [`thesis/research/`](thesis/research/)                                                                                                                                     | Fuente LaTeX de la tesis final, capítulos, bibliografía, clase y estilos, figuras y PDF compilado.                                                                                                                                                 |
+| [`thesis/cryptobib/`](thesis/cryptobib/)                                                                                                                                   | Base bibliográfica de criptografía utilizada por la tesis (archivos BibTeX y abreviaturas).                                                                                                                                                        |
+| [`LICENSE`](LICENSE)                                                                                                                                                       | Licencia MIT del software.                                                                                                                                                                                                                         |
+| [`Implementación y análisis de Meet-LWE para espacio de claves ternario.pdf`](Implementación%20y%20análisis%20de%20Meet-LWE%20para%20espacio%20de%20claves%20ternario.pdf) | Copia PDF adicional de la tesis incluida en la raíz.                                                                                                                                                                                               |
 
-Also, Python version used was 3.13.7
+## Contexto: LWE y los ataques estudiados
 
-## Utils
+En LWE se publican muestras construidas a partir de una matriz y un vector
+secreto, con ruido modular. El problema considerado aquí es recuperar ese
+secreto a partir de los datos públicos. En la variante de interés, las
+coordenadas del secreto son ternarias y su peso (cantidad de coordenadas no
+nulas) puede estar sujeto a una distribución **balanceada** o **no balanceada**.
+Esta estructura permite enumerar candidatos y buscar coincidencias entre partes
+del espacio de claves.
 
-### LWE instance generation
+El proyecto implementa y compara tres enfoques combinatorios:
 
-To generate LWE instances, we use the script
-[instance_generator.py](./utils/instance_generator.py), executed as follows:
+- **Odlyzko**: ataque _meet-in-the-middle_ de referencia, que separa el espacio
+  de búsqueda y busca colisiones entre las contribuciones de ambas mitades.
+- **Howgrave-Graham**: estrategia combinatoria que organiza búsquedas y
+  colisiones mediante diccionarios paralelos.
+- **Meet-LWE**: algoritmo estudiado en la tesis, que explota la estructura del
+  problema para mejorar el enfoque directo de Odlyzko en este espacio de claves.
 
-```sh
-python3 utils/instance_generator.py instances/unbalanced -n {2..50} \
-  -wr 0.{1..9} -q 2048 4096 8383489 --qnt_combinations 1 1 \
-  --qnt_instances 1 --seed 426156122622990717980293229455
+Las implementaciones pueden usar filtros de Bloom para reducir consultas
+costosas y, según el algoritmo, estimaciones o parámetros de probabilidad de
+colisión. Los resultados deben interpretarse dentro de los parámetros y las
+instancias concretas evaluadas: el repositorio es un proyecto de investigación y
+no un paquete criptográfico de uso productivo.
 
-python3 utils/instance_generator.py instances/balanced -n {2..50} \
-  -wr 0.{1..9} -q 2048 4096 8383489 --qnt_combinations 1 1 \
-  --qnt_instances 1 --seed 426156122622990717980293229455 --balanced
-```
+## Organización de las implementaciones
+
+### C++: `cpp/`
+
+El subproyecto C++ contiene la biblioteca `lwe` y tres aplicaciones de línea de
+comandos:
+
+- `odlyzko`: ejecuta el ataque de Odlyzko.
+- `howgrave_graham`: ejecuta el ataque de Howgrave-Graham.
+- `meet_lwe`: ejecuta Meet-LWE.
+
+El código público está separado entre `include/lwe/` (interfaces y tipos),
+`source/` (implementaciones), `apps/` (puntos de entrada ejecutables) y `test/`
+(pruebas y pequeñas instancias de prueba). Entre sus componentes compartidos hay
+representaciones de vectores binarios y ternarios, operaciones LWE y
+matriciales, coeficientes binomiales, generación aleatoria, hashing y
+diccionarios/listas para las búsquedas. La implementación usa C++23, OpenMP y
+dependencias administradas con vcpkg. También hay configuración CMake, presets,
+workflows de CI, configuración de Doxygen y scripts para ejecutar mediciones o
+enviar trabajos a SLURM.
+
+La guía completa para compilar, configurar dependencias y usar los ejecutables
+está en [`cpp/README.md`](cpp/README.md); detalles de compilación se encuentran
+en [`cpp/BUILDING.md`](cpp/BUILDING.md), y notas de desarrollo en
+[`cpp/HACKING.md`](cpp/HACKING.md). Los scripts de medición están en
+`cpp/utils/`.
+
+### Python: `python/`
+
+El paquete se encuentra en `python/src/lwe/` y sirve como implementación legible
+de referencia. Sus módulos cubren:
+
+- `lwe.py`: lectura, escritura y generación de datos e instancias LWE.
+- `odlyzko.py`: implementación Python del ataque de Odlyzko.
+- `binary_vector.py` y `ternary_vector.py`: representación y enumeración de
+  vectores.
+- `binomial.py`: utilidades para coeficientes binomiales.
+- `dict_utility.py` y `hash_utility.py`: estructuras de diccionario, hashing y
+  soporte para filtros.
+
+`python/tests/` contiene las pruebas unitarias organizadas por componente.
+`python/utils/instance_generator.py` genera instancias con parámetros
+configurables y `python/utils/metric_data.py` ejecuta experimentos y recoge
+datos; `python/utils/metric_execute.sh` automatiza su invocación. Las
+dependencias y metadatos del paquete se declaran en `python/pyproject.toml`.
+Según esa configuración, se requiere Python 3.14 o superior; las dependencias de
+desarrollo incluyen pytest.
+
+La guía de Python incluye ejemplos de instalación, uso, generación de instancias
+y pruebas: [`python/README.md`](python/README.md).
+
+## Datos y análisis: `instances/` y `metrics/`
+
+Las instancias suelen organizarse por tipo de secreto y por una combinación de
+dimensión, razón de peso y módulo. El generador de Python produce archivos con
+datos públicos y privados y, cuando corresponde, permutaciones auxiliares. Las
+pruebas C++ incluyen su propio conjunto pequeño bajo `cpp/test/lwe_instances/`,
+además del archivo empaquetado `cpp/test/packed_lwe_instances.zip`. El archivo
+[`instances/packed_instances.zip`](instances/packed_instances.zip) contiene
+instancias empaquetadas para el repositorio.
+
+En `metrics/` hay notebooks Jupyter para estudiar distintas partes del análisis:
+`meetlwe.ipynb` compara el comportamiento de Meet-LWE, `odlyzko.ipynb` y
+`howgrave.ipynb` analizan esos ataques, `theoretical_analysis.ipynb` explora
+estimaciones teóricas y `algorithm_comparison.ipynb` reúne comparaciones.
+`metrics/requirements.txt` lista dependencias de ese entorno.
+
+Los archivos de `metrics/results/serafin/` conservan resultados y resúmenes en
+CSV y texto de experimentos en el clúster Serafín. Los nombres de muchos
+registros indican el algoritmo, si el caso es balanceado, y los parámetros de
+filtro o colisión; los archivos de texto incluyen metadatos de ejecución. Los
+scripts de `cpp/utils/` y `python/utils/` permiten producir nuevas mediciones,
+mientras que los notebooks permiten analizarlas y graficarlas. Las figuras
+generadas e incorporadas a la tesis se encuentran en `thesis/research/assets/`.
+
+## Tesis y propuesta: `thesis/`
+
+La propuesta de tesis está en `thesis/proposal/` (`proposal.tex`,
+`references.bib` y `proposal.pdf`). La investigación final está en
+`thesis/research/`: `main.tex` integra el documento; `sections/` contiene los
+capítulos; `references.bib` y `../cryptobib/` reúnen referencias; `assets/`
+contiene diagramas, tablas y gráficos; `mitthesis.cls`, `style.css` y
+`fontsets/` aportan formato y tipografía. El archivo `main.pdf` es una versión
+compilada de la fuente.
+
+Los capítulos de investigación recorren la introducción y los objetivos, el
+marco teórico (incluidos combinatoria, hashing y LWE), la descripción de los
+algoritmos, su análisis teórico, las decisiones de implementación, los
+resultados experimentales y las conclusiones. Los documentos académicos están
+redactados en español; buena parte del código y de la documentación de software
+está en inglés.
+
+Los PDF son copias ya compiladas y pueden no coincidir con modificaciones
+posteriores de las fuentes `.tex`. Para regenerarlos, se necesita una
+distribución LaTeX compatible con las clases y paquetes utilizados; los fuentes
+principales son `thesis/proposal/proposal.tex` y `thesis/research/main.tex`.
+
+## Recorrido sugerido
+
+1. Para entender el objetivo y el marco conceptual, comenzar por
+   `thesis/research/sections/01-introduction.tex` y `02-background.tex`.
+2. Para estudiar los algoritmos, consultar `03-high_level_description.tex`; para
+   el análisis matemático y los resultados, `04-theoretical_analysis.tex` y
+   `06-attack-analysis.tex`.
+3. Para compilar y ejecutar los ataques optimizados, seguir
+   [`cpp/README.md`](cpp/README.md).
+4. Para explorar la implementación Python, la generación de instancias o las
+   pruebas, seguir [`python/README.md`](python/README.md).
+5. Para revisar los experimentos, inspeccionar los notebooks de `metrics/` junto
+   con los registros en `metrics/results/` y las figuras en
+   `thesis/research/assets/`.
+
+## Licencia
+
+El código está distribuido bajo la licencia MIT. Consultar [`LICENSE`](LICENSE)
+para ver el texto completo. Los documentos de tesis y las referencias incluidas
+pueden estar sujetos a sus propios términos y atribuciones.
