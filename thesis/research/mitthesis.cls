@@ -182,7 +182,7 @@
 
 \RequirePackage{etoolbox}% provides \patchcmd
 
-\patchcmd{\tableofcontents}{\contentsname}{\pdfbookmark[0]{Table of Contents}{toc}\contentsname}{}{} % placement matters.
+\patchcmd{\tableofcontents}{\contentsname}{\pdfbookmark[0]{Índice}{toc}\contentsname}{}{} % placement matters.
 
 %% Code to accommodate latex tagging. Rework once LaTeX3 team have finalized tagging structures.
 %% Current latex-lab places tags around \@schapter, which is harder to deal with here.
@@ -613,7 +613,7 @@
 	\tl_gremove_all:No \g__mitthesis_dd_year_tl  { \space }
  	\str_case_e:nnF 
 		{ \str_lowercase:f { \tl_to_str:N  \g__mitthesis_dd_month_tl } }
-	 	{ {febrero}{} {marzo}{} {junio}{} {septiembre}{} }
+	 	{ {febrero}{} {marzo}{} {junio}{} {septiembre}{} {diciembre}{} }
 		{ \msg_error:nnn { \ClassName } { wrong_month } {#1} } 
 }
 \msg_new:nnnn { \ClassName } { wrong_month } 
@@ -924,8 +924,58 @@
 		{ Missing~supervisor!~You~must~issue~the~\Supervisor{name}{title}~command. }{
 		You~MUST~issue~the~\Supervisor{name}{title}~command~after~\string\begin{document}~and~before~\string\maketitle. }
 
+\cs_new:Nn \__mitthesis_professor_representative_abstractblock: {
+	\bool_if:NT \g__mitthesis_professor_representative_bool {
+		\setlength{\parindent}{0pt}
+		\par\bigskip
+		\tag_struct_begin:n { tag=Abstract_supervisor, title=Professor~representative }
+		Profesor\ Representante:\space \g__mitthesis_professor_representative_name_tl \par
+		Título:\space \g__mitthesis_professor_representative_title_tl\par
+		\tag_struct_end:
+	}
+}
+
 
 %%%%%%%%%%  End Supervisor Module  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%%%%%%%%%%  Professor Representative Module  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\tl_new:N \g__mitthesis_professor_representative_name_tl
+\tl_new:N \g__mitthesis_professor_representative_title_tl
+\tl_new:N \g__mitthesis_professor_representative_dept_tl
+\bool_new:N \g__mitthesis_professor_representative_bool
+\bool_gset_false:N \g__mitthesis_professor_representative_bool
+
+\NewDocumentCommand\ProfessorRepresentative{mmo}{
+	\bool_if:NTF \g__mitthesis_professor_representative_bool {
+		\msg_error:nn { \ClassName } { duplicate_professor_representative }
+	}{
+		\tl_if_blank:nT {#1} { \msg_error:nn { \ClassName } { blank_professor_representative } }
+		\tl_if_blank:nT {#2} { \msg_error:nn { \ClassName } { blank_professor_representative_title } }
+		\tl_gset:Nn \g__mitthesis_professor_representative_name_tl { \tl_trim_spaces:n {#1} }
+		\tl_gset:Nn \g__mitthesis_professor_representative_title_tl { \tl_trim_spaces:n {#2} }
+		\IfNoValueTF {#3} {
+			\tl_gclear:N \g__mitthesis_professor_representative_dept_tl
+		}{
+			\tl_gset:Nn \g__mitthesis_professor_representative_dept_tl { \tl_trim_spaces:n {#3} }
+		}
+		\bool_gset_true:N \g__mitthesis_professor_representative_bool
+	}
+}
+
+\msg_new:nnnn { \ClassName } { blank_professor_representative }
+	{ Missing~professor~representative~name. }
+	{ Provide~a~name~using~\string\ProfessorRepresentative{name}{title}[department]. }
+\msg_new:nnnn { \ClassName } { blank_professor_representative_title }
+	{ Missing~professor~representative~title. }
+	{ Provide~a~title~using~\string\ProfessorRepresentative{name}{title}[department]. }
+\msg_new:nnnn { \ClassName } { duplicate_professor_representative }
+	{ The~professor~representative~has~already~been~defined. }
+	{ Use~only~one~\string\ProfessorRepresentative{name}{title}[department]~command. }
+
+
+%%%%%%%%%%  End Professor Representative Module  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
 %%%%%%%%%%  Acceptor Module  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -1316,6 +1366,68 @@
 \tl_gset:Nn \g_titlepage_institution_name_tl { Universidad\ Nacional\ de\ Córdoba } 
 \cs_new_protected:Npn \Institution #1 { \tl_gset:Nn \g_titlepage_institution_name_tl { \tl_trim_spaces:n #1 } }
 
+% Optional image paths for the UNC, FAMAF, and Creative Commons logos.
+\tl_new:N \g__mitthesis_unc_logo_tl
+\tl_new:N \g__mitthesis_famaf_logo_tl
+\tl_new:N \g__mitthesis_cc_logo_tl
+\NewDocumentCommand\TitlePageLogos{mmm}{
+	\tl_gset:Nn \g__mitthesis_unc_logo_tl {#1}
+	\tl_gset:Nn \g__mitthesis_famaf_logo_tl {#2}
+	\tl_gset:Nn \g__mitthesis_cc_logo_tl {#3}
+}
+
+\cs_new_protected:Nn \__mitthesis_titlepage_logo_row: {
+	\vbox_to_ht:nn { 1in } {
+		\vfil
+		\hbox_to_wd:nn { \textwidth } {
+			\hfil
+			\tl_if_empty:NF \g__mitthesis_unc_logo_tl {
+				\includegraphics[height=0.8in,keepaspectratio]{\tl_use:N \g__mitthesis_unc_logo_tl}
+			}
+			\hfil
+			\tl_if_empty:NF \g__mitthesis_famaf_logo_tl {
+				% Remove the white padding in the repository's 72-dpi FAMAF image.
+				\includegraphics[height=0.7in,trim=148pt~81pt~148pt~80pt,clip]{\tl_use:N \g__mitthesis_famaf_logo_tl}
+			}
+			\hfil
+		}
+		\vfil
+	}
+}
+
+\cs_new:Nn \__mitthesis_unc_degree_block: {
+	\int_compare:nNnT { \g__mitthesis_degree_cnt_int } = {0} {
+		\msg_fatal:nn { \ClassName } { no_degree }
+	}
+	\begin{minipage}{0.9\textwidth}
+		\centering
+		Presentado\ ante\ la\ \text_uppercase:n { FACULTAD\ DE\ MATEMÁTICA,\ ASTRONOMÍA,\ FÍSICA\ Y\ COMPUTACIÓN }\space
+		como\ parte\ de\ los\ requerimientos\ para\ la\ obtención\ del\ grado\ de\space
+		\int_step_inline:nn { \g__mitthesis_degree_cnt_int } {
+			\int_compare:nNnT {##1} > {1} { \space y\space }
+			\seq_item:cn { g__mitthesis_degree_name_seq } {##1}
+		}
+		\space de\ la
+	\end{minipage}
+}
+
+\cs_new:Nn \__mitthesis_titlepage_directors: {
+	\int_compare:nNnT { \g__mitthesis_supervisor_cnt_int } = {0} {
+		\msg_error:nn { \ClassName } { no_supervisor }
+	}
+	\int_compare:nNnT { \g__mitthesis_supervisor_cnt_int } > {0} {
+		Director:\par
+		\int_step_inline:nn { \g__mitthesis_supervisor_cnt_int } {
+			\seq_item:cn { g__mitthesis_supervisor_name_seq } {##1}\par
+		}
+	}
+	\bool_if:NT \g__mitthesis_professor_representative_bool {
+		\skip_vertical:n {12pt}
+		Profesor\ Representante:\par
+		\g__mitthesis_professor_representative_name_tl\par
+	}
+}
+
 
 %%%%%%% Adjust vertical skips between the major blocks of the title page
 
@@ -1380,7 +1492,9 @@
 		{
 			{ \centering
                 \setlength{\parskip}{7.5pt plus 1pt minus 1pt} % edited all vertical space on this page 2023/10/25
-                \setlength{\parindent}{0pt}\pdfbookmark[0]{Title\ Page}{titlepage}
+                \setlength{\parindent}{0pt}\pdfbookmark[0]{Carátula}{titlepage}
+				\__mitthesis_titlepage_logo_row:
+                \__mitthesis_titlepage_blockskip:nn {12}{1.5}
                 {
 					\tag_struct_begin:n { tag=Title, title=Title }
 					\leavevmode
@@ -1398,22 +1512,36 @@
     			\tag_struct_end:
 				\__mitthesis_titlepage_blockskip:nn {12}{1.5}
                 \tag_struct_begin:n { tag=Degree, title=Degree } 
-                \__mitthesis_degree_block:
-                en\par
-                \textls[60]{ \text_uppercase:n { \g_titlepage_institution_name_tl } } \par
-                \DegreeMonth\ \DegreeYear\par
+                \__mitthesis_unc_degree_block:\par
                 \tag_struct_end:
-    			\__mitthesis_titlepage_blockskip:nn {12}{2}
-				\tag_struct_begin:n { tag=Copyright, title=Copyright }
-                \copyright\space\DegreeYear\space\CopyrightAuthor\@.\c_space_token \g__mitthesis_copyright_license_tl % \@. in case name ends with III, IV, V,...
-				\par % required to center \g_copyrightlicense_tl text.
-				\tag_struct_end:
+				\__mitthesis_titlepage_blockskip:nn {12}{1.5}
+                \text_uppercase:n { \g_titlepage_institution_name_tl }\par
+                \__mitthesis_titlepage_blockskip:nn {12}{1.5}
+                \DegreeMonth,\ \DegreeYear\par
+                \__mitthesis_titlepage_blockskip:nn {18}{2}
+                \tag_struct_begin:n { tag=Title_sig_block, title=Directors }
+                \__mitthesis_titlepage_directors:
+                \tag_struct_end:
 			}
-			\__mitthesis_titlepage_blockskip:nn {18}{2}
-    		\tag_struct_begin:n { tag=Title_sig_block, title=Signatures }
-            \__mitthesis_signature_block:
-			\tag_struct_end:
 			\__mitthesis_titlepage_bottomskip:
+			{
+				\centering
+                \tag_struct_begin:n { tag=Copyright, title=Copyright }
+                \tl_if_empty:NF \g__mitthesis_cc_logo_tl {
+                \includegraphics[height=0.4in,keepaspectratio]{\tl_use:N \g__mitthesis_cc_logo_tl}\par
+                }
+                \bool_if:NTF \g__mitthesis_cclicense_bool {
+                Este\ trabajo\ se\ distribuye\ bajo\ una\ licencia\ Creative\ Commons\par
+                \begingroup
+                \hypersetup{urlcolor=black}
+                \g__mitthesis_copyright_cclicense_tl
+                \endgroup
+                } {
+                \copyright\space\DegreeYear\space\CopyrightAuthor\@.\c_space_token \g__mitthesis_copyright_license_tl
+                }
+                \par
+                \tag_struct_end:
+			}
 		}
 		\tag_struct_end: % end section
 		\hypersetup{
@@ -1541,7 +1669,7 @@
             	\tag_mc_end:
                 \tag_struct_end:
                 \tag_struct_end:
-                \pdfbookmark[0]{ \g__mitthesis_committee_name_str }{ thesiscommittee }
+                \pdfbookmark[0]{Comité~de~Tesis}{thesiscommittee}
         	\end{tabular*}
         	\__mitthesis_cmtitle_blockskip:
 	
@@ -1571,7 +1699,37 @@
         		\end{tabular*}
         		\skip_vertical:n {14pt}
         	}
-        	\skip_vertical:n {32pt}
+			\bool_if:NT \g__mitthesis_professor_representative_bool {
+        		\skip_vertical:n {14pt}
+				\begin{tabular*}{\textwidth}{@{}l@{\extracolsep{\fill}}r@{}}
+					&
+					\tag_struct_begin:n { tag=Committee_block_title, title=Professor~representative }
+					\tag_mc_begin:n { tag=Committee_block_title }
+					\__mitthesis_CMsubstyle:n { Profesor~Representante }
+					\tag_mc_end:
+					\tag_struct_end:
+				\end{tabular*}
+				\skip_vertical:n {12pt}
+				\begin{tabular*}{\textwidth}{@{}l@{\extracolsep{\fill}}r@{}}
+					&
+					\tag_struct_begin:n { tag=Strong }
+					\tag_mc_begin:n { tag=Strong }
+					\textbf{ \raggedleft \g__mitthesis_professor_representative_name_tl }
+					\tag_mc_end:
+					\tag_struct_end:
+					\\
+					& \__mitthesis_assemble_CMtitle_list:n { \g__mitthesis_professor_representative_title_tl } \\
+					\tl_if_empty:NF \g__mitthesis_professor_representative_dept_tl {
+						& \__mitthesis_assemble_CMtitle_list:n { \g__mitthesis_professor_representative_dept_tl }
+					}
+				\end{tabular*}
+				\skip_vertical:n {14pt}
+			}
+			\bool_if:NTF \g__mitthesis_professor_representative_bool {
+				\skip_vertical:n {18pt}
+			}{
+				\skip_vertical:n {32pt}
+			}
 	
         	\begin{tabular*}{\textwidth}{@{}l@{\extracolsep{\fill}}r@{}}
         		&
@@ -1653,6 +1811,7 @@
 	\tl_if_blank:nT {#1} { MISSING\ ABSTRACT!  \msg_error:nn { \ClassName } { missing_abstract } }
 }{
     \__mitthesis_supervisor_abstractblock:
+	\__mitthesis_professor_representative_abstractblock:
 	\tag_struct_end: % end section
 	\cleardoublepage\ignorespacesafterend
 }

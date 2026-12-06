@@ -51,7 +51,7 @@ latino en negrita, es decir, $\mmat{A}, \mmat{B}, \mmat{X}, \mmat{Z}$.
 Sean $\mmat{A} \in \N{n}{m},\ i < n \in \N,\ j < m \in \N$, entonces $\mmat{A}^j$
 representa el $j$-ésimo vector columna mientras que $\mmat{A}_i$ el $i$-ésimo vector
 fila de la matriz $\mmat{A}$.
-Así mismo, sean $\I, \J \subseteq \N$ conjuntos de índices, se define
+Asimismo, sean $\I, \J \subseteq \N$ conjuntos de índices, se define
 $\mmat{A}_{\I, \J}$ como la matriz resultante de seleccionar únicamente los
 vectores filas cuyos índices estaban en $\I$, y los vectores columnas representados
 en $\J$.
@@ -88,6 +88,33 @@ y $\rand$ el operador de sampleo uniformemente aleatorio.
 Para funciones, se denotará $\circ$ al operador de composición, tal que
 $f \circ g = x \mapsto f(g(x))$.
 
+Además, será de vital importancia considerar las definiciones de anillo y homomorfismo en anillos para este trabajo de investigación. Estas mismas se presentan a continuación.
+
+\begin{definition}[Anillo]
+	\label{def:ring}
+	Un conjunto no vacío $R$ es un anillo si tiene dos operaciones binarias cerradas (adición y multiplicación), tales que satisfacen las siguientes propiedades~\cite{book:abstract_algebra_judson}:
+	\begin{enumerate}
+		\item $a + b = b + a\ \forall a, b \in R$
+		\item $(a + b) + c = a + (b + c)\ \forall a, b, c \in R$
+		\item $\exists 0 \in R : \left( a + 0 = a\ \forall a \in R \right)$
+		\item $\forall a \in R,\ \exists -a \in R : a + (-a) = 0$
+		\item $(ab)c = a(bc)\ \forall a, b, c \in R$
+		\item $\forall a, b, c \in R,\ a(b+c) = ab + ac\ \land\ (a+b)c = ac + bc$
+	\end{enumerate}
+\end{definition}
+
+\begin{definition}[Homomorfismo de anillos]
+	\label{def:ring_homomorphism}
+	Un homomorfismo entre anillos es una función que preserva las operaciones de adición y multiplicación en el anillo. Más específicamente, sean $R, S$ anillos, entonces un homomorfismo de anillos es un mapeo $\phi : R \to S$ que satisface
+	\begin{equation*}
+		\begin{aligned}
+			\phi(a+b) &= \phi(a) + \phi(b) \\ 
+			\phi(ab) &= \phi(a)\phi(b)
+		\end{aligned}
+	\end{equation*}
+	para todo $a, b \in R$~\cite{book:abstract_algebra_judson}.
+\end{definition}
+
 \section{Combinatoria}
 Dado que en el trabajo va a ser de especial importancia el conteo de elementos 
 en ordenamientos especiales, se introducirán algunos conceptos básicos de combinatoria 
@@ -102,7 +129,7 @@ Sin embargo, si hay algunos elementos que son indistinguibles entre sí, estamos
 a lo que se llama permutaciones con repetición.
 Supongamos que tenemos grupos de elementos que son indistinguibles, y que sus tamaños 
 son $a_0, \dots, a_k$ con $k \in \N$ y tal que $\sum_{i=0}^k a_i < n$.
-Luego, la cantidad total de formas de ordenar la lista es igual a $\frac{n!}{a_1! \dots a_k!}$.
+Luego, la cantidad total de formas de ordenar la lista es igual a $\frac{n!}{a_0! \dots a_k!}$.
 
 Ahora, si solo nos interesa la cantidad de maneras de ``agrupar'' los elementos independientemente
 del orden, entonces usamos los combinatorios (o coeficientes binomiales).
@@ -134,7 +161,7 @@ varias propiedades conocidas de los números combinatorios~\cite{DBLP:books/lib/
 
 \section{Probabilidad y distribuciones}
 Otra área importante para tratar como conocimiento base necesario para la investigación,
-son los conceptos de probabilidad y variables aleatorias, con distribuciones de
+es la de conceptos de probabilidad y variables aleatorias, con distribuciones de
 probabilidad específicas que usaremos~\cite{degroot2012probability}.
 En particular, la importancia se debe al uso de nociones de probabilidad y de 
 las distribuciones tanto para la definición del problema de Learning With Errors, 
@@ -144,7 +171,7 @@ resultados que obtuvimos.
 \subsection{Nociones de probabilidad}
 Un suceso puede ser o bien determinístico (el resultado se puede predecir con exactitud),
 o bien aleatorio.
-Es a este último tipo de eventos, cuando están asociados a un experimentos, a los 
+Es a este último tipo de eventos, cuando están asociados a un experimento, a los 
 que se les asigna una probabilidad.
 
 En particular, haremos las siguientes consideraciones:
@@ -956,7 +983,7 @@ que es aquel que se aplica a palabras binarias de longitud fija:
 \begin{example}
 	El orden Gray sobre $\B{3}$, es decir $\gray{3}$, puede verse en \autoref{tab:gray_example}.
 
-	\begin{table}[h]
+	\begin{table}[ht]
 		\centering
 		\begin{tabular}{|c||c|c|c|}
 			\hline
@@ -1099,7 +1126,7 @@ Por definición, lo consideraremos como:
 	El ordenamiento dado por $\gosper{5}{2}$ puede observarse en \autoref{tab:gosper_example}.
 \end{example}
 
-\begin{table}[h]
+\begin{table}[ht]
 	\centering
 	\begin{tabular}{|c||c|c|c|c|c|}
 		\hline
@@ -1463,8 +1490,9 @@ Para la correspondencia entre vectores ternarios y palabras, se extiende la
 definición de $\tovec$ y se define $\trin$.
 
 \begin{definition}[Equivalencia entre vectores y palabras ternarias]
-	Se define $\trin : \bigcup\limits_{i=0}^\infty \{-1,0,1\}^i \to \T{*}$ tal que
-	para $n \in \N$, si $\vvec{a} \in \{-1,0,1\}^n$ entonces se tiene que
+	Se define
+	$$\trin : \bigcup\limits_{i=0}^\infty \{-1,0,1\}^i \to \T{*}$$
+	tal que para $n \in \N$, si $\vvec{a} \in \{-1,0,1\}^n$ entonces se tiene que
 	$\trin(\vvec{a}) = \sigma_{\vvec{a}_0}\dots\sigma_{\vvec{a}_{n-1}}$ donde
 	$\sigma_{\vvec{a}_i} \in \{-1,0,1\}$ representa el símbolo correspondiente
 	según el valor del número.
@@ -1497,18 +1525,16 @@ palabras de longitud fija, dígase $n$ bits.
 Para un domino $D$ y rango $R$ con $h : D \to R$ y $\size{D} > \size{R}$,
 la función es \emph{many-to-one}, implicando que la existencia de colisiones
 (pares de entradas con igual salida) es inevitable.
-En particular, si se restringe $h$ al dominio de entradas de tamaño $t$ ($t > n$),
-si $h$ es aleatoria (en el sentido de que todas las salidas son equiprobables),
-entonces cerca de $2^{t-n}$ entradas van a mapear a cada salida, y dos 
-entradas elegidas de manera aleatoria tendrán la misma salida con una probabilidad 
-de $2^{-n}$ (independiente de $t$).
+En particular, restringiendo $h$ a las entradas binarias de longitud $t$, con
+$t > n$ y suponiendo que se elige uniformemente al azar entre todas las funciones
+de $\{0, 1\}^t$ en $\{0, 1\}^n$, el número esperado de entradas que se mapean a cada
+salida fija es $2^{t-n}$.
+Además, para dos entradas distintas $x$ y $x'$, la probabilidad (sobre la elección
+de $h$) de que $h(x) = h(x')$ es $2^{-n}$, independientemente de $t$.
 
-La idea básica de funciones de hash criptográficas es que los valores de hash sirven
-como una imagen representativa compacta de la entrada, y pueden ser usadas como si 
-fuera únicamente identificable con esta palabra.
-Un valor de hash debe ser unívocamente identificable con una sola entrada en la
-práctica, y las colisiones deben ser computacionalmente difíciles de encontrar
-(esencialmente, que nunca ocurran en la práctica).
+La idea básica de funciones de hash es que los valores de hash sirven
+como una imagen representativa compacta de la entrada, y que la función en sí es
+fácil y rápido de computar.
 
 \begin{definition}[Función de Hash]
   \label{def:hash_function}
@@ -1522,30 +1548,6 @@ práctica, y las colisiones deben ser computacionalmente difíciles de encontrar
       Dada $h$ y una entrada $x$, entonces $h(x)$ es fácil de computar.
   \end{enumerate}
 \end{definition}
-
-\begin{definition}[Propiedades básicas de las funciones de Hash]
-  Dada una función de hash $h : D \to R$ y sean $x, x' \in D$, $y, y' \in R$,
-  entonces se definen las siguientes propiedades que $h$ puede tener
-  \begin{enumerate}
-    \item \emph{Resistencia de preimagen}:
-      Dada una salida $y$ para la cual no se conoce su entrada correspondiente,
-      es computacionalmente difícil o inviable encontrar alguna preimagen $x'$
-      tal que $h(x') = y$.
-    \item \emph{Resistencia a 2da-preimagen}:
-      Dada una entrada $x$, es computacionalmente difícil o inviable encontrar 
-      una diferente segunda entrada que tenga la misma salida, es decir,
-      un $x' \neq x$ tal que $h(x) = h(x')$.
-    \item \emph{Resistencia a colisiones}:
-      Es computacionalmente difícil o inviable encontrar dos entradas distintas 
-      $x, x'$ de modo que tengan la misma salida, es decir, $h(x) = h(x')$.
-  \end{enumerate}
-\end{definition}
-\begin{remark}
-  Las propiedades son llamadas en la literatura de manera equivalente como \emph{una-vía}
-  para ``Resistencia de preimagen'', \emph{Resistencia a colisiones débil} para 
-  ``Resistencia a 2da-preimagen'', y \emph{Resistencia a colisiones fuerte} para 
-  ``Resistencia a colisiones''.
-\end{remark}
 
 En esta investigación en particular, se hará uso de un tipo de función de hash
 particular llamada \emph{función de hash sensitiva localmente}.
@@ -1564,17 +1566,27 @@ Para ello, se introducirá el concepto de funciones sensitivas localmente~\cite{
   \end{enumerate}
 \end{definition}
 
-Finalmente, dado que los algoritmos se concentran en encontrar colisiones de
-la función de hash propuesta, será de suma utilidad establecer un método para
-saber la probabilidad de hallar dicha colisión.
+Finalmente, dado que los algoritmos planteados en esta investigación se concentran en encontrar colisiones de la función de hash propuesta, será de suma utilidad establecer un método para saber la probabilidad de hallar dicha colisión.
 Este método se basa en una generalización de la paradoja del cumpleaños 
 (\emph{birthday paradox})~\cite{DBLP:books/crc/MenezesOV96}.
 
+\begin{lemma}[Integración término a término]
+	\label{lemma:term-by-term integration}
+	Supongamos que $\sum_{n=k}^\infty f_n$ converge uniformemente a $F$ en $S = [a, b]$.
+	Asumamos que $F$ y $f_n$, con $n \geq k$, son integrables en $[a, b]$.
+	Luego,
+	\begin{equation*}
+		\int_a^b F(x)\ dx = \sum_{n=k}^\infty \int_a^b f_n(x)\ dx
+	\end{equation*}
+	En este caso, se dice que $\sum_{n=k}^\infty f_n$ puede ser integrada término a término sobre $[a, b]$.~\cite{book:intro_real_analysis_trench}
+\end{lemma}
+
 \begin{proposition}[Probabilidad de colisiones para una función de Hash]
   \label{prop:hash_collision_prob}
-  Sea $h : D \to R$ una función de hash tal que $\size{D} = N$.
+  Sea $h : D \to R$ una función de hash tal que $\size{R} = N$.
   Si se consideran $k \in \N$, con $k \ll N$, pares $(x_i, y_i) \in D \times R$
-  tales que $h(x_i) = y_i$ para todo $i = 0, \dots, k-1$.
+  tales que $h(x_i) = y_i$ para todo $i = 0, \dots, k-1$; y seleccionadas de manera
+  que sus valores de hash sean independientes y uniformemente distribuidos en $R$.
   Entonces el evento de que exista una colisión en el conjunto 
   seleccionado se denota $\coll{h}{k}$ y su probabilidad se aproxima por 
   \begin{equation*}
@@ -1593,7 +1605,7 @@ Este método se basa en una generalización de la paradoja del cumpleaños
   \begin{equation*}
     \begin{aligned}
       \sum_{i=1}^\infty r^{i-1} &= \frac{1}{1-r} &&\text{ por convergencia de Serie Geométrica~\cite{stewart2015calculus}} \\ 
-      \int \sum_{i=1}^\infty r^{i-1} \,\mathrm{d}r &= \int \frac{1}{1-r} \,\mathrm{d}r &&\text{ integrando en ambos lados} \\ 
+      \sum_{i=1}^\infty \int r^{i-1} \,\mathrm{d}r &= \int \frac{1}{1-r} \,\mathrm{d}r &&\text{ por }\autoref{lemma:term-by-term integration} \\ 
       \sum_{i=1}^\infty \frac{r^i}{i} &= - \ln(1-r) &&\text{ sin considerar términos ctes.} \\ 
     \end{aligned}
   \end{equation*}
@@ -1719,4 +1731,3 @@ simple de la correctitud de la clave.
 Por decirlo de otra manera, con una contundente y muy grande probabilidad (sobre 
 la aleatoriedad de $\mmat{A}$) existe un único $\vvec{s}$ tal que $\mmat{A}\vvec{s} - \vvec{b}$
 tiene norma máxima pequeña~\cite{DBLP:conf/crypto/May21}.
-

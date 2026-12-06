@@ -1,0 +1,28 @@
+% From mitthesis package
+% Version: 1.12, 2025/01/31
+
+\chapter{Conclusiones y trabajo futuro}
+
+El objetivo de esta tesis fue analizar, implementar y comparar los algoritmos de Odlyzko, Howgrave-Graham y Meet-LWE para resolver instancias de búsqueda de LWE con secretos ternarios de peso fijo. A lo largo del trabajo se estudiaron los casos balanceado y general, se formalizaron los procedimientos de los algoritmos, se analizaron sus complejidades teóricas y se evaluaron implementaciones en C++. En conjunto, los resultados permiten describir cómo inciden en su costo el balance y el peso del secreto, el módulo, la dimensión de proyección y las estructuras empleadas para gestionar las listas.
+
+El análisis teórico muestra que las diferencias entre secretos balanceados y generales repercuten en los tamaños de las listas y pueden producir diferencias exponenciales en tiempo y memoria. También permite distinguir las tendencias de cada algoritmo respecto del peso relativo. Para Odlyzko, el exponente de tiempo alcanza su máximo alrededor de $\w=0.7$ y disminuye para pesos mayores. Para Howgrave-Graham, el costo tiende a crecer con el peso. Meet-LWE presenta un comportamiento que depende además de la dimensión de proyección, determinada por la cantidad de representaciones disponibles: cuando esta dimensión aumenta, las proyecciones permiten reducir el espacio de búsqueda.
+
+La implementación en C++ permitió evaluar los algoritmos con distintas estructuras y configuraciones. En las instancias consideradas, los diccionarios de cumpleaños resultan una opción favorable para reducir tiempo o memoria frente a las alternativas comparadas. La adición de filtros de Bloom no ofrece una mejora consistente que justifique su uso en todas las variantes, por lo que las configuraciones seleccionadas para la comparación final utilizan diccionarios de cumpleaños sin dichos filtros.
+
+Los experimentos se realizaron para dimensiones de hasta $n=50$, pesos relativos entre $0.1$ y $0.9$ y módulos $q\in\{2048,4096,8383489\}$. En ese rango, las instancias con secretos balanceados requieren menos tiempo y memoria que las generales. Las mediciones de Odlyzko presentan su mayor costo cerca de $\w=0.7$ y disminuyen para pesos relativos mayores, mientras que las de Howgrave-Graham tienden a crecer con el peso. Estas observaciones son coherentes con las tendencias previstas por el análisis teórico.
+
+La comparación conjunta muestra que Meet-LWE no mejora a Odlyzko en las instancias de baja densidad evaluadas y que, para el peor caso estimado, se ubica como el más lento de los tres algoritmos. Este resultado debe leerse junto con la dimensión de proyección: en gran parte del rango medido vale $r=0$, de modo que las instancias no aprovechan plenamente el mecanismo que distingue a Meet-LWE. Por lo tanto, los experimentos no permiten descartar una ventaja en otros regímenes; sí muestran que esa ventaja no se materializa de manera general en las configuraciones estudiadas.
+
+También es necesario considerar el alcance de las mediciones. Para Odlyzko y Meet-LWE se midió el cuerpo del algoritmo para una permutación dada; esos tiempos no incluyen directamente el factor asociado con la cantidad esperada de permutaciones. La comparación de peor caso incorpora una estimación de dicho factor. Además, el crecimiento exponencial de los espacios de búsqueda limita las dimensiones y parámetros que pueden evaluarse. En consecuencia, los resultados caracterizan las implementaciones y las instancias consideradas, y no establecen un orden de desempeño universal para todos los parámetros de LWE.
+
+\section*{Trabajo futuro}
+
+Los resultados abren varias líneas para ampliar el análisis:
+\begin{itemize}
+    \item Extender la evaluación a parámetros para los que la dimensión de proyección de Meet-LWE sea positiva en una porción mayor del espacio experimental, y medir de manera directa el efecto de las proyecciones sobre el tamaño de las listas.
+    \item Aumentar la dimensión de las instancias a medida que lo permitan los recursos de cómputo, y estudiar estrategias de almacenamiento y construcción de listas que reduzcan el consumo de memoria.
+    \item Ampliar la comparación de estructuras y optimizaciones, midiendo por separado sus efectos en tiempo y memoria para cada algoritmo y tipo de secreto.
+    \item Evaluar el costo de extremo a extremo, incluyendo las permutaciones requeridas para recuperar el secreto, y contrastarlo con las estimaciones basadas en el número esperado de permutaciones.
+\end{itemize}
+
+En síntesis, este trabajo establece una base teórica, algorítmica y experimental para comparar tres ataques combinatorios a instancias ternarias de LWE. La comparación evidencia que el rendimiento depende del régimen concreto de parámetros y de las decisiones de implementación. En particular, permite identificar tanto las tendencias confirmadas por los experimentos como los escenarios (entre ellos, aquellos con proyección efectiva en Meet-LWE) que requieren una evaluación más amplia.

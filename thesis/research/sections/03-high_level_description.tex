@@ -16,7 +16,7 @@ Howgrave-Graham \cite{DBLP:conf/crypto/Howgrave-Graham07} y Meet-LWE \cite{DBLP:
 Más específicamente, las adaptaciones hechas por Alexander May para el caso ternario \cite{DBLP:conf/crypto/May21}.
 
 En este capítulo se presentará cada uno de los algoritmos mencionados, se detallará
-su funcionamiento de forma exhaustiva, como así también se prooverá de un pseudo-algoritmo
+su funcionamiento de forma exhaustiva, como así también se prooverá de un pseudocódigo
 para mayor detalle.
 Además, se hará un análisis de correctitud y un análisis asintótico para cada caso.
 Se consideró de especial importancia en esta investigación hacer este paso exhaustivamente
@@ -75,7 +75,7 @@ Más formalmente:
 \end{remark}
 
 \section{Odlyzko}
-Odlyzko es un agoritmo combinatorio que usa la idea de Meet-in-the-Middle, es decir,
+Odlyzko es un algoritmo combinatorio que usa la idea de Meet-in-the-Middle, es decir,
 una técnica de optimización que reduce la complejidad de problemas exponenciales 
 a su raíz, dividiendo el conjunto de entrada en dos mitades, calculando soluciones 
 para cada parte por separado y combinándolas.
@@ -231,8 +231,8 @@ se obtiene que, por lo visto en \autoref{rem:odlyzko_hash}:
 \end{equation*}
 
 Finalmente, entonces, la idea del algoritmo es tener dos listas $L_1, L_2$
-tales que $L_1 \in \T{\floor{\frac{n}{2}}}{\floor{\frac{w}{2}}} \times \B{n}$
-y $L_2 \in \T{\floor{\frac{n+1}{2}}}{\floor{\frac{w+1}{2}}} \times \B{n}$.
+tales que $L_1 \subseteq \T{\floor{\frac{n}{2}}}{\floor{\frac{w}{2}}} \times \B{n}$
+y $L_2 \subseteq \T{\floor{\frac{n+1}{2}}}{\floor{\frac{w+1}{2}}} \times \B{n}$.
 Con ello, se itera sobre todas las posibilidades de $\vvec{s}_1$ guardando 
 las tuplas $(\vvec{s}_1, h)$ con $h \in \lab(\mmat{A}_1\vvec{s}_1)$ en $L_1$.
 De manera similar, se itera sobre $\vvec{s}_2$ guardando $(\vvec{s}_2, h)$
@@ -273,8 +273,8 @@ Este se describe en \autoref{alg:odlyzko_perm}.
   \KwOut{$\vvec{s} \in \T{n}{w}$ tal que $\vvec{e} = \mmat{A}\vvec{s}-\vvec{b} \mod{q} \in \T{n}$}
 	\BlankLine
 
-  \nllabel{ln:odlyzko_perm_1}
   \For{$P \rand \N_{< n} \times \N_{< n}$}{
+    \nllabel{ln:odlyzko_perm_1}
     \nllabel{ln:odlyzko_perm_2}
     $\mmat{A}' \leftarrow P(\mmat{A})$ \\ 
     $\vvec{s}' \leftarrow \odlyzkoBody{n}{w}{q}{\mmat{A'}}{\vvec{b}}{\texttt{esBalanceado}}$ \\ 
@@ -309,22 +309,22 @@ y \autoref{alg:odlyzko_balanced}.
   \KwOut{$\vvec{s} \in \T{n}{w}$ tal que $\vvec{e} = \mmat{A}\vvec{s}-\vvec{b} \mod{q} \in \T{n}$}
 	\BlankLine
 
-  \nllabel{ln:odlyzko_general_1}
   \For{$\vvec{s}_1 \in \T{\floor{\frac{n}{2}}}{\floor{\frac{w}{2}}}$}{
+    \nllabel{ln:odlyzko_general_1}
     \For{$h_1 \in \lab(\mmat{A}_1\vvec{s}_1)$}{
       Guardar $(\vvec{s}_1, h_1)$ en $L_1$
     }
   }
-  \nllabel{ln:odlyzko_general_4}
   \For{$\vvec{s}_2 \in \T{\floor{\frac{n+1}{2}}}{\floor{\frac{w+1}{2}}}$}{
+    \nllabel{ln:odlyzko_general_4}
     \For{$h_2 \in \lab(\vvec{b}-\mmat{A}_2\vvec{s}_2)$}{
       Guardar $(\vvec{s}_2, h_2)$ en $L_2$
     }
   }
-  \nllabel{ln:odlyzko_general_7}
   \For{$\left((\vvec{s}_1, h_1), (\vvec{s}_2, h_2)\right) \in L_1 \times L_2$ tal que $h_1 = h_2$}{
-    \nllabel{ln:odlyzko_general_8}
+    \nllabel{ln:odlyzko_general_7}
     \If{$\mmat{A}\begin{pmatrix}\vvec{s}_1\\ \vvec{s}_2\end{pmatrix}-\vvec{b}\mod{q} \in \T{n}$}{
+        \nllabel{ln:odlyzko_general_8}
       \KwRet{$\vvec{s} = (\vvec{s}_1 | \vvec{s}_2)$}
     }
   }
@@ -396,7 +396,7 @@ Se construirán primero desde el cuerpo y luego el caso general con las permutac
   La instancia de LWE brindada es del caso general y, además, es tal que cumple 
   con \autoref{eq:odlyzko_s_equaldiv}.
   En \nlref{ln:odlyzko_general_1} se recorren todos los valores posibles $\vvec{s}'_1$
-  para la primer parte del vector secreto
+  para la primera parte del vector secreto
   y se guardan junto con sus hashes respectivos $\lab(\mmat{A}_1\vvec{s}'_1)$.
   Análogamente, en \nlref{ln:odlyzko_general_4} se itera sobre todos los posibles valores
   $\vvec{s}'_2$ para la segunda parte del vector secreto
@@ -949,13 +949,11 @@ y \autoref{alg:howgrave_balanced}.
     tal que $h_1 = h_2$, $\vvec{s}_1 + \vvec{s}_2 \in \T{n}{w}$
     y $\mmat{A}(\vvec{s}_1+\vvec{s}_2)-\vvec{b} \mod{q} \in \T{n}$
   }{
-    \nllabel{ln:howgrave_general_2}
-    $\vvec{s}_1 \rand \T{n}{\floor{\frac{w}{2}}}$ \\ 
+    $\vvec{s}_1 \rand \T{n}{\floor{\frac{w}{2}}}$ \nllabel{ln:howgrave_general_2} \\ 
     \For{$h_1 \in \lab(\mmat{A}\vvec{s}_1)$}{
       Guardar $(\vvec{s}_1, h_1)$ en $L_1$
     }
-    \nllabel{ln:howgrave_general_5}
-    $\vvec{s}_2 \rand \T{n}{\floor{\frac{w+1}{2}}}$ \\ 
+    $\vvec{s}_2 \rand \T{n}{\floor{\frac{w+1}{2}}}$ \nllabel{ln:howgrave_general_5} \\ 
     \For{$h_2 \in \lab(\vvec{b}-\mmat{A\vvec{s}_2})$}{
       Guardar $(\vvec{s}_2, h_2)$ en $L_2$
     }
@@ -981,13 +979,11 @@ y \autoref{alg:howgrave_balanced}.
     tal que $h_1 = h_2$, $\vvec{s}_1 + \vvec{s}_2 \in \T{n}{w}{\floor{\frac{w}{2}}}$
     y $\mmat{A}(\vvec{s}_1+\vvec{s}_2)-\vvec{b} \mod{q} \in \T{n}$
   }{
-    \nllabel{ln:howgrave_balanced_2}
-    $\vvec{s}_1 \rand \T{n}{\floor{\frac{w}{2}}}{\floor{\frac{\floor{\frac{w}{2}}}{2}}}$ \\ 
+    $\vvec{s}_1 \rand \T{n}{\floor{\frac{w}{2}}}{\floor{\frac{\floor{\frac{w}{2}}}{2}}}$ \nllabel{ln:howgrave_balanced_2} \\ 
     \For{$h_1 \in \lab(\mmat{A}\vvec{s}_1)$}{
       Guardar $(\vvec{s}_1, h_1)$ en $L_1$
     }
-    \nllabel{ln:howgrave_balanced_5}
-    $\vvec{s}_2 \rand \T{n}{\floor{\frac{w+1}{2}}}{\floor{\frac{\floor{\frac{w}{2}}+1}{2}}}$ \\ 
+    $\vvec{s}_2 \rand \T{n}{\floor{\frac{w+1}{2}}}{\floor{\frac{\floor{\frac{w}{2}}+1}{2}}}$ \nllabel{ln:howgrave_balanced_5} \\ 
     \For{$h_2 \in \lab(\vvec{b}-\mmat{A\vvec{s}_2})$}{
       Guardar $(\vvec{s}_2, h_2)$ en $L_2$
     }
@@ -1022,7 +1018,7 @@ prueba de correctitud.
   La instancia de LWE brindada es del caso general, por lo que cumple con 
   \autoref{eq:howgrave_s_equaldiv}.
   En \nlref{ln:howgrave_general_2} se samplea un valor aleatorio $\vvec{s}_1$ para
-  la primer parte de la representación del vector secreto, y se guarda junto con sus
+  la primera parte de la representación del vector secreto, y se guarda junto con sus
   hashes respectivos $\lab(\mmat{A}\vvec{s'}_1)$.
   Análogamente, en \nlref{ln:howgrave_general_5} se samplea de manera uniformemente 
   aleatoria $\vvec{s}_2$ para la segunda parte de la representación del vector secreto,
@@ -1037,28 +1033,30 @@ prueba de correctitud.
     \item La representación aditiva es correcta: $\vvec{s'} = \vvec{s'}_1 + \vvec{s'}_2 \in \T{n}{w}$
     \item El vector de error proviene de una distribución ternaria: $\mmat{A}\vvec{s'}-\vvec{b} \mod{q} \in \T{n}$
   \end{itemize}
-  Es decir, son las condiciones que garantizan la correctitud y completitud del algoritmo para resolver 
-  la instancia de LWE.
+  Es decir, son las condiciones que garantizan la correctitud y completitud del algoritmo para resolver la instancia de LWE.
 
   Luego, resta demostrar que es posible cumplir con la condición en la guarda del 
   loop.
-  Para ello, se demostrará por absurdo.
-  Supongamos que la guarda no se cumple nunca, es decir, se itera en el loop 
-  infinitamente.
-  Entonces resulta que $L_1$ contendrá todas las partes correspondientes a
-  $\T{n}{\floor{\frac{w}{2}}}$ en su completitud, mientras que
-  $L_2$ a $\T{n}{\floor{\frac{w+1}{2}}}$.
-  Dado que se garantiza la existencia de un vector $\vvec{s} \in \T{n}{w}$ que
-  cumple con \autoref{eq:howgrave_s_equaldiv} y 
-  \autoref{eq:howgrave_diveq},
-  entonces por \autoref{rem:odlyzko_hash} se comprueba que
-  existe una colisión de hash entre $\vvec{s}_1$ y $\vvec{s}_2$ de tal modo 
-  que $\vvec{s} = \vvec{s}_1 + \vvec{s}_2$.
-  Luego, se llega a un absurdo que vino de suponer que no se cumple nunca la guarda.
-
-  Finalmente, como en algún momento la guarda de \nlref{ln:howgrave_general_8}
-  se cumple, y dado que esta garantiza la correctitud del algoritmo, se demuestra 
-  la proposición.
+  Veamos la probabilidad de que la guarda no se cumpla nunca, es decir, que se itere indefinidamente en el loop.
+  Dado que se garantiza la existencia de un vector $\vvec{s'} \in \T{n}{w}$ que cumple con \autoref{eq:howgrave_s_equaldiv} y \autoref{eq:howgrave_diveq}, supongamos el par
+  de vectores $\vvec{s'}_1 \in \T{n}{\floor{\frac{w}{2}}}$ y $\vvec{s'}_2 \in \T{n}{\floor{\frac{w+1}{2}}}$ tal que $\vvec{s'} = \vvec{s'}_1 + \vvec{s'}_2$.
+  Para ello, supongamos el peor caso cuando este par es único.
+  
+  Sin pérdida de generalidad, digamos que se iteró varias veces el algoritmo hasta llegar a un punto donde se sampleó $\vvec{s'}_2$ pero no el vector $\vvec{s'}_1$ (el otro caso es semejante).
+  A partir de este momento, se calculará la probabilidad de que el algoritmo no termine luego de $k$ pasos, es decir, de que no se samplee $\vvec{s'}_1$ luego de $k$ iteraciones más.
+  Esta probabilidad resulta igual a:
+  \begin{equation*}
+  	\left(
+  	\frac{\size{\T{n}{\floor{\frac{w}{2}}}} - 1}{\size{\T{n}{\floor{\frac{w}{2}}}}}
+  	\right)^k
+  \end{equation*}
+  
+  Lo cual, para $k \to \infty$ resulta en una probabilidad con un valor negligible.
+  Finalmente, entonces, resulta que el algoritmo no termina con una probabilidad negligible.
+  
+  Este resultado puede considerarse para suponer que con alta probabilidad (muy cercana a $1$) la guarda se cumple y el algoritmo finaliza.
+  En la práctica, se puede suponer que siempre llega un momento en el que la guarda de \nlref{ln:howgrave_general_8} se cumple y el algoritmo termina.
+  Dado que esta es la que garantiza la correctitud del algoritmo, se demuestra la proposición.
 \end{proof}
 
 \begin{proposition}[Correctitud de $\func{Howgrave}$ para el caso balanceado]
@@ -1282,6 +1280,7 @@ cálculo del tiempo de ejecución de Howgrave-Graham, se procederá a combinar l
 resultados.
 
 \begin{proposition}[Tiempo de ejecución y memoria requerida para Howgrave-Graham]
+	\label{prop:howgrave_runtime_memory}
   Sean $n, w, q \in \N$ con $w \leq n$ los parámetros de una instancia de LWE.
   Tanto el tiempo de ejecución como el consumo de memoria se aproximan 
   por $\bigo{2^{nH\left(\frac{\w}{2}\right) + \frac{2n}{q\ln 2}}}$.
@@ -1297,7 +1296,7 @@ resultados.
 
   De \autoref{lem:odlyzko_qnt_expected_hashes}
   y \autoref{lem:howgrave_iterations_exp}
-  se llega directamente a que ambos se aproximan por $\bigo{2^{nH\left(\frac{\w}{2}\right) + \frac{2n}{q\ln 2}}}$.
+  se llega a que ambos se aproximan por $\bigo{2^{nH\left(\frac{\w}{2}\right) + \frac{2n}{q\ln 2}}}$.
   Si $q \gg n$, entonces son $\bigo{2^{nH\left(\frac{\w}{2}\right)}}$.
   Luego, se demuestra.
 \end{proof}
@@ -1309,7 +1308,7 @@ Este algoritmo está basado en sumas ambiguas de representaciones, por lo que su
 clave son las \emph{técnicas de representación}.
 Así como en los anteriores algoritmos, este utiliza la idea de Meet-in-the-Middle
 (como su nombre indica) pero bajo un enfoque de tipo \emph{subset sum} en las 
-representaciones, como se hace en el trabajo conjunto entre N. Howgrave y A. Joux~\cite{cryptoeprint:2010/189}.
+representaciones, como se hace en el trabajo conjunto entre N. Howgrave-Graham y A. Joux~\cite{cryptoeprint:2010/189}.
 
 En este nuevo enfoque, la idea es construir las listas recursivamente con el objetivo
 de que $L_1 \times L_2$ tenga una sola representación, de donde podamos obtener el 
@@ -1324,18 +1323,887 @@ En general, puede pensarse a Meet-LWE como una combinación inteligente de Howgr
 (forma de las representaciones) y Odlyzko (construcción recursiva de listas) bajo un 
 espacio reducido (proyecciones).
 Además, existen tres versiones fundamentales
-del algoritmo: REP-0, REP-1 y REP-2.
+del algoritmo: REP-0, REP-1 y REP-2~\cite{DBLP:conf/crypto/May21}.
 Todas comparten el mismo funcionamiento general pero se distinguen en el modo en que 
 se realizan las representaciones del vector secreto.
 Por este motivo, entonces, si bien el funcionamiento general es el mismo, la construcción 
 recursiva de las listas $L_1, L_2$ va a diferir en cada caso.
-Cada tipo de variación del algoritmo dispondrá de su propia sección para ser introducida.
 
-\subsection{Funcionamiento general}
-\subsection{Instanciaciones de listas}
-\subsubsection{REP-0}
-\subsubsection{REP-1}
-\subsubsection{REP-2}
+El presente trabajo de investigación se centrará sobre la versión más simple para la creación de las listas, es decir, sobre la versión REP-0.
+
+\subsection{Funcionamiento}
+Al ser una combinación de los dos algoritmos anteriormente descriptos, la técnica Meet-in-the-Middle se utiliza en diferentes propiedades tanto para el secreto como para el error considerados. En particular, el algoritmo Meet-LWE, bajo la instanciación de listas REP-0, considera dos niveles para la división del secreto y, consecuentemente, la creación de las listas.
+
+En el primer nivel, se considera una división simple del secreto al estilo Howgrave-Graham, es decir, una separación aditiva del mismo ($\vvec{s} = \vvec{s}_1^{(1)} + \vvec{s}_2^{(1)}$). Considerando la anterior división, para la construcción de las listas para cada una de las partes del secreto, a diferencia de un enfoque de muestreo aleatorio, el algoritmo considera una perspectiva similar a la de Odlyzko. Es decir, en el segundo nivel se construyen las listas $L_1^{(1)}$ y $L_2^{(1)}$ dividiendo los anteriores secretos tanto en longitud como en peso ($\vvec{s}_1^{(1)} = (\vvec{s}_1^{(2)} | \vvec{s}_2^{(2)})$ y $\vvec{s}_2^{(1)} = (\vvec{s}_3^{(2)} | \vvec{s}_4^{(2)})$). Sin embargo, para garantizar la eficiencia de este algoritmo y evitar el cuello de botella en los anteriores enfoques, se trabaja un espacio más reducido, es decir, sobre proyecciones.
+
+\begin{remark}
+	Todos los elementos correspondientes al plano general se describirán bajo el superíndice ${}^{(0)}$. Para el primer nivel se utiliza ${}^{(1)}$. Y para el segundo nivel se usa ${}^{(2)}$.
+\end{remark}
+
+Para aclarar el funcionamiento de Meet-LWE, como primer paso se detallará el funcionamiento del mismo para el caso general: cuando $\vvec{s} \in \T{n}{w}$. Posteriormente, se mostrarán las modificaciones necesarias en el algoritmo para la optimización de este cuando el vector secreto se encuentra balanceado.
+
+\subsubsection{Caso general o no balanceado}
+Tenemos $\vvec{s} \in \T{n}{w}$. En el primer nivel del algoritmo, el objetivo es dividir el secreto $\vvec{s}$ de forma aditiva en dos partes $\vvec{s}_1^{(1)}$ y $\vvec{s}_2^{(1)}$ de modo que:
+
+\begin{equation}
+	\label{eq:meetlwe_s_equaldiv}
+	\begin{aligned}
+		\vvec{s} &= \vvec{s}_1^{(1)} + \vvec{s}_2^{(1)} \\ 
+		\vvec{s}_1^{(1)} &\in \T{n}{\floor{\frac{w}{2}}} \\ 
+		\vvec{s}_2^{(1)} &\in \T{n}{\floor{\frac{w+1}{2}}}
+	\end{aligned}
+\end{equation}
+
+Al igual que en Howgrave-Graham, debido a que las dos partes del MitM se combinan mediante adición, parece innecesario el permutar las columnas de $\mmat{A}$ en el primer nivel del algoritmo. Sin embargo, para el segundo nivel, dado que usa un enfoque cercano a Odlyzko, nos va a resultar conveniente hacerlo. Por este motivo, entonces, se considerará la permutación del secreto y de la matriz pública $\mmat{A}$.
+
+Supongamos $P : \N_{<n} \to \N_{<n}$ es una permutación de $\vvec{s}$ de tal modo que $P(\vvec{s}) = \vvec{s}' \in \T{n}{w}$. Luego, entonces, se aplicará la misma permutación a la matriz para que la ecuación siga siendo válida. Es decir, se obtiene que $\mmat{A}'\vvec{s}' = \vvec{b} + \vvec{e} \mod{q}$ con $\mmat{A}' = P(\mmat{A})$. Si las permutaciones son generadas de manera uniformemente aleatoria, entonces luego de una cantidad polinómica (respecto a $n$) de intentos se obtiene aquella que permite cumplir con las condiciones del segundo nivel listadas en \autoref{eq:meetlwe_s_equaldiv_2level}. La cota será demostrada durante el análisis asintótico (es análogo a lo que sucede en Odlyzko).
+
+Debido a que existe una permutación $P$, para que en el segundo nivel se cumpla con \autoref{eq:meetlwe_s_equaldiv_2level}, entonces por simplicidad de la explicación se considerará que el esquema actual tiene esta propiedad. Motivo de ello, se continuará con las variables originales de la instancia.
+
+\paragraph{Primer nivel}
+Sea $\vvec{s} = \vvec{s}_1^{(1)} + \vvec{s}_2^{(1)}$ dividido como en \autoref{eq:meetlwe_s_equaldiv}, entonces se llega a la siguiente igualdad:
+
+\begin{equation}
+	\label{eq:meetlwe_diveq_1}
+	\begin{aligned}
+		\mmat{A}\vvec{s} = \mmat{A}\left( \vvec{s}_1^{(1)} + \vvec{s}_2^{(1)} \right) &= \mmat{A}\vvec{s}_1^{(1)} + \mmat{A}\vvec{s}_2^{(1)} \\
+		&\Downarrow \\ 
+		\mmat{A}\vvec{s}_1^{(1)} + \mmat{A}\vvec{s}_2^{(1)} &= \vvec{b} + \vvec{e} \mod{q} \\ 
+		\mmat{A}\vvec{s}_1^{(1)} &= \vvec{b} - \mmat{A}\vvec{s}_2^{(1)} + \vvec{e} \mod{q}
+	\end{aligned}
+\end{equation}
+
+Tomando en cuenta \autoref{eq:meetlwe_diveq_1}, a diferencia de los anteriores algoritmos, se considerará dividir el error $\vvec{e} \in \T{n}$ en dos partes ternarias (en vez de binarias) de modo que $\vvec{e} = \vvec{e}_2 - \vvec{e}_1$ con $\vvec{e}_1 \in \T{\floor{\frac{n}{2}}} \times 0^{\floor{\frac{n+1}{2}}}$ y con $\vvec{e}_2 \in 0^{\floor{\frac{n}{2}}} \times \T{\floor{\frac{n+1}{2}}}$. Este pequeño cambio se realiza para poder trabajar sobre los espacios proyectados. De este modo, entonces, se puede reescribir la igualdad como:
+
+\begin{equation}
+	\label{eq:meetlwe_diveq_2}
+	\mmat{A}\vvec{s}_1^{(1)} + \vvec{e}_1 = \vvec{b} - \mmat{A}\vvec{s}_2^{(1)} + \vvec{e}_2
+\end{equation}
+
+Como se mencionó con anterioridad, esta representación del error se utiliza para poder trabajar sobre los espacios proyectados. Con este motivo en mente, a continuación se introduce la definición de la función de proyección.
+
+\begin{definition}[Función de proyección]
+	\label{def:projection_function}
+	Dados $n, r, q \in \N$ tal que $r \leq n$, se define la función de proyección $\pi_r$ sobre las primeras $r$ coordenadas de los vectores, de modo que
+	\begin{equation*}
+		\begin{aligned}
+			\pi_r &: \Z{n}_q \to \Z{r}_q \\ 
+			\vvec{x} &= \fangle{\vvec{x}_1, \dots, \vvec{x}_n} \mapsto \fangle{\vvec{x}_1, \dots \vvec{x}_r}
+		\end{aligned}
+	\end{equation*}
+\end{definition}
+\begin{remark}
+	\label{rem:homomorphism_projection}
+	A diferencia de la función de hash de Odlyzko (\autoref{def:odlyzko_hash}), la función de proyección es un homomorfismo de anillos (\autoref{def:ring_homomorphism}).
+\end{remark}
+
+A partir de este punto, la idea del algoritmo comienza a diferir de los anteriores porque vamos a suponer que conocemos este error $\vvec{e}$. Es decir, conocemos por ende los vectores $\vvec{e}_1$ y $\vvec{e}_2$ sobre los cuales se proyectará. En particular, sea $R^{(1)}$ el número de representaciones del secreto en el primer nivel (es decir, el número de representaciones de forma aditiva), se considerarán el valor del tamaño del espacio a proyectar $r = \floor{\log_q R^{(1)}}$ y un vector aleatorio $t \rand \Z{r}_q$ que llamaremos \emph{objetivo}.
+
+Dado que $\size{\im{\pi_r}} = q^r \leq q^{\log_q R^{(1)}} = R^{(1)}$, entonces se espera que exista al menos una representación de primer nivel cuya proyección vía $\pi_r$ coincida con el objetivo aleatorio fijo $\vvec{t}$. Gracias a lo anterior y a \autoref{eq:meetlwe_diveq_2}, se obtiene consecuentemente que existe al menos una representación $(\vvec{s'}_1^{(1)}, \vvec{s'}_2^{(1)})$ tal que:
+\begin{equation}
+	\label{eq:meetlwe_projeq_1level}
+	\begin{aligned}
+		\pi_r(\mmat{A}\vvec{s'}_1^{(1)} + \vvec{e}_1) &= \vvec{t} \mod{q} \\ 
+		\pi_r(\vvec{b} - \mmat{A}\vvec{s'}_2^{(1)} + \vvec{e}_2) &= \vvec{t} \mod{q}
+	\end{aligned}
+\end{equation}
+
+Por \autoref{def:ring_homomorphism} y la propiedad de conservación de la adición entre anillos, tenemos
+\begin{equation*}
+	\begin{aligned}
+		\pi_r(\mmat{A}\vvec{s'}_1^{(1)}) + \pi_r(\vvec{e}_1) &= \vvec{t} \mod{q} \\ 
+		\pi_r(\vvec{b} - \mmat{A}\vvec{s'}_2^{(1)}) + \pi_r(\vvec{e}_2) &= \vvec{t} \mod{q}
+	\end{aligned}
+\end{equation*}
+
+Como consecuencia de lo anterior, resulta que para corroborar ambas identidades en \autoref{eq:meetlwe_projeq_1level} es suficiente con solo saber las primeras $r$ coordenadas $\pi_r(\vvec{e})$ del vector error $\vvec{e}$. En particular, en vez de \autoref{eq:meetlwe_diveq_1}, se considerará su versión proyectada:
+\begin{equation}
+	\label{eq:meetlwe_diveq_1_proj}
+	\begin{aligned}
+		\pi_r(\vvec{e}) &= \pi_r(\vvec{e}_2) - \pi_r(\vvec{e}_1) \\ 
+		\pi_r(\vvec{e}_1) \in \T{\floor{\frac{r}{2}}} \times 0^{\floor{\frac{r+1}{2}}} &\land \pi_r(\vvec{e}_2) \in 0^{\floor{\frac{r}{2}}} \times \T{\floor{\frac{r+1}{2}}} \\
+		\\
+		\pi_r(\mmat{A}\vvec{s}_1^{(1)}) + \pi_r(\vvec{e}_1) &= \vvec{t} \mod{q} \\ 
+		\pi_r(\vvec{b} - \mmat{A}\vvec{s}_2^{(1)}) + \pi_r(\vvec{e}_2) &= \vvec{t} \mod{q}
+	\end{aligned}
+\end{equation}
+
+Como punto final del primer nivel y objetivo para el segundo nivel del algoritmo, se encuentra la construcción de las listas $L_1^{(1)}$ y $L_2^{(1)}$. Para esto mismo, volviendo a \autoref{eq:meetlwe_diveq_2} y aplicando la función hash de Odlyzko dada por \autoref{def:odlyzko_hash}, se obtiene gracias a \autoref{rem:odlyzko_hash} que
+\begin{equation*}
+	\lab(\mmat{A}\vvec{s}_1^{(1)}) \cap \lab(\vvec{b} - \mmat{A}\vvec{s}_2^{(1)}) \neq \emptyset
+\end{equation*}
+
+Finalmente, entonces, la idea del algoritmo será construir dos listas $L_1, L_2$ tales que $L_1^{(1)} \subseteq \T{n}{\floor{\frac{w}{2}}} \times \B{n}$ y $L_2^{(1)} \subseteq \T{n}{\floor{\frac{w+1}{2}}} \times \B{n}$, y cuyos elementos cumplan con la ecuación de proyección hacia el objetivo $\vvec{t}$ en \autoref{eq:meetlwe_projeq_1level}. Es decir, listas tales que
+\begin{equation}
+	\label{eq:meetlwe_listdef_1level}
+	\begin{aligned}
+		L_1^{(1)} &= \{(\vvec{s}_1^{(1)}, \lab(\mmat{A}\vvec{s}_1^{(1)})) : \pi_r(\mmat{A}\vvec{s}_1^{(1)} + \vvec{e}_1) = \vvec{t} \mod{q}\} \\
+		L_2^{(1)} &= \{(\vvec{s}_2^{(1)}, \lab(\vvec{b} - \mmat{A}\vvec{s}_2^{(1)})) : \pi_r(\vvec{b} - \mmat{A}\vvec{s}_2^{(1)} + \vvec{e}_2) = \vvec{t} \mod{q}\}
+	\end{aligned}
+\end{equation}
+
+Con ello, se itera sobre todas las posibilidades de $\vvec{s}_1^{(1)}$ que cumplen la primera parte de la proyección, guardando las tuplas $(\vvec{s}_1^{(1)}, h)$ con $h \in \lab(\mmat{A}\vvec{s}_1^{(1)})$ en $L_1^{(1)}$. De manera similar, se itera sobre los $\vvec{s}_2^{(1)}$ que cumplen con la segunda parte de la proyección, guardando $(\vvec{s}_2^{(1)}, h)$ con $h \in \lab(\vvec{b} - \mmat{A}\vvec{s}_2^{(1)})$ en $L_2^{(1)}$. Gracias a que el tamaño de la imagen de la proyección es menor al de representaciones, se garantiza que existe al menos un par en $L_1^{(1)} \times L_2^{(1)}$ que forma al secreto original $\vvec{s}$.
+
+Finalmente, la vista general del primer nivel del algoritmo Meet-LWE se detalla como
+\begin{enumerate}
+	\item Generación aleatoria de un objetivo $\vvec{t} \in \Z{r}_q$.
+	\item Iteración sobre cada posible combinación de las proyecciones de los errores $\pi_r(\vvec{e}_1)$ y $\pi_r(\vvec{e}_2)$ en base a cómo se definen en \autoref{eq:meetlwe_diveq_1_proj}.
+	\item Dadas las proyecciones de los errores, generación de las correspondientes listas $L_1^{(1)}$ y $L_2^{(1)}$.
+	\item Para cada par de listas $(L_1^{(1)}, L_2^{(1)})$, aplicación del MitM sobre el peso del secreto para buscar los vectores $\vvec{s}_1^{(1)}$ y $\vvec{s}_2^{(1)}$ tales que comparten una asignación de palabras binaria (hash) igual y tal que el término del error es ternario.
+\end{enumerate}
+
+Por este motivo, entonces, se dice que Meet-LWE construye el vector secreto $\vvec{s}$ tal que cumple con $\mmat{A}\vvec{s} = \vvec{b} + \vvec{e}$ en exactamente $r$ coordenadas, mientras que las restantes $n-r$ las empareja usando la función de hash de Odlyzko.
+
+\paragraph{Segundo nivel}
+El objetivo es la construcción de las listas $L_1^{(1)}$ y $L_2^{(1)}$. Se utilizará el método MitM de forma semejante a Odlyzko. Es decir, sean $\vvec{s}_1^{(1)} \in \T{n}{\floor{\frac{w}{2}}}$ y $\vvec{s}_2^{(1)} \in \T{n}{\floor{\frac{w+1}{2}}}$ partes de la representación del secreto en el primer nivel, se dividirá cada uno tanto por su longitud como su peso en partes $\vvec{s}_1^{(2)}, \vvec{s}_2^{(2)}, \vvec{s}_3^{(2)}, \vvec{s}_4^{(2)}$ de modo que:
+\begin{equation}
+	\label{eq:meetlwe_s_equaldiv_2level}
+	\begin{aligned}
+		\vvec{s}_1^{(1)} = (\vvec{s}_1^{(2)} | \vvec{s}_2^{(2)})
+		\quad &\land \quad
+		\vvec{s}_2^{(1)} = (\vvec{s}_3^{(2)} | \vvec{s}_4^{(2)})
+		\\
+		\vvec{s}_1^{(2)} \in \T{\floor{\frac{n}{2}}}{\floor{\frac{w}{4}}}
+		\quad&\land\quad
+		\vvec{s}_2^{(2)} \in \T{\floor{\frac{n+1}{2}}}{\floor{\frac{\floor{\frac{w}{2}}+1}{2}}}
+		\\
+		\vvec{s}_3^{(2)} \in \T{\floor{\frac{n}{2}}}{\floor{\frac{w+1}{4}}}
+		\quad&\land\quad
+		\vvec{s}_4^{(2)} \in \T{\floor{\frac{n+1}{2}}}{\floor{\frac{\floor{\frac{w+1}{2}}+1}{2}}}
+	\end{aligned}
+\end{equation}
+\begin{remark}
+	\label{rem:meetlwe_s_equaldiv_2level_impossible}
+	Si bien las representaciones de segundo nivel generan correctamente los conjuntos de representaciones de primer nivel, se presenta un inconveniente con esta división. Este mismo, resulta en la imposibilidad de funcionamiento para los casos donde $w = n$ y $n \equiv 1 \mod{2}$. La causa se encuentra en que si se dan las anteriores condiciones, entonces $\vvec{s}_3^{(2)}$ tendrá un valor de longitud una unidad menor a su peso.
+	Consecuentemente, se considerarán los casos donde $w < n$ de manera estricta.
+\end{remark}
+
+En base al esquema de representaciones de segundo nivel descripto en \autoref{eq:meetlwe_s_equaldiv_2level}, a las definiciones de las listas de primer nivel en \autoref{eq:meetlwe_listdef_1level} y al hecho de que $\pi_r$ es un homomorfismo de anillos (\autoref{rem:homomorphism_projection}) se llegan a las siguientes igualdades. Para $L_1^{(1)}$:
+\begin{equation}
+	\label{eq:meetlwe_diveq_2level_L1}
+	\begin{aligned}
+		&\pi_r(\mmat{A}\vvec{s}_1^{(1)} + \vvec{e_1}) = \vvec{t} \mod{q}
+		\\
+		\Rightarrow\quad&
+		\pi_r\left(
+			\begin{pmatrix}
+				\mmat{A}_1 & \mmat{A}_2
+			\end{pmatrix}
+			\begin{pmatrix}
+				\vvec{s}_1^{(2)} \\
+				\vvec{s}_2^{(2)}
+			\end{pmatrix}
+			+ \vvec{e_1}
+		\right) = \vvec{t} \mod{q}
+		\\
+		\Rightarrow\quad&
+		\pi_r(\mmat{A}_1\vvec{s}_1^{(2)} + \mmat{A}_2\vvec{s}_2^{(2)} + \vvec{e}_1) = \vvec{t} \mod{q}
+		\\
+		\Rightarrow\quad&
+		\pi_r(\mmat{A}_1\vvec{s}_1^{(2)}) = \vvec{t} - \pi_r(\mmat{A}_2\vvec{s}_2^{(2)} + \vvec{e}_1) \mod{q}
+	\end{aligned}
+\end{equation}
+
+Y para $L_2^{(1)}$ se tiene:
+\begin{equation}
+	\label{eq:meetlwe_diveq_2level_L2}
+	\begin{aligned}
+		&\pi_r(\vvec{b} - \mmat{A}\vvec{s}_2^{(1)} + \vvec{e}_2) = \vvec{t} \mod{q}
+		\\
+		\Rightarrow\quad&
+		\pi_r\left(
+			\vvec{b} - 
+			\begin{pmatrix}
+				\mmat{A}_1 & \mmat{A}_2
+			\end{pmatrix}
+			\begin{pmatrix}
+				\vvec{s}_3^{(2)} \\ 
+				\vvec{s}_4^{(2)}
+			\end{pmatrix}
+			+ \vvec{e}_2
+		\right) = \vvec{t} \mod{q}
+		\\
+		\Rightarrow\quad&
+		\pi_r(\vvec{b} - \mmat{A}_1\vvec{s}_3^{(2)} - \mmat{A}_2\vvec{s}_4^{(2)} + \vvec{e}_2) = \vvec{t} \mod{q}
+		\\
+		\Rightarrow\quad&
+		\pi_r(\vvec{b} - \mmat{A}_2\vvec{s}_4^{(2)} + \vvec{e}_2) - \vvec{t} = \pi_r(\mmat{A}_1\vvec{s}_3^{(2)}) \mod{q}
+	\end{aligned}
+\end{equation}
+
+Con ello, las listas de representaciones de segundo nivel se definen como:
+\begin{equation}
+	\label{eq:meetlwe_listdef_2level}
+	\begin{aligned}
+		L_1^{(2)} &= \left\{ \left( \vvec{s}_1^{(2)}, \pi_r(\mmat{A}_1\vvec{s}_1^{(2)}) \right) \right\} \\
+		L_2^{(2)} &= \left\{ \left( \vvec{s}_2^{(2)}, \vvec{t} - \pi_r(\mmat{A}_2\vvec{s}_2^{(2)} + \vvec{e}_1) \right) \right\} \\
+		\\
+		L_3^{(2)} &= \left\{ \left( \vvec{s}_3^{(2)}, \pi_r(\mmat{A}_1\vvec{s}_3^{(2)}) \right) \right\} \\
+		L_4^{(2)} &= \left\{ \left( \vvec{s}_4^{(2)}, \pi_r(\vvec{b} - \mmat{A}_2\vvec{s}_4^{(2)} + \vvec{e}_2) - \vvec{t} \right) \right\}
+	\end{aligned}
+\end{equation}
+
+donde $\vvec{s}_1^{(2)}, \vvec{s}_2^{(2)}, \vvec{s}_3^{(2)}, \vvec{s}_4^{(2)}$ cumplen con \autoref{eq:meetlwe_s_equaldiv_2level}.
+Para cada par de colisiones en el espacio de coordenadas reducido (proyección) entre $L_1^{(2)}$ y $L_2^{(2)}$, se agrega la correspondiente entrada de $L_1^{(1)}$ tal y como se define en \autoref{eq:meetlwe_listdef_1level} y teniendo en cuenta que $\vvec{s}_1^{(1)} = (\vvec{s}_1^{(2)} | \vvec{s}_2^{(2)})$. Del mismo modo, para las colisiones entre $L_3^{(2)}$ y $L_4^{(2)}$, se agregan las correspondientes entradas a $L_2^{(1)}$ según su definición y donde $\vvec{s}_2^{(1)} = (\vvec{s}_3^{(2)} | \vvec{s}_4^{(2)})$.
+
+La vista general del segundo nivel del algoritmo Meet-LWE se detalla como:
+\begin{enumerate}
+	\item Generación de las listas $L_1^{(2)}, L_2^{(2)}, L_3^{(2)}, L_4^{(2)}$ para los conjuntos de todos los posibles valores de $s_1^{(2)}, s_2^{(2)}, s_3^{(2)}, s_4^{(2)}$ respectivamente.
+	\item Para el par de listas $(L_1^{(2)}, L_2^{(2)})$, se aplica MitM sobre la longitud y el peso del secreto al buscar los vectores $s_1^{(2)}, s_2^{(2)}$ tales que cumplen con la ecuación en el espacio de coordenadas reducido (proyección en $r$). Para cada representación, se añade a $L_1^{(1)}$ el par $( \vvec{s}_1^{(1)}, \lab( \mmat{A}\vvec{s}_1^{(1)} ) )$ donde $\vvec{s}_1^{(1)} = ( \vvec{s}_1^{(2)} | \vvec{s}_2^{(2)} )$.
+	\item Este paso es análogo al anterior, pero para las listas $(L_3^{(2)}, L_4^{(2)})$, representaciones $s_3^{(2)}, s_4^{(2)}$ y añadiendo las colisiones en $L_2^{(1)}$. El par que se añade es $( \vvec{s}_2^{(1)}, \lab( \vvec{b} - \mmat{A}\vvec{s}_2^{(1)} ) )$ donde $\vvec{s}_2^{(1)} = ( \vvec{s}_3^{(2)} | \vvec{s}_4^{(2)} )$.
+\end{enumerate}
+
+\begin{remark}
+	El segundo nivel de Meet-LWE se corresponde con el item (3) en la enumeración de la vista general del primer nivel del algoritmo. Es decir, se realiza sobre la iteración en las proyecciones de los errores y antes de la aplicación del MitM sobre las listas de primer nivel.
+\end{remark}
+
+\subsubsection{Caso balanceado}
+El esquema de la idea del algoritmo para el caso balanceado es similar al caso general salvo algunas modificaciones. En particular, se realizan modificaciones sobre la división de los secretos (i.e., representaciones) en ambos niveles. Para la primera división, se difiere de \autoref{eq:meetlwe_s_equaldiv} en que:
+\begin{equation}
+	\label{eq:meetlwe_s_equaldiv_balanced}
+	\begin{aligned}
+		\vvec{s} &= \vvec{s}_1^{(1)} + \vvec{s}_2^{(1)} \in \T{n}{w}{\floor{\frac{w}{2}}} \\ 
+		\vvec{s}_1^{(1)} &\in \T{n}{\floor{\frac{w}{2}}}{\floor{\frac{w}{4}}} \\ 
+		\vvec{s}_2^{(1)} &\in \T{n}{\floor{\frac{w+1}{2}}}{\floor{\frac{\floor{\frac{w}{2}}+1}{2}}}
+	\end{aligned}
+\end{equation}
+
+En cuanto a la segunda división, se difiere de \autoref{eq:meetlwe_s_equaldiv_2level} para $L_1^{(1)}$ en que:
+\begin{equation}
+	\label{eq:meetlwe_s_equaldiv_2level_balanced}
+	\begin{aligned}
+		\vvec{s}_1^{(1)} &= (\vvec{s}_1^{(2)} | \vvec{s}_2^{(2)})
+		\quad \land \quad
+		\vvec{s}_2^{(1)} = (\vvec{s}_3^{(2)} | \vvec{s}_4^{(2)})
+		\\
+		\vvec{s}_1^{(2)} &\in \T{\floor{\frac{n}{2}}}{\floor{\frac{w}{4}}}{\floor{\frac{w}{8}}}
+		\\
+		\vvec{s}_2^{(2)} &\in \T{\floor{\frac{n+1}{2}}}{\floor{\frac{\floor{\frac{w}{2}}+1}{2}}}{\floor{\frac{\floor{\frac{w}{4}}+1}{2}}}
+		\\
+		\vvec{s}_3^{(2)} &\in \T{\floor{\frac{n}{2}}}{\floor{\frac{w+1}{4}}}{\floor{\frac{\floor{\frac{w}{2}}+1}{4}}}
+		\\
+		\vvec{s}_4^{(2)} &\in \T{\floor{\frac{n+1}{2}}}{\floor{\frac{\floor{\frac{w+1}{2}}+1}{2}}}{\floor{\frac{\floor{\frac{\floor{\frac{w}{2}}+1}{2}}+1}{2}}}
+	\end{aligned}
+\end{equation}
+
+El resto del algoritmo sigue de igual forma.
+
 \subsection{Pseudo-algoritmo}
+El primer algoritmo a tener en consideración, es el de la visión general donde se permuta sobre la matriz pública y los vectores de la instancia LWE, y luego se ejecuta el cuerpo de Meet-LWE. Este se describe en \autoref{alg:meetlwe_perm}.
+
+\vspace{1em}
+\begin{algorithm}[H]
+	\DontPrintSemicolon
+	\caption{Visión general $\meetlwe{n}{w}{q}{\mmat{A}}{\vvec{b}}{\texttt{esBalanceado}}$}
+	\label{alg:meetlwe_perm}
+	
+	\KwIn{$n, w, q \in \N : w \leq n$, $\mmat{A} \in \Z{n}{n}_q$, $\vvec{b} \in \Z{n}_q$ y $\texttt{esBalanceado} \in \{\texttt{True}, \texttt{False}\}$}
+	\KwOut{$\vvec{s} \in \T{n}{w}$ tal que $\vvec{e} = \mmat{A}\vvec{s}-\vvec{b} \mod{q} \in \T{n}$}
+	\BlankLine
+	
+	\For{$P \rand \N_{< n} \times \N_{< n}$}{
+		$\mmat{A}' \leftarrow P(\mmat{A})$ \\ 
+		$\vvec{s}' \leftarrow \meetlweBody{n}{w}{q}{\mmat{A'}}{\vvec{b}}{\texttt{esBalanceado}}$ \\ 
+		\If{$\vvec{s}' \neq \bot$}{
+			$\vvec{s} \leftarrow P^{-1}(\vvec{s}')$ \\ 
+			\KwRet{$\vvec{s}$}
+		}
+	}
+\end{algorithm}
+\vspace{1em}
+\begin{remark}
+	\label{rem:meetlwe_perm_improvement}
+	Como mejora, en vez de iterar sobre todas las permutaciones posibles $P$,
+	basta con iterar sobre un subconjunto de ellas de modo que recorran todas 
+	las posibilidades de dividir $\N_{<n}$ en dos partes.
+	De este modo, en vez de tener un total de $n!$ casos, se cuenta 
+	con $\binom{n}{\floor{n/2}}$, siendo una cantidad mucho menor.
+\end{remark}
+
+Con ello, si se tienen en cuenta las ideas para el caso general y el balanceado, se obtienen las descripciones del cuerpo del algoritmo, presentes en \autoref{alg:meetlwe_general} y \autoref{alg:meetlwe_balanceado}.
+
+\vspace{1em}
+\begin{algorithm}[H]
+	\DontPrintSemicolon
+	\caption{Caso general $\meetlweBody{n}{w}{q}{\mmat{A}}{\vvec{b}}{\texttt{False}}$}
+	\label{alg:meetlwe_general}
+	
+	\KwIn{$n, w, q \in \N : w < n$, $\mmat{A} \in \Z{n}{n}_q$ y $\vvec{b} \in \Z{n}_q$}
+	\KwOut{$\vvec{s} \in \T{n}{w}$ tal que $\vvec{e} = \mmat{A}\vvec{s}-\vvec{b} \mod{q} \in \T{n}$}
+	\BlankLine
+	
+	$R^{(1)} \leftarrow \binom{w}{\floor{w / 2}}$ \nllabel{ln:meetlwe_general_1} \\
+	$r \leftarrow \floor{\log_q R^{(1)}}$ \nllabel{ln:meetlwe_general_2} \\
+	$\vvec{t} \rand \Z{r}_q$ \nllabel{ln:meetlwe_general_3} \\
+	\For{$\pi_r(\vvec{e}_1) \in \T{\floor{\frac{r}{2}}} \times 0^{\floor{\frac{r+1}{2}}}$}{
+		\nllabel{ln:meetlwe_general_4}
+		\For{$\pi_r(\vvec{e}_2) \in 0^{\floor{\frac{r}{2}}} \times \T{\floor{\frac{r+1}{2}}}$}{
+			\nllabel{ln:meetlwe_general_5}
+			\tcp{Segundo Nivel: Generación de listas $L_1^{(2)}$, $L_2^{(2)}$, $L_3^{(2)}$, $L_4^{(2)}$}
+			\For{$\vvec{s}_1^{(2)} \in \T{\floor{\frac{n}{2}}}{\floor{\frac{w}{4}}}$}{
+				\nllabel{ln:meetlwe_general_6}
+				Guardar $\left( \vvec{s}_1^{(2)}, \pi_r(\mmat{A}_1\vvec{s}_1^{(2)}) \right)$ en $L_1^{(2)}$
+			}
+			\For{$\vvec{s}_2^{(2)} \in \T{\floor{\frac{n+1}{2}}}{\floor{\frac{\floor{\frac{w}{2}}+1}{2}}}$}{
+				\nllabel{ln:meetlwe_general_8}
+				Guardar $\left( \vvec{s}_2^{(2)}, \vvec{t} - \pi_r(\mmat{A}_2\vvec{s}_2^{(2)}) - \pi_r(\vvec{e}_1)) \right)$ en $L_2^{(2)}$
+			}
+			\For{$\vvec{s}_3^{(2)} \in \T{\floor{\frac{n}{2}}}{\floor{\frac{w+1}{4}}}$}{
+				\nllabel{ln:meetlwe_general_10}
+				Guardar $\left( \vvec{s}_3^{(2)}, \pi_r(\mmat{A}_1\vvec{s}_3^{(2)}) \right)$ en $L_3^{(2)}$
+			}
+			\For{$\vvec{s}_4^{(2)} \in \T{\floor{\frac{n+1}{2}}}{\floor{\frac{\floor{\frac{w+1}{2}}+1}{2}}}$}{
+				\nllabel{ln:meetlwe_general_12}
+				Guardar $\left( \vvec{s}_4^{(2)}, \pi_r(\vvec{b} - \mmat{A}_2\vvec{s}_4^{(2)}) + \pi_r(\vvec{e}_2) - \vvec{t} \right)$ en $L_4^{(2)}$
+			}
+			
+			\BlankLine
+			\tcp{Segundo Nivel: Construcción de listas $L_1^{(1)}, L_2^{(1)}$}
+			\For{$\left((\vvec{s}_1^{(2)}, p_1), (\vvec{s}_2^{(2)}, p_2)\right) \in L_1^{(2)} \times L_2^{(2)}$ tal que $p_1 = p_2$}{
+				\nllabel{ln:meetlwe_general_14}
+				$s_1^{(1)} \leftarrow (s_1^{(2)} | s_2^{(2)})$ \\
+				\For{$h_1 \in \lab(\mmat{A}\vvec{s}_1^{(1)})$}{
+					\nllabel{ln:meetlwe_general_16}
+					Guardar $(\vvec{s}_1^{(1)}, h_1)$ en $L_1^{(1)}$
+				}
+			}
+			\For{$\left((\vvec{s}_3^{(2)}, p_3), (\vvec{s}_4^{(2)}, p_4)\right) \in L_3^{(2)} \times L_4^{(2)}$ tal que $p_3 = p_4$}{
+				\nllabel{ln:meetlwe_general_18}
+				$s_2^{(1)} \leftarrow (s_3^{(2)} | s_4^{(2)})$ \\
+				\For{$h_2 \in \lab(\vvec{b} - \mmat{A}\vvec{s}_2^{(1)})$}{
+					\nllabel{ln:meetlwe_general_20}
+					Guardar $(\vvec{s}_2^{(1)}, h_2)$ en $L_2^{(1)}$
+				}
+			}
+
+			\BlankLine
+			\tcp{Primer Nivel: Colisiones de las Representaciones}
+			\For{$\left((\vvec{s}_1, h_1), (\vvec{s}_2, h_2)\right) \in L_1^{(1)} \times L_2^{(1)}$ tal que $h_1 = h_2$}{
+				\nllabel{ln:meetlwe_general_22}
+				$\vvec{s} \leftarrow \vvec{s}_1^{(1)} + \vvec{s}_2^{(1)}$ \\
+				\If{$\vvec{s} \in \T{n}{w} \land \mmat{A}\vvec{s}-\vvec{b}\mod{q} \in \T{n}$}{
+					\nllabel{ln:meetlwe_general_24}
+					\KwRet{$\vvec{s}$}
+				}
+			}
+		}
+	}
+\end{algorithm}
+
+\begin{algorithm}[H]
+	\DontPrintSemicolon
+	\caption{Caso balanceado $\meetlweBody{n}{w}{q}{\mmat{A}}{\vvec{b}}{\texttt{True}}$}
+	\label{alg:meetlwe_balanceado}
+	
+	\KwIn{$n, w, q \in \N : w < n$, $\mmat{A} \in \Z{n}{n}_q$ y $\vvec{b} \in \Z{n}_q$}
+	\KwOut{$\vvec{s} \in \T{n}{w}{\floor{\frac{w}{2}}}$ tal que $\vvec{e} = \mmat{A}\vvec{s}-\vvec{b} \mod{q} \in \T{n}$}
+	\BlankLine
+	
+	$R^{(1)} \leftarrow \binom{\floor{w / 2}}{\floor{\frac{\floor{w / 2}}{2}}} \binom{\floor{(w+1) / 2}}{\floor{\frac{\floor{w/2} + 1}{2}}}$ \\
+	$r \leftarrow \floor{\log_q R^{(1)}}$ \\
+	$\vvec{t} \rand \Z{r}_q$ \\
+	\For{$\pi_r(\vvec{e}_1) \in \T{\floor{\frac{r}{2}}} \times 0^{\floor{\frac{r+1}{2}}}$}{
+		\For{$\pi_r(\vvec{e}_2) \in 0^{\floor{\frac{r}{2}}} \times \T{\floor{\frac{r+1}{2}}}$}{
+			\tcp{Segundo Nivel: Generación de listas $L_1^{(2)}$, $L_2^{(2)}$, $L_3^{(2)}$, $L_4^{(2)}$}
+			\For{$\vvec{s}_1^{(2)} \in \T{\floor{\frac{n}{2}}}{\floor{\frac{w}{4}}}{\floor{\frac{w}{8}}}$}{
+				Guardar $\left( \vvec{s}_1^{(2)}, \pi_r(\mmat{A}_1\vvec{s}_1^{(2)}) \right)$ en $L_1^{(2)}$
+			}
+			\For{$\vvec{s}_2^{(2)} \in \T{\floor{\frac{n+1}{2}}}{\floor{\frac{\floor{\frac{w}{2}}+1}{2}}}{\floor{\frac{\floor{\frac{w}{4}}+1}{2}}}$}{
+				Guardar $\left( \vvec{s}_2^{(2)}, \vvec{t} - \pi_r(\mmat{A}_2\vvec{s}_2^{(2)}) - \pi_r(\vvec{e}_1)) \right)$ en $L_2^{(2)}$
+			}
+			\For{$\vvec{s}_3^{(2)} \in \T{\floor{\frac{n}{2}}}{\floor{\frac{w+1}{4}}}{\floor{\frac{\floor{\frac{w}{2}}+1}{4}}}$}{
+				Guardar $\left( \vvec{s}_3^{(2)}, \pi_r(\mmat{A}_1\vvec{s}_3^{(2)}) \right)$ en $L_3^{(2)}$
+			}
+			\For{$\vvec{s}_4^{(2)} \in \T{\floor{\frac{n+1}{2}}}{\floor{\frac{\floor{\frac{w+1}{2}}+1}{2}}}{\floor{\frac{\floor{\frac{\floor{\frac{w}{2}}+1}{2}}+1}{2}}}$}{
+				Guardar $\left( \vvec{s}_4^{(2)}, \pi_r(\vvec{b} - \mmat{A}_2\vvec{s}_4^{(2)}) + \pi_r(\vvec{e}_2) - \vvec{t} \right)$ en $L_4^{(2)}$
+			}
+			
+			\BlankLine
+			\tcp{Segundo Nivel: Construcción de listas $L_1^{(1)}, L_2^{(1)}$}
+			\For{$\left((\vvec{s}_1^{(2)}, p_1), (\vvec{s}_2^{(2)}, p_2)\right) \in L_1^{(2)} \times L_2^{(2)}$ tal que $p_1 = p_2$}{
+				$s_1^{(1)} \leftarrow (s_1^{(2)} | s_2^{(2)})$ \\
+				\For{$h_1 \in \lab(\mmat{A}\vvec{s}_1^{(1)})$}{
+					Guardar $(\vvec{s}_1^{(1)}, h_1)$ en $L_1^{(1)}$
+				}
+			}
+			\For{$\left((\vvec{s}_3^{(2)}, p_3), (\vvec{s}_4^{(2)}, p_4)\right) \in L_3^{(2)} \times L_4^{(2)}$ tal que $p_3 = p_4$}{
+				$s_2^{(1)} \leftarrow (s_3^{(2)} | s_4^{(2)})$ \\
+				\For{$h_2 \in \lab(\vvec{b} - \mmat{A}\vvec{s}_2^{(1)})$}{
+					Guardar $(\vvec{s}_2^{(1)}, h_2)$ en $L_2^{(1)}$
+				}
+			}
+			
+			\BlankLine
+			\tcp{Primer Nivel: Colisiones de las Representaciones}
+			\For{$\left((\vvec{s}_1, h_1), (\vvec{s}_2, h_2)\right) \in L_1^{(1)} \times L_2^{(1)}$ tal que $h_1 = h_2$}{
+				$\vvec{s} \leftarrow \vvec{s}_1^{(1)} + \vvec{s}_2^{(1)}$ \\
+				\If{$\vvec{s} \in \T{n}{w}{\floor{\frac{w}{2}}} \land \mmat{A}\vvec{s}-\vvec{b}\mod{q} \in \T{n}$}{
+					\KwRet{$\vvec{s}$}
+				}
+			}
+		}
+	}
+\end{algorithm}
+\vspace{1em}
+
 \subsection{Correctitud}
+Una vez escritas las ideas para ambos casos del algoritmo y detallados estos mismos, resta
+completar la prueba de correctitud para estos. Se construirán primero desde el cuerpo y luego
+el caso general con las permutaciones.
+\begin{remark}
+	Se demostrará la correctitud del algoritmo, no la unicidad de la solución.
+	Es decir, se comprobará que devuelve un vector que puede formar una instancia de LWE con
+	la clave pública brindada.
+\end{remark}
+
+\begin{proposition}[Correctitud de $\func{MeetLWECuerpo}$ para el caso general]
+	\label{prop:meetlwe_general_correctness}
+	Sean $n, w, q \in \N$ tales que $w \leq n$.
+	Si se considera la instancia general de LWE dada por la clave pública
+	$(\mmat{A}, \vvec{b})$ y el vector secreto $\vvec{s}$ tales que 
+	\begin{equation*}
+		\begin{aligned}
+			\mmat{A} \in \Z{n}{n}_q &\land \vvec{b} \in \Z{n}_q \\ 
+			\vvec{s} = (\vvec{s}_1 | \vvec{s}_2) &\in \T{n}{w} \\ 
+			\vvec{s}_1 \in \T{\floor{\frac{n}{2}}}{\floor{\frac{w}{2}}}
+			&\land 
+			\vvec{s}_2 \in \T{\floor{\frac{n+1}{2}}}{\floor{\frac{w+1}{2}}}
+		\end{aligned}
+	\end{equation*}
+	
+	Entonces si se ejecuta \autoref{alg:meetlwe_general}
+	con los parámetros públicos $n, w, q, \mmat{A}, \vvec{b}$, se obtiene como 
+	resultado un vector secreto $\vvec{s'}$ equivalente para la instancia.
+	
+	En particular, $\meetlweBody{n}{w}{q}{\mmat{A}}{\vvec{b}}{\texttt{False}} = \vvec{s'}$
+	con $\vvec{s'}$ tal que cumple \autoref{eq:meetlwe_s_equaldiv}
+	y \autoref{eq:meetlwe_diveq_2}.
+\end{proposition}
+\begin{proof}
+	La instancia de LWE brindada es del caso general y, además, es tal que cumple con \autoref{eq:meetlwe_s_equaldiv}. En \nlref{ln:meetlwe_general_2} se establece el tamaño de la proyección para el cual se considerará el espacio reducido del algoritmo para el segundo nivel. Su definición coincide con lo establecido en la descripción de Meet-LWE con anterioridad y está dada en base a la cantidad de representaciones  existentes en el primer nivel, es decir, aquellas de forma aditiva ($R^{(1)}$). Notar que la correctitud de este valor para el caso general se deriva del resultado en la demostración de \autoref{lem:howgrave_rep_space_1st_level}.
+	
+	Una vez establecido el tamaño de la proyección, el algoritmo genera aleatoriamente el vector objetivo $\vvec{t}$ en \nlref{ln:meetlwe_general_3}. Este es el que se usará para las ecuaciones proyectivas en \autoref{eq:meetlwe_diveq_1_proj}. Por ese mismo motivo, se itera en \nlref{ln:meetlwe_general_4} sobre todas las posibilidades existentes de las proyecciones de error $\pi_r(\vvec{e}_1)$ y $\pi_r(\vvec{e}_2)$, quedando pendientes únicamente los valores de los secretos de primer nivel $\vvec{s_1}^{(1)}$ y $\vvec{s_2}^{(1)}$.
+	
+	Es decir, en base a lo anterior, sabemos que se dispone del tamaño $r$ de la proyección, el objetivo $\vvec{t}$ y los errores $\pi_r(\vvec{e}_1), \pi_r(\vvec{e}_2)$. Con ello, el objetivo es la creación de las listas $L_1^{(1)}, L_2^{(1)}$ de modo que cumplan con \autoref{eq:meetlwe_listdef_1level}, y luego el manejo de colisiones para encontrar el secreto real que resuelve esta instancia de LWE. Para ello, vamos a separar el resto de la demostración en dos partes, cada una correspondiente a un nivel.
+	
+	\begin{subproof}{Segundo Nivel: Completitud del algoritmo}
+		El objetivo es la creación de las listas $L_1^{(1)}, L_2^{(1)}$ que cumplan \autoref{eq:meetlwe_listdef_1level}. Para ello, se utilizan las listas $L_1^{(2)}, L_2^{(2)}, L_3^{(2)}, L_4^{(2)}$ en base a su definición en \autoref{eq:meetlwe_listdef_2level}. Estas mismas son generadas en \nlref{ln:meetlwe_general_6}, \nlref{ln:meetlwe_general_8}, \nlref{ln:meetlwe_general_10} y \nlref{ln:meetlwe_general_12} respectivamente, iterando sobre los conjuntos correspondientes para cada parte de las representaciones de modo que cumplan con \autoref{eq:meetlwe_s_equaldiv_2level}.
+		Notar que la prueba de completitud del algoritmo tiene base en el hecho de que cada una de las listas de segundo nivel es creada iterando sobre el conjunto completo de los vectores ternarios de las representaciones bajo ninguna condición agregada.
+		
+		Posteriormente, para la creación de las listas de primer nivel, se trabaja sobre las colisiones entre $(L_1^{(2)}, L_2^{(2)})$ y $(L_3^{(2)}, L_4^{(2)})$. En \nlref{ln:meetlwe_general_14} se trabaja sobre los pares $(\vvec{s'}_1^{(2)}, \vvec{s'}_2^{(2)})$ tales que
+		\begin{equation*}
+			\begin{aligned}
+				\pi_r(\mmat{A}_1\vvec{s'}_1^{(2)}) &= \vvec{t} - \pi_r(\mmat{A}_2\vvec{s'}_2^{(2)}) - \pi_r(\vvec{e}_1) \mod{q} \\
+				&\Downarrow \\
+				\pi_r&\left(\mmat{A}\begin{pmatrix}
+					\vvec{s'}_1^{(2)} \\
+					\vvec{s'}_2^{(2)}
+				\end{pmatrix} + \vvec{e}_1\right) = \vvec{t} \mod{q}
+			\end{aligned}
+		\end{equation*}
+		
+		Para estas representaciones, se toma $\vvec{s'}_1^{(1)} = (\vvec{s'}_1^{(2)} | \vvec{s'}_2^{(2)})$ y se guarda junto con sus hashes respectivos $\lab(\mmat{A}_1\vvec{s}_1^{(1)})$. Con ello, se genera $L_1^{(1)}$ de forma completa en base a su definición.
+		
+		De manera análoga, en \nlref{ln:meetlwe_general_18} se trabaja sobre los pares $(\vvec{s'}_3^{(2)}, \vvec{s'}_4^{(2)})$ tales que
+		\begin{equation*}
+			\begin{aligned}
+				\pi_r(\mmat{A}_1\vvec{s'}_3^{(2)}) &= \pi_r(\vvec{b} - \mmat{A}_2\vvec{s'}_4^{(2)}) + \pi_r(\vvec{e}_2) - \vvec{t} \mod{q} \\
+				&\Downarrow \\
+				\pi_r&\left(\vvec{b} - \mmat{A}\begin{pmatrix}
+					\vvec{s'}_1^{(2)} \\
+					\vvec{s'}_2^{(2)}
+				\end{pmatrix} + \vvec{e}_2\right) = \vvec{t} \mod{q}
+			\end{aligned}
+		\end{equation*}
+		
+		Para estas representaciones, se toma $\vvec{s'}_2^{(1)} = (\vvec{s'}_3^{(2)} | \vvec{s'}_4^{(2)})$ y se guarda junto con sus hashes respectivos $\lab(\vvec{b} - \mmat{A}_1\vvec{s}_2^{(1)})$. Con ello, se genera $L_2^{(1)}$ de forma completa en base a su definición.
+	\end{subproof}
+	
+	\begin{subproof}{Primer Nivel: Correctitud del algoritmo}
+		Se supone la existencia de $L_1^{(1)}, L_2^{(1)}$ en base a \autoref{eq:meetlwe_listdef_1level}. En \nlref{ln:meetlwe_general_22} se itera sobre todos los pares de vectores $(\vvec{s'}_1^{(1)}, \vvec{s'}_2^{(1)})$ pertenecientes a las listas $L_1^{(1)}, L_2^{(1)}$ respectivamente, y de modo tal que comparten un valor de hash común.
+		Como $\size{\im{\pi_r}} = q^r \leq q^{\log_q R^{(1)}} = R^{(1)}$, entonces se prueba que existe al menos una representación aditiva tal que cumple las ecuaciones proyectivas de \autoref{eq:meetlwe_diveq_1_proj} respecto al objetivo aleatorio $\vvec{t}$ con alta probabilidad. Por ello mismo, entonces, $(\vvec{s}_1^{(1)}, h_1) \in L_1^{(1)}$ y $(\vvec{s}_2^{(1)}, h_2) \in L_2^{(1)}$ para $h_1 \in \lab(\mmat{A}\vvec{s}_1^{(1)})$ y $h_2 \in \lab(\vvec{b} - \mmat{A}_2\vvec{s}_2^{(1)})$. 
+		
+		Para correctitud, debe demostrarse que $\lab(\mmat{A}\vvec{s}_1^{(1)}) \cap \lab(\vvec{b} - \mmat{A}_2\vvec{s}_2^{(1)}) \neq \emptyset$ para que el par pueda ser iterado en \nlref{ln:meetlwe_general_22} y tenido en cuenta como posible solución a retornar. Esto se comprueba por \autoref{def:odlyzko_hash} y \autoref{rem:odlyzko_hash}.
+		
+		Finalmente, resta probar que \autoref{alg:meetlwe_general} no retorna un valor secreto incorrecto antes de poder llegar a iterar sobre $(\vvec{s}_1^{(1)}, \vvec{s_2}^{(1)})$. Esto es directo de \nlref{ln:meetlwe_general_24} dado que se comprueba la instancia por \autoref{def:lwe_instance} buscando que el error sea ternario.
+	\end{subproof}
+	
+	Con ello, entonces, se demuestra el correcto funcionamiento del algoritmo, dado que al menos encuentra un vector secreto que soluciona la instancia ($\vvec{s}$) y siempre se garantiza la correcta solución. Esto es posible al iterarse sobre todas las posibilidades de las proyecciones del error en la instancia.
+\end{proof}
+
+\begin{proposition}[Correctitud de $\func{MeetLWECuerpo}$ para el caso balanceado]
+	\label{prop:meetlwe_balanced_correctness}
+	Sean $n, w, q \in \N$ tales que $w \leq n$.
+	Si se considera la instancia balanceada de LWE dada por la clave pública
+	$(\mmat{A}, \vvec{b})$ y el vector secreto $\vvec{s}$ tales que 
+	\begin{equation*}
+		\begin{aligned}
+			\mmat{A} \in \Z{n}{n}_q &\land \vvec{b} \in \Z{n}_q \\ 
+			\vvec{s} = (\vvec{s}_1 | \vvec{s}_2) &\in \T{n}{w}{\floor{\frac{w}{2}}} \\ 
+			\vvec{s}_1 \in \T{\floor{\frac{n}{2}}}{\floor{\frac{w}{2}}}{\floor{\frac{\floor{\frac{w}{2}}}{2}}}
+			&\land 
+			\vvec{s}_2 \in \T{\floor{\frac{n+1}{2}}}{\floor{\frac{w+1}{2}}}{\floor{\frac{\floor{\frac{w}{2}}+1}{2}}}
+		\end{aligned}
+	\end{equation*}
+	
+	Entonces si se ejecuta \autoref{alg:meetlwe_balanceado}
+	con los parámetros públicos $n, w, q, \mmat{A}, \vvec{b}$, se obtiene como 
+	resultado un vector secreto $\vvec{s'}$ equivalente para la instancia.
+	
+	En particular, $\meetlweBody{n}{w}{q}{\mmat{A}}{\vvec{b}}{\texttt{True}} = \vvec{s'}$ con $\vvec{s'}$
+	tal que cumple \autoref{eq:meetlwe_s_equaldiv_balanced}
+	y \autoref{eq:meetlwe_diveq_2}.
+\end{proposition}
+\begin{proof}
+	La demostración es análoga a la de \autoref{prop:meetlwe_general_correctness},
+	salvo que la cantidad de representaciones $R^{(1)}$ es diferente (sigue derivándose de \autoref{lem:howgrave_rep_space_1st_level}); y los conjuntos sobre los que se iteran las partes son distintos y se 
+	corresponden con \autoref{eq:meetlwe_s_equaldiv_balanced} y \autoref{eq:meetlwe_s_equaldiv_2level_balanced}.
+\end{proof}
+
+\begin{proposition}[Correctitud de $\func{MeetLWE}$]
+	\label{prop:meetlwe_perm_correctness}
+	Sean $n, w, q \in \N$ tales que $w \leq n$.
+	Consideramos una instancia de LWE (independientemente de si es general o balanceada)
+	dada por la clave pública $(\mmat{A}, \vvec{b}) \in \Z{n}{n}_q \times \Z{n}_q$ y
+	con vector secreto $\vvec{s}$.
+	Entonces, si se ejecuta \autoref{alg:meetlwe_perm}
+	con los parámetros públicos $n, w, q, \mmat{A}, \vvec{b}$, se obtiene como resultado 
+	un vector secreto $\vvec{s'}$ equivalente para dicha instancia.
+	
+	En particular, $\meetlwe{n}{w}{q}{\mmat{A}}{\vvec{b}}{\texttt{esBalanceado}} = \vvec{s'}$,
+	donde se indica cuál tipo de instancia de LWE es con la variable
+	$\texttt{esBalanceado} \in \{\texttt{True}, \texttt{False}\}$, y tal que $\vvec{s'}$
+	cumple con las propiedades de la instancia (tipo de vector ternario e igualdad de LWE).
+\end{proposition}
+\begin{proof}
+	La demostración es análoga a la correspondiente en Odlyzko, es decir \autoref{prop:odlyzko_perm_correctness}. La prueba tiene en cuenta la correctitud del cuerpo del algoritmo, es decir \autoref{prop:meetlwe_general_correctness} y \autoref{prop:meetlwe_balanced_correctness}.
+\end{proof}
+
 \subsection{Análisis asintótico del espacio de búsqueda}
+Debido al trabajo realizado con anterioridad respecto al análisis asintótico de los algoritmos de Odlyzko y Howgrave-Graham, y dado que Meet-LWE resulta de una combinación inteligente de ambos, muchos de los resultados obtenidos pueden ser demostrados de forma análoga. Es decir, muchos resultados se repiten o tienen pruebas semejantes. En tales casos, se aclarará y referenciará como es debido.
+
+Por cómo es la idea de Meet-LWE y se detallaron los algoritmos del mismo, el principal ``peso'' tanto en tiempo de ejecución como en memoria está dado por los tamaños de las listas de ambos niveles: $L_1^{(2)}, L_2^{(2)}, L_3^{(2)}, L_4^{(2)}$ para el segundo nivel y $L_1^{(1)}, L_2^{(1)}$ para el primero. Por este motivo, se resalta la importancia del cálculo asintótico para el cálculo del espacio de búsqueda, tiempo de ejecución y memoria requerida.
+
+En particular, dado que en \autoref{alg:meetlwe_perm} se itera sobre las permutaciones (se tomará la mejora de \autoref{rem:meetlwe_perm_improvement}), y tanto en \autoref{alg:meetlwe_general} como en \autoref{alg:meetlwe_balanceado} se itera sobre lo diferentes valores de la proyección del error para construir las listas de segundo y primer nivel correspondientes a las diferentes representaciones del secreto, entonces el espacio de búsqueda considerado tendrá en cuenta la cantidad esperada de permutaciones, la cantidad esperada de iteraciones sobre la proyección del error, $\size{L_1^{(1)}}$, $\size{L_2^{(1)}}$, $\size{L_1^{(2)}}$, $\size{L_2^{(2)}}$, $\size{L_3^{(2)}}$ y $\size{L_4^{(2)}}$. Se verá primero cada una de las partes como lemas independientes para luego construir la proposición general referente al análisis por completo.
+
+\begin{lemma}[Cantidad asintótica de permutaciones totales en Meet-LWE]
+	\label{lem:meetlwe_qnt_perm_asym}
+	Sea una instancia de LWE con parámetros $n, w, q \in \N$ tal que $w \leq n$,
+	entonces para \autoref{alg:meetlwe_perm},
+	la cantidad de permutaciones recorridas en total es igual 
+	a $C_P$, mientras que aquellas que cumplen con las condiciones para los casos 
+	general y balanceado son $C_{Pg}$ y $C_{Pb}$ respectivamente, y tales que asintóticamente cumplen lo siguiente:
+	\begin{equation*}
+		\lgbigo{C_P} = \lgbigo{C_{Pg}} = \lgbigo{C_{Pb}} = n
+	\end{equation*}
+\end{lemma}
+\begin{proof}
+	El algoritmo Meet-LWE presenta dos niveles de representación. La iteración sobre las permutaciones del secreto y de las columnas en la matriz pública $\mmat{A}$ se añade para que se pueda cumplir con las igualdades presentes en \autoref{eq:meetlwe_s_equaldiv_2level}. La explicación del porqué es directa: la representación del primer nivel es aditiva (como Howgrave-Graham) mientras que la de segundo nivel es concatenada (como la de Odlyzko).
+	
+	En el segundo nivel, si para cada una de las mitades del secreto se combinan los valores de su peso, se obtiene que
+	\begin{equation*}
+		\begin{aligned}
+			\vvec{s}_1^{(2)} + \vvec{s}_3^{(2)} &\in \T{\floor{\frac{n}{2}}}{\floor{\frac{w}{4}} + \floor{\frac{w+1}{4}}} \\
+			\vvec{s}_2^{(2)} + \vvec{s}_4^{(2)} &\in \T{\floor{\frac{n+1}{2}}}{\floor{\frac{\floor{\frac{w}{2}}+1}{2}} + \floor{\frac{\floor{\frac{w+1}{2}}+1}{2}}}
+		\end{aligned}
+	\end{equation*}
+	
+	De este modo, resulta en que la condición que el vector secreto $\vvec{s}$ debe cumplir es tener un peso de $\floor{\frac{w}{4}} + \floor{\frac{w+1}{4}} \approx \floor{\frac{w}{2}}$ en las primeras $\floor{\frac{n}{2}}$ coordenadas, mientras que para las últimas $\floor{\frac{n+1}{2}}$ debe tener un peso $\floor{\frac{\floor{\frac{w}{2}}+1}{2}} + \floor{\frac{\floor{\frac{w+1}{2}}+1}{2}} \approx \floor{\frac{w+1}{2}}$. Con un procedimiento análogo al realizado en \autoref{lem:odlyzko_qnt_perm} y \autoref{rem:odlyzko_qnt_perm_asym}, se obtienen los valores asintóticos previamente descriptos.
+\end{proof}
+
+\begin{lemma}[Cantidad de permutaciones esperadas en Meet-LWE]
+	\label{lem:meetlwe_qnt_expected_perm}
+	Sea una instancia de LWE con parámetros $n, w, q \in \N$ tal que $w \leq n$,
+	entonces la cantidad esperada de iteraciones en \autoref{alg:meetlwe_perm}
+	es igual a $E_{Pg} = \frac{C_P}{C_{Pg}}$ y $E_{Pb} = \frac{C_P}{C_{Pb}}$
+	para los casos general y balanceado, respectivamente.
+\end{lemma}
+\begin{proof}
+	La demostración de este lema es totalmente análoga a la correspondiente en Odlyzko para \autoref{lem:odlyzko_qnt_expected_perm}.
+\end{proof}
+
+Como se estableció durante la explicación del análisis asintótico de Howgrave-Graham, cada vez que se realiza una nueva representación del secreto para dividir la búsqueda, se dirá que esta misma sube un nivel, haciendo referencia a que la profundidad será de un grado mayor a la anterior. Esta distinción se vuelve a marcar porque se consideran 3 niveles en Meet-LWE (nivel 0, 1 y 2).
+
+Cada vez que el secreto se divide, hay dos conjuntos importantes a tener en cuenta: el espacio de búsqueda y el conjunto de representaciones. El primero refiere a todas las partes designadas (por ejemplo, $\vvec{s_1^{(1)}}$) y sus posibles valores, mientras que la segunda hace referencia a la cantidad de combinaciones de partes distintas que conformarán $\vvec{s}$. Cuando la división es directa (como en Odlyzko), solo habrá una representación, pero si es ambigua (como en Howgrave-Graham) entonces habrá más de una. En particular, en el primer nivel habrá más de una representación mientras que en el segundo esta será exacta. El conjunto de $i$-ésima profundidad de espacio de búsqueda se denotará por $\sspace{i}$, mientras que el de representaciones será $\rspace{i}$.
+
+\begin{proposition}[Tamaño del espacio de búsqueda para Meet-LWE]
+	\label{prop:meetlwe_search_space}
+	Sean $n, w, q \in \N$ con $w \leq n$, los parámetros de una instancia de LWE,
+	entonces el espacio de búsqueda para el vector secreto se aproxima por 
+	$\sspace = \bigo{2^{n\left(H(\w) + \w\right)}}$.
+\end{proposition}
+\begin{proof}
+	Análogo a \autoref{prop:odlyzko_search_space}.
+\end{proof}
+
+\begin{proposition}[Tamaño del espacio de representaciones de 1er nivel para Meet-LWE]
+	  \label{lem:meetlwe_rep_space_1st_level}
+	Sean $n, w, q \in \N$ con $w \leq n$, los parámetros de una instancia de LWE,
+	entonces el espacio de representaciones de primer nivel para el vector secreto
+	se aproxima por
+	\begin{equation*}
+		\lgbigo{\rspace{1}} = w = n\w
+	\end{equation*}
+\end{proposition}
+\begin{proof}
+	Análogo a \autoref{lem:howgrave_rep_space_1st_level}.
+\end{proof}
+
+En base a los anteriores resultados descriptos, se puede proceder con el análisis del algoritmo del cuerpo de Meet-LWE. En particular, se consideran dos iteraciones principales: externa e interna. Con iteración externa nos referimos a \nlref{ln:meetlwe_general_4} sobre las proyecciones $\pi_r(\vvec{e}_1), \pi_r(\vvec{e}_2)$; mientras que la interna refiere a la construcción de las listas de segundo y primer nivel $L_i^{(2)}, L_j^{(1)}$ respectivamente (donde $i = 1,2,3,4$ y $j = 1,2$). En primer lugar, nos concentraremos en la iteración externa.
+
+\begin{lemma}[Cantidad esperada de iteraciones sobre la proyección del error en Meet-LWE]
+	\label{lem:meetlwe_qnt_expected_error_guessing}
+	Sea una instancia de LWE con parámetros $n, w, q \in \N$ tal que $w \leq n$,
+	entonces la cantidad esperada de iteraciones sobre la proyección del error $\pi_r(\vvec{e})$ en \autoref{alg:meetlwe_general} y \autoref{alg:meetlwe_balanceado} es igual a $E_{Eg} = E_{Eb} = 2^{\frac{log_2 3}{\log_2 q} n\w}$ para los casos general y balanceado, respectivamente.
+\end{lemma}
+\begin{proof}
+	La prueba es igual tanto para el caso general y balanceado. Por ello mismo, sin pérdida de generalidad, se considerará el \autoref{alg:meetlwe_general}.
+	
+	Sea $C_{Eg}$ la cantidad total de iteraciones máximas que se pueden realizar sobre los valores de la proyección $\pi_r(\vvec{e}_1)$ y $\pi_r(\vvec{e}_2)$ en \nlref{ln:meetlwe_general_4}. Entonces, si se supone que la iteración es uniformemente aleatoria, la esperanza en la distribución de la cantidad de intentos necesarios será igual a $\frac{C_{Eg} + 1}{2}$. Es decir, será $E_{Eg} \abigo C_{Eg}$.
+	
+	Continuando con el análisis del algoritmo, dados los conjuntos sobre los que se iteran, la cantidad total máxima de iteraciones que se realizan es igual a
+	\begin{equation*}
+		C_{Eg} = \size{\T{\floor{\frac{r}{2}}}} \cdot \size{\T{\floor{\frac{r+1}{2}}}}
+		= 3^{\floor{\frac{r}{2}}} \cdot 3^{\floor{\frac{r+1}{2}}}
+		= 3^r
+	\end{equation*}
+	
+	Dado que $r = \floor{\log_q R^{(1)}}$, entonces
+	\begin{equation*}
+		\begin{aligned}
+			C_{Eg} = 3^r \atheta 3^{\log_q R^{(1)}} &= 2^{(\log_2 3)(\log_q R^{(1)})} \\ 
+			&= 2^{\frac{log_2 3}{\log_2 q} \log_2 R^{(1)}} &&\text{por propiedad de logaritmo} \\
+			&\abigo 2^{\frac{log_2 3}{\log_2 q} n\w} &&\text{por \autoref{lem:meetlwe_rep_space_1st_level}}
+		\end{aligned}
+	\end{equation*}
+	
+	Con ello, juntando ambos resultados se llega a que $\lgbigo{E_{Eg}} =  \frac{log_2 3}{\log_2 q} n\w$. Al ser una demostración hecha sin pérdida de generalidad, el caso balanceado es igual, por lo que $\lgbigo{E_{Eb}} =  \frac{log_2 3}{\log_2 q} n\w$.
+\end{proof}
+
+Una vez analizada la iteración externa, resta estudiar los dos niveles correspondientes a la interna. Es decir, resta el análisis de la complejidad para la creación de las listas de representaciones.
+
+\begin{lemma}[Cantidad esperada de hashes en Meet-LWE]
+	\label{lem:meetlwe_qnt_expected_hashes}
+	Sean $n, q \in \N$ y sea $\vvec{v} \in \Z{n}_q$ obtenido de manera uniformemente aleatoria,
+	entonces la cantidad esperada de hashes asignados a $\vvec{v}$ está dada por
+	\begin{equation*}
+		C_H = E(\size{\lab(\vvec{v})}) = \left(1+\frac{2}{q}\right)^n
+	\end{equation*}
+	
+	y es tal que su valor asintótico es igual a
+	\begin{equation*}
+		C_H \atheta 2^{\frac{2n}{q \ln{2}}}
+	\end{equation*}
+\end{lemma}
+\begin{proof}
+	La demostración y procedimiento son iguales a los establecidos en \autoref{lem:odlyzko_qnt_expected_hashes} y \autoref{rem:odlyzko_qnt_expected_hashes_asym} para Odlyzko.
+\end{proof}
+
+\begin{lemma}[Tamaño de $L_1^{(1)}$ y $L_2^{(1)}$ en Meet-LWE]
+	\label{lem:meetlwe_list_size_1level}
+	Sean $n, w, q \in \N$ tales que $w \leq n$ y se corresponden con los parámetros 
+	de una instancia de LWE.
+	Sean $L_1^{(1)}, L_2^{(1)}$ las dos listas de primer nivel generadas por Meet-LWE.
+	En caso de que la instancia sea general y se aplique \autoref{alg:meetlwe_general},
+	entonces 
+	\begin{equation*}
+		\begin{aligned}
+			\size{L_1^{(1)}} &\approx \frac{\binom{n}{\floor{w/2}} \times 2^{\floor{w/2}} \times \left(1+\frac{2}{q}\right)^n}{q^r} \\ 
+			\size{L_2^{(1)}} &\approx \frac{\binom{n}{\floor{(w+1)/2}} \times 2^{\floor{(w+1)/2}} \times \left(1+\frac{2}{q}\right)^n}{q^r}
+		\end{aligned}
+	\end{equation*}
+	
+	Si la instancia es balanceada y se aplica \autoref{alg:meetlwe_balanceado},
+	entonces 
+	\begin{equation*}
+		\begin{aligned}
+			\size{L_1^{(1)}} &= \frac{\binom{n}{\floor{w/2}} \times \binom{\floor{w/2}}{\floor{\frac{\floor{w/2}}{2}}} \times \left(1+\frac{2}{q}\right)^n}{q^r} \\ 
+			\size{L_2^{(1)}} &= \frac{\binom{n}{\floor{(w+1)/2}} \times \binom{\floor{(w+1)/2}}{\floor{\frac{\floor{w/2}+1}{2}}} \times \left(1+\frac{2}{q}\right)^n}{q^r}
+		\end{aligned}
+	\end{equation*}
+\end{lemma}
+\begin{proof}
+	Si se considera la definición de las listas en base a \autoref{eq:meetlwe_listdef_1level} para ambos casos de modo que no tengan la condición de igualdad al objetivo aleatorio $\vvec{t}$ sobre el espacio proyectado, entonces el resultado es el mismo excepto por el denominador $q^r$. Este mismo resulta de una combinación directa del cálculo de tamaño de los conjuntos $\T{n}{\floor{\frac{w}{2}}}$ y $\T{n}{\floor{\frac{w}{2}}}{\floor{\frac{w}{4}}}$, y del resultado obtenido en \autoref{lem:meetlwe_qnt_expected_hashes}.
+	
+	El divisor $q^r$ aparece al incluirse la cláusula de igualdad sobre el espacio proyectado. Para ello mismo, se trabaja sobre la suposición de que los resultados de las operaciones aplicadas entre las variables de la instancia de LWE y las representaciones del secreto de primer nivel son uniformemente aleatorios. Por ello mismo, si se representa mediante una distribución de probabilidad uniforme y sea $i = 1, 2$, cada vector $\vvec{s}_i^{(1)}$ cumple con la ecuación establecida en la definición de $L_i^{(1)}$ con una probabilidad de $\frac{1}{\size{\im{\pi_r}}} = \frac{1}{q^r}$. De este modo, entonces, el tamaño esperado para el caso general es de
+	\begin{equation*}
+		\begin{aligned}
+			\size{L_1^{(1)}} &\approx \frac{\size{\T{n}{\floor{\frac{w}{2}}}}}{q^r} \times \left(1+\frac{2}{q}\right)^n \\ 
+			\size{L_2^{(1)}} &\approx \frac{\size{\T{n}{\floor{\frac{w+1}{2}}}}}{q^r} \times \left(1+\frac{2}{q}\right)^n
+		\end{aligned}
+	\end{equation*}
+	
+	mientas que para el caso balanceado es de
+	\begin{equation*}
+		\begin{aligned}
+			\size{L_1^{(1)}} &\approx \frac{\size{\T{n}{\floor{\frac{w}{2}}} {\floor{\frac{w}{4}}}}}{q^r} \times \left(1+\frac{2}{q}\right)^n \\
+			\size{L_2^{(1)}} &\approx \frac{\size{\T{n}{\floor{\frac{w+1}{2}}}{\floor{\frac{\floor{w/2}+1}{2}}}}}{q^r} \times \left(1+\frac{2}{q}\right)^n
+		\end{aligned}
+	\end{equation*}
+	
+	Luego, se prueba este lema del tamaño de las listas de primer nivel.
+\end{proof}
+\begin{remark}
+	\label{rem:meetlwe_list_size_1level_asym}
+	En el análisis asintótico no se tendrá en cuenta la distinción de los casos usando 
+	la función piso, y se aplicará la aproximación gracias a \autoref{prop:entropy_and_binomial}.
+	Además, para aproximar la cantidad de hashes generados es usará \autoref{lem:meetlwe_qnt_expected_hashes}.
+	Veamos cada uno de los casos por separado.
+	\begin{itemize}
+		\item Caso general:
+		Dado que $\size{L_1^{(1)}} \atheta \size{L_2^{(1)}} \atheta q^{-r} \times \binom{n}{w/2} \times 2^{w/2} \times \left(1+\frac{2}{q}\right)^n$,
+		entonces usando \autoref{lem:meetlwe_rep_space_1st_level} tenemos
+		\begin{equation*}
+			\begin{aligned}
+				\size{L_1^{(1)}}, \size{L_2^{(1)}} &\atheta q^{-\log_q R^{(1)}} \times \binom{n}{w/2} \times 2^{w/2} \times 2^{\frac{2n}{q\ln 2}} \\
+				&\abigo 2^{-\log_2 R^{(1)}} \times 2^{nH(\frac{w}{2n})} \times 2^{\frac{w}{2}} \times 2^{\frac{2n}{q\ln 2}}
+				\abigo 2^{-w + nH(\frac{w}{2n}) + \frac{w}{2} + \frac{2n}{q\ln 2}} \\ 
+				&= 2^{n\left(H(\frac{\w}{2}) - \frac{\w}{2}\right) + \frac{2n}{q\ln 2}}
+			\end{aligned}
+		\end{equation*}
+		\item Caso balanceado:
+		Dado que $\size{L_1^{(1)}} \atheta \size{L_2^{(1)}} \atheta q^{-r} \times \binom{n}{w/2} \times \binom{w/2}{w/4} \times \left(1+\frac{2}{q}\right)^n$,
+		entonces usando \autoref{lem:meetlwe_rep_space_1st_level} tenemos
+		\begin{equation*}
+			\begin{aligned}
+				\size{L_1^{(1)}}, \size{L_2^{(1)}} &\atheta q^{-\log_q R^{(1)}} \times \binom{n}{w/2} \times \binom{w/2}{w/4} \times 2^{\frac{2n}{q\ln 2}} \\
+				&\abigo 2^{-\log_2 R^{(1)}} \times 2^{nH(\frac{w}{2n})} \times 2^{\frac{w}{2}H(1/2)} \times 2^{\frac{2n}{q\ln 2}}
+				\abigo 2^{-w + nH(\frac{w}{2n}) + \frac{w}{2} + \frac{2n}{q\ln 2}} \\ 
+				&= 2^{n\left(H(\frac{\w}{2}) - \frac{\w}{2}\right) + \frac{2n}{q\ln 2}}
+			\end{aligned}
+		\end{equation*}
+	\end{itemize}
+	
+	Con ello, entonces, se llega en ambos casos a que
+	\begin{equation*}
+		\lgbigo{\size{L_1^{(1)}}} = \lgbigo{\size{L_2^{(1)}}} = n\left(H\left(\frac{\w}{2}\right) - \frac{\w}{2}\right) + \frac{2n}{q\ln 2}
+	\end{equation*}
+\end{remark}
+
+\begin{lemma}[Tamaño de $L_1^{(2)}$, $L_2^{(2)}$, $L_3^{(2)}$ y $L_4^{(2)}$ en Meet-LWE]
+	\label{lem:meetlwe_list_size_2level}
+	Sean $n, w, q \in \N$ tales que $w \leq n$ y se corresponden con los parámetros 
+	de una instancia de LWE.
+	Sean $L_1^{(2)}$, $L_2^{(2)}$, $L_3^{(2)}$ y $L_4^{(2)}$ las cuatro listas de segundo nivel generadas por Meet-LWE.
+	En caso de que la instancia sea general y se aplique \autoref{alg:meetlwe_general},
+	entonces 
+	\begin{equation*}
+		\begin{aligned}
+			\size{L_1^{(2)}} &\approx \binom{\floor{\frac{n}{2}}}{\floor{\frac{w}{4}}} \times 2^{\floor{\frac{w}{4}}}
+			\quad&\land\quad
+			\size{L_2^{(2)}} &\approx \binom{\floor{\frac{n+1}{2}}}{\floor{\frac{\floor{\frac{w}{2}}+1}{2}}} \times 2^{\floor{\frac{\floor{\frac{w}{2}}+1}{2}}} \\
+			\size{L_3^{(2)}} &\approx \binom{\floor{\frac{n}{2}}}{\floor{\frac{w+1}{4}}} \times 2^{\floor{\frac{w+1}{4}}}
+			\quad&\land\quad
+			\size{L_4^{(2)}} &\approx \binom{\floor{\frac{n+1}{2}}}{\floor{\frac{\floor{\frac{w+1}{2}}+1}{2}}} \times 2^{\floor{\frac{\floor{\frac{w+1}{2}}+1}{2}}}
+		\end{aligned}
+	\end{equation*}
+	
+	Si la instancia es balanceada y se aplica \autoref{alg:meetlwe_balanceado},
+	entonces 
+	\begin{equation*}
+		\begin{aligned}
+			\size{L_1^{(2)}} &\approx \binom{\floor{\frac{n}{2}}}{\floor{\frac{w}{4}}} \times \binom{\floor{\frac{w}{4}}}{\floor{\frac{w}{8}}}
+			\quad&\land\quad
+			\size{L_2^{(2)}} &\approx \binom{\floor{\frac{n+1}{2}}}{\floor{\frac{\floor{\frac{w}{2}}+1}{2}}} \times \binom{\floor{\frac{\floor{\frac{w}{2}}+1}{2}}}{\floor{\frac{\floor{\frac{w}{4}}+1}{2}}} \\
+			\size{L_3^{(2)}} &\approx \binom{\floor{\frac{n}{2}}}{\floor{\frac{w+1}{4}}} \times \binom{\floor{\frac{w+1}{4}}}{\floor{\frac{\floor{\frac{w}{2}}+1}{4}}}
+			\quad&\land\quad 
+			\size{L_4^{(2)}} &\approx \binom{\floor{\frac{n+1}{2}}}{\floor{\frac{\floor{\frac{w+1}{2}}+1}{2}}} \times \binom{\floor{\frac{\floor{\frac{w+1}{2}}+1}{2}}}{\floor{\frac{\floor{\frac{\floor{\frac{w}{2}}+1}{2}}+1}{2}}}
+		\end{aligned}
+	\end{equation*}
+\end{lemma}
+\begin{proof}
+	Este resultado es directo del cálculo de tamaño para los conjuntos $\T{\floor{\frac{n}{2}}}{\floor{\frac{w}{4}}}$, $\T{\floor{\frac{n+1}{2}}}{\floor{\frac{\floor{\frac{w}{2}}+1}{2}}}$, $\T{\floor{\frac{n}{2}}}{\floor{\frac{w+1}{4}}}$ y $\T{\floor{\frac{n+1}{2}}}{\floor{\frac{\floor{\frac{w+1}{2}}+1}{2}}}$ para el caso general en base a \autoref{eq:meetlwe_s_equaldiv_2level}.
+	
+	En cuanto al caso balanceado, los conjuntos que se tienen en cuenta están basados en \autoref{eq:meetlwe_s_equaldiv_2level_balanced} y son $\T{\floor{\frac{n}{2}}}{\floor{\frac{w}{4}}}{\floor{\frac{w}{8}}}$, $\T{\floor{\frac{n+1}{2}}}{\floor{\frac{\floor{\frac{w}{2}}+1}{2}}}{\floor{\frac{\floor{\frac{w}{4}}+1}{2}}}$, $\T{\floor{\frac{n}{2}}}{\floor{\frac{w+1}{4}}}{\floor{\frac{\floor{\frac{w}{2}}+1}{4}}}$ y $\T{\floor{\frac{n+1}{2}}}{\floor{\frac{\floor{\frac{w+1}{2}}+1}{2}}}{\floor{\frac{\floor{\frac{\floor{\frac{w}{2}}+1}{2}}+1}{2}}}$.
+\end{proof}
+\begin{remark}
+	\label{rem:meetlwe_list_size_2level_asym}
+	En el análisis asintótico no se tendrá en cuenta la distinción de los casos usando la función piso, y se aplicará la aproximación gracias a \autoref{prop:entropy_and_binomial}. Teniendo en cuenta lo anterior, veamos cada uno de los casos por separado.
+	
+	\begin{itemize}
+		\item Caso general:
+		Dado que $\size{L_1^{(2)}} \atheta \size{L_2^{(2)}} \atheta \size{L_3^{(2)}} \atheta \size{L_4^{(2)}} \atheta \binom{n/2}{w/4} \times 2^{w/4}$,
+		entonces usando \autoref{lem:meetlwe_rep_space_1st_level} tenemos
+		\begin{equation*}
+			\begin{aligned}
+				\size{L_1^{(2)}}, \size{L_2^{(2)}}, \size{L_3^{(2)}}, \size{L_4^{(2)}} &\atheta \binom{n/2}{w/4} \times 2^{w/4} \\
+				&\abigo 2^{\frac{n}{2} H(\frac{w}{2n})} \times 2^{\frac{w}{4}}
+				\abigo 2^{\frac{n}{2} H(\frac{w}{2n}) + \frac{w}{4}} \\ 
+				&= 2^{\frac{n}{2} \left(H(\frac{\w}{2}) + \frac{\w}{2}\right)}
+			\end{aligned}
+		\end{equation*}
+		\item Caso balanceado:
+		Dado que $\size{L_1^{(2)}} \atheta \size{L_2^{(2)}} \atheta \size{L_3^{(2)}} \atheta \size{L_4^{(2)}} \atheta \binom{n/2}{w/4} \times \binom{w/4}{w/8}$,
+		entonces usando \autoref{lem:meetlwe_rep_space_1st_level} tenemos
+		\begin{equation*}
+			\begin{aligned}
+				\size{L_1^{(2)}}, \size{L_2^{(2)}}, \size{L_3^{(2)}}, \size{L_4^{(2)}} &\atheta \binom{n/2}{w/4} \times \binom{w/4}{w/8} \\
+				&\abigo 2^{\frac{n}{2} H(\frac{w}{2n})} \times 2^{\frac{w}{4}H(1/2)}
+				\abigo 2^{\frac{n}{2} H(\frac{w}{2n}) + \frac{w}{4}} \\ 
+					&= 2^{\frac{n}{2} \left(H(\frac{\w}{2}) + \frac{\w}{2}\right)}
+			\end{aligned}
+		\end{equation*}
+	\end{itemize}
+	
+	Con ello, entonces, se llega en todos los casos a que
+	\begin{equation*}
+		\lgbigo{\size{L_i^{(2)}}} = \frac{n}{2}\left(H\left(\frac{\w}{2}\right) + \frac{\w}{2}\right)
+		\qquad\text{donde }i = 1,2,3,4
+	\end{equation*}
+\end{remark}
+
+Una vez demostradas por separado cada una de las propiedades importantes para el cálculo del tiempo de ejecución de Howgrave-Graham, se procederá a combinar los resultados.
+
+\begin{proposition}[Tiempo de ejecución y memoria requerida para Meet-LWE]
+	\label{prop:meetlwe_runtime_memory}
+	Sean $n, w, q \in \N$ con $w \leq n$, los parámetros de una instancia de LWE.
+	El tiempo de ejecución $T$ se aproxima por 
+	\begin{equation*}
+		\bigo{2^{\frac{\log_2 3}{\log_2 q}n\w + n \cdot \max\left\{ H\left(\frac{\w}{2}\right) - \frac{\w}{2} + \frac{2}{q\ln 2},\ \frac{1}{2}\left(H\left(\frac{\w}{2}\right) + \frac{\w}{2}\right) \right\}}}
+	\end{equation*}
+	mientras que el consumo de memoria $M$ por
+	\begin{equation*}
+		\bigo{2^{n \cdot \max\left\{ H\left(\frac{\w}{2}\right) - \frac{\w}{2} + \frac{2}{q\ln 2},\ \frac{1}{2}\left(H\left(\frac{\w}{2}\right) + \frac{\w}{2}\right) \right\}}}
+	\end{equation*}
+	
+	Si $q \gg n$, entonces
+	\begin{equation*}
+		T \abigo M \abigo 2^{n \cdot \max\left\{ H\left(\frac{\w}{2}\right) - \frac{\w}{2},\ \frac{1}{2}\left(H\left(\frac{\w}{2}\right) + \frac{\w}{2}\right) \right\}}
+	\end{equation*}
+\end{proposition}
+\begin{proof}
+	Dadas las descripciones y detalle de \autoref{alg:meetlwe_perm}, \autoref{alg:meetlwe_general} y \autoref{alg:meetlwe_balanceado}, se observa que el tiempo de ejecución es fuertemente dependiente de los tamaños de las listas, la cantidad de iteraciones para adivinar la proyección del error y la cantidad de veces que se repite el cuerpo de Meet-LWE (i.e., la cantidad de permutaciones distintas usadas). En el caso de la memoria, ni las permutaciones ni las iteraciones sobre la proyección del error son importantes si se considera que se limpia antes de cada una.
+	
+	Por \autoref{lem:meetlwe_qnt_expected_perm} y debido a que la aproximación para la cantidad esperada de permutaciones es $\poly{n, w}$, no se tomará en consideración debido a que se hará especial enfoque en el aspecto exponencial del algoritmo. Luego, el análisis tanto para memoria como para runtime es similar salvo que el primero no tiene en cuenta las proyecciones.
+	
+	Vayamos con cada una de las partes por separado. Por \autoref{rem:meetlwe_list_size_1level_asym} y \autoref{rem:meetlwe_list_size_2level_asym}, los tamaños de las listas de primer y segundo nivel se aproximan a
+	\begin{equation*}
+		\size{L_i^{(1)}} \abigo 2^{n\left(H\left(\frac{\w}{2}\right) - \frac{\w}{2}\right) + \frac{2n}{q\ln 2}}
+		\quad\land\quad
+		\size{L_j^{(2)}} \abigo 2^{\frac{n}{2}\left(H\left(\frac{\w}{2}\right) + \frac{\w}{2}\right)}
+		\qquad\text{donde }i=1,2 \land j=1,2,3,4
+	\end{equation*}
+	Por ello mismo, el tiempo total para la construcción de las listas se aproxima por el máximo entre el tamaño de las mismas, es decir $\max\left\{ \size{L_i}^{(1)}, \size{L_j}^{(2)} \right\}$.
+	
+	Respecto a las iteraciones para la proyección del error, por \autoref{lem:meetlwe_qnt_expected_error_guessing} se sabe que su valor esperado se aproxima por $2^{\frac{\log_2 3}{\log_2 q}n\w}$.
+	
+	Gracias a lo anterior y al funcionamiento del algoritmo, para el cual se realiza la construcción de las listas para cada posibilidad sobre la proyección del error, su tiempo de ejecución estará dado por la multiplicación de los dos resultados anteriores. Es decir, sea $T$ el tiempo de ejecución de Meet-LWE entonces
+	\begin{equation*}
+		\begin{aligned}
+			\lgbigo{T} &= \frac{\log_2 3}{\log_2 q}n\w + \max\left\{ n\left(H\left(\frac{\w}{2}\right) - \frac{\w}{2}\right) + \frac{2n}{q\ln 2},\ \frac{n}{2}\left(H\left(\frac{\w}{2}\right) + \frac{\w}{2}\right) \right\} \\
+			&=\frac{\log_2 3}{\log_2 q}n\w + n \cdot \max\left\{ H\left(\frac{\w}{2}\right) - \frac{\w}{2} + \frac{2}{q\ln 2},\ \frac{1}{2}\left(H\left(\frac{\w}{2}\right) + \frac{\w}{2}\right) \right\}
+		\end{aligned}
+	\end{equation*}
+	
+	En el caso de la memoria, se tiene solo en cuenta el tamaño de las listas. Como consecuencia, sea $M$ el uso de memoria de Meet-LWE entonces
+	\begin{equation*}
+		\lgbigo{M} = n \cdot \max\left\{ H\left(\frac{\w}{2}\right) - \frac{\w}{2} + \frac{2}{q\ln 2},\ \frac{1}{2}\left(H\left(\frac{\w}{2}\right) + \frac{\w}{2}\right) \right\}
+	\end{equation*}
+	
+	Para cada uno de estos, si $q \gg n$ entonces $\lgbigo{T} = \lgbigo{M}$ y se aproximan por
+	\begin{equation*}
+		\lgbigo{T} = \lgbigo{M} = n \cdot \max\left\{ H\left(\frac{\w}{2}\right) - \frac{\w}{2},\ \frac{1}{2}\left(H\left(\frac{\w}{2}\right) + \frac{\w}{2}\right) \right\}
+	\end{equation*}
+	
+	Finalmente, entonces, se demuestra la complejidad de este algoritmo.
+\end{proof}

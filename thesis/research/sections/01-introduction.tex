@@ -1,8 +1,31 @@
 % From mitthesis package
 % Version: 1.12, 2025/01/31
-% Documentation: https://ctan.org/pkg/mitthesis
-
 
 \chapter{Introducción}
-%TODO: Complete chapter (main part & content organization)
-TODO
+
+Learning With Errors (LWE) es un problema fundamental de la criptografía basada en retículos y sustenta la seguridad de numerosas construcciones criptográficas. En la versión de búsqueda, se conocen una matriz y un vector públicos relacionados, módulo un entero $q$, con un secreto y un error desconocidos. El objetivo es recuperar un secreto que satisfaga la relación de la instancia. La dificultad depende de parámetros como la dimensión, el módulo y las distribuciones del secreto y del error.
+
+El estudio de distribuciones estructuradas es relevante tanto para diseñar instancias como para evaluar los recursos que requieren los ataques. En esta tesis se consideran secretos y errores ternarios de norma máxima pequeña, con un peso fijo de componentes no nulas. Se distingue entre el caso balanceado, donde hay igual cantidad de componentes $-1$ y $+1$, y el caso general, donde no se impone esa condición. Dentro de este marco se analizan tres algoritmos combinatorios: el método de Odlyzko, el algoritmo de Howgrave-Graham y Meet-LWE, en las variantes ternarias consideradas en la literatura~\cite{DBLP:conf/ants/HoffsteinPS98,DBLP:conf/crypto/Howgrave-Graham07,DBLP:conf/crypto/May21}.
+
+Estos algoritmos abordan la búsqueda mediante la construcción y combinación de listas de representaciones candidatas. Su costo depende del tamaño de esos espacios y de las estructuras empleadas para almacenarlos y consultarlos. En particular, Meet-LWE introduce dos niveles de profundidad y un espacio de proyecciones que pueden reducir las listas bajo ciertos parámetros. Por eso, la comparación requiere considerar conjuntamente las predicciones asintóticas y el comportamiento concreto de las implementaciones: una ventaja teórica puede no reflejarse en las instancias disponibles si el costo de las listas o la dimensión de proyección limitan su efecto.
+
+\section*{Objetivos}
+
+El objetivo general de este trabajo es analizar, implementar y comparar Odlyzko, Howgrave-Graham y Meet-LWE para instancias de búsqueda de LWE con secretos ternarios de peso fijo, considerando tanto secretos balanceados como generales. Para ello, se estudian la correctitud y las complejidades teóricas de los algoritmos, y se evalúan experimentalmente sus tiempos de ejecución y consumos de memoria.
+
+\subsection*{Objetivos específicos}
+
+Los objetivos específicos son:
+\begin{enumerate}
+    \item Formalizar las instancias de LWE ternarias consideradas y precisar la diferencia entre secretos balanceados y generales.
+    \item Describir los algoritmos de Odlyzko, Howgrave-Graham y Meet-LWE, y analizar sus propiedades de correctitud y sus complejidades de tiempo y memoria.
+    \item Implementar los algoritmos en C++ y estudiar estructuras de datos y optimizaciones para la construcción, almacenamiento y consulta de sus listas.
+    \item Evaluar las implementaciones para distintos valores de dimensión, peso relativo y módulo, midiendo tiempo de ejecución y consumo máximo de memoria.
+    \item Comparar las tendencias experimentales con el análisis teórico y estudiar, en particular, cómo la dimensión de proyección afecta el desempeño de Meet-LWE.
+\end{enumerate}
+
+La evaluación experimental se realiza para dimensiones de hasta $n=50$, pesos relativos entre $0.1$ y $0.9$ y módulos $q\in\{2048,4096,8383489\}$. Los experimentos se ejecutan en el clúster Serafín del Centro de Computación de Alto Desempeño de la Universidad Nacional de Córdoba. Este alcance está determinado por el crecimiento exponencial de los espacios de búsqueda; por lo tanto, las conclusiones experimentales se limitan a las configuraciones efectivamente evaluadas.
+
+\section{Organización del trabajo}
+
+La tesis avanza desde la formulación del problema y el análisis de los algoritmos hasta su implementación y evaluación. El capítulo 2 introduce el marco teórico, la notación y las definiciones necesarias. El capítulo 3 describe los algoritmos de Odlyzko, Howgrave-Graham y Meet-LWE y sus variantes para el caso ternario. El capítulo 4 desarrolla el análisis teórico y comparativo de sus complejidades. El capítulo 5 presenta las implementaciones en C++ y las estructuras de datos utilizadas. El capítulo 6 expone la metodología y los resultados experimentales, incluidos los análisis de tiempo, memoria y la comparación entre algoritmos. Finalmente, el capítulo 7 reúne las conclusiones del trabajo y las líneas futuras que se desprenden de sus resultados.

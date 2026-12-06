@@ -1,3 +1,4 @@
+% !TeX document-id = {e4a78700-af2b-4647-89ff-ae6c4be393e7}
 % !TEX encoding = UTF-8 Unicode
 % !BIB TS-program = biber
 %
@@ -56,6 +57,8 @@
 
 %%%%%%%%  Packages used in the sample chapters (not otherwise required) %%%
 
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
 \usepackage[spanish]{babel}
 
 %% Package for code listing in Appendix A.
@@ -124,6 +127,10 @@
 \providecommand{\propositionautorefname}{Proposición}
 
 \theoremstyle{plain}
+\newtheorem{expected_property}{Propiedad Esperada}[chapter]
+\providecommand{\propositionautorefname}{Propiedad Esperada}
+
+\theoremstyle{plain}
 \newtheoremstyle{exampleplain}
   {}   % Space above
   {}   % Space below
@@ -146,7 +153,7 @@
 \newenvironment{subproof}[1]
   {%
     \begin{enumerate}
-      \item[] \textbf{#1}\\
+      \item[] \textbf{#1}\par
   }
   {%
       \hfill$\rule{1.2ex}{1.2ex}$
@@ -155,6 +162,7 @@
 
 %% Algorithm environment
 \usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\renewcommand{\theHalgocf}{\thechapter.\arabic{algocf}}
 \makeatletter
 \providecommand{\nlref}[1]{\hyperref[#1]{Línea \ref*{#1}}}
 \makeatother
@@ -292,9 +300,9 @@
     {\func{siguiente}\left( #1 \right)}
 }
 \NewDocumentCommand{\idx}{g}{
-  \IfNoValueTF{#1}
-    {\func{índice}}
-    {\func{índice}\left( #1 \right)}
+	\IfNoValueTF{#1}
+	{\text{\sffamily índice}}
+	{\text{\sffamily índice}\left( #1 \right)}
 }
 \NewDocumentCommand{\compress}{g}{
   \IfNoValueTF{#1}
@@ -331,9 +339,97 @@
         }
     }
 }
+\NewDocumentCommand{\dictget}{g g}{
+	\IfNoValueTF{#1}
+		{\func{get}}
+		{
+		\IfNoValueTF{#2}
+			{#1.\func{get}()}
+			{#1.\func{get}\left( #2 \right)}
+		}
+}
+\NewDocumentCommand{\dictadd}{g g}{
+	\IfNoValueTF{#1}
+		{\func{add}}
+		{
+			\IfNoValueTF{#2}
+				{#1.\func{add}(\_)}
+				{#1.\func{add}\left( #2 \right)}
+		}
+}
+\NewDocumentCommand{\filterhash}{g g}{
+	\IfNoValueTF{#1}
+	{\func{hash}}
+	{
+		\IfNoValueTF{#2}
+		{#1.\func{hash}(\_)}
+		{#1.\func{hash}\left( #2 \right)}
+	}
+}
+\NewDocumentCommand{\filteradd}{g g}{
+	\IfNoValueTF{#1}
+	{\func{add}}
+	{
+		\IfNoValueTF{#2}
+		{#1.\func{add}(\_)}
+		{#1.\func{add}\left( #2 \right)}
+	}
+}
+\NewDocumentCommand{\filtercheck}{g g}{
+	\IfNoValueTF{#1}
+	{\func{contains}}
+	{
+		\IfNoValueTF{#2}
+		{#1.\func{contains}(\_)}
+		{#1.\func{contains}\left( #2 \right)}
+	}
+}
+\NewDocumentCommand{\filtermerge}{g g}{
+	\IfNoValueTF{#1}
+	{\func{filterMerge}}
+	{
+		\IfNoValueTF{#2}
+		{#1.\func{filterMerge}(\_)}
+		{#1.\func{filterMerge}\left( #2 \right)}
+	}
+}
+
+\NewDocumentCommand{\intlistdict}{g}{
+	\IfNoValueTF{#1}
+		{\func{IntListDict}}
+		{\func{IntListDict}\left( #1 \right)}
+}
+\NewDocumentCommand{\distributeddict}{g}{
+	\IfNoValueTF{#1}
+		{\func{DistributedDict}}
+		{\func{DistributedDict}\left( #1 \right)}
+}
+\NewDocumentCommand{\bdaydict}{g}{
+	\IfNoValueTF{#1}
+		{\func{BDayDict}}
+		{\func{BDayDict}\left( #1 \right)}
+}
+\NewDocumentCommand{\parallelvector}{g}{
+	\IfNoValueTF{#1}
+		{\func{ParallelVector}}
+		{\func{ParallelVector}\left( #1 \right)}
+}
+\NewDocumentCommand{\bloomfilter}{g}{
+	\IfNoValueTF{#1}
+	{\func{BloomFilter}}
+	{\func{BloomFilter}\left( #1 \right)}
+}
+
+\newcommand{\hash}[3]{\func{Hash}\left( #1, #2, #3 \right)}
 \newcommand{\odlyzko}[6]{\func{Odlyzko}\left( #1, #2, #3, #4, #5, #6 \right)}
 \newcommand{\odlyzkoBody}[6]{\func{OdlyzkoCuerpo}\left( #1, #2, #3, #4, #5, #6 \right)}
+\newcommand{\odlyzkoImplementation}[1]{\func{Odlyzko}\left(#1\right)}
 \newcommand{\howgrave}[6]{\func{Howgrave}\left( #1, #2, #3, #4, #5, #6 \right)}
+\newcommand{\howgraveImplementation}[1]{\func{Howgrave}\left(#1\right)}
+\newcommand{\meetlwe}[6]{\func{MeetLWE}\left( #1, #2, #3, #4, #5, #6 \right)}
+\newcommand{\meetlweBody}[6]{\func{MeetLWECuerpo}\left( #1, #2, #3, #4, #5, #6 \right)}
+\newcommand{\meetlweImplementation}[1]{\func{MeetLWE}\left(#1\right)}
+\newcommand{\meetlweTwoLvlImplementation}[1]{\func{MeetLWE}^{(2)}\left(#1\right)}
 
 %% Algorithm functions
 \NewDocumentCommand{\tbassert}{g}{
@@ -364,6 +460,7 @@
 \newcommand{\norm}[1]{\left|\left| #1 \right|\right|}
 \newcommand{\floor}[1]{\left\lfloor #1 \right\rfloor}
 \newcommand{\ceil}[1]{\left\lceil #1 \right\rceil}
+\newcommand{\round}[1]{\left\lfloor #1 \right\rceil}
 \NewDocumentCommand{\size}{g g}{
   \IfNoValueTF{#1}
     {\left| \phantom{a} \right|} 
@@ -394,7 +491,11 @@
 
 % \graphicspath{ {figures/} {../art/} }% For details see: https://latexref.xyz/dev/latex2e.html#g_t_005cgraphicspath
 \graphicspath{ {assets/} }
+\usepackage{multirow}
+\usepackage{adjustbox}
+\usepackage{svg}
 \usepackage{tikz}
+\usepackage{circuitikz}
 \usetikzlibrary{decorations.pathreplacing, calc}
 
 
@@ -405,6 +506,7 @@
 %%   cheat sheet is here:   https://tug.ctan.org/info/biblatex-cheatsheet/biblatex-cheatsheet.pdf
 
 %% Numerical citations of references
+\usepackage{csquotes}
 \usepackage[style=ext-numeric-comp,giveninits=true,maxbibnames=10,sorting=none,language=american]{biblatex}
 
 % and make some changes to that style
@@ -518,11 +620,19 @@
 
 %%%%%%%%%%%%%%  End preamble %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\ExplSyntaxOn
+\cs_set_protected:Npn \__mitthesis_assemble_CMtitle_list:n #1
+{
+	\emph{#1}
+}
+\ExplSyntaxOff
 
 \begin{document}
 %%% edit the following commands to match your thesis %%%%%%%%%%
 
 \title{Implementación y análisis de Meet-LWE para espacio de claves ternario}
+
+\TitlePageLogos{assets/unc_logo.jpg}{assets/famaf_logo.jpg}{assets/creativecommons_logo.png}
 
 % \Author{Author full name}{Author department}[Author's first PREVIOUS degree][Author's second PREVIOUS degree][...
 % Note that third, fourth, fifth, and sixth arguments are optional [] and may be omitted
@@ -546,10 +656,13 @@
 % NB: department field added with v1.21 in late 2025. It is used ONLY on the Thesis Committee page.
 %
 \Supervisor{Dr. Fernando Virdia}{Profesor asistente en Ciberseguridad}[Surrey Center for Cyber Security, University of Surrey]
-\Supervisor{Dra. Arantxa Zapico}{Profesora adjunta en Computación}[Facultad de Matemática, Astronomía, Física y Computación]
+\ProfessorRepresentative{Dra. Arantxa Zapico}{Profesora adjunta en Computación}[Facultad de Matemática, Astronomía, Física y Computación]
 % \Supervisor{Secunda Castor}{Professor of Research \\ & Professor of Knowledge \\ & Professor of Reason}[Department of Research ]
 % \Supervisor{Quintus Castor}{Professor of Log Dams}[Department of Civil \& Environmental Engineering \\ & Department of All Faculty Who Are Not Members of a Department] 
 % Separate multiple titles or departments with "\\ &".  If not preceded by "\\", an "&" will be converted to the string "&" (an "\&" by itself will be converted to "and"). 
+
+% Optional professor representing the department in the thesis committee:
+% \ProfessorRepresentative{Name}{Academic title}[Department]
 
 
 % Professor who formally accepts theses for your department (e.g., the Graduate Officer, Professor Sméagol,...)
@@ -564,18 +677,18 @@
 
 % Date degree will be issued: \DegreeDate{Month}{year}
 % Valid degree months are February, May, June, or September
-\DegreeDate{Marzo}{2026}
+\DegreeDate{Diciembre}{2026}
 
 
 % Date that final thesis is submitted to department
-%TODO: Complete final date of submission
-\ThesisDate{28 de febrero del 2026}
+\ThesisDate{16 de diciembre del 2026}
 
 % If at least one thesis reader is included, a committee members page will be automatically generated.
 % The MIT libraries do not set a format for the committee members page, and if you prefer to use your own format,
 % omit ALL readers here and insert your page just before the abstract.
-% TODO: Complete with final commitee
-\Reader{Dr. Nicolás Wolovick}{Profesor asociado en Computación}{Facultad de Matemática, Astronomía, Física y Computación}
+\Reader{Dr. Nicolás Wolovick}{Profesor asociado y Director de la carrera de Computación}{Facultad de Matemática, Astronomía, Física y Computación}
+\Reader{Dr. Luis Biedma}{Profesor adjunto en Computación}{Facultad de Matemática, Astronomía, Física y Computación}
+\Reader{Dr. Miguel Pagano}{Profesor asociado en Computación}{Facultad de Matemática, Astronomía, Física y Computación}
 
 %% Are your readers running off the page?  You can move the page heading upward by uncommenting this command:
 % \CMPShortenTop
@@ -663,11 +776,10 @@
 \include{sections/01-introduction}% .tex extension is presumed
 \include{sections/02-background}
 \include{sections/03-high_level_description}
-\include{sections/04-implementation}
-\include{sections/05-attack-analysis}
-\include{sections/06-comparison}
-\include{sections/07-sparse_secret_optimization}
-\include{sections/08-conclusion}
+\include{sections/04-theoretical_analysis}
+\include{sections/05-implementation}
+\include{sections/06-attack-analysis}
+\include{sections/07-conclusion}
 
 %%% Appendices of thesis  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
