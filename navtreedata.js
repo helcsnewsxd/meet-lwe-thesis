@@ -57,9 +57,9 @@ var NAVTREE =
       [ "CMake Presets", "md_HACKING.html#autotoc_md55", null ],
       [ "Quick Development Workflow", "md_HACKING.html#autotoc_md56", null ],
       [ "Developer Targets", "md_HACKING.html#autotoc_md57", [
-        [ "<tt>coverage</tt>", "md_HACKING.html#autotoc_md58", null ],
-        [ "<tt>format-check</tt> and <tt>format-fix</tt>", "md_HACKING.html#autotoc_md59", null ],
-        [ "<tt>spell-check</tt> and <tt>spell-fix</tt>", "md_HACKING.html#autotoc_md60", null ]
+        [ "<span class=\"tt\">coverage</span>", "md_HACKING.html#autotoc_md58", null ],
+        [ "<span class=\"tt\">format-check</span> and <span class=\"tt\">format-fix</span>", "md_HACKING.html#autotoc_md59", null ],
+        [ "<span class=\"tt\">spell-check</span> and <span class=\"tt\">spell-fix</span>", "md_HACKING.html#autotoc_md60", null ]
       ] ],
       [ "Project Structure", "md_HACKING.html#autotoc_md61", null ]
     ] ],
@@ -94,8 +94,9 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "MurmurHash3_8cpp.html",
-"index.html#autotoc_md7"
+"md_BUILDING.html#autotoc_md40"
 ];
 
-var SYNCONMSG = 'click to disable panel synchronisation';
-var SYNCOFFMSG = 'click to enable panel synchronisation';
+var SYNCONMSG = 'click to disable panel synchronization';
+var SYNCOFFMSG = 'click to enable panel synchronization';
+var LISTOFALLMEMBERS = 'List of all members';

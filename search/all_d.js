@@ -10,5 +10,5 @@ var searchData=
   ['on_20apple_20silicon_7',['Building on Apple Silicon',['../md_BUILDING.html#autotoc_md42',1,'']]],
   ['on_20slurm_20clusters_20serafín_8',['Running on SLURM Clusters (Serafín)',['../index.html#autotoc_md24',1,'']]],
   ['operator_5b_5d_9',['operator[]',['../classmatrix_1_1vector.html#ac0f7fcdae40c41eac6136f6c82a7a12e',1,'matrix::vector::operator[]()'],['../classmatrix_1_1matrix.html#a144192b2bf46332f4e21be21da6ac236',1,'matrix::matrix::operator[]()']]],
-  ['options_10',['options',['../index.html#autotoc_md16',1,'Howgrave Graham: Options'],['../index.html#autotoc_md20',1,'Meet-LWE: Options'],['../index.html#autotoc_md12',1,'Odlyzko: Options'],['../md_BUILDING.html#autotoc_md46',1,'Run with Catch2 Options']]]
+  ['options_10',['Options',['../index.html#autotoc_md16',1,'Howgrave Graham: Options'],['../index.html#autotoc_md20',1,'Meet-LWE: Options'],['../index.html#autotoc_md12',1,'Odlyzko: Options'],['../md_BUILDING.html#autotoc_md46',1,'Run with Catch2 Options']]]
 ];
