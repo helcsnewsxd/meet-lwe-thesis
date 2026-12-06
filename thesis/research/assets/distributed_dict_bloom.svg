@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1550" viewBox="0 0 1300 1550" role="img" aria-labelledby="desc">
+  <desc id="desc">Redibujo limpio del boceto: D.add envía la inserción al diccionario local elegido y agrega la clave al filtro F; las consultas de los diccionarios locales convergen en una unión, luego se evalúa F.contains(k), con ramas verdadera a D.get(k) y falsa a vacío.</desc>
+  <defs>
+    <marker id="arrow-add" markerWidth="14" markerHeight="14" refX="11" refY="7" orient="auto"><path d="M1 1 L13 7 L1 13 Z" fill="#167568"/></marker>
+    <marker id="arrow-query" markerWidth="14" markerHeight="14" refX="11" refY="7" orient="auto"><path d="M1 1 L13 7 L1 13 Z" fill="#315c83"/></marker>
+    <style>
+      text {font-family:'Latin Modern Sans','Arial',sans-serif;fill:#1d2d38}
+      .operation {font-family:'Latin Modern Mono','DejaVu Sans Mono',monospace;font-size:40px;font-weight:600}
+      .formula {font-family:'Latin Modern Mono','DejaVu Sans Mono',monospace;font-size:29px;font-weight:600}
+      .label {font-size:30px;font-weight:600}
+      .muted {fill:#6a7b85}
+      .accent {fill:#12685e}
+      .tag-text {fill:#fff}
+      .container {fill:#fff;stroke:#506777;stroke-width:3}
+      .local {fill:#f7f9fa;stroke:#607783;stroke-width:3}
+      .target {fill:#f1f7f5;stroke:#167568;stroke-width:4}
+      .query {fill:#f4f7fa;stroke:#315c83;stroke-width:3}
+      .arrow-add {fill:none;stroke:#167568;stroke-width:4}
+      .arrow-query {fill:none;stroke:#315c83;stroke-width:3.5}
+    </style>
+  </defs>
+  <rect width="1300" height="1550" fill="#fff"/>
+
+  <!-- Contenedor general D -->
+  <rect x="45" y="205" width="1210" height="1280" rx="22" class="container"/>
+  <rect x="72" y="181" width="90" height="52" rx="12" fill="#253f52"/>
+  <text x="117" y="218" text-anchor="middle" class="label tag-text">D</text>
+
+  <!-- Inserción hacia el diccionario local elegido -->
+  <text x="650" y="92" text-anchor="middle" class="operation">D.add(iₚ, k, e)</text>
+  <path d="M650 112 V325" class="arrow-add" marker-end="url(#arrow-add)"/>
+
+  <rect x="95" y="350" width="300" height="245" rx="14" class="local"/>
+  <rect x="500" y="350" width="300" height="245" rx="14" class="target"/>
+  <rect x="905" y="350" width="300" height="245" rx="14" class="local"/>
+  <text x="245" y="398" text-anchor="middle" class="label">proceso 0</text>
+  <text x="650" y="398" text-anchor="middle" class="label accent">proceso iₚ</text>
+  <text x="1055" y="398" text-anchor="middle" class="label">proceso p−1</text>
+  <text x="245" y="458" text-anchor="middle" class="operation">D.L₀</text>
+  <text x="245" y="520" text-anchor="middle" class="formula muted">⋯ elementos ⋯</text>
+  <text x="650" y="452" text-anchor="middle" class="formula accent">D.Lᵢₚ.add(k,e)</text>
+  <text x="650" y="505" text-anchor="middle" class="formula accent">Fᵢₚ.add(k)</text>
+  <text x="1055" y="458" text-anchor="middle" class="operation">D.Lₚ₋₁</text>
+  <text x="1055" y="520" text-anchor="middle" class="formula muted">⋯ elementos ⋯</text>
+  <text x="448" y="480" text-anchor="middle" class="label muted">…</text>
+  <text x="852" y="480" text-anchor="middle" class="label muted">…</text>
+
+  <!-- Consultas locales que convergen en la unión -->
+  <path d="M245 595 V700" class="arrow-query" marker-end="url(#arrow-query)"/>
+  <path d="M650 595 V700" class="arrow-query" marker-end="url(#arrow-query)"/>
+  <path d="M1055 595 V700" class="arrow-query" marker-end="url(#arrow-query)"/>
+  <text x="245" y="747" text-anchor="middle" class="formula">D.L₀.get(k)</text>
+  <text x="650" y="747" text-anchor="middle" class="formula">D.Lᵢₚ.get(k)</text>
+  <text x="1055" y="747" text-anchor="middle" class="formula">D.Lₚ₋₁.get(k)</text>
+
+  <path d="M245 770 V865 H650 M650 770 V865 M1055 770 V865 H650 V920" class="arrow-query" marker-end="url(#arrow-query)"/>
+  <circle cx="650" cy="955" r="42" fill="#eef3f7" stroke="#315c83" stroke-width="3.5"/>
+  <text x="650" y="970" text-anchor="middle" class="operation" font-size="48">∪</text>
+
+  <!-- Decisión según el filtro F, con ramas true y false como en el boceto -->
+  <path d="M650 997 V1070" class="arrow-query" marker-end="url(#arrow-query)"/>
+  <rect x="430" y="1080" width="440" height="100" rx="14" class="query"/>
+  <text x="650" y="1142" text-anchor="middle" class="operation">D.F.contains(k)</text>
+
+  <path d="M650 1180 V1270" class="arrow-query" marker-end="url(#arrow-query)"/>
+  <text x="674" y="1233" class="formula">true</text>
+  <text x="650" y="1320" text-anchor="middle" class="operation">D.get(k)</text>
+
+  <path d="M870 1130 H1030" class="arrow-query" marker-end="url(#arrow-query)"/>
+  <text x="940" y="1114" text-anchor="middle" class="formula">false</text>
+  <text x="1082" y="1142" text-anchor="middle" class="operation">∅</text>
+</svg>
