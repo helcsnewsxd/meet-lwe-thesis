@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1150" viewBox="0 0 1500 1150" role="img" aria-labelledby="desc">
+  <desc id="desc">El vector paralelo guarda una lista local por proceso. La inserción va a la lista del proceso indicado. Para iterar, las listas se concatenan en orden y se reparten rangos globales contiguos de hasta r elementos entre los procesos.</desc>
+  <defs>
+    <marker id="arrow-add" markerWidth="14" markerHeight="14" refX="11" refY="7" orient="auto"><path d="M1 1 L13 7 L1 13 Z" fill="#167568"/></marker>
+    <marker id="arrow-range" markerWidth="14" markerHeight="14" refX="11" refY="7" orient="auto"><path d="M1 1 L13 7 L1 13 Z" fill="#315c83"/></marker>
+    <style>
+      text {font-family:'Latin Modern Sans','Arial',sans-serif;fill:#1d2d38}
+      .operation {font-family:'Latin Modern Mono','DejaVu Sans Mono',monospace;font-size:43px;font-weight:600}
+      .formula {font-family:'Latin Modern Mono','DejaVu Sans Mono',monospace;font-size:35px;font-weight:600}
+      .label {font-size:33px;font-weight:600}
+      .small {font-family:'Latin Modern Mono','DejaVu Sans Mono',monospace;font-size:25px;font-weight:600}
+      .process {font-size:28px;font-weight:400}
+      .muted {fill:#6a7b85}
+      .tag-text {fill:#fff}
+      .container {fill:#fff;stroke:#506777;stroke-width:3}
+      .local {fill:#f7f9fa;stroke:#607783;stroke-width:3}
+      .target {fill:#f1f7f5;stroke:#167568;stroke-width:4}
+      .range-card {fill:#f4f7fa;stroke:#315c83;stroke-width:2.8}
+      .range-call {fill:#fff;stroke:#315c83;stroke-width:2.8}
+      .arrow-add {fill:none;stroke:#167568;stroke-width:4}
+      .arrow-range {fill:none;stroke:#315c83;stroke-width:3.5}
+      .item {fill:#fff;stroke:#98a8b1;stroke-width:1.8}
+    </style>
+  </defs>
+  <rect width="1500" height="1150" fill="#fff"/>
+
+  <text x="815" y="108" text-anchor="middle" class="operation">V.add(iₚ, e)</text>
+  <path d="M815 125 V283" class="arrow-add" marker-end="url(#arrow-add)"/>
+
+  <rect x="65" y="215" width="1370" height="270" rx="22" class="container"/>
+  <rect x="92" y="191" width="92" height="52" rx="12" fill="#253f52"/>
+  <text x="138" y="228" text-anchor="middle" class="label tag-text">V</text>
+  <text x="105" y="278" class="label">V.L</text>
+  <text x="1390" y="278" text-anchor="end" class="formula">|V.L| = p</text>
+
+  <rect x="90" y="300" width="230" height="145" rx="14" class="local"/>
+  <rect x="365" y="300" width="230" height="145" rx="14" class="local"/>
+  <rect x="700" y="300" width="230" height="145" rx="14" class="target"/>
+  <rect x="1165" y="300" width="250" height="145" rx="14" class="local"/>
+
+  <text x="205" y="339" text-anchor="middle" class="process">proceso 0</text>
+  <text x="205" y="376" text-anchor="middle" class="formula">V.L₀</text>
+  <rect x="127" y="396" width="48" height="32" rx="7" class="item"/>
+  <rect x="181" y="396" width="48" height="32" rx="7" class="item"/>
+  <rect x="235" y="396" width="48" height="32" rx="7" class="item"/>
+
+  <text x="480" y="339" text-anchor="middle" class="process">proceso 1</text>
+  <text x="480" y="376" text-anchor="middle" class="formula">V.L₁</text>
+  <rect x="402" y="396" width="48" height="32" rx="7" class="item"/>
+  <rect x="456" y="396" width="48" height="32" rx="7" class="item"/>
+  <rect x="510" y="396" width="48" height="32" rx="7" class="item"/>
+
+  <text x="780" y="339" text-anchor="middle" class="process">proceso iₚ</text>
+  <text x="780" y="376" text-anchor="middle" class="formula">V.Lᵢₚ</text>
+  <rect x="737" y="396" width="48" height="32" rx="7" class="item"/>
+  <rect x="791" y="396" width="48" height="32" rx="7" class="item"/>
+  <rect x="845" y="396" width="48" height="32" rx="7" fill="#167568" stroke="#12685e" stroke-width="2"/>
+  <text x="869" y="412" text-anchor="middle" dominant-baseline="middle" class="process tag-text">e</text>
+
+  <text x="1290" y="339" text-anchor="middle" class="process">proceso p−1</text>
+  <text x="1290" y="376" text-anchor="middle" class="formula">V.Lₚ₋₁</text>
+  <rect x="1212" y="396" width="48" height="32" rx="7" class="item"/>
+  <rect x="1266" y="396" width="48" height="32" rx="7" class="item"/>
+  <rect x="1320" y="396" width="48" height="32" rx="7" class="item"/>
+
+  <text x="342" y="385" text-anchor="middle" class="label muted">…</text>
+  <text x="647" y="385" text-anchor="middle" class="label muted">…</text>
+  <text x="1047" y="385" text-anchor="middle" class="label muted">…</text>
+
+  <path d="M750 485 V575" class="arrow-range" marker-end="url(#arrow-range)"/>
+  <text x="750" y="625" text-anchor="middle" class="formula">V.L₀ ++ V.L₁ ++ ⋯ ++ V.Lₚ₋₁</text>
+
+  <rect x="95" y="660" width="290" height="88" rx="12" fill="#edf2f5" stroke="#607783" stroke-width="2.5"/>
+  <rect x="385" y="660" width="245" height="88" rx="12" fill="#f4f7f8" stroke="#607783" stroke-width="2.5"/>
+  <rect x="630" y="660" width="300" height="88" rx="12" fill="#eef5f2" stroke="#607783" stroke-width="2.5"/>
+  <rect x="930" y="660" width="120" height="88" rx="12" fill="#fff" stroke="#fff"/>
+  <rect x="1050" y="660" width="355" height="88" rx="12" fill="#edf2f5" stroke="#607783" stroke-width="2.5"/>
+  <text x="240" y="715" text-anchor="middle" class="formula">V.L₀</text>
+  <text x="507" y="715" text-anchor="middle" class="formula">V.L₁</text>
+  <text x="780" y="715" text-anchor="middle" class="formula">V.Lᵢₚ</text>
+  <text x="990" y="715" text-anchor="middle" class="label muted">…</text>
+  <text x="1227" y="715" text-anchor="middle" class="formula">V.Lₚ₋₁</text>
+
+  <path d="M750 750 V835" class="arrow-range" marker-end="url(#arrow-range)"/>
+  <text x="100" y="805" class="formula">m = |V|</text>
+  <text x="1395" y="805" text-anchor="end" class="formula">r = ⌈m/p⌉</text>
+  <rect x="535" y="835" width="430" height="64" rx="14" class="range-call"/>
+  <text x="750" y="878" text-anchor="middle" class="operation">V.get(start, r)</text>
+
+  <rect x="85" y="975" width="300" height="145" rx="14" class="range-card"/>
+  <rect x="410" y="975" width="300" height="145" rx="14" class="range-card"/>
+  <rect x="790" y="975" width="300" height="145" rx="14" class="range-card"/>
+  <rect x="1115" y="975" width="300" height="145" rx="14" class="range-card"/>
+  <path d="M750 899 V930 H235 V962 M750 930 H560 V962 M750 930 H940 V962" class="arrow-range" marker-end="url(#arrow-range)"/>
+  <path d="M750 930 H1265 V962" class="arrow-range"/>
+  <text x="235" y="1015" text-anchor="middle" class="process">proceso 0</text>
+  <text x="235" y="1058" text-anchor="middle" class="formula">[0, r)</text>
+  <text x="235" y="1098" text-anchor="middle" class="small">start = 0</text>
+  <text x="560" y="1015" text-anchor="middle" class="process">proceso 1</text>
+  <text x="560" y="1058" text-anchor="middle" class="formula">[r, 2r)</text>
+  <text x="560" y="1098" text-anchor="middle" class="small">start = r</text>
+  <text x="940" y="1058" text-anchor="middle" class="label muted">…</text>
+  <text x="1265" y="1015" text-anchor="middle" class="process">proceso p−1</text>
+  <text x="1265" y="1058" text-anchor="middle" class="formula">[(p−1)r, m)</text>
+  <text x="1265" y="1098" text-anchor="middle" class="small">start = (p−1)r</text>
+</svg>

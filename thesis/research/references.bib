@@ -1,0 +1,483 @@
+%% Sample bibliography file for mitthesis.cls
+%%
+%% Revised: 01 August 2024
+%% Copyright John H. Lienhard, MIT
+%% Offered under the MIT license: https://ctan.org/license/mit 
+
+%% REFER TO biblatex documentation for details about possible fields
+%% bibtex support depends on the bibtex style (.bst) and is usually more limited
+
+%% article requires these fields: author, title, journaltitle, year/date
+%%
+%% Optional fields in biblatex: translator, annotator, commentator, subtitle,
+%%		titleaddon, editor, editora, editorb, editorc, journalsubtitle,
+%%		journaltitleaddon, issuetitle, issuesubtitle,
+%%		issuetitleaddon, language, origlanguage, series, volume,
+%%		number, eid, issue, month, pages, version, note, issn, addendum,
+%%		pubstate, doi, eprint, eprintclass, eprinttype, url, urldate
+
+%% book requires these fields: author, title, year/date
+%%
+%% Optional fields: editor, editora, editorb, editorc, translator,
+%%		annotator, commentator, introduction, foreword, afterword,
+%%		subtitle, titleaddon, maintitle, mainsubtitle, maintitleaddon,
+%%		language, origlanguage, volume, part, edition, volumes, series,
+%%		number, note, publisher, location, isbn, eid, chapter, pages,
+%%		pagetotal, addendum, pubstate, doi, eprint, eprintclass,
+%%		eprinttype, url, urldate
+ 	
+%% inproceedings requires these fields: author, title, booktitle, year/date
+%%
+%% Optional fields: editor, subtitle, titleaddon, maintitle,
+%%		mainsubtitle, maintitleaddon, booksubtitle, booktitleaddon,
+%%		eventtitle, eventtitleaddon, eventdate, venue, language,
+%%		volume, part, volumes, series, number, note, organization,
+%%		publisher, location, month, isbn, eid, chapter, pages, addendum,
+%%		pubstate, doi, eprint, eprintclass, eprinttype, url, urldate
+
+%% report requires these fields: author, title, type, institution, year/date
+%%
+%% Optional fields: subtitle, titleaddon, language, number, version,
+%%		note, location, month, isrn, eid, chapter, pages, pagetotal,
+%%		addendum, pubstate, doi, eprint, eprintclass, eprinttype, url,urldate
+
+%% incollection requires these fields:  author, title, editor, booktitle, year/date
+%%
+%% Optional fields: editor, editora, editorb, editorc, translator,
+%%		annotator, commentator, introduction, foreword, afterword,
+%%		subtitle, titleaddon, maintitle, mainsubtitle, maintitleaddon,
+%%		booksubtitle, booktitleaddon, language, origlanguage, volume,
+%%		part, edition, volumes, series, number, note, publisher,
+%%		location, isbn, eid, chapter, pages, addendum, pubstate, doi,
+%%		eprint, eprintclass, eprinttype, url, urldate
+
+%% phdthesis requires these fields: author, title, type, institution, year/date
+%%
+%% Optional fields: subtitle, titleaddon, language, note, location,
+%%		month, isbn, eid, chapter, pages, pagetotal, addendum, pubstate,
+%%		doi, eprint, eprintclass, eprinttype, url, urldate
+%%
+%% Use the type field to specify the type of thesis. type = {},
+
+%% proceedings requires these fields: title, year/date
+%%
+%%	Optional fields: editor, subtitle, titleaddon, maintitle,
+%%		mainsubtitle, maintitleaddon, eventtitle, eventtitleaddon, eventdate, venue, language, volume, part, volumes, series,
+%%		number, note, organization, publisher, location, month, isbn, eid, chapter, pages, pagetotal, addendum, pubstate, doi, eprint,
+%%		eprintclass, eprinttype, url, urldate
+
+%% manual requires these fields: author/editor, title, year/date
+%%
+%% Optional fields: subtitle, titleaddon, language, edition, type,
+%%		series, number, version, note, organization, publisher,
+%%		location, isbn, eid, chapter, pages, pagetotal, addendum,
+%%		pubstate, doi, eprint, eprintclass, eprinttype, url, urldate
+
+%% online requires these fields: author/editor, title, year/date, doi/eprint/url
+%%
+%% Optional fields: subtitle, titleaddon, language, version, note,
+%%		organization, month, addendum, pubstate, eprintclass, eprinttype, urldate
+
+%% misc requires these fields: author/editor, title, year/date
+%%
+%% Optional fields: subtitle, titleaddon, language, howpublished, type, version, note, 
+%%		organization, location, month, addendum, pubstate, doi, eprint, eprintclass, 
+%%		eprinttype, url, urldate
+
+@phdthesis{fvirdia_thesis,
+  title = "Post-Quantum Cryptography: Cryptanalysis and Implementation",
+  abstract = "Post-quantum cryptography is the field of study and development of
+              cryptographic primitives providing security in the presence of
+              adversaries capable of running large-scale error-tolerant quantum
+              computations. Works in this area span from theoretical analysis of
+              security definitions and protocols, to the research of classical
+              and quantum cryptanalytic algorithms, to the development of
+              cryptographic schemes that can be deployed for real-world usage. In
+              this thesis, we investigate three topics in practical post-quantum
+              cryptography. First, we research quantum circuit depth-width
+              trade-offs in the case of Grover{\textquoteright}s algorithm and
+              how these impact the cost of running key-search attacks against
+              block ciphers. Such attacks have been proposed by the US National
+              Institute of Standards and Technology as benchmarks to define
+              quantum security, and hence their cost should be well understood.
+              Furthermore, Grover speed-ups are a component of many quantum
+              attacks, making the study of these trade-offs of independent
+              interest. Second, we study the {"}primal attack{"} on lattice-based
+              cryptosystems. This consists of using lattice reduction to recover
+              an unusually short vector in a q-ary lattice, which results in a
+              break of LWE- and NTRU-based schemes. We compare two alternative
+              heuristics used to estimate the expected cost of this attack due to
+              Gama et al. (Eurocrypt 2008) and Alkim et al. (USENIX 2016) and
+              provide experimental evidence of the validity of the latter. Then,
+              using the techniques introduced in Dachman-Soled et al. (Crypto
+              2020), we continue this line of work to provide estimates on the
+              full probability distribution of the cost of the attack, providing
+              further experimental validation. In the last chapter, we move our
+              focus from cryptanalysis to implementation. We implement a
+              lattice-based actively secure key encapsulation mechanism on a
+              currently commercially available smart card from the SLE 78 family
+              by Infineon. We do this by repurposing classic arithmetic
+              techniques that enable us to take advantage of the card{
+              \textquoteright}s RSA coprocessor to compute polynomial
+              multiplications in Z\_q [x]/(x\textasciicircum{}256 +1). The
+              resulting scheme, a variant of Kyber768, runs key generation in
+              79.6 ms, encapsulation in 102.4 ms, and decapsulation in 132.7 ms.
+              Our techniques can be adapted to other RSA/ECC coprocessors and
+              demonstrate the feasibility of repurposing already deployed
+              cryptographic coprocessors to run post-quantum encryption with
+              reasonable performances. ",
+  keywords = "Post-quantum cryptography, Lattice-based cryptography,
+              Cryptanalysis, Lattice reduction",
+  author = "Fernando Virdia",
+  year = "2021",
+  language = "English",
+  school = "Royal Holloway, University of London",
+}
+
+@inproceedings{DBLP:conf/stoc/Regev05,
+  author = {Oded Regev},
+  editor = {Harold N. Gabow and Ronald Fagin},
+  title = {On lattices, learning with errors, random linear codes, and
+           cryptography},
+  booktitle = {Proceedings of the 37th Annual {ACM} Symposium on Theory of
+               Computing, Baltimore, MD, USA, May 22-24, 2005},
+  pages = {84--93},
+  publisher = {{ACM}},
+  year = {2005},
+  url = {https://doi.org/10.1145/1060590.1060603},
+  doi = {10.1145/1060590.1060603},
+  timestamp = {Mon, 30 Mar 2026 15:37:35 +0200},
+  biburl = {https://dblp.org/rec/conf/stoc/Regev05.bib},
+  bibsource = {dblp computer science bibliography, https://dblp.org},
+}
+
+@inproceedings{DBLP:conf/ants/HoffsteinPS98,
+  author = {Jeffrey Hoffstein and Jill Pipher and Joseph H. Silverman},
+  editor = {Joe Buhler},
+  title = {{NTRU:} {A} Ring-Based Public Key Cryptosystem},
+  booktitle = {Algorithmic Number Theory, Third International Symposium,
+               ANTS-III, Portland, Oregon, USA, June 21-25, 1998, Proceedings},
+  series = {Lecture Notes in Computer Science},
+  pages = {267--288},
+  publisher = {Springer},
+  year = {1998},
+  url = {https://doi.org/10.1007/BFb0054868},
+  doi = {10.1007/BFB0054868},
+  timestamp = {Sat, 30 Sep 2023 09:34:28 +0200},
+  biburl = {https://dblp.org/rec/conf/ants/HoffsteinPS98.bib},
+  bibsource = {dblp computer science bibliography, https://dblp.org},
+}
+
+@inproceedings{DBLP:conf/crypto/Howgrave-Graham07,
+  author = {Nick Howgrave{-}Graham},
+  editor = {Alfred Menezes},
+  title = {A Hybrid Lattice-Reduction and Meet-in-the-Middle Attack Against {
+           NTRU}},
+  booktitle = {Advances in Cryptology - {CRYPTO} 2007, 27th Annual International
+               Cryptology Conference, Santa Barbara, CA, USA, August 19-23, 2007,
+               Proceedings},
+  series = {Lecture Notes in Computer Science},
+  pages = {150--169},
+  publisher = {Springer},
+  year = {2007},
+  url = {https://doi.org/10.1007/978-3-540-74143-5\_9},
+  doi = {10.1007/978-3-540-74143-5\_9},
+  timestamp = {Tue, 14 May 2019 10:00:48 +0200},
+  biburl = {https://dblp.org/rec/conf/crypto/Howgrave-Graham07.bib},
+  bibsource = {dblp computer science bibliography, https://dblp.org},
+}
+
+@techreport{howgrave_techreport,
+  title = {A Meet-In-The-Middle Attack on an {NTRU} Private Key},
+  author = {Nick Howgrave-Graham, Joseph H. Silverman, William Whyte},
+  institution = {NTRU Cryptosystems},
+  number = {004},
+  version = {2},
+  year = {2003},
+  month = {June},
+  url = {https://ntru.org/f/tr/tr004v2.pdf},
+}
+
+@inproceedings{DBLP:conf/crypto/May21,
+  author = {Alexander May},
+  editor = {Tal Malkin and Chris Peikert},
+  title = {How to Meet Ternary {LWE} Keys},
+  booktitle = {Advances in Cryptology - {CRYPTO} 2021 - 41st Annual
+               International Cryptology Conference, {CRYPTO} 2021, Virtual Event,
+               August 16-20, 2021, Proceedings, Part {II}},
+  series = {Lecture Notes in Computer Science},
+  pages = {701--731},
+  publisher = {Springer},
+  year = {2021},
+  url = {https://doi.org/10.1007/978-3-030-84245-1\_24},
+  doi = {10.1007/978-3-030-84245-1\_24},
+  timestamp = {Mon, 16 Aug 2021 09:08:14 +0200},
+  biburl = {https://dblp.org/rec/conf/crypto/May21.bib},
+  bibsource = {dblp computer science bibliography, https://dblp.org},
+}
+
+@misc{cryptoeprint:2010/189,
+  author = {Nick Howgrave-Graham and Antoine Joux},
+  title = {New generic algorithms for hard knapsacks},
+  howpublished = {Cryptology {ePrint} Archive, Paper 2010/189},
+  year = {2010},
+  url = {https://eprint.iacr.org/2010/189},
+}
+
+@book{DBLP:books/daglib/0028245,
+  author = {David A. Patterson and John L. Hennessy},
+  title = {Computer Organization and Design - The Hardware / Software Interface
+           (Revised 4th Edition)},
+  series = {The Morgan Kaufmann Series in Computer Architecture and Design},
+  publisher = {Academic Press},
+  year = {2012},
+  url = {http://www.elsevierdirect.com/product.jsp?isbn=9780123747501},
+  isbn = {978-0-12-374750-1},
+  timestamp = {Thu, 13 Apr 2023 19:55:44 +0200},
+  biburl = {https://dblp.org/rec/books/daglib/0028245.bib},
+  bibsource = {dblp computer science bibliography, https://dblp.org},
+}
+
+@book{DBLP:books/lib/Knuth97,
+  author = {Donald Ervin Knuth},
+  title = {The art of computer programming, Volume {I:} Fundamental Algorithms,
+           3rd Edition},
+  publisher = {Addison-Wesley},
+  year = {1997},
+  url = {https://www.worldcat.org/oclc/312910844},
+  isbn = {0201896834},
+  timestamp = {Fri, 17 Jul 2020 16:12:39 +0200},
+  biburl = {https://dblp.org/rec/books/lib/Knuth97.bib},
+  bibsource = {dblp computer science bibliography, https://dblp.org},
+}
+
+
+@book{degroot2012probability,
+  title = {Probability and Statistics},
+  author = {DeGroot, M.H. and Schervish, M.J.},
+  isbn = {9780321500465},
+  lccn = {2010001486},
+  url = {https://books.google.com.ar/books?id=4TlEPgAACAAJ},
+  year = {2012},
+  publisher = {Addison-Wesley},
+}
+
+@book{DBLP:books/crc/MenezesOV96,
+  author = {Alfred Menezes and Paul C. van Oorschot and Scott A. Vanstone},
+  title = {Handbook of Applied Cryptography},
+  publisher = {{CRC} Press},
+  year = {1996},
+  url = {http://cacr.uwaterloo.ca/hac/},
+  doi = {10.1201/9781439821916},
+  isbn = {0-8493-8523-7},
+  timestamp = {Mon, 16 Sep 2019 14:43:14 +0200},
+  biburl = {https://dblp.org/rec/books/crc/MenezesOV96.bib},
+  bibsource = {dblp computer science bibliography, https://dblp.org},
+}
+
+@book{stewart2015calculus,
+  title = {Calculus},
+  author = {Stewart, J.},
+  isbn = {9781305480513},
+  url = {https://books.google.com.ar/books?id=spiaBAAAQBAJ},
+  year = {2015},
+  publisher = {Cengage Learning},
+}
+
+@book{DBLP:books/cu/LeskovecRU14,
+  author = {Jure Leskovec and Anand Rajaraman and Jeffrey D. Ullman},
+  title = {Mining of Massive Datasets, 2nd Ed},
+  publisher = {Cambridge University Press},
+  year = {2014},
+  url = {http://www.mmds.org/},
+  isbn = {978-1107077232},
+  timestamp = {Wed, 10 Jul 2019 10:47:04 +0200},
+  biburl = {https://dblp.org/rec/books/cu/LeskovecRU14.bib},
+  bibsource = {dblp computer science bibliography, https://dblp.org},
+}
+
+@book{DBLP:books/daglib/0016921,
+  author = {John E. Hopcroft and Rajeev Motwani and Jeffrey D. Ullman},
+  title = {Introduction to automata theory, languages, and computation, 3rd
+           Edition},
+  series = {Pearson international edition},
+  publisher = {Addison-Wesley},
+  year = {2007},
+  isbn = {978-0-321-47617-3},
+  timestamp = {Thu, 02 Jan 2020 12:13:44 +0100},
+  biburl = {https://dblp.org/rec/books/daglib/0016921.bib},
+  bibsource = {dblp computer science bibliography, https://dblp.org},
+}
+
+@inbook{book:Applegate_Cook_Dash_Johnson_2014,
+  title = {Dynamic Programming},
+  url = {https://www.math.uwaterloo.ca/~bico/papers/comp_chapterDP.pdf},
+  booktitle = {A Practical Guide to Discrete Optimization},
+  publisher = {University of Waterloo},
+  author = {Applegate, David L. and Cook, William J. and Dash, Sanjeeb and
+            Johnson, David S.},
+  year = {2014},
+}
+
+@misc{URL:GosperHack,
+  title = {Bit Twiddling Hacks},
+  url = {https://graphics.stanford.edu/~seander/bithacks.html#NextBitPermutation
+         },
+  journal = {Standford Computer Graphics Laboratory},
+  author = {Anderson, Sean Eron},
+}
+
+@article{DBLP:journals/endm/SawadaW07,
+  author = {Joe Sawada and Dennis Chi{-}Him Wong},
+  title = {A fast algorithm to generate Beckett-Gray codes: Extended Abstract},
+  journal = {Electron. Notes Discret. Math.},
+  volume = {29},
+  pages = {571--577},
+  year = {2007},
+  url = {https://doi.org/10.1016/j.endm.2007.07.091},
+  doi = {10.1016/J.ENDM.2007.07.091},
+  timestamp = {Thu, 20 Feb 2020 15:45:30 +0100},
+  biburl = {https://dblp.org/rec/journals/endm/SawadaW07.bib},
+  bibsource = {dblp computer science bibliography, https://dblp.org},
+}
+
+@article{DBLP:journals/jucs/Doran07,
+  author = {Robert W. Doran},
+  title = {The Gray Code},
+  journal = {J. Univers. Comput. Sci.},
+  volume = {13},
+  number = {11},
+  pages = {1573--1597},
+  year = {2007},
+  url = {https://doi.org/10.3217/jucs-013-11-1573},
+  doi = {10.3217/JUCS-013-11-1573},
+  timestamp = {Thu, 07 Sep 2023 16:42:09 +0200},
+  biburl = {https://dblp.org/rec/journals/jucs/Doran07.bib},
+  bibsource = {dblp computer science bibliography, https://dblp.org},
+}
+
+@book{Mitzenmacher_Upfal,
+  title = {Probability and Computing: Randomization and Probabilistic Techniques
+           in Algorithms and Data Analysis},
+  author = {M. Mitzenmacher and E. Upfal},
+  year = {2017},
+  publisher = {Cambridge University Press},
+  address = {Cambridge, United Kingdom},
+}
+
+@book{DBLP:books/daglib/0023376,
+  author = {Thomas H. Cormen and Charles E. Leiserson and Ronald L. Rivest and
+            Clifford Stein},
+  title = {Introduction to Algorithms, 3rd Edition},
+  publisher = {{MIT} Press},
+  year = {2009},
+  url = {http://mitpress.mit.edu/books/introduction-algorithms},
+  isbn = {978-0-262-03384-8},
+  timestamp = {Mon, 17 Aug 2020 11:36:12 +0200},
+  biburl = {https://dblp.org/rec/books/daglib/0023376.bib},
+  bibsource = {dblp computer science bibliography, https://dblp.org},
+}
+
+@inproceedings{DBLP:conf/vldb/GionisIM99,
+  author = {Aristides Gionis and Piotr Indyk and Rajeev Motwani},
+  editor = {Malcolm P. Atkinson and Maria E. Orlowska and Patrick Valduriez and
+            Stanley B. Zdonik and Michael L. Brodie},
+  title = {Similarity Search in High Dimensions via Hashing},
+  booktitle = {VLDB'99, Proceedings of 25th International Conference on Very
+               Large Data Bases, September 7-10, 1999, Edinburgh, Scotland, {UK}},
+  pages = {518--529},
+  publisher = {Morgan Kaufmann},
+  year = {1999},
+  url = {http://www.vldb.org/conf/1999/P49.pdf},
+  timestamp = {Wed, 11 May 2022 08:53:25 +0200},
+  biburl = {https://dblp.org/rec/conf/vldb/GionisIM99.bib},
+  bibsource = {dblp computer science bibliography, https://dblp.org},
+}
+
+@book{book:intro_real_analysis_trench,
+	author = {William F. Trench},
+	title = {Introduction to real analysis},
+	publisher = {Pearson Education},
+	year = {2010},
+	url = {https://web.williams.edu/Mathematics/sjmiller/public_html/372Fa15/handouts/TRENCH_REAL_ANALYSIS.pdf},
+	isbn = {0-13-045786-8}
+}
+
+@book{book:abstract_algebra_judson,
+		author = {Thomas W. Judson},
+	title = {Abstract Algebra: Theory and Applications},
+	publisher = {Stephen F. Austin State University},
+	year = {2012},
+	url = {https://www.math.colostate.edu/~pries/467/Judson12.pdf}
+}
+
+@software{popovitch_gtl_2024,
+	author  = {Gregory Popovitch},
+	title   = {{Greg's Template Library of useful classes}},
+	version = {1.2.0},
+	date    = {2024-09-20},
+	url     = {https://github.com/greg7mdp/gtl},
+	license = {Apache-2.0}
+}
+
+@online{ankerl2022hashmap,
+	author  = {Ankerl, Martin},
+	title   = {Comprehensive C++ Hashmap Benchmarks 2022},
+	date    = {2022-08-27},
+	url     = {https://martin.ankerl.com/2022/08/27/hashmap-bench-01/}
+}
+
+@article{DBLP:journals/im/BroderM03,
+	author       = {Andrei Z. Broder and
+	Michael Mitzenmacher},
+	title        = {Survey: Network Applications of Bloom Filters: {A} Survey},
+	journal      = {Internet Math.},
+	volume       = {1},
+	number       = {4},
+	pages        = {485--509},
+	year         = {2003},
+	url          = {https://doi.org/10.1080/15427951.2004.10129096},
+	doi          = {10.1080/15427951.2004.10129096},
+	timestamp    = {Sun, 17 May 2020 00:26:29 +0200},
+	biburl       = {https://dblp.org/rec/journals/im/BroderM03.bib},
+	bibsource    = {dblp computer science bibliography, https://dblp.org}
+}
+
+@article{DBLP:journals/rsa/KirschM08,
+	author       = {Adam Kirsch and
+	Michael Mitzenmacher},
+	title        = {Less hashing, same performance: Building a better Bloom filter},
+	journal      = {Random Struct. Algorithms},
+	volume       = {33},
+	number       = {2},
+	pages        = {187--218},
+	year         = {2008},
+	url          = {https://doi.org/10.1002/rsa.20208},
+	doi          = {10.1002/RSA.20208},
+	timestamp    = {Fri, 26 May 2017 22:50:40 +0200},
+	biburl       = {https://dblp.org/rec/journals/rsa/KirschM08.bib},
+	bibsource    = {dblp computer science bibliography, https://dblp.org}
+}
+
+@misc{appleby_smhasher,
+	author       = {Austin Appleby},
+	title        = {{SMHasher}: MurmurHash3 and hash function tests},
+	howpublished = {\url{https://github.com/aappleby/smhasher}},
+	note         = {Repositorio de código fuente.}
+}
+
+@misc{herrador2026meetlwe,
+	author       = {Herrador, Emanuel Nicolás},
+	title        = {{Meet-LWE: Implementaciones de la tesis}},
+	howpublished = {\url{https://github.com/helcsnewsxd/meet-lwe-thesis}},
+	note         = {Repositorio de implementaciones de la tesis},
+	year         = {2026},
+	date         = {2026-12-16}
+}
+
+@online{ccadserafin,
+	author  = {{Centro de Computación de Alto Desempeño, Universidad Nacional de Córdoba}},
+	title   = {{Clúster Serafín}},
+	url     = {https://supercomputo.unc.edu.ar/equipamiento/cluster-serafin/},
+	urldate = {2026-12-04}
+}

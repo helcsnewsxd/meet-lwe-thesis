@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="700" viewBox="0 0 1500 700" role="img" aria-labelledby="desc">
+  <desc id="desc">La inserción con clave k selecciona el diccionario local de índice i; la consulta con clave k prima selecciona el diccionario local de índice j. Cada diccionario local tiene su propio mutex.</desc>
+  <defs>
+    <marker id="arrow-add" markerWidth="14" markerHeight="14" refX="11" refY="7" orient="auto"><path d="M1 1 L13 7 L1 13 Z" fill="#167568"/></marker>
+    <marker id="arrow-query" markerWidth="14" markerHeight="14" refX="11" refY="7" orient="auto"><path d="M1 1 L13 7 L1 13 Z" fill="#315c83"/></marker>
+    <symbol id="padlock" viewBox="0 0 48 56">
+      <path d="M13 23v-8a11 11 0 0 1 22 0v8" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+      <rect x="6" y="21" width="36" height="31" rx="6" fill="#fff" stroke="currentColor" stroke-width="3"/>
+      <circle cx="24" cy="34" r="3.2" fill="currentColor"/>
+      <path d="M24 37v7" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="padlock-filled" viewBox="0 0 48 56">
+      <path d="M13 23v-8a11 11 0 0 1 22 0v8" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+      <rect x="6" y="21" width="36" height="31" rx="6" fill="currentColor" stroke="currentColor" stroke-width="3"/>
+      <circle cx="24" cy="34" r="3.2" fill="#fff"/>
+      <path d="M24 37v7" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+    </symbol>
+    <style>
+      text {font-family:'Latin Modern Sans','Arial',sans-serif;fill:#1d2d38}
+      .operation {font-family:'Latin Modern Mono','DejaVu Sans Mono',monospace;font-size:42px;font-weight:600}
+      .formula {font-family:'Latin Modern Mono','DejaVu Sans Mono',monospace;font-size:35px;font-weight:600}
+      .route-formula {font-family:'Latin Modern Mono','DejaVu Sans Mono',monospace;font-size:29px;font-weight:600}
+      .label {font-size:34px;font-weight:600}
+      .local-op {font-family:'Latin Modern Mono','DejaVu Sans Mono',monospace;font-size:27px;font-weight:600}
+      .muted {fill:#6a7b85}
+      .tag-text {fill:#fff}
+      .add-text {fill:#12685e}
+      .query-text {fill:#315c83}
+      .container {fill:#fff;stroke:#506777;stroke-width:3}
+      .local {fill:#f7f9fa;stroke:#607783;stroke-width:3}
+      .target-add {fill:#f1f7f5;stroke:#167568;stroke-width:4}
+      .target-query {fill:#f1f5f9;stroke:#315c83;stroke-width:4}
+      .route-add {fill:#fff;stroke:#167568;stroke-width:2.8}
+      .route-query {fill:#fff;stroke:#315c83;stroke-width:2.8}
+      .arrow-add {fill:none;stroke:#167568;stroke-width:4}
+      .arrow-query {fill:none;stroke:#315c83;stroke-width:4}
+      .padlock-neutral {color:#607783}
+      .padlock-add {color:#167568}
+      .padlock-query {color:#315c83}
+      .strike-lock {fill:none;stroke:#9b4747;stroke-width:5;stroke-linecap:round}
+    </style>
+  </defs>
+  <rect width="1500" height="700" fill="#fff"/>
+
+  <text x="515" y="72" text-anchor="middle" class="operation">D.add(k, e)</text>
+  <text x="985" y="72" text-anchor="middle" class="operation">D.get(k′)</text>
+  <path d="M515 101 V167" class="arrow-add" marker-end="url(#arrow-add)"/>
+  <path d="M985 101 V167" class="arrow-query" marker-end="url(#arrow-query)"/>
+  <rect x="335" y="175" width="360" height="64" rx="14" class="route-add"/>
+  <rect x="805" y="175" width="360" height="64" rx="14" class="route-query"/>
+  <text x="515" y="217" text-anchor="middle" class="route-formula">i = k &amp; (m − 1)</text>
+  <text x="985" y="217" text-anchor="middle" class="route-formula">j = k′ &amp; (m − 1)</text>
+
+  <rect x="65" y="250" width="1370" height="360" rx="22" class="container"/>
+  <rect x="92" y="226" width="92" height="52" rx="12" fill="#253f52"/>
+  <text x="138" y="263" text-anchor="middle" class="label tag-text">D</text>
+  <text x="105" y="304" class="label">D.L</text>
+  <text x="1390" y="304" text-anchor="end" class="formula">|D.L| = m</text>
+
+  <rect x="80" y="350" width="220" height="210" rx="14" class="local"/>
+  <rect x="350" y="350" width="220" height="210" rx="14" class="local"/>
+  <rect x="630" y="350" width="220" height="210" rx="14" class="target-add"/>
+  <rect x="910" y="350" width="220" height="210" rx="14" class="target-query"/>
+  <rect x="1200" y="350" width="220" height="210" rx="14" class="local"/>
+  <path d="M515 239 L740 348" class="arrow-add" marker-end="url(#arrow-add)"/>
+  <path d="M985 239 L1020 348" class="arrow-query" marker-end="url(#arrow-query)"/>
+
+  <use href="#padlock" x="243" y="352" width="42" height="49" class="padlock-neutral"/>
+  <text x="190" y="444" text-anchor="middle" class="formula">D.L₀</text>
+  <use href="#padlock" x="513" y="352" width="42" height="49" class="padlock-neutral"/>
+  <text x="460" y="444" text-anchor="middle" class="formula">D.L₁</text>
+
+  <use href="#padlock-filled" x="793" y="352" width="42" height="49" class="padlock-add"/>
+  <text x="720" y="418" text-anchor="middle" class="formula">D.Lᵢ</text>
+  <text x="740" y="480" text-anchor="middle" class="local-op add-text">add(k, e)</text>
+
+  <use href="#padlock" x="1073" y="352" width="42" height="49" class="padlock-query"/>
+  <path d="M1070 354 L1118 404 M1118 354 L1070 404" class="strike-lock"/>
+  <text x="1000" y="418" text-anchor="middle" class="formula">D.Lⱼ</text>
+  <text x="1020" y="480" text-anchor="middle" class="local-op query-text">get(k′)</text>
+
+  <use href="#padlock" x="1363" y="352" width="42" height="49" class="padlock-neutral"/>
+  <text x="1310" y="444" text-anchor="middle" class="formula">D.Lₘ₋₁</text>
+
+  <text x="325" y="470" text-anchor="middle" class="label muted">…</text>
+  <text x="600" y="470" text-anchor="middle" class="label muted">…</text>
+  <text x="880" y="470" text-anchor="middle" class="label muted">…</text>
+  <text x="1165" y="470" text-anchor="middle" class="label muted">…</text>
+</svg>

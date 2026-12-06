@@ -64,7 +64,7 @@ auto get_test_instances(const std::string& base_path, bool is_balanced)
     if (entry.is_directory()) {
       const std::string instance_name = entry.path().filename().string();
       const fs::path public_file = entry.path() / "0-public.txt";
-      const fs::path permutation_file = entry.path() / "0-permutation.txt";
+      const fs::path permutation_file = entry.path() / "0-permutation-meetlwe.txt";
       const fs::path private_file = entry.path() / "0-private.txt";
 
       if (fs::exists(public_file) && fs::exists(private_file)) {

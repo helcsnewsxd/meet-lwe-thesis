@@ -92,6 +92,7 @@ def write(
     private_data: Tuple[str, Tuple[npt.NDArray[np.int8], npt.NDArray[np.int8]]]
     | None = None,
     permutation_data: Tuple[str, npt.NDArray[np.intp]] | None = None,
+    permutation_data_meetlwe: Tuple[str, npt.NDArray[np.intp]] | None = None,
 ) -> None:
     """
     Write LWE instance data to the specified files.
@@ -106,6 +107,8 @@ def write(
         Path to the private file and private data (e, s) (default is None).
     permutation_data : Tuple[str, npt.NDArray[np.intp]] | None, optional
         Path to the permutation file and permutation data (default is None).
+    permutation_data_meetlwe : Tuple[str, npt.NDArray[np.intp]] | None, optional
+        Path to the MeetLWE permutation file and permutation data (default is None).
 
     Returns
     -------
@@ -137,6 +140,15 @@ def write(
                 np.savetxt(f, perm, fmt="%d")
                 f.write("\n")
 
+    # Permutation data for MeetLWE
+    if permutation_data_meetlwe:
+        permutation_file_meetlwe, permutations_meetlwe = permutation_data_meetlwe
+        with open(permutation_file_meetlwe, "w") as f:
+            f.write(f"{permutations_meetlwe.shape[0]}\n\n")
+            for perm in permutations_meetlwe:
+                np.savetxt(f, perm, fmt="%d")
+                f.write("\n")
+
 
 # === Random Generation Functions ===
 def get_random(
@@ -149,7 +161,7 @@ def get_random(
 ) -> Tuple[
     Tuple[int, int, np.int32, npt.NDArray[np.int32], npt.NDArray[np.int32]],
     Tuple[npt.NDArray[np.int8], npt.NDArray[np.int8]],
-    Tuple[npt.NDArray[np.intp], npt.NDArray[np.intp]],
+    Tuple[npt.NDArray[np.intp], npt.NDArray[np.intp], npt.NDArray[np.intp]],
 ]:
     """
     Generate a random LWE instance along with secret vectors and permutation data.
@@ -177,6 +189,7 @@ def get_random(
         - public_data: Tuple of (n, w, q, A, b)
         - private_data: Tuple of (e, s)
         - permutation_data: Index permutation vectors
+        - permutation_data_meetlwe: Index permutation vectors for MeetLWE algorithm
     """
 
     # Public and private data
@@ -196,6 +209,12 @@ def get_random(
             ternary_vector.get_good_combinations(s, is_balanced), qnt_combinations[1]
         )
     )
+    good_combinations_meetlwe = list(
+        itertools.islice(
+            ternary_vector.get_good_combinations(s, is_balanced, meetlwe=True),
+            qnt_combinations[1],
+        )
+    )
 
     return (
         (n, w, q, A, b),
@@ -203,6 +222,7 @@ def get_random(
         (
             np.array(bad_combinations, dtype=np.intp),
             np.array(good_combinations, dtype=np.intp),
+            np.array(good_combinations_meetlwe, dtype=np.intp)
         ),
     )
 

@@ -133,8 +133,8 @@ def test_decompress(rep, n):
 @pytest.mark.dependency(name="ternary_decompress_RND", depends=["ternary_decompress"])
 def test_decompress_random():
     n = np.random.randint(1, 60)
-    rep_neg = np.random.randint(0, 1 << n)
-    rep_pos = np.random.randint(0, 1 << n) & ~rep_neg
+    rep_neg = np.random.randint(0, 1 << n, dtype=np.int64)
+    rep_pos = np.random.randint(0, 1 << n, dtype=np.int64) & ~rep_neg
     rep = (rep_neg, rep_pos)
 
     v = tv.decompress(rep, n)
@@ -195,19 +195,25 @@ def test_decompress_v2_random():
 
 
 # === Combination Tests ===
-def check_combination(p, v, is_balanced):
+def check_combination(p, v, is_balanced, meetlwe=False):
     n = v.shape[0]
     w = np.count_nonzero(v)
-    fst, _ = v[p[: n // 2]], v[p[n // 2 :]]
+    fst, snd = v[p[: n // 2]], v[p[n // 2:]]
 
-    condition = np.count_nonzero(fst) == w // 2
+    non_zero_count = w // 4 + (w + 1) // 4 if meetlwe else w // 2
+    condition = np.count_nonzero(fst) == non_zero_count
     if is_balanced:
-        condition = condition and np.sum(fst == -1) == (w // 2) // 2
+        negative_count = (
+            w // 8 + (w // 2 + 1) // 4 if meetlwe else (w // 2) // 2
+        )
+        condition = condition and np.sum(fst == -1) == negative_count
+        if meetlwe:
+            condition = condition and np.sum(snd == -1) == w // 2 - negative_count
 
     return condition
 
 
-def check_get_good_combinations(v, is_balanced, iter):
+def check_get_good_combinations(v, is_balanced, iter, meetlwe=False):
     n = v.shape[0]
     w = np.count_nonzero(v)
     assert isinstance(iter, Iterable)
@@ -216,15 +222,25 @@ def check_get_good_combinations(v, is_balanced, iter):
         combinations.add(tuple(p))
         assert p.shape == (n,)
         assert p.dtype == np.intp
-        assert check_combination(p, v, is_balanced)
+        assert set(p) == set(range(n))
+        assert check_combination(p, v, is_balanced, meetlwe)
 
-    expected_qnt = (
-        comb(w // 2, (w // 2) // 2)
-        * comb((w + 1) // 2, (w // 2 + 1) // 2)
-        * comb(n - w, n // 2 - w // 2)
-        if is_balanced
-        else comb(w, w // 2) * comb(n - w, n // 2 - w // 2)
-    )
+    if is_balanced:
+        negative_count = (
+            w // 8 + (w // 2 + 1) // 4 if meetlwe else (w // 2) // 2
+        )
+        non_zero_count = w // 4 + (w + 1) // 4 if meetlwe else w // 2
+        positive_count = non_zero_count - negative_count
+        expected_qnt = (
+            comb(w // 2, negative_count)
+            * comb((w + 1) // 2, positive_count)
+            * comb(n - w, n // 2 - non_zero_count)
+        )
+    else:
+        non_zero_count = w // 4 + (w + 1) // 4 if meetlwe else w // 2
+        expected_qnt = comb(w, non_zero_count) * comb(
+            n - w, n // 2 - non_zero_count
+        )
     assert len(combinations) == expected_qnt
 
 
@@ -253,6 +269,35 @@ def test_get_good_combinations_random():
 
     iter = tv.get_good_combinations(v, is_balanced)
     check_get_good_combinations(v, is_balanced, iter)
+
+
+@pytest.mark.parametrize(
+    "v, is_balanced",
+    [
+        (np.array([1, -1, 0, 1, -1, 0], dtype=np.int8), True),
+        (np.array([1, -1, 1, 0, 0, 0], dtype=np.int8), False),
+        (np.array([1, -1, 1, -1, 1, -1, 0, 0], dtype=np.int8), True),
+    ],
+)
+@pytest.mark.dependency(name="ternary_good_combs_meetlwe")
+def test_get_good_combinations_meetlwe(v, is_balanced):
+    iter = tv.get_good_combinations(v, is_balanced, meetlwe=True)
+    check_get_good_combinations(v, is_balanced, iter, meetlwe=True)
+
+
+@pytest.mark.repeat(100)
+@pytest.mark.dependency(
+    name="ternary_good_combs_meetlwe_RND",
+    depends=["ternary_good_combs_meetlwe"],
+)
+def test_get_good_combinations_meetlwe_random():
+    n = np.random.randint(2, 9)
+    w = np.random.randint(2, n + 1)
+    is_balanced = np.random.choice([True, False])
+    v = tv.get_random(n, w, np.random.default_rng(), is_balanced)
+
+    iter = tv.get_good_combinations(v, is_balanced, meetlwe=True)
+    check_get_good_combinations(v, is_balanced, iter, meetlwe=True)
 
 
 def check_get_bad_combinations(v, is_balanced, iter):

@@ -1,0 +1,71 @@
+\begin{tikzpicture}[
+    x=1cm,
+    y=0.8cm,
+    bit/.style={
+        draw,
+        minimum width=0.9cm,
+        minimum height=0.9cm,
+        inner sep=0pt,
+        font=\small
+    },
+    hash/.style={font=\small},
+    hash arrow/.style={-latex, thick}
+]
+
+% Filtro vacío: todos los bits comienzan en cero.
+\foreach \i in {0,...,11} {
+    \node[bit] at (\i,4) {0};
+}
+
+% Inserción de x_1 y x_2: las funciones hash activan cinco posiciones.
+\foreach \i/\value in {
+    0/0, 1/1, 2/0, 3/0, 4/1, 5/0,
+    6/1, 7/0, 8/1, 9/0, 10/1, 11/0
+} {
+    \ifnum\value=1
+        \node[bit, fill=gray!40] at (\i,1) {\value};
+    \else
+        \node[bit] at (\i,1) {\value};
+    \fi
+}
+
+% Consulta de y_1 y y_2 sobre el mismo filtro.
+\foreach \i/\value in {
+    0/0, 1/1, 2/0, 3/0, 4/1, 5/0,
+    6/1, 7/0, 8/1, 9/0, 10/1, 11/0
+} {
+    \ifnum\value=1
+        \node[bit, fill=gray!40] at (\i,-2) {\value};
+    \else
+        \node[bit] at (\i,-2) {\value};
+    \fi
+}
+
+% Funciones hash durante la inserción.
+\node[hash] (x1) at (2.6,2.5) {$x_1$};
+\node[hash] (x2) at (6.5,2.5) {$x_2$};
+\node[hash] at (10.0,2.5) {$\cdots$};
+
+\draw[hash arrow] (x1) -- (1,1.56);
+\draw[hash arrow] (x1) -- (4,1.56);
+\draw[hash arrow] (x1) -- (8,1.56);
+\draw[hash arrow] (x2) -- (4,1.56);
+\draw[hash arrow] (x2) -- (6,1.56);
+\draw[hash arrow] (x2) -- (10,1.56);
+
+% Funciones hash al consultar y_1 e y_2.
+\node[hash] (y1) at (2.6,-0.5) {$y_1$};
+\node[hash] (y2) at (6.5,-0.5) {$y_2$};
+\node[hash] at (10.0,-0.5) {$\cdots$};
+
+\draw[hash arrow] (y1) -- (1,-1.44);
+\draw[hash arrow] (y1) -- (3,-1.44);
+\draw[hash arrow] (y1) -- (7,-1.44);
+\draw[hash arrow] (y2) -- (4,-1.44);
+\draw[hash arrow] (y2) -- (6,-1.44);
+\draw[hash arrow] (y2) -- (10,-1.44);
+
+\end{tikzpicture}
+
+
+

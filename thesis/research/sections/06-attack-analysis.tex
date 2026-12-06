@@ -1,0 +1,268 @@
+% From mitthesis package
+% Version: 1.12, 2025/01/31
+% Documentation: https://ctan.org/pkg/mitthesis
+
+\chapter{Resultados experimentales de los algoritmos}
+Una vez presentados los algoritmos combinatorios, sus implementaciones y el análisis de sus complejidades teóricas, corresponde estudiar su comportamiento experimental. Para ello, se evalúan las implementaciones en C++ de Odlyzko, Howgrave-Graham y Meet-LWE~\cite{herrador2026meetlwe}.
+
+En la sección de implementación se describió, para cada algoritmo, la configuración considerada más eficiente: diccionarios de cumpleaños y, cuando corresponde, filtros de Bloom. En esta sección, en cambio, se compara el desempeño de las distintas combinaciones de optimizaciones disponibles. Estas incluyen el uso o la omisión de filtros de Bloom, la elección entre diccionarios distribuidos y diccionarios de cumpleaños, y el balanceo o desbalanceo de las listas. El análisis se centra principalmente en el tiempo de ejecución y el consumo de memoria.
+
+Los experimentos se realizaron para parámetros públicos $(n,\w,q)$ pertenecientes al conjunto
+\[
+\N_{[2,50]} \times
+\left\{\frac{i}{10} : i \in \N_{[1,9]}\right\}
+\times
+\{2048,\,4096,\,8383489\}.
+\]
+La dimensión $n$ se limitó a valores de hasta $50$ debido al crecimiento exponencial de los tamaños de las listas. Este crecimiento repercute directamente en los recursos requeridos por los algoritmos, tanto en tiempo de ejecución como en memoria. Cuando las optimizaciones correspondientes estaban disponibles, se fijó la probabilidad de colisión en $c_p=0.5$ y la probabilidad de falsos positivos de los filtros de Bloom en $f_p=0.05$.
+
+Los experimentos se ejecutaron en Serafín, el clúster del Centro de Computación de Alto Desempeño de la Universidad Nacional de Córdoba (CCAD-UNC)~\cite{ccadserafin}. El sistema cuenta con 60 nodos de cómputo, y cada experimento se ejecutó en un nodo asignado por el clúster. Como referencia del entorno de ejecución, se describe el nodo \texttt{rome07}: cuenta con dos procesadores AMD EPYC 7532, cada uno con 32 núcleos, para un total de 64 núcleos físicos y 64 hilos de ejecución. Además, dispone de $251$~GiB de memoria RAM y $1.8$~TiB de almacenamiento. El sistema operativo es Linux, con kernel \texttt{4.18.0-553.40.1.el8\_10.x86\_64}.
+
+\section{Odlyzko}
+
+Para el análisis de Odlyzko se consideran instancias con el secreto balanceado y desbalanceado. Además, se comparan cuatro variantes del algoritmo, definidas según las optimizaciones utilizadas:
+
+\begin{itemize}
+	\item \emph{Base:} no incorpora optimizaciones adicionales y utiliza diccionarios distribuidos.
+	\item \emph{Diccionarios de cumpleaños:} utiliza diccionarios de cumpleaños en lugar de diccionarios distribuidos, con la probabilidad de colisión $c_p$ como parámetro.
+	\item \emph{Filtros de Bloom:} incorpora filtros de Bloom en los diccionarios distribuidos, parametrizados por la probabilidad de falsos positivos $f_p$.
+	\item \emph{Diccionarios de cumpleaños con filtros de Bloom:} combina ambas optimizaciones y utiliza los parámetros $c_p$ y $f_p$.
+\end{itemize}
+
+El análisis experimental se organiza en dos partes: tiempo de ejecución y consumo de memoria.
+
+\begin{remark}
+	La implementación y los experimentos consideran únicamente el cuerpo del algoritmo de Odlyzko. Por lo tanto, el tiempo medido no incluye la multiplicación por la cantidad esperada de permutaciones, necesaria para obtener el tiempo total en el peor caso. En consecuencia, las métricas corresponden a una ejecución de \autoref{alg:odlyzko_implementation} en la que el vector secreto no se encuentra para la permutación actual de $\mmat{A}$ y $\vvec{b}$.
+\end{remark}
+
+\subsection{Tiempo de ejecución}
+La \autoref{fig:odlyzko_time_comparison} compara los tiempos de ejecución promedio de las cuatro variantes de optimización de Odlyzko, tanto para el caso balanceado como para el desbalanceado. En cada caso se consideran tres valores de la proporción de peso $\w$: $0.3$, $0.5$ y $0.7$, que representan, respectivamente, instancias de baja, media y alta densidad.
+
+La figura muestra una diferencia marcada entre ambos escenarios: para los parámetros considerados, el caso desbalanceado requiere tiempos de ejecución considerablemente mayores que el balanceado. Esta diferencia es coherente con el análisis de los tamaños de las listas presentado en \autoref{lem:odlyzko_list_size}: al pasar del caso balanceado al desbalanceado, la expresión que determina dichos tamaños cambia de un coeficiente binomial a una potencia de $2$. Dado que el eje vertical se presenta en escala logarítmica, conviene interpretar esta diferencia en relación con la escala de crecimiento de los tiempos.
+
+También se observa que las variantes con la optimización $c_p=0.5$ y con las optimizaciones $f_p=0.05$, $c_p=0.5$ presentan tiempos similares. La diferencia entre ambas aumenta ligeramente a medida que se incrementa en la dimensión $n$. En las instancias evaluadas, la variante sin filtros de Bloom obtiene tiempos ligeramente menores.
+
+\begin{figure}[htbp]
+	\centering 
+	\includegraphics[
+		width=0.95\textwidth,
+		trim={0.35cm 0.8cm 0.35cm 0.8cm},
+		clip
+	]{odlyzko_time_comparison.pdf}
+	\caption{Tiempo de ejecución promedio de Odlyzko, agrupado por módulo $q$.}
+	\label{fig:odlyzko_time_comparison}
+\end{figure}
+
+A partir de esta comparación, se selecciona para el análisis siguiente la variante que utiliza diccionarios de cumpleaños con la optimización $c_p=0.5$ y sin filtros de Bloom. La \autoref{fig:odlyzko_time_weights_comparison} presenta sus tiempos de ejecución para distintos valores de la proporción de peso del secreto.
+
+\begin{figure}[htbp]
+	\centering 
+	\includegraphics[
+		width=0.95\textwidth,
+		trim={0.35cm 0.3cm 0.35cm 0.8cm},
+		clip
+	]{odlyzko_time_weights_comparison.pdf}
+	\caption{Tiempo de ejecución promedio de Odlyzko, agrupado por módulo $q$, con la optimización $c_p=0.5$ y sin filtros de Bloom.}
+	\label{fig:odlyzko_time_weights_comparison}
+\end{figure}
+
+En esta figura, el mayor tiempo de ejecución se observa para $\w=0.7$. Para valores mayores de $\w$, el tiempo disminuye de forma apreciable. En particular, el caso $\w=0.9$ mejora respecto del caso medio, $\w=0.5$, y presenta un comportamiento cercano al de $\w=0.4$. Esta tendencia concuerda con el análisis teórico de las \autoref{fig:theoretical_analysis_exp_simplified} y \autoref{fig:theoretical_analysis_general_comparison_3d}: a partir de $\w=0.7$, el exponente dominante comienza a disminuir de manera considerable. Asimismo, para densidad completa, el exponente se aproxima al correspondiente a $\w=0.5$.
+
+\subsection{Consumo de memoria}
+
+El comportamiento experimental del consumo de memoria de Odlyzko presenta tendencias similares a las observadas para el tiempo de ejecución. La \autoref{fig:odlyzko_memory_comparison} compara el consumo máximo promedio de memoria para las cuatro variantes de optimización, en los casos balanceado y desbalanceado.
+
+\begin{figure}[!htbp]
+	\centering 
+	\includegraphics[
+		width=0.95\textwidth,
+		trim={0.35cm 0.8cm 0.35cm 0.8cm},
+		clip
+	]{odlyzko_memory_comparison.pdf}
+	\caption{Consumo máximo promedio de memoria de Odlyzko, agrupado por módulo $q$.}
+	\label{fig:odlyzko_memory_comparison}
+\end{figure}
+
+Para las proporciones de peso $\w=0.3$, $0.5$ y $0.7$, la comparación favorece la variante que utiliza diccionarios de cumpleaños sin filtros de Bloom. Por este motivo, se mantiene esta configuración para el análisis del consumo de memoria en función de la proporción de peso del secreto.
+
+Fijada la optimización $c_p=0.5$, la \autoref{fig:odlyzko_memory_weights_comparison} muestra el consumo máximo promedio de memoria para los distintos valores de dicha proporción. La tendencia es análoga a la observada en los tiempos de ejecución y consistente con el análisis teórico de la \autoref{fig:theoretical_analysis_exp_simplified}: el consumo alcanza su máximo alrededor de $\w=0.7$ y disminuye para valores mayores.
+
+\begin{figure}[htbp]
+	\centering 
+	\includegraphics[
+		width=0.95\textwidth,
+		trim={0.35cm 0.3cm 0.35cm 0.8cm},
+		clip
+	]{odlyzko_memory_weights_comparison.pdf}
+	\caption{Consumo máximo promedio de memoria de Odlyzko, agrupado por módulo $q$, con la optimización $c_p=0.5$ y sin filtros de Bloom.}
+	\label{fig:odlyzko_memory_weights_comparison}
+\end{figure}
+
+\section{Howgrave-Graham}
+
+Para Howgrave-Graham se consideran instancias con el secreto balanceado y desbalanceado. En todos los experimentos se utiliza la variante con diccionarios de cumpleaños, parametrizada por la probabilidad de colisión $c_p$, y sin filtros de Bloom. La implementación correspondiente se presenta en \autoref{alg:howgrave_implementation}.
+
+El análisis experimental se organiza en dos partes: tiempo de ejecución y consumo de memoria.
+
+\begin{remark}
+	A diferencia de Odlyzko y Meet-LWE, la ejecución de \autoref{alg:howgrave_implementation} produce el resultado final para una instancia particular de LWE. Por lo tanto, las mediciones de tiempo reportadas corresponden a la ejecución completa del algoritmo para cada caso experimental.
+\end{remark}
+
+\subsection{Tiempo de ejecución}
+
+La \autoref{fig:howgrave_time_weights_comparison} presenta el tiempo de ejecución promedio de Howgrave-Graham en función de la proporción de peso $\w$ del vector secreto. En los casos considerados, el tiempo de ejecución es mayor para el secreto desbalanceado que para el balanceado. Esta diferencia se aprecia en la figura y es coherente con el crecimiento exponencial previsto por el análisis de complejidad.
+
+\begin{figure}[htbp]
+	\centering 
+	\includegraphics[
+		width=0.95\textwidth,
+		trim={0.35cm 0.3cm 0.35cm 0.8cm},
+		clip
+	]{howgrave_time_weights_comparison.pdf}
+	\caption{Tiempo de ejecución promedio de Howgrave-Graham, agrupado por módulo $q$, con la optimización $c_p$ y sin filtros de Bloom.}
+	\label{fig:howgrave_time_weights_comparison}
+\end{figure}
+
+Además, a diferencia de lo observado para Odlyzko, el tiempo de ejecución promedio de Howgrave-Graham tiende a aumentar con $\w$. En las instancias evaluadas, una mayor proporción de peso del secreto se asocia, en general, con tiempos de ejecución más altos.
+
+\subsection{Consumo de memoria}
+
+\begin{figure}[!htbp]
+	\centering 
+	\includegraphics[
+		width=0.95\textwidth,
+		trim={0.35cm 0.3cm 0.35cm 0.8cm},
+		clip
+	]{howgrave_memory_weights_comparison.pdf}
+	\caption{Consumo máximo promedio de memoria de Howgrave-Graham, agrupado por módulo $q$, con la optimización $c_p$ y sin filtros de Bloom.}
+	\label{fig:howgrave_memory_weights_comparison}
+\end{figure}
+
+\newpage
+
+La \autoref{fig:howgrave_memory_weights_comparison} muestra el consumo máximo promedio de memoria para las mismas instancias. Su comportamiento sigue una tendencia similar a la de los tiempos de ejecución: en general, el consumo aumenta con $\w$ y es mayor en el caso desbalanceado. Esta observación es coherente con el análisis teórico del capítulo 4, donde las complejidades de tiempo y memoria presentan exponentes similares.
+
+En conjunto, los resultados indican que, para las instancias evaluadas, los secretos con una mayor cantidad de componentes no nulas tienden a requerir más memoria.
+
+\section{Meet-LWE}
+Para Meet-LWE se consideran instancias con el secreto balanceado y desbalanceado, y se comparan dos variantes de implementación:
+
+\begin{itemize}
+	\item \emph{Diccionarios de cumpleaños:} utiliza diccionarios de cumpleaños en lugar de diccionarios distribuidos, con la probabilidad de colisión $c_p$ como parámetro.
+	\item \emph{Diccionarios de cumpleaños con filtros de Bloom:} combina los diccionarios de cumpleaños con filtros de Bloom, parametrizados por la probabilidad de falsos positivos $f_p$.
+\end{itemize}
+
+El análisis experimental se organiza en dos partes: tiempo de ejecución y consumo de memoria.
+
+\begin{remark}
+	Al igual que en Odlyzko, la implementación y los experimentos consideran únicamente el cuerpo de Meet-LWE. Por lo tanto, el tiempo medido no incluye el factor correspondiente a la cantidad esperada de permutaciones, necesario para estimar el tiempo total en el peor caso. Las mediciones corresponden a una ejecución de \autoref{alg:meetlwe_implementation} en la que el vector secreto no se encuentra para la permutación actual de $\mmat{A}$ y $\vvec{b}$.
+\end{remark}
+
+\subsection{Tiempo de ejecución}
+
+La \autoref{fig:meetlwe_time_comparison} compara los tiempos de ejecución para las distintas variantes de Meet-LWE y para diferentes valores de la proporción de peso del secreto. En las instancias evaluadas, el caso balanceado presenta tiempos considerablemente menores que el desbalanceado. Esta diferencia es coherente con el análisis teórico del tamaño de las listas de Meet-LWE (\autoref{lem:meetlwe_rep_space_1st_level}), donde se caracteriza su dependencia respecto de los parámetros del problema.
+
+En la figura se indican, además, los valores de $n$ a partir de los cuales la dimensión de proyección es $r=1$. A partir de ese punto, la proyección se realiza sobre un espacio de dimensión no nula y se observa una reducción marcada del tiempo de ejecución, tanto para el caso balanceado como para el desbalanceado y para los distintos pesos considerados. Este comportamiento es consistente con el comportamiento de las listas de segundo nivel $L_i^{(2)}$, utilizadas para construir las listas de primer nivel $L_j^{(1)}$ mediante proyecciones sobre un objetivo aleatorio $\vvec{t}$ de dimensión $r$, reduciendo así el espacio de representaciones.
+
+\newpage
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[
+		width=0.95\textwidth,
+		trim={0.35cm 0.8cm 0.35cm 0.8cm},
+		clip
+	]{meetlwe_time_comparison.pdf}
+	\caption{Tiempo de ejecución promedio de Meet-LWE, agrupado por módulo $q$.}
+	\label{fig:meetlwe_time_comparison}
+\end{figure}
+
+Los tiempos de ejecución de las dos variantes son similares y su diferencia tiende a reducirse al aumentar la dimensión $n$. Por ello, en los análisis siguientes se considera la variante con diccionarios de cumpleaños sin filtros de Bloom, cuya implementación es más sencilla.
+
+La relación entre el módulo $q$, la proporción de peso $\w$ y la dimensión de proyección se resume en \autoref{tab:projection_first_n_balanced} y \autoref{tab:projection_first_n_unbalanced}. En general, para los parámetros evaluados, un módulo menor y una proporción de peso mayor se asocian con valores más altos de $r$. Este comportamiento concuerda con \autoref{lem:meetlwe_rep_space_1st_level} y con el hecho de que la dimensión de proyección se determina a partir de la cantidad $R^{(1)}$ de representaciones de primer nivel, mediante $r=\floor{\log_q R^{(1)}}$.
+
+\newpage
+
+\begin{table}[htbp]
+	\centering
+	\input{assets/latex_tables/projection_first_n_balanced}
+	\label{tab:projection_first_n_balanced}
+	\caption{Primer valor de $n$ para cada dimensión $r$ correspondiente, según el módulo $q$ en el caso balanceado.}
+\end{table}
+
+\begin{table}[htbp]
+	\centering
+	\input{assets/latex_tables/projection_first_n_unbalanced}
+	\label{tab:projection_first_n_unbalanced}
+	\caption{Primer valor de $n$ para cada dimensión $r$ correspondiente, según el módulo $q$ en el caso desbalanceado.}
+\end{table}
+
+La \autoref{fig:meetlwe_time_weights_by_q} considera la implementación de Meet-LWE sin filtros de Bloom, y presenta por separado los resultados para cada módulo $q$ y proporción de peso $\w$. En general, el caso desbalanceado se asocia con tiempos de ejecución más altos, al igual que los módulos mayores. Es decir, mientras mayor sea el valor $q$, mayor será el tiempo de ejecución de la instancia (siempre y cuando la dimensión del espacio de proyección sea el mismo).
+
+\newpage
+Además, se aprecian los cambios en la tasa de crecimiento del tiempo que coinciden con los aumentos en la dimensión de proyección presentados en los \autoref{tab:projection_first_n_balanced} y \autoref{tab:projection_first_n_unbalanced}.
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[
+		width=0.95\textwidth,
+		trim={0.35cm 0.8cm 0.35cm 0.8cm},
+		clip
+	]{meetlwe_time_weights_by_q.pdf}
+	\caption{Tiempo de ejecución promedio de Meet-LWE con diccionarios de cumpleaños y sin filtros de Bloom, agrupado por módulo $q$.}
+	\label{fig:meetlwe_time_weights_by_q}
+\end{figure}
+
+\subsection{Consumo de memoria}
+
+La \autoref{fig:meetlwe_memory_comparison} compara el consumo máximo promedio de memoria para las variantes consideradas. Al igual que en los tiempos de ejecución, se observa una diferencia marcada entre los casos balanceado y desbalanceado: las instancias desbalanceadas requieren una cantidad exponencialmente mayor de memoria para almacenar vectores.
+
+Para un mismo valor de la dimensión de proyección $r$, el consumo en memoria tiende a aumentar con la proporción $\w$. Sin embargo, si la dimensión $r$ aumenta, la cantidad de vectores almacenados disminuye exponencialmente. Esto sucede debido a que existirán más filtros en el segundo nivel de Meet-LWE para la construcción final de las listas de primer nivel $L_j^{(1)}$.
+
+La diferencia de memoria entre las dos variantes de optimización no es notable, por lo que se mantendrá el caso sin filtros de Bloom para mayor simplicidad.
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[
+		width=0.95\textwidth,
+		trim={0.35cm 0.8cm 0.35cm 0.8cm},
+		clip
+	]{meetlwe_memory_comparison.pdf}
+	\caption{Consumo máximo promedio de memoria de Meet-LWE, agrupado por módulo $q$.}
+	\label{fig:meetlwe_memory_comparison}
+\end{figure}
+
+Finalmente, la \autoref{fig:meetlwe_memory_weights_by_q} muestra el consumo de memoria para distintos valores de $\w$, separado por módulo $q$ y considerando diccionarios de cumpleaños sin filtros de Bloom. En las instancias evaluadas, los módulos mayores presentan un consumo de memoria superior. También se observa una diferencia sustancial entre los casos balanceado y desbalanceado, así como cambios en la tasa de crecimiento asociados con los aumentos de la dimensión de proyección $r$ (recordar los puntos de quiebre en \autoref{tab:projection_first_n_balanced} y \autoref{tab:projection_first_n_unbalanced}).
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[
+	width=0.95\textwidth,
+	trim={0.35cm 0.8cm 0.35cm 0.8cm},
+	clip
+	]{meetlwe_memory_weights_by_q.pdf}
+	\caption{Consumo máximo promedio de memoria de Meet-LWE con diccionarios de cumpleaños y sin filtros de Bloom, agrupado por módulo $q$.}
+	\label{fig:meetlwe_memory_weights_by_q}
+\end{figure}
+
+\section{Comparación entre los algoritmos}
+Como último punto, se realiza la comparación entre la performance de los algoritmos Odlyzko, Howgrave-Graham y Meet-LWE bajo las mejores optimizaciones según los resultados experimentales: uso de diccionarios de cumpleaños sin filtros de Bloom.
+
+En \autoref{fig:final_taken_time_log2_per_n_by_q}, se realiza una comparación similar a \autoref{fig:theoretical_analysis_exp_simplified}, dado que para un valor de proporción $\w$ se considerará $\max \frac{log_2 T_{(n, \w, q)}}{n}$ donde $T_{(n, \w, q)}$ se corresponde con el tiempo de ejecución de la instancia de LWE con parámetros públicos $(n, n\cdot\w, q)$. De este modo, se comparan los peores casos normalizados.
+
+Para el cálculo de estos tiempos de ejecución, se tiene en cuenta que los anteriores valores correspondientes a Odlyzko y Meet-LWE son del cuerpo y no de la totalidad de la ejecución. Debido a ello, se considera el resultado \autoref{lem:odlyzko_qnt_expected_perm} donde se establece la cantidad de permutaciones esperadas para una instancia con tamaño $n$ y peso $n \cdot \w$.
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[
+	width=0.95\textwidth,
+	trim={0.35cm 0.6cm 0.35cm 0.8cm},
+	clip
+	]{final_taken_time_log2_per_n_by_q.pdf}
+	\caption{Comparación del máximo ``exponente vital'' práctico de los algoritmos con mejores optimizaciones, respecto a $\w$ y agrupados por $n$.}
+	\label{fig:final_taken_time_log2_per_n_by_q}
+\end{figure}
+
+De esta figura se observa que el crecimiento de Odlyzko y de Howgrave-Graham se corresponden con su análisis asintótico teórico. Es decir, se observa el crecimiento continuo del tiempo de ejecución para Howgrave-Graham (en general) y el comienzo del decrecimiento en tiempo a partir de $\w = 0.7$ para Odlyzko.
+
+Sin embargo, el caso de Meet-LWE es totalmente diferente. Además de no mejorar a Odlyzko para instancias de baja densidad, este se posiciona como el algoritmo más lento de entre los tres (incluso más lento que Howgrave-Graham) si se toma el peor caso de ejecución. Notar que esto sucede debido a que estas instancias no estarán considerando valores $r$ de dimensionamiento de la proyección distintos de $0$. Por este mismo motivo, la diferencia se podrá encontrar para módulos más pequeños ($q = \bigo{n}$) donde el espacio de proyección será mucho mayor que los obtenidos experimentalmente.

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1010" viewBox="0 0 1500 1010" role="img" aria-labelledby="desc">
+  <desc id="desc">Un diccionario distribuido contiene diccionarios locales. La inserción se dirige al proceso indicado y las consultas locales se reúnen para responder la consulta distribuida.</desc>
+  <defs>
+    <marker id="arrow-add" markerWidth="14" markerHeight="14" refX="11" refY="7" orient="auto"><path d="M1 1 L13 7 L1 13 Z" fill="#167568"/></marker>
+    <marker id="arrow-query" markerWidth="14" markerHeight="14" refX="11" refY="7" orient="auto"><path d="M1 1 L13 7 L1 13 Z" fill="#315c83"/></marker>
+    <style>
+      text { font-family:'Latin Modern Sans','Arial',sans-serif; fill:#1d2d38 }
+      .operation {font-family:'Latin Modern Mono','DejaVu Sans Mono',monospace;font-size:43px;font-weight:600}
+      .formula {font-family:'Latin Modern Mono','DejaVu Sans Mono',monospace;font-size:37px;font-weight:600}
+      .label {font-size:35px;font-weight:600}
+      .accent {fill:#12685e}
+      .muted {fill:#6a7b85}
+      .tag-text {fill:#fff}
+      .container {fill:#fff;stroke:#506777;stroke-width:3}
+      .local {fill:#f7f9fa;stroke:#607783;stroke-width:3}
+      .target {fill:#f1f7f5;stroke:#167568;stroke-width:4}
+      .query {fill:#f4f7fa;stroke:#315c83;stroke-width:2.8}
+      .arrow {fill:none;stroke:#167568;stroke-width:4}
+      .query-arrow {fill:none;stroke:#315c83;stroke-width:3.5}
+    </style>
+  </defs>
+  <rect width="1500" height="1050" fill="#fff"/>
+
+  <!-- Inserción: el índice de proceso determina el único diccionario local que recibe add. -->
+  <text x="750" y="82" text-anchor="middle" class="operation">D.add(iₚ, k, e)</text>
+  <rect x="65" y="225" width="1370" height="275" rx="22" class="container"/>
+  <rect x="92" y="201" width="92" height="52" rx="12" fill="#253f52"/>
+  <text x="138" y="238" text-anchor="middle" class="label tag-text">D</text>
+  <text x="105" y="286" class="label">D.L</text>
+  <rect x="115" y="300" width="360" height="160" rx="14" class="local"/>
+  <rect x="570" y="300" width="360" height="160" rx="14" class="target"/>
+  <rect x="1025" y="300" width="360" height="160" rx="14" class="local"/>
+  <path d="M750 101 V298" class="arrow" marker-end="url(#arrow-add)"/>
+  <text x="295" y="345" text-anchor="middle" class="label">proceso 0</text>
+  <text x="750" y="345" text-anchor="middle" class="label accent">proceso iₚ</text>
+  <text x="1205" y="345" text-anchor="middle" class="label">proceso p−1</text>
+  <text x="295" y="413" text-anchor="middle" class="formula">D.L₀</text>
+  <text x="750" y="405" text-anchor="middle" class="formula">D.Lᵢₚ</text>
+  <text x="750" y="445" text-anchor="middle" class="formula accent">add(k, e)</text>
+  <text x="1205" y="413" text-anchor="middle" class="formula">D.Lₚ₋₁</text>
+  <text x="520" y="410" text-anchor="middle" class="label muted">…</text>
+  <text x="975" y="410" text-anchor="middle" class="label muted">…</text>
+
+  <!-- Consultas: cada diccionario busca k; las respuestas se agregan mediante la unión. -->
+  <path d="M295 460 V540" class="query-arrow" marker-end="url(#arrow-query)"/>
+  <path d="M750 460 V540" class="query-arrow" marker-end="url(#arrow-query)"/>
+  <path d="M1205 460 V540" class="query-arrow" marker-end="url(#arrow-query)"/>
+  <rect x="115" y="550" width="360" height="100" rx="14" class="query"/>
+  <rect x="570" y="550" width="360" height="100" rx="14" class="query"/>
+  <rect x="1025" y="550" width="360" height="100" rx="14" class="query"/>
+  <text x="295" y="614" text-anchor="middle" class="formula">D.L₀.get(k)</text>
+  <text x="750" y="614" text-anchor="middle" class="formula">D.Lᵢₚ.get(k)</text>
+  <text x="1205" y="614" text-anchor="middle" class="formula">D.Lₚ₋₁.get(k)</text>
+
+  <path d="M295 650 V710 H750 M750 650 V710 M1205 650 V710 H750 V756" class="query-arrow" marker-end="url(#arrow-query)"/>
+  <circle cx="750" cy="798" r="42" fill="#eef3f7" stroke="#315c83" stroke-width="3.5"/>
+  <text x="750" y="813" text-anchor="middle" class="operation" font-size="48">∪</text>
+  <path d="M750 840 V888" class="query-arrow" marker-end="url(#arrow-query)"/>
+  <text x="750" y="950" text-anchor="middle" class="operation">D.get(k)</text>
+</svg>

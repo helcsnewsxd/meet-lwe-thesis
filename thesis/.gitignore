@@ -4,7 +4,13 @@
 **/*.fls 
 **/*.log 
 **/*.out 
-**/*.bbl
+**/*.bbl*
 **/*.blg
+**/*.bcf*
+**/*.lot
+**/*.lof
+**/*.run.xml 
+**/*.toc
+**/*.loa 
 
 proposal/Propuesta\ de\ Tesis*

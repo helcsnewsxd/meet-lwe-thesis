@@ -8,11 +8,18 @@ from lwe import lwe
 # === Read/Write tests ===
 @pytest.mark.repeat(100)
 @pytest.mark.parametrize(
-    "has_private, has_permutation",
-    [(True, True), (True, False), (False, True), (False, False)],
+    "has_private, has_permutation, has_permutation_meetlwe",
+    [
+        (has_private, has_permutation, has_permutation_meetlwe)
+        for has_private in (True, False)
+        for has_permutation in (True, False)
+        for has_permutation_meetlwe in (True, False)
+    ],
 )
 @pytest.mark.dependency(name="lwe_read_write")
-def test_read_write(tmp_path, has_private, has_permutation):
+def test_read_write(
+    tmp_path, has_private, has_permutation, has_permutation_meetlwe
+):
     dir = tmp_path / "lwe_read_write_test"
     dir.mkdir()
     assert dir.exists() and dir.is_dir()
@@ -26,16 +33,23 @@ def test_read_write(tmp_path, has_private, has_permutation):
     e = np.random.choice([-1, 0, 1], size=n).astype(np.int8)
     s = np.random.choice([-1, 0, 1], size=n).astype(np.int8)
     permutations = np.random.randint(0, n, size=(3, n)).astype(np.intp)
+    permutations_meetlwe = np.random.randint(0, n, size=(2, n)).astype(np.intp)
 
     public_data = (n, w, np.int32(q), A, b)
     private_data = (e, s)
     permutation_data = permutations
-
+    permutation_data_meetlwe = permutations_meetlwe
     # Checks
     lwe.write(
         (dir / "public.txt", public_data),
         (dir / "private.txt", private_data) if has_private else None,
         (dir / "permutation.txt", permutation_data) if has_permutation else None,
+        (
+            dir / "permutation_meetlwe.txt",
+            permutation_data_meetlwe
+        )
+        if has_permutation_meetlwe
+        else None,
     )
     public_data_read, private_data_read, permutation_data_read = lwe.read(
         dir / "public.txt",
@@ -64,16 +78,31 @@ def test_read_write(tmp_path, has_private, has_permutation):
     else:
         assert permutation_data_read is None
 
+    if has_permutation_meetlwe:
+        _, _, permutation_data_meetlwe_read = lwe.read(
+            dir / "public.txt", permutation_file=dir / "permutation_meetlwe.txt"
+        )
+        assert permutation_data_meetlwe_read is not None
+        assert np.array_equal(permutation_data_meetlwe_read, permutations_meetlwe)
+    else:
+        assert not (dir / "permutation_meetlwe.txt").exists()
+
 
 # === Random LWE instance generation tests ===
-def check_combination(p, v, is_balanced):
+def check_combination(p, v, is_balanced, meetlwe=False):
     n = v.shape[0]
     w = np.count_nonzero(v)
-    fst, _ = v[p[: n // 2]], v[p[n // 2 :]]
+    fst, snd = v[p[: n // 2]], v[p[n // 2:]]
 
-    condition = np.count_nonzero(fst) == w // 2
+    non_zero_count = w // 4 + (w + 1) // 4 if meetlwe else w // 2
+    condition = np.count_nonzero(fst) == non_zero_count
     if is_balanced:
-        condition = condition and np.sum(fst == -1) == (w // 2) // 2
+        negative_count = (
+            w // 8 + (w // 2 + 1) // 4 if meetlwe else (w // 2) // 2
+        )
+        condition = condition and np.sum(fst == -1) == negative_count
+        if meetlwe:
+            condition = condition and np.sum(snd == -1) == w // 2 - negative_count
 
     return condition
 
@@ -105,9 +134,10 @@ def check_get_random(
     assert np.array_equal((A @ s - e) % q, b)
 
     # Check permutation data
-    assert len(permutations) == 2
-    for i in range(2):
-        assert permutations[i].shape[0] <= qnt_combinations[i]
+    assert len(permutations) == 3
+    for i in range(3):
+        qnt_limit = qnt_combinations[0 if i == 0 else 1]
+        assert permutations[i].shape[0] <= qnt_limit
         assert permutations[i].shape[0] == 0 or permutations[i].shape[1] == n
         assert np.issubdtype(permutations[i].dtype, np.intp)
         combination = set()
@@ -116,6 +146,8 @@ def check_get_random(
             assert set(p) == set(range(n))
             if i == 0:
                 assert not check_combination(p, s, is_balanced)
+            elif i == 2:
+                assert check_combination(p, s, is_balanced, meetlwe=True)
             else:
                 assert check_combination(p, s, is_balanced)
         assert len(combination) == permutations[i].shape[0]
@@ -128,6 +160,7 @@ def check_get_random(
         (5, 3, np.int32(11), True, (4, 3)),
         (6, 4, np.int32(13), False, (5, 4)),
         (7, 3, np.int32(17), True, (6, 5)),
+        (8, 6, np.int32(19), True, (5, 4)),
     ],
 )
 @pytest.mark.dependency(
