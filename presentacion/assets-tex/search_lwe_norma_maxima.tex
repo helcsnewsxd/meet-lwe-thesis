@@ -1,0 +1,74 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\input{head.tex}
+\usetikzlibrary{positioning,calc}
+
+\definecolor{ink}{HTML}{172B4D}
+\definecolor{blue}{HTML}{2F6BCE}
+\definecolor{blueLight}{HTML}{EAF1FF}
+\definecolor{teal}{HTML}{168C83}
+\definecolor{tealLight}{HTML}{E6F6F3}
+\definecolor{gold}{HTML}{C47A12}
+\definecolor{goldLight}{HTML}{FFF4DF}
+\definecolor{muted}{HTML}{596579}
+\definecolor{grid}{HTML}{FFFFFF}
+
+\begin{document}
+\begin{tikzpicture}[x=1.12cm,y=1cm,font=\sffamily,text=ink]
+  % A is drawn as a square matrix block. Entries are schematic; dimensions are stated below.
+  \node[anchor=south,font=\bfseries\large,text=blue] at (2.2,4.34) {$A \rand \Z{m}{n}_q$};
+  \foreach \i in {0,...,3} {
+    \foreach \j in {0,...,3} {
+      \path[fill=blueLight,draw=grid,line width=1.1pt]
+        (\i*1.05,\j*1.05) rectangle ++(1.05,1.05);
+    }
+  }
+  \draw[rounded corners=2pt,draw=blue,line width=1.2pt] (0,0) rectangle (4.2,4.2);
+  \node[anchor=north,font=\scriptsize,text=muted] at (2.1,-0.18) {$m\times n$};
+
+  % s: secret vector
+  \node[font=\bfseries\large,text=teal] at (6.15,4.64) {$s \in \Z{n}_q$};
+  \foreach \j in {0,...,3} {
+    \path[fill=tealLight,draw=grid,line width=1.1pt]
+      (5.70,\j*1.05) rectangle ++(0.90,1.05);
+  }
+  \draw[rounded corners=2pt,draw=teal,line width=1.2pt] (5.70,0) rectangle (6.60,4.2);
+  \node[font=\Large\bfseries,text=muted,rotate=90] at (6.15,2.10) {SECRETO};
+  \node[anchor=north,font=\scriptsize,text=muted] at (6.15,-0.18) {$n\times 1$};
+  \node[font=\bfseries\large,text=teal] at (6.15,-1) {$\norm{s}_\infty = \bigo{1}$};
+
+  % b and e: output and small error vectors
+  \node[font=\bfseries\large,text=blue] at (9.25,4.64) {$b \in \Z{m}_q$};
+  \foreach \j in {0,...,3} {
+    \path[fill=blueLight,draw=grid,line width=1.1pt]
+      (8.80,\j*1.05) rectangle ++(0.90,1.05);
+  }
+  \draw[rounded corners=2pt,draw=blue,line width=1.2pt] (8.80,0) rectangle (9.70,4.2);
+  \node[anchor=north,font=\scriptsize,text=muted] at (9.25,-0.18) {$m\times 1$};
+
+  \node[font=\bfseries\large,text=gold] at (12.45,4.74) {$e \rand \Z{m}_q$};
+  \foreach \j in {0,...,3} {
+    \path[fill=goldLight,draw=grid,line width=1.1pt]
+      (11.90,\j*1.05) rectangle ++(0.90,1.05);
+  }
+  \draw[rounded corners=2pt,draw=gold,line width=1.2pt] (11.90,0) rectangle (12.80,4.2);
+  \node[font=\Large\bfseries,text=muted,rotate=90] at (12.4,2.10) {OCULTO};
+  \node[anchor=north,font=\scriptsize,text=muted] at (12.35,-0.18) {$m\times 1$};
+  \node[font=\bfseries\large,text=gold] at (12.35,-1) {$\norm{e}_\infty = \bigo{1}$};
+
+  % Mod Q
+  \node[font=\bfseries\large,text=blue] at (14.8,4.64) {$q \in \mathbb{N}$};
+  \node[font=\Large\bfseries,text=blue] at (14.8,2.1) {$(\bmod\ q)$};
+
+  % Operators
+  \node[font=\Large,text=ink] at (4.93,2.1) {$\times$};
+  \node[font=\Large,text=ink] at (7.63,2.1) {$=$};
+  \node[font=\Large,text=ink] at (10.83,2.1) {$+$};
+  
+  % Keep labels at the top and bottom inside the exported page.
+\end{tikzpicture}
+\end{document}

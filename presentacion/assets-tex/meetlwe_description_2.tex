@@ -1,0 +1,70 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\input{head.tex}
+\usetikzlibrary{arrows.meta,positioning}
+
+\definecolor{ink}{HTML}{172B4D}
+\definecolor{blue}{HTML}{2F6BCE}
+\definecolor{blueLight}{HTML}{EAF1FF}
+\definecolor{teal}{HTML}{168C83}
+\definecolor{tealLight}{HTML}{E6F6F3}
+\definecolor{gold}{HTML}{C47A12}
+\definecolor{goldLight}{HTML}{FFF4DF}
+\definecolor{violet}{HTML}{7952A3}
+\definecolor{muted}{HTML}{596579}
+
+\begin{document}
+	\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily,text=ink]
+		% General parametrization
+		\node[font=\bfseries\large,text=violet] at (-2, 13.5) {\underline{Parametrización General}:};
+		\node[font=\bfseries\large,text=ink] at (5, 12.5) {$
+			\textcolor{red}{r = \floor{\log_q R^{(1)}}}
+			\quad\land\quad
+			\textcolor{red}{\vvec{t} \rand \Z{r}_q}
+			\quad\lvert\quad$
+			Iteración sobre errores reducidos $\textcolor{red}{\pi_r(\vvec{e}_1)}, \textcolor{red}{\pi_r(\vvec{e}_2)}$	
+		};
+		
+		% 2nd level
+		\node[font=\bfseries\large,text=violet] at (1, 11) {\underline{Segundo Nivel}: \textcolor{ink}{Construcción de listas bajo proyección}};
+		\node[font=\bfseries\large,text=blue] at (0, 10) {$
+			L_1^{(2)} = \left\{\left(\vvec{s}_1^{(2)}, \pi_r(\mmat{A}_1\vvec{s}_1^{(2)})\right)\right\}
+		$};
+		\node[font=\bfseries\large,text=blue] at (0, 9) {$
+			L_2^{(2)} = \left\{\left(\vvec{s}_2^{(2)}, \vvec{t} - \pi_r(\mmat{A}_2\vvec{s}_2^{(2)}) + \pi_r(\vvec{e}_1)\right)\right\}
+		$};
+		
+		\node[font=\bfseries\large,text=gold] at (10, 10) {$
+			L_3^{(2)} = \left\{\left(\vvec{s}_3^{(2)}, \pi_r(\mmat{A}_1\vvec{s}_3^{(2)})\right)\right\}
+		$};
+		\node[font=\bfseries\large,text=gold] at (10, 9) {$
+			L_4^{(2)} = \left\{\left(\vvec{s}_4^{(2)}, \pi_r(\vvec{b} -\mmat{A}_2\vvec{s}_4^{(2)}) + \pi_r(\vvec{e}_2) - \vvec{t}\right)\right\}
+		$};
+		
+		% 1st level
+		\node[font=\bfseries\large,text=violet] at (0.2, 7.5) {\underline{Primer Nivel}: \textcolor{ink}{Construcción de listas generales}};
+		
+		\node[font=\bfseries\large,text=blue] at (4, 6.5) {$
+			L_1^{(1)} = \left\{\left(s_1^{(1)}, h\right) : h \in \lab(\mmat{A}\vvec{s}_1^{(1)})\ \land\ \pi_r(\mmat{A}\vvec{s}_1^{(1)}) + \pi_r(\vvec{e}_1) = \vvec{t} \mod{q}\right\}
+		$};
+		\node[font=\bfseries\large,text=gold] at (4, 5.5) {$
+			L_2^{(1)} = \left\{\left(s_2^{(1)}, h\right) : h \in \lab(\vvec{b} - \mmat{A}\vvec{s}_2^{(1)})\ \land\ \pi_r(\vvec{b} - \mmat{A}\vvec{s}_2^{(1)}) + \pi_r(\vvec{e}_2) = \vvec{t} \mod{q}\right\}
+		$};
+		
+		
+		\node[font=\bfseries\large, text=ink] at (3.9, 4.5) {$\Downarrow$};
+		
+		\node[font=\bfseries\large,text=ink] at (4.5,3) {
+			\textcolor{red}{\underline{Solución}:} $\vvec{s} = \vvec{s}_1^{(1)} + \vvec{s}_2^{(1)}$
+			donde $\begin{cases}
+				\exists h \in \B{n} : (\vvec{s}_1^{(1)}, h) \in L_1^{(1)} \land (\vvec{s}_2^{(1)}, h) \in L_2^{(1)} \\
+				\vvec{s}_1^{(1)} + \vvec{s}_2^{(1)} \in \T{n}{w}{\floor{\frac{w}{2}}} \\
+				\mmat{A}\vvec{s} - \vvec{b} \mod{q} \in \T{n}
+			\end{cases}$
+		};
+	\end{tikzpicture}
+\end{document}

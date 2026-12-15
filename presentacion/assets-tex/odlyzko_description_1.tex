@@ -1,0 +1,93 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\input{head.tex}
+\usetikzlibrary{positioning,calc,arrows.meta}
+
+\definecolor{ink}{HTML}{172B4D}
+\definecolor{blue}{HTML}{2F6BCE}
+\definecolor{blueLight}{HTML}{EAF1FF}
+\definecolor{teal}{HTML}{168C83}
+\definecolor{tealLight}{HTML}{E6F6F3}
+\definecolor{gold}{HTML}{C47A12}
+\definecolor{goldLight}{HTML}{FFF4DF}
+\definecolor{muted}{HTML}{596579}
+\definecolor{grid}{HTML}{FFFFFF}
+\definecolor{red}{HTML}{dc073b}
+
+\begin{document}
+	\begin{tikzpicture}[x=1.12cm,y=1cm,font=\sffamily,text=ink]
+		% A is drawn as a square matrix block. Entries are schematic; dimensions are stated below.
+\node[anchor=south,font=\bfseries\large,text=blue] at (1.1,4.34) {$\Z{n}{\textcolor{red}{\floor{\frac{n}{2}}}}_q$};
+		\foreach \i in {0,1} {
+			\foreach \j in {0,...,3} {
+				\path[fill=blueLight,draw=grid,line width=1.1pt]
+				(\i*1.05,\j*1.05) rectangle ++(1,1.05);
+			}
+		}
+		\draw[rounded corners=2pt,draw=blue,line width=1.2pt] (0,0) rectangle (2,4.2);
+		\node[font=\bfseries\large,text=blue] at (1,2.15) {$A_1$};
+		
+\node[anchor=south,font=\bfseries\large,text=blue] at (3.3,4.34) {$\Z{n}{\textcolor{red}{\floor{\frac{n}{2}}}}_q$};
+		\foreach \i in {0,1} {
+			\foreach \j in {0,...,3} {
+				\path[fill=blueLight,draw=grid,line width=1.1pt]
+				(2.2+\i*1.0,\j*1.05) rectangle ++(1,1.05);
+			}
+		}
+		\draw[rounded corners=2pt,draw=blue,line width=1.2pt] (2.2,0) rectangle (4.2,4.2);
+		\node[font=\bfseries\large,text=blue] at (3.2,2.15) {$A_2$};
+		
+		% s: secret vector
+\node[font=\bfseries\large,text=teal] at (6.15,4.64) {$\textcolor{red}{\T{\floor{\frac{n}{2}}}{\floor{\frac{w}{2}}}{\floor{\frac{w}{4}}}}$};
+		\foreach \j in {0,...,3} {
+			\path[fill=tealLight,draw=grid,line width=1.1pt]
+			(5.70,\j*1.05) rectangle ++(0.90,1.05);
+		}
+		\fill[white] (5.70,2.025) rectangle (6.60,2.175);
+		
+		\draw[rounded corners=2pt,draw=teal,line width=1.2pt] (5.70,2.175) rectangle (6.60,4.2);
+		\node[font=\bfseries\large,text=teal] at (6.15,3.15) {$s_1$};
+		
+		\draw[rounded corners=2pt,draw=teal,line width=1.2pt] (5.70,0) rectangle (6.60,2.025);
+		\node[font=\bfseries\large,text=teal] at (6.15,1.05) {$s_2$};
+\node[font=\bfseries\large,text=teal] at (6.15,-0.8) {$\textcolor{red}{\T{\floor{\frac{n+1}{2}}}{\floor{\frac{w+1}{2}}}{\floor{\frac{\floor{\frac{w}{2}}+1}{2}}}}$};
+		
+		% b and e: output and small error vectors
+\node[font=\bfseries\large,text=blue] at (9.25,4.64) {$\Z{n}_q$};
+		\foreach \j in {0,...,3} {
+			\path[fill=blueLight,draw=grid,line width=1.1pt]
+			(8.80,\j*1.05) rectangle ++(0.90,1.05);
+		}
+		\draw[rounded corners=2pt,draw=blue,line width=1.2pt] (8.80,0) rectangle (9.70,4.2);
+		\node[font=\bfseries\large,text=blue] at (9.25,2.15) {$b$};
+		
+\node[font=\bfseries\large,text=gold] at (12.45,4.74) {$\T{n}$};
+		\foreach \j in {0,...,3} {
+			\path[fill=goldLight,draw=grid,line width=1.1pt]
+			(11.90,\j*1.05) rectangle ++(0.90,1.05);
+		}
+		\draw[rounded corners=2pt,draw=gold,line width=1.2pt] (11.90,0) rectangle (12.80,4.2);
+		\node[font=\bfseries\large,text=gold] at (12.37,2.15) {$e$};
+		\draw[-{Stealth},line width=1.2pt,color=gold] (12.35,-0.05) -- (12.35,-0.52);
+		\node[font=\bfseries\large,text=gold] at (12.35,-0.82) {$e = \textcolor{red}{e_2 - e_1}$};
+\node[font=\bfseries\large,text=gold] at (13.2,-1.4) {$\textcolor{red}{e_1,e_2\in\B{n}=\{0,1\}^n}$};
+		
+		% Mod Q
+\node[font=\Large\bfseries,text=blue] at (14.8,2.1) {$(\bmod\ q)$};
+		
+		% Operators
+		\node[font=\Large,text=ink] at (4.93,2.1) {$\times$};
+		\node[font=\Large,text=ink] at (7.63,2.1) {$=$};
+		\node[font=\Large,text=ink] at (10.83,2.1) {$+$};
+		
+		% New Equation
+		\node[font=\Large\bfseries,text=ink] at (7.6,-2) {$\Downarrow$};
+\node[font=\Large\bfseries,text=ink] at (7.6,-3) {$\mmat{A}_1\vvec{s}_1 + \vvec{e}_1 = \vvec{b}-\mmat{A}_2\vvec{s}_2 + \vvec{e}_2 \mod{q}$};
+		
+		% Keep labels at the top and bottom inside the exported page.
+	\end{tikzpicture}
+\end{document}

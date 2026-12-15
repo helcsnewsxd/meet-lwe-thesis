@@ -1,0 +1,46 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\input{head.tex}
+\usetikzlibrary{arrows.meta,positioning}
+
+\definecolor{ink}{HTML}{172B4D}
+\definecolor{blue}{HTML}{2F6BCE}
+\definecolor{blueLight}{HTML}{EAF1FF}
+\definecolor{teal}{HTML}{168C83}
+\definecolor{tealLight}{HTML}{E6F6F3}
+\definecolor{gold}{HTML}{C47A12}
+\definecolor{goldLight}{HTML}{FFF4DF}
+\definecolor{violet}{HTML}{7952A3}
+\definecolor{muted}{HTML}{596579}
+
+\begin{document}
+	\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily,text=ink]
+		\node[font=\bfseries\large,text=ink] at (0, 10) {
+			\textit{Tiempo de ejecución:}
+			$T_O, T_H, T_M$
+			$\quad\lvert\quad$
+			\textit{Consumo de memoria:}
+			$M_O, M_H, M_M$
+		};
+		\node[font=\bfseries\large,text=ink] at (-5.7, 9) {
+			\underline{Peso relativo:}
+			$\w = \frac{w}{n}$
+		};
+		\node[font=\bfseries\large,text=ink] at (-1.8, 8) {
+			\underline{Complejidad en escala logarítmica:}
+			$\lgbigo{F} = \bigo{\log_2 F}$
+		};
+		\node[font=\bfseries\large,text=ink] at (-2, 6.3) {
+			\underline{Entropía binaria:}
+		 	$\begin{cases}
+		 		H(p) = -p\log_2(p) - (1-p)\log_2(1-p) \\
+		 		\\
+		 		\text{Cota }\to\ \frac{2^{nH(m/n)}}{n+1} \leq \binom{n}{m} \leq 2^{nH(m/n)}
+		 	\end{cases}$
+		};
+	\end{tikzpicture}
+\end{document}

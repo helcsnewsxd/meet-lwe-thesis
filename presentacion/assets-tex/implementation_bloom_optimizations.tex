@@ -1,0 +1,44 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\input{head.tex}
+\usetikzlibrary{arrows.meta,positioning}
+
+\definecolor{ink}{HTML}{172B4D}
+\definecolor{blue}{HTML}{2F6BCE}
+\definecolor{blueLight}{HTML}{EAF1FF}
+\definecolor{teal}{HTML}{168C83}
+\definecolor{tealLight}{HTML}{E6F6F3}
+\definecolor{gold}{HTML}{C47A12}
+\definecolor{goldLight}{HTML}{FFF4DF}
+\definecolor{violet}{HTML}{7952A3}
+\definecolor{muted}{HTML}{596579}
+
+\begin{document}
+	\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily,text=ink]
+		\node[font=\bfseries\large,text=ink] at (0, 10) {
+			\underline{Dimensionamiento:}
+			\textcolor{red}{
+			$
+				m = \round{-\frac{n\ln(f_p)}{(\ln 2)^2}}
+				\ \land\ 
+				k = \round{(\ln 2) \cdot \frac{m}{n}}
+			$
+			}
+		};
+		\node[font=\bfseries\large,text=ink] at (1.2, 9) {
+			\underline{Mergeo:}
+			\textcolor{blue}{$F_1 | F_2$} representa \textcolor{blue}{$S_1 \cup S_2$} donde $F_1,F_2$ representan $S_1,S_2$
+		};
+		\node[font=\bfseries\large,text=ink] at (1.15, 8) {
+			\underline{Kirsch-Mitzenmacher:}
+			Funciones $h_1,h_2$ generan las \textcolor{teal}{$k$} funciones 
+		};
+		\node[font=\bfseries\large,text=teal] at (2.55, 7.5) {
+			$g_i(x) = (h_1(x) + i \cdot h_2(x)) \mod{m}$
+		};
+	\end{tikzpicture}
+\end{document}

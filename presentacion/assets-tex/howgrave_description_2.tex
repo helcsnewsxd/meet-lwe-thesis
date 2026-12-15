@@ -1,0 +1,59 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\input{head.tex}
+\usetikzlibrary{arrows.meta,positioning}
+
+\definecolor{ink}{HTML}{172B4D}
+\definecolor{blue}{HTML}{2F6BCE}
+\definecolor{blueLight}{HTML}{EAF1FF}
+\definecolor{teal}{HTML}{168C83}
+\definecolor{tealLight}{HTML}{E6F6F3}
+\definecolor{gold}{HTML}{C47A12}
+\definecolor{goldLight}{HTML}{FFF4DF}
+\definecolor{violet}{HTML}{7952A3}
+\definecolor{muted}{HTML}{596579}
+
+\begin{document}
+	\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily,text=ink]
+		\node[font=\bfseries\large,text=blue] at (0,11) {$
+			\mmat{A}\vvec{s}_1 + \vvec{e}_1 = \vvec{b} - \mmat{A}\vvec{s}_2 + \vvec{e}_2 \mod{q}
+			$};
+		
+		\node[font=\bfseries\large,text=gold] at (8,11) {$
+			\lab(\mmat{A}\vvec{s}_1) \cap \lab(\vvec{b} - \mmat{A}\vvec{s}_2) \neq \emptyset
+			$};
+		
+		\draw[ink] (0, 10.6) -- (4, 9.5);
+		\draw[ink] (8, 10.6) -- (4, 9.5);
+		\draw[{}-{Stealth}, ink] (4, 9.5) -- (4, 9);
+		
+		\node[font=\bfseries\large,text=ink] at (4, 8.5) {
+			Repetir hasta encontrar colisión entre $L_1$ y $L_2$:
+		};
+		\node[font=\bfseries\large,text=violet] at (4.7, 7.5) {$
+			\vvec{s}_1 \rand \T{n}{\floor{\frac{w}{2}}}{\floor{\frac{w}{4}}}
+			\quad\land\quad
+			\vvec{s}_2 \rand \T{n}{\floor{\frac{w+1}{2}}}{\floor{\frac{\floor{\frac{w}{2}}+1}{2}}}
+		$};
+		\node[font=\bfseries\large,text=violet] at (4.45, 6.5) {$
+			L_1 \leftarrow L_1 \cup \{(\vvec{s}_1, h) : h \in \lab(\mmat{A}\vvec{s}_1)\}
+			\quad\land\quad
+			L_2 \leftarrow L_2 \cup \{(\vvec{s}_2, h) : h \in \lab(\vvec{b} - \mmat{A}\vvec{s}_2)\}
+		$};
+				
+		\node[font=\bfseries\large, text=ink] at (4.07, 5.9) {$\Downarrow$};
+		
+		\node[font=\bfseries\large,text=ink] at (4.5,4.6) {
+			\textcolor{red}{\underline{Solución}:} $\vvec{s} = \vvec{s}_1 + \vvec{s}_2$
+			donde $\begin{cases}
+				\exists h \in \B{n} : (\vvec{s}_1, h) \in L_1 \land (\vvec{s}_2, h) \in L_2 \\
+				\vvec{s}_1 + \vvec{s}_2 \in \T{n}{w}{\floor{\frac{w}{2}}} \\
+				\mmat{A}\vvec{s} - \vvec{b} \mod{q} \in \T{n}
+			\end{cases}$
+		};
+	\end{tikzpicture}
+\end{document}

@@ -1,0 +1,177 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\input{head.tex}
+\usetikzlibrary{positioning,calc,arrows.meta}
+
+\definecolor{ink}{HTML}{172B4D}
+\definecolor{blue}{HTML}{2F6BCE}
+\definecolor{blueLight}{HTML}{EAF1FF}
+\definecolor{teal}{HTML}{168C83}
+\definecolor{tealLight}{HTML}{E6F6F3}
+\definecolor{gold}{HTML}{C47A12}
+\definecolor{goldLight}{HTML}{FFF4DF}
+\definecolor{muted}{HTML}{596579}
+\definecolor{grid}{HTML}{FFFFFF}
+\definecolor{red}{HTML}{dc073b}
+
+\begin{document}
+	\begin{tikzpicture}[x=1.12cm,y=1cm,font=\sffamily,text=ink]		
+		% General idea
+		\draw[ink, thick] (-1.1, 6.5) -- (-1.6, 6.5);
+		\draw[ink, thick] (-1.1, -2) -- (-1.6, -2);
+		\draw[ink, thick] (-1.6, 6.5) -- (-1.6, -2);
+		\node[font=\bfseries\large,text=ink,rotate=90] at (-2, 2.15) {Idea General};
+		
+		% A is drawn as a square matrix block. Entries are schematic; dimensions are stated below.
+		\node[anchor=south,font=\bfseries\large,text=blue] at (2.2,4.34) {$\Z{n}{n}_q$};
+		\foreach \i in {0,...,3} {
+			\foreach \j in {0,...,3} {
+				\path[fill=blueLight,draw=grid,line width=1.1pt]
+				(\i*1.05,\j*1.05) rectangle ++(1.05,1.05);
+			}
+		}
+		\draw[rounded corners=2pt,draw=blue,line width=1.2pt] (0,0) rectangle (4.2,4.2);
+		\node[font=\bfseries\large,text=blue] at (2.1,2.15) {$A$};
+		
+		% s: secret vector
+		\draw[teal, thick]
+		(5.35,0) .. controls (4.95,1.1) and (4.95,3.1) .. (5.35,4.2);
+		\draw[teal, thick]
+		(8.35,0) .. controls (8.75,1.1) and (8.75,3.1) .. (8.35,4.2);
+		
+		\node[font=\Large\bfseries,text=ink] at (6.93,2.1) {$+$};
+		\draw[red] (6.175,4.3) -- (5.3,5.4);
+		\draw[red] (7.675,4.3) -- (9,5.4);
+		
+		% s1
+		\node[font=\bfseries\large,text=teal] at (5,5.8) {$\textcolor{red}{\T{n}{\floor{\frac{w}{2}}}{\floor{\frac{w}{4}}}}$};
+		\foreach \j in {0,...,3} {
+			\path[fill=tealLight,draw=grid,line width=1.1pt]
+			(5.80,\j*1.05) rectangle ++(0.75,1.05);
+		}
+		\draw[rounded corners=2pt,draw=teal,line width=1.2pt] (5.80,0) rectangle (6.55,4.2);
+		\node[font=\bfseries\large,text=teal] at (6.25,2.2) {$s_1^{(1)}$};
+		
+		% s2
+		\node[font=\bfseries\large,text=teal] at (9,5.8) {$\textcolor{red}{\T{n}{\floor{\frac{w+1}{2}}}{\floor{\frac{\floor{\frac{w}{2}}+1}{2}}}}$};
+		\foreach \j in {0,...,3} {
+			\path[fill=tealLight,draw=grid,line width=1.1pt]
+			(7.30,\j*1.05) rectangle ++(0.75,1.05);
+		}
+		\draw[rounded corners=2pt,draw=teal,line width=1.2pt] (7.30,0) rectangle (8.05,4.2);
+		\node[font=\bfseries\large,text=teal] at (7.73,2.2) {$s_2^{(1)}$};
+		
+		% b and e: output and small error vectors
+		\node[font=\bfseries\large,text=blue] at (10.25,4.64) {$\Z{n}_q$};
+		\foreach \j in {0,...,3} {
+			\path[fill=blueLight,draw=grid,line width=1.1pt]
+			(9.80,\j*1.05) rectangle ++(0.90,1.05);
+		}
+		\draw[rounded corners=2pt,draw=blue,line width=1.2pt] (9.80,0) rectangle (10.70,4.2);
+		\node[font=\bfseries\large,text=blue] at (10.25,2.15) {$b$};
+		
+		\node[font=\bfseries\large,text=gold] at (13.45,4.74) {$\T{n}$};
+		\foreach \j in {0,...,3} {
+			\path[fill=goldLight,draw=grid,line width=1.1pt]
+			(12.90,\j*1.05) rectangle ++(0.90,1.05);
+		}
+		\draw[rounded corners=2pt,draw=gold,line width=1.2pt] (12.90,0) rectangle (13.80,4.2);
+		\node[font=\bfseries\large,text=gold] at (13.35,2.15) {$e$};
+		\draw[-{Stealth},line width=1.2pt,color=gold] (13.35,-0.05) -- (13.35,-0.52);
+		\node[font=\bfseries\large,text=gold] at (13.35,-0.82) {$e = \textcolor{red}{\vvec{e}_2 - \vvec{e}_1}$};
+		\node[font=\bfseries\large,text=gold] at (13.35,-1.4) {$\textcolor{red}{\vvec{e}_1, \vvec{e}_2 \in \T{n}}$};
+		
+		% Mod Q
+		\node[font=\Large\bfseries,text=blue] at (15.5,2.1) {$(\bmod\ q)$};
+		
+		% Operators
+		\node[font=\Large,text=ink] at (4.65,2.1) {$\times$};
+		\node[font=\Large,text=ink] at (9.3,2.1) {$=$};
+		\node[font=\Large,text=ink] at (11.8,2.1) {$+$};
+		
+		% Projection equations
+		\draw[ink, thick] (-1.1, -2.6) -- (-1.6, -2.6);
+		\draw[ink, thick] (-1.1, -7.5) -- (-1.6, -7.5);
+		\draw[ink, thick] (-1.6, -2.6) -- (-1.6, -7.5);
+		\node[font=\bfseries\large,text=ink,rotate=90] at (-2, -5) {Espacio Reducido};
+		
+		\node[font=\bfseries\large,text=red] at (4.6,-3) {
+			\underline{Proyección:} $\pi_r : \Z{n}_q \to \Z{r}_q$
+			$\ \land\ $
+			$\vvec{x} = \langle\vvec{x}_1,\dots,\vvec{x}_n\rangle \mapsto \langle\vvec{x}_1,\dots,\vvec{x}_r\rangle$
+		};
+		\node[font=\bfseries\large,text=ink] at (5.2,-4) {
+			\underline{Tamaño:} $r = \floor{\log_q R^{(1)}}$
+			$\quad$
+			$R^{(1)} = \binom{w}{\floor{\frac{w}{2}}}$
+			$\ \lor\ $
+			$R^{(1)} = \binom{\floor{\frac{w}{2}}}{\floor{\frac{w}{4}}} \binom{\floor{\frac{w+1}{2}}}{\floor{\frac{\floor{w/2}+1}{2}}}$
+		};
+		\node[font=\bfseries\large,text=ink] at (1.75,-5) {
+			\underline{Vector aleatorio:} $t \rand \Z{r}_q$
+		};
+		\node[font=\bfseries\large,text=red] at (3.65,-6) {
+			$\pi_r(\vvec{e}_1) \in \T{\floor{\frac{r}{2}}} \times 0^{\floor{\frac{r+1}{2}}}$
+			$\ \land\ $
+			$\pi_r(\vvec{e}_2) \in 0^{\floor{\frac{r}{2}}} \times \T{\floor{\frac{r+1}{2}}}$
+		};
+		
+		\draw[ink] (12, -3.3) -- (12, -5.3);
+		\draw[ink] (12, -3.3) -- (11.7, -3.3);
+		\draw[ink] (12, -5.3) -- (11.7, -5.3);
+		\node[font=\bfseries\large,text=ink] at (14.8,-4.3) {
+			$\lvert\text{Im}(\pi_r)\rvert = q^r \leq q^{\log_q R^{(1)}} = R^{(1)}$
+		};
+		
+		\node[font=\bfseries\large,text=blue] at (8,-7) {
+			$\pi_r\left(\mmat{A}\vvec{s}_1^{(1)}\right) + \pi_r\left(\vvec{e}_1\right) = \vvec{t} \mod{q}$
+			$\quad\land\quad$
+			$\pi_r\left(\vvec{b}-\mmat{A}\vvec{s}_2^{(1)}\right) + \pi_r\left(\vvec{e}_2\right) = \vvec{t} \mod{q}$
+		};
+		
+		% 2do nivel
+		\draw[ink, thick] (-1.1, -8) -- (-1.6, -8);
+		\draw[ink, thick] (-1.1, -12.2) -- (-1.6, -12.2);
+		\draw[ink, thick] (-1.6, -8) -- (-1.6, -12.2);
+		\node[font=\bfseries\large,text=ink,rotate=90] at (-2, -10.1) {Segundo Nivel};
+		
+		\node[font=\bfseries\large,text=teal] at (5.6,-8.5) {
+			\underline{Representaciones:}
+			$
+			\mmat{A} = \begin{pmatrix}
+				\mmat{A}_1 & \mmat{A}_2
+			\end{pmatrix}
+			\quad\land\quad
+			\vvec{s}_1^{(1)} = \begin{pmatrix}
+				\vvec{s}_1^{(2)} \\
+				\vvec{s}_2^{(2)}
+			\end{pmatrix}
+			\quad\land\quad
+			\vvec{s}_2^{(1)} = \begin{pmatrix}
+				\vvec{s}_3^{(2)} \\
+				\vvec{s}_4^{(2)}
+			\end{pmatrix}
+			$};
+		\node[font=\bfseries\large,text=red] at (4.4,-9.7) {$
+			s_1^{(2)} \in \T{\floor{\frac{n}{2}}}{\floor{\frac{w}{4}}}{\floor{\frac{w}{8}}}
+			\ \land\ 
+			s_2^{(2)} \in \T{\floor{\frac{n+1}{2}}}{\floor{\frac{\floor{w/2} + 1}{2}}}{\floor{\frac{\floor{w/4}+1}{2}}}
+			$};
+		\node[font=\bfseries\large,text=red] at (5.6,-10.7) {$
+			s_3^{(2)} \in \T{\floor{\frac{n}{2}}}{\floor{\frac{w+1}{4}}}{\floor{\frac{\floor{w/2}+1}{4}}}
+			\ \land\ 
+			s_4^{(2)} \in \T{\floor{\frac{n+1}{2}}}{\floor{\frac{\floor{(w+1)/2} + 1}{2}}}{\floor{\frac{\floor{\frac{\floor{w/2}+1}{2}}+1}{2}}}
+			$};
+		\node[font=\bfseries\large,text=blue] at (8,-11.7) {$
+			\pi(\mmat{A}_1\vvec{s}_1^{(2)}) = \vvec{t} - \pi_r(\mmat{A}_2\vvec{s}_2^{(2)}) + \pi_r(\vvec{e}_1) \mod{q}
+			\quad\land\quad
+			\pi_r(b-\mmat{A}_2\vvec{s}_4^{(2)}) + \pi_r(\vvec{e}_2) - \vvec{t} = \pi_r(\mmat{A}_1\vvec{s}_3^{(2)}) \mod{q}
+			$};
+		
+		% Keep labels at the top and bottom inside the exported page.
+	\end{tikzpicture}
+\end{document}

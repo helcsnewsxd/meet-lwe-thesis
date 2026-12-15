@@ -1,0 +1,44 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\input{head.tex}
+\usetikzlibrary{arrows.meta,positioning}
+
+\definecolor{ink}{HTML}{172B4D}
+\definecolor{blue}{HTML}{2F6BCE}
+\definecolor{blueLight}{HTML}{EAF1FF}
+\definecolor{teal}{HTML}{168C83}
+\definecolor{tealLight}{HTML}{E6F6F3}
+\definecolor{gold}{HTML}{C47A12}
+\definecolor{goldLight}{HTML}{FFF4DF}
+\definecolor{violet}{HTML}{7952A3}
+\definecolor{muted}{HTML}{596579}
+
+\begin{document}
+	\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily,text=ink]
+		\node[font=\bfseries\large,text=ink] at (0, 10) {$
+			\lgbigo{T_O} = \textcolor{red}{n} \cdot \textcolor{blue}{e_{T_O}} = 
+			\begin{cases}
+				\textcolor{blue}{\frac{\textcolor{red}{n}}{2} \left(H(\w) + \w\right)} + \textcolor{gold}{\frac{2\textcolor{red}{n}}{q\ln 2}} \\
+				\textcolor{blue}{\frac{\textcolor{red}{n}}{2} \left(H(\w) + \w\right)} &\hspace{6.4cm}\text{si }q\gg n
+			\end{cases}
+		$};
+		\node[font=\bfseries\large,text=ink] at (0, 8.5) {$
+			\lgbigo{T_H} = \textcolor{red}{n} \cdot \textcolor{blue}{e_{T_H}} =
+			\begin{cases}
+				\textcolor{blue}{\textcolor{red}{n}H\left(\frac{\w}{2}\right)} + \textcolor{gold}{\frac{2\textcolor{red}{n}}{q\ln 2}} \\
+				\textcolor{blue}{\textcolor{red}{n}H\left(\frac{\w}{2}\right)} &\hspace{7.4cm}\text{si }q\gg n\\
+			\end{cases}
+		$};
+		\node[font=\bfseries\large,text=ink] at (0, 7) {$
+			\lgbigo{T_M} = \textcolor{red}{n} \cdot \textcolor{blue}{e_{T_M}} =
+			\begin{cases}
+				\textcolor{teal}{\frac{\log_2 3}{\log_2 q}\textcolor{red}{n}\w} + \textcolor{blue}{\textcolor{red}{n} \cdot \max\left\{H\left(\frac{\w}{2}\right) - \frac{\w}{2} + \textcolor{gold}{\frac{2}{q\ln 2}},\ \frac{1}{2}\left(H\left(\frac{\w}{2}\right) + \frac{\w}{2}\right)\right\}} \\
+				\textcolor{blue}{\textcolor{red}{n} \cdot \max\left\{H\left(\frac{\w}{2}\right) - \frac{\w}{2},\ \frac{1}{2}\left(H\left(\frac{\w}{2}\right) + \frac{\w}{2}\right)\right\}} &\hspace{0.2cm}\text{si }q \gg n
+			\end{cases}
+		$};
+	\end{tikzpicture}
+\end{document}

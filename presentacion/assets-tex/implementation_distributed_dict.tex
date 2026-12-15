@@ -1,0 +1,32 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\input{head.tex}
+\usetikzlibrary{arrows.meta,positioning}
+
+\definecolor{ink}{HTML}{172B4D}
+\definecolor{blue}{HTML}{2F6BCE}
+\definecolor{blueLight}{HTML}{EAF1FF}
+\definecolor{teal}{HTML}{168C83}
+\definecolor{tealLight}{HTML}{E6F6F3}
+\definecolor{gold}{HTML}{C47A12}
+\definecolor{goldLight}{HTML}{FFF4DF}
+\definecolor{violet}{HTML}{7952A3}
+\definecolor{muted}{HTML}{596579}
+
+\begin{document}
+	\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily,text=ink]
+		\node[font=\bfseries\large,text=blue] at (0, 10) {$
+			P\left( \coll{h}{p} \right) = 1 - e^{-\frac{p(p-1)}{2m}}
+			\ \Rightarrow\ 
+			m = \frac{p(p-1)}{-2 \ln P\left(\neg\coll{h}{p}\right)}
+		$};
+		\draw[-{Stealth}, ink] (0.5, 9.6) -- (0.5, 9);
+		\node[font=\bfseries\large,text=red] at (0.5, 8.3) {$
+			m \leftarrow 2^{\ceil{\log_2 \left(\frac{p(p-1)}{-2\ln(1-c_p)}\right)}}
+		$};
+	\end{tikzpicture}
+\end{document}

@@ -1,0 +1,312 @@
+% Mathematical notation shared by the presentation figures.
+% These commands follow the conventions in thesis/research/main.tex.
+\usepackage{xparse}
+\usepackage{xspace}
+
+%%%%%%%%%  Macros  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Default sets (natural, real)
+\NewDocumentCommand{\N}{g g}{
+	\IfNoValueTF{#1}
+	{\mathbb{N}}
+	{
+		\IfNoValueTF{#2}
+		{\mathbb{N}^{#1}}
+		{\mathbb{N}^{#1 \times #2}}
+	}
+}
+\NewDocumentCommand{\Z}{g g}{
+	\IfNoValueTF{#1}
+	{\mathbb{Z}}
+	{
+		\IfNoValueTF{#2}
+		{\mathbb{Z}^{#1}}
+		{\mathbb{Z}^{#1 \times #2}}
+	}
+}
+\NewDocumentCommand{\R}{g g}{
+	\IfNoValueTF{#1}
+	{\mathbb{R}}
+	{
+		\IfNoValueTF{#2}
+		{\mathbb{R}^{#1}}
+		{\mathbb{R}^{#1 \times #2}}
+	}
+}
+\NewDocumentCommand{\sspace}{g}{
+	\IfNoValueTF{#1}
+	{\mathcal{S}}
+	{\mathcal{S}^{\left( #1 \right)}}
+}
+\NewDocumentCommand{\rspace}{g}{
+	\IfNoValueTF{#1}
+	{\mathcal{R}}
+	{\mathcal{R}^{\left( #1 \right)}}
+}
+
+%% Custom sets 
+\NewDocumentCommand{\B}{ g g }{
+	\IfNoValueTF{#1}
+	{\mathcal{B}}
+	{
+		\IfNoValueTF{#2}
+		{\mathcal{B}^{#1}}
+		{\mathcal{B}^{#1}\left( #2 \right)}
+	}
+}
+\NewDocumentCommand{\T}{ g g g }{
+	\IfNoValueTF{#1}
+	{\mathcal{T}}
+	{
+		\IfNoValueTF{#2}
+		{\mathcal{T}^{#1}}
+		{
+			\IfNoValueTF{#3}
+			{\mathcal{T}^{#1}\left( #2\right)}
+			{\mathcal{T}^{#1}\left( #2, #3 \right)}
+		}
+	}
+}
+\newcommand{\I}{\mathcal{I}}
+\newcommand{\J}{\mathcal{J}}
+
+%% Functions
+\newcommand{\dom}[1]{\text{Dom}\left( #1 \right)}
+\newcommand{\im}[1]{\text{Im}\left( #1 \right)}
+\newcommand{\func}[1]{\ensuremath{\mathsf{#1}}\xspace}
+\newcommand{\orddef}[3]{\func{ord}\left( #1, #2, #3 \right)}
+\newcommand{\coll}[2]{\func{Coll}_{#1}^{#2}}
+\NewDocumentCommand{\bin}{g}{
+	\IfNoValueTF{#1}
+	{\func{bin}}
+	{\func{bin}\left( #1 \right)}
+}
+\NewDocumentCommand{\trin}{g}{
+	\IfNoValueTF{#1}
+	{\func{trin}}
+	{\func{trin}\left( #1 \right)}
+}
+\NewDocumentCommand{\num}{g}{
+	\IfNoValueTF{#1}
+	{\func{num}}
+	{\func{num}\left( #1 \right)}
+}
+\NewDocumentCommand{\tovec}{g}{
+	\IfNoValueTF{#1}
+	{\func{vec}}
+	{\func{vec}\left( #1 \right)}
+}
+\NewDocumentCommand{\gray}{g g}{
+	\IfNoValueTF{#1}
+	{\func{Gray}}
+	{
+		\IfNoValueTF{#2}
+		{\func{Gray}\left( #1 \right)}
+		{\func{Gray}\left( #1, #2 \right)}
+	}
+}
+\NewDocumentCommand{\gosper}{g g g}{
+	\IfNoValueTF{#1}
+	{\func{Gosper}}
+	{
+		\IfNoValueTF{#2}
+		{\func{Gosper}\left( #1 \right)}
+		{
+			\IfNoValueTF{#3}
+			{\func{Gosper}\left( #1, #2\right)}
+			{\func{Gosper}\left( #1, #2, #3 \right)}
+		}
+	}
+}
+\NewDocumentCommand{\ctz}{g}{
+	\IfNoValueTF{#1}
+	{\func{ctz}}
+	{\func{ctz}\left( #1 \right)}
+}
+\NewDocumentCommand{\sig}{g}{
+	\IfNoValueTF{#1}
+	{\func{siguiente}}
+	{\func{siguiente}\left( #1 \right)}
+}
+\NewDocumentCommand{\idx}{g}{
+	\IfNoValueTF{#1}
+	{\text{\sffamily índice}}
+	{\text{\sffamily índice}\left( #1 \right)}
+}
+\NewDocumentCommand{\compress}{g}{
+	\IfNoValueTF{#1}
+	{\func{comprimir}}
+	{\func{comprimir}\left( #1 \right)}
+}
+\NewDocumentCommand{\decompress}{g g}{
+	\IfNoValueTF{#1}
+	{\func{descomprimir}}
+	{
+		\IfNoValueTF{#2}
+		{\func{descomprimir}\left( #1 \right)}
+		{\func{descomprimir}\left( #1, #2 \right)}
+	}
+}
+\NewDocumentCommand{\ternary}{g g g g g}{
+	\IfNoValueTF{#1}
+	{\func{SecTernario}}
+	{
+		\IfNoValueTF{#2}
+		{\func{SecTernario}\left( #1 \right)}
+		{
+			\IfNoValueTF{#3}
+			{\func{SecTernario}\left( #1, #2\right)}
+			{
+				\IfNoValueTF{#4}
+				{\func{SecTernario}\left( #1, #2, #3 \right)}
+				{
+					\IfNoValueTF{#5}
+					{\func{SecTernario}\left( #1, #2, #3, #4 \right)}
+					{\func{SecTernario}\left( #1, #2, #3, #4, #5 \right)}
+				}
+			}
+		}
+	}
+}
+\NewDocumentCommand{\dictget}{g g}{
+	\IfNoValueTF{#1}
+	{\func{get}}
+	{
+		\IfNoValueTF{#2}
+		{#1.\func{get}()}
+		{#1.\func{get}\left( #2 \right)}
+	}
+}
+\NewDocumentCommand{\dictadd}{g g}{
+	\IfNoValueTF{#1}
+	{\func{add}}
+	{
+		\IfNoValueTF{#2}
+		{#1.\func{add}(\_)}
+		{#1.\func{add}\left( #2 \right)}
+	}
+}
+\NewDocumentCommand{\filterhash}{g g}{
+	\IfNoValueTF{#1}
+	{\func{hash}}
+	{
+		\IfNoValueTF{#2}
+		{#1.\func{hash}(\_)}
+		{#1.\func{hash}\left( #2 \right)}
+	}
+}
+\NewDocumentCommand{\filteradd}{g g}{
+	\IfNoValueTF{#1}
+	{\func{add}}
+	{
+		\IfNoValueTF{#2}
+		{#1.\func{add}(\_)}
+		{#1.\func{add}\left( #2 \right)}
+	}
+}
+\NewDocumentCommand{\filtercheck}{g g}{
+	\IfNoValueTF{#1}
+	{\func{contains}}
+	{
+		\IfNoValueTF{#2}
+		{#1.\func{contains}(\_)}
+		{#1.\func{contains}\left( #2 \right)}
+	}
+}
+\NewDocumentCommand{\filtermerge}{g g}{
+	\IfNoValueTF{#1}
+	{\func{filterMerge}}
+	{
+		\IfNoValueTF{#2}
+		{#1.\func{filterMerge}(\_)}
+		{#1.\func{filterMerge}\left( #2 \right)}
+	}
+}
+
+\NewDocumentCommand{\intlistdict}{g}{
+	\IfNoValueTF{#1}
+	{\func{IntListDict}}
+	{\func{IntListDict}\left( #1 \right)}
+}
+\NewDocumentCommand{\distributeddict}{g}{
+	\IfNoValueTF{#1}
+	{\func{DistributedDict}}
+	{\func{DistributedDict}\left( #1 \right)}
+}
+\NewDocumentCommand{\bdaydict}{g}{
+	\IfNoValueTF{#1}
+	{\func{BDayDict}}
+	{\func{BDayDict}\left( #1 \right)}
+}
+\NewDocumentCommand{\parallelvector}{g}{
+	\IfNoValueTF{#1}
+	{\func{ParallelVector}}
+	{\func{ParallelVector}\left( #1 \right)}
+}
+\NewDocumentCommand{\bloomfilter}{g}{
+	\IfNoValueTF{#1}
+	{\func{BloomFilter}}
+	{\func{BloomFilter}\left( #1 \right)}
+}
+
+\newcommand{\hash}[3]{\func{Hash}\left( #1, #2, #3 \right)}
+\newcommand{\odlyzko}[6]{\func{Odlyzko}\left( #1, #2, #3, #4, #5, #6 \right)}
+\newcommand{\odlyzkoBody}[6]{\func{OdlyzkoCuerpo}\left( #1, #2, #3, #4, #5, #6 \right)}
+\newcommand{\odlyzkoImplementation}[1]{\func{Odlyzko}\left(#1\right)}
+\newcommand{\howgrave}[6]{\func{Howgrave}\left( #1, #2, #3, #4, #5, #6 \right)}
+\newcommand{\howgraveImplementation}[1]{\func{Howgrave}\left(#1\right)}
+\newcommand{\meetlwe}[6]{\func{MeetLWE}\left( #1, #2, #3, #4, #5, #6 \right)}
+\newcommand{\meetlweBody}[6]{\func{MeetLWECuerpo}\left( #1, #2, #3, #4, #5, #6 \right)}
+\newcommand{\meetlweImplementation}[1]{\func{MeetLWE}\left(#1\right)}
+\newcommand{\meetlweTwoLvlImplementation}[1]{\func{MeetLWE}^{(2)}\left(#1\right)}
+
+%% Algorithm functions
+\NewDocumentCommand{\tbassert}{g}{
+	\IfNoValueTF{#1}
+	{\textbf{assert}}
+	{\textbf{assert}\ #1 }
+}
+\NewDocumentCommand{\tbbreak}{}{
+	\textbf{break}
+}
+\NewDocumentCommand{\tbyield}{g}{
+	\IfNoValueTF{#1}
+	{\textbf{yield}}
+	{\textbf{yield}\ #1 }
+}
+
+%% Expressions
+\newcommand{\bigo}[1]{\mathcal{O}\left( #1 \right)}
+\newcommand{\lgbigo}[1]{\left(\log_2 \mathcal{O}\right)\left( #1 \right)}
+\newcommand{\poly}[1]{\text{poly}\left( #1 \right)}
+\newcommand{\ord}[1]{#1^{<}}
+\newcommand{\subord}[1]{#1^{<}_{\subseteq}}
+\newcommand{\ordexp}[1]{\left[ #1 \right]}
+\newcommand{\concat}{+\kern-1.3ex+\kern0.8ex}
+\newcommand{\vvec}[1]{\mathbf{#1}}
+\newcommand{\mmat}[1]{\mathbf{#1}}
+\newcommand{\fangle}[1]{\left\langle #1 \right\rangle}
+\newcommand{\norm}[1]{\left|\left| #1 \right|\right|}
+\newcommand{\floor}[1]{\left\lfloor #1 \right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1 \right\rceil}
+\newcommand{\round}[1]{\left\lfloor #1 \right\rceil}
+\NewDocumentCommand{\size}{g g}{
+	\IfNoValueTF{#1}
+	{\left| \phantom{a} \right|} 
+	{
+		\IfNoValueTF{#2}
+		{\left| #1 \right|}
+		{\left| #1 \right|_{#2}}
+	}
+}
+
+%% Symbols
+\newcommand{\rand}{\overset{\$}{\longleftarrow}}
+\newcommand{\lab}{\ell}
+\newcommand{\xor}{\oplus}
+\newcommand{\band}{\ \&\ }
+\newcommand{\bor}{\ \texttt{|}\ }
+\newcommand{\bnot}[1]{\overline{#1}}
+\newcommand{\atheta}{\approx_\Theta}
+\newcommand{\aomega}{\approx_\Omega}
+\newcommand{\abigo}{\approx_{\mathcal{O}}}
+\newcommand{\w}{\omega}

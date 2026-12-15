@@ -1,0 +1,63 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\input{head.tex}
+\usetikzlibrary{arrows.meta,positioning}
+
+\definecolor{ink}{HTML}{172B4D}
+\definecolor{blue}{HTML}{2F6BCE}
+\definecolor{blueLight}{HTML}{EAF1FF}
+\definecolor{teal}{HTML}{168C83}
+\definecolor{tealLight}{HTML}{E6F6F3}
+\definecolor{gold}{HTML}{C47A12}
+\definecolor{goldLight}{HTML}{FFF4DF}
+\definecolor{violet}{HTML}{7952A3}
+\definecolor{muted}{HTML}{596579}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily,text=ink]
+	\draw[muted] (4.1,10.5) -- (4.1,6.8);
+	
+ 	% label function
+ 	\node[font=\bfseries\large,text=blue] at (0,11) {Función \textit{Label}};
+ 	
+	\node[font=\bfseries\large,text=blue] at (0,10) {$\lab'(y) : \Z_q \to \mathcal{P}(\B)$};
+	
+	\node[font=\bfseries\large,text=blue] at (0,8) {$
+		\lab'(y) = \begin{cases}
+			\{0\} &\text{si }0\leq y < \floor{\frac{q}{2}}-1 \\
+			\{1\} &\text{si }\floor{\frac{q}{2}} \leq y < q-1 \\
+			\{0,1\} &\text{si }y\in\left\{\floor{\frac{q}{2}}-1,q-1\right\}
+		\end{cases}	
+	$};
+	
+	% hash function (extended label)
+	\node[font=\bfseries\large,text=gold] at (8.2,11) {Función \textit{Label} extendida (\underline{Hash})};
+	
+	\node[font=\bfseries\large,text=gold] at (8.2,10) {$
+		\lab : \Z{n}_q \to \mathcal{P}(\B{n})
+	$};
+	
+	\node[font=\bfseries\large,text=gold] at (8.2,8) {$
+		\lab(\vvec{x}) = \lab'(\vvec{x}_0) \times \dots \times \lab'(\vvec{x}_{n-1})
+	$};
+	
+	% Properties
+	\node[font=\bfseries\large,text=blue] at (0.5,6.5) {$\Downarrow$};
+	\node[font=\bfseries\large,text=blue] at (0.5,5.8) {$
+		\lab'(x) \cap \lab'(x \pm 1 \mod{q}) \neq \emptyset
+	$};
+		
+	\draw[{Stealth}-{Stealth}, ink, thick] (3.1,5.8) -- (5.1,5.8);
+		
+	\node[font=\bfseries\large,text=gold] at (8.5,6.5) {$\Downarrow$};
+	\node[font=\bfseries\large,text=gold] at (8.5,5.8) {$
+		\lab(\vvec{x}) \cap \lab(\vvec{x} + \vvec{e}) \neq \emptyset
+		\quad\left(\text{con }\vvec{e}\in\T{n}\right)
+	$};
+	\draw[red, thick] (5.2,5.4) -- (11.7,5.4);
+\end{tikzpicture}
+\end{document}
