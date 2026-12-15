@@ -365,6 +365,7 @@ auto construct_list(
   spdlog::debug(
       "    Hashes per worker: {:.2f}",
       static_cast<double>(l2_hashes) / static_cast<double>(cpu_count));
+  spdlog::debug("    Time taken (s): {:.2f}", l2_duration.count());
 
   // Cleaning
   if (background_cleaning) {
