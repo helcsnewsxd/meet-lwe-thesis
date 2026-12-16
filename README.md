@@ -24,8 +24,10 @@ ideas de los algoritmos, sus costos teóricos y los resultados experimentales.
 | [`thesis/proposal/`](thesis/proposal/)                                                                                                                                     | Propuesta académica de tesis en LaTeX, su bibliografía y el PDF compilado.                                                                                                                                                                         |
 | [`thesis/research/`](thesis/research/)                                                                                                                                     | Fuente LaTeX de la tesis final, capítulos, bibliografía, clase y estilos, figuras y PDF compilado.                                                                                                                                                 |
 | [`thesis/cryptobib/`](thesis/cryptobib/)                                                                                                                                   | Base bibliográfica de criptografía utilizada por la tesis (archivos BibTeX y abreviaturas).                                                                                                                                                        |
+| [`presentacion/`](presentacion/)                                                                                                                                           | Material de la defensa: diapositivas en PDF, recursos SVG y fuentes LaTeX auxiliares.                                                                                                                                                              |
 | [`LICENSE`](LICENSE)                                                                                                                                                       | Licencia MIT del software.                                                                                                                                                                                                                         |
-| [`Implementación y análisis de Meet-LWE para espacio de claves ternario.pdf`](Implementación%20y%20análisis%20de%20Meet-LWE%20para%20espacio%20de%20claves%20ternario.pdf) | Copia PDF adicional de la tesis incluida en la raíz.                                                                                                                                                                                               |
+| [`TESIS - Implementación y análisis de Meet-LWE para espacio de claves ternario.pdf`](<TESIS - Implementación y análisis de Meet-LWE para espacio de claves ternario.pdf>) | PDF final de la tesis, disponible también en [`thesis/research/main.pdf`](thesis/research/main.pdf).                                                                                                                                                 |
+| [`PRESENTACIÓN - Implementación y análisis de Meet-LWE para espacio de claves ternario.pdf`](<PRESENTACIÓN - Implementación y análisis de Meet-LWE para espacio de claves ternario.pdf>) | PDF de la presentación de defensa; también se conserva en [`presentacion/slides.pdf`](presentacion/slides.pdf).                                                                                                                                     |
 
 ## Contexto: LWE y los ataques estudiados
 
@@ -116,7 +118,9 @@ instancias empaquetadas para el repositorio.
 En `metrics/` hay notebooks Jupyter para estudiar distintas partes del análisis:
 `meetlwe.ipynb` compara el comportamiento de Meet-LWE, `odlyzko.ipynb` y
 `howgrave.ipynb` analizan esos ataques, `theoretical_analysis.ipynb` explora
-estimaciones teóricas y `algorithm_comparison.ipynb` reúne comparaciones.
+estimaciones teóricas, `algorithm_comparison.ipynb` reúne comparaciones y
+`odlyzko_meetlwe_comparison.ipynb` contrasta Odlyzko con Meet-LWE, incluyendo
+los casos de dimensión pequeña.
 `metrics/requirements.txt` lista dependencias de ese entorno.
 
 Los archivos de `metrics/results/serafin/` conservan resultados y resúmenes en
@@ -137,6 +141,10 @@ contiene diagramas, tablas y gráficos; `mitthesis.cls`, `style.css` y
 `fontsets/` aportan formato y tipografía. El archivo `main.pdf` es una versión
 compilada de la fuente.
 
+La versión final también está disponible como
+[`TESIS - Implementación y análisis de Meet-LWE para espacio de claves ternario.pdf`](<TESIS - Implementación y análisis de Meet-LWE para espacio de claves ternario.pdf>)
+en la raíz del repositorio.
+
 Los capítulos de investigación recorren la introducción y los objetivos, el
 marco teórico (incluidos combinatoria, hashing y LWE), la descripción de los
 algoritmos, su análisis teórico, las decisiones de implementación, los
@@ -148,6 +156,13 @@ Los PDF son copias ya compiladas y pueden no coincidir con modificaciones
 posteriores de las fuentes `.tex`. Para regenerarlos, se necesita una
 distribución LaTeX compatible con las clases y paquetes utilizados; los fuentes
 principales son `thesis/proposal/proposal.tex` y `thesis/research/main.tex`.
+
+## Presentación de defensa: `presentacion/`
+
+El PDF de la presentación está disponible en
+[`PRESENTACIÓN - Implementación y análisis de Meet-LWE para espacio de claves ternario.pdf`](<PRESENTACIÓN - Implementación y análisis de Meet-LWE para espacio de claves ternario.pdf>)
+y en [`presentacion/slides.pdf`](presentacion/slides.pdf). La carpeta incluye
+recursos SVG y fuentes LaTeX auxiliares utilizados para preparar las diapositivas.
 
 ## Recorrido sugerido
 
