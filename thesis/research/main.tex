@@ -28,7 +28,7 @@
 
 %%%%%%%%%  Documentclass and options  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\documentclass[twoside]{mitthesis}
+\documentclass[twoside, fontset=newtx]{mitthesis}
 % 						fontset=libertinus, fontset=lmodern, fontset=lucida, 
 %						fontset=fira-newtxsf, fontset=newtx, fontset=newtx-sans-text,  
 %						fontset=heros-stix2,  fontset=stix2, fontset=termes-stix2, fontset=termes
@@ -566,7 +566,7 @@
 
 %% The setspace package provides a tool for changing line separation. Use these two commands here:
 %
-% \usepackage{setspace}%  documentation at https://ctan.org/pkg/setspace
+\usepackage{setspace}%  documentation at https://ctan.org/pkg/setspace
 % \setstretch{1.1}% you can choose some other value for the stretch of space between lines
 %
 %% Use one or more of the these commands *AFTER* the frontmatter
@@ -772,6 +772,8 @@
 %%% Chapters of thesis  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %% If you want to use "double spacing", you should start here...
+
+\singlespacing
 
 \include{sections/01-introduction}% .tex extension is presumed
 \include{sections/02-background}

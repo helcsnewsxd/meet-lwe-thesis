@@ -98,6 +98,7 @@ Fijada la optimización $c_p=0.5$, la \autoref{fig:odlyzko_memory_weights_compar
 	\label{fig:odlyzko_memory_weights_comparison}
 \end{figure}
 
+\newpage
 \section{Howgrave-Graham}
 
 Para Howgrave-Graham se consideran instancias con el secreto balanceado y desbalanceado. En todos los experimentos se utiliza la variante con diccionarios de cumpleaños, parametrizada por la probabilidad de colisión $c_p$, y sin filtros de Bloom. La implementación correspondiente se presenta en \autoref{alg:howgrave_implementation}.
@@ -125,22 +126,21 @@ La \autoref{fig:howgrave_time_weights_comparison} presenta el tiempo de ejecuci�
 
 Además, a diferencia de lo observado para Odlyzko, el tiempo de ejecución promedio de Howgrave-Graham tiende a aumentar con $\w$. En las instancias evaluadas, una mayor proporción de peso del secreto se asocia, en general, con tiempos de ejecución más altos.
 
+\newpage
 \subsection{Consumo de memoria}
+
+La \autoref{fig:howgrave_memory_weights_comparison} muestra el consumo máximo promedio de memoria para las mismas instancias. Su comportamiento sigue una tendencia similar a la de los tiempos de ejecución: en general, el consumo aumenta con $\w$ y es mayor en el caso desbalanceado. Esta observación es coherente con el análisis teórico del capítulo 4, donde las complejidades de tiempo y memoria presentan exponentes similares.
 
 \begin{figure}[!htbp]
 	\centering 
 	\includegraphics[
-		width=0.95\textwidth,
-		trim={0.35cm 0.3cm 0.35cm 0.8cm},
-		clip
+	width=0.95\textwidth,
+	trim={0.35cm 0.3cm 0.35cm 0.8cm},
+	clip
 	]{howgrave_memory_weights_comparison.pdf}
 	\caption{Consumo máximo promedio de memoria de Howgrave-Graham, agrupado por módulo $q$, con la optimización $c_p$ y sin filtros de Bloom.}
 	\label{fig:howgrave_memory_weights_comparison}
 \end{figure}
-
-\newpage
-
-La \autoref{fig:howgrave_memory_weights_comparison} muestra el consumo máximo promedio de memoria para las mismas instancias. Su comportamiento sigue una tendencia similar a la de los tiempos de ejecución: en general, el consumo aumenta con $\w$ y es mayor en el caso desbalanceado. Esta observación es coherente con el análisis teórico del capítulo 4, donde las complejidades de tiempo y memoria presentan exponentes similares.
 
 En conjunto, los resultados indican que, para las instancias evaluadas, los secretos con una mayor cantidad de componentes no nulas tienden a requerir más memoria.
 
@@ -160,46 +160,43 @@ El análisis experimental se organiza en dos partes: tiempo de ejecución y cons
 
 \subsection{Tiempo de ejecución}
 
-La \autoref{fig:meetlwe_time_comparison} compara los tiempos de ejecución para las distintas variantes de Meet-LWE y para diferentes valores de la proporción de peso del secreto. En las instancias evaluadas, el caso balanceado presenta tiempos considerablemente menores que el desbalanceado. Esta diferencia es coherente con el análisis teórico del tamaño de las listas de Meet-LWE (\autoref{lem:meetlwe_rep_space_1st_level}), donde se caracteriza su dependencia respecto de los parámetros del problema.
+La \autoref{fig:meetlwe_time_comparison} compara los tiempos de ejecución para las distintas variantes de Meet-LWE y para diferentes valores de la proporción de peso del secreto.
 
-En la figura se indican, además, los valores de $n$ a partir de los cuales la dimensión de proyección es $r=1$. A partir de ese punto, la proyección se realiza sobre un espacio de dimensión no nula y se observa una reducción marcada del tiempo de ejecución, tanto para el caso balanceado como para el desbalanceado y para los distintos pesos considerados. Este comportamiento es consistente con el comportamiento de las listas de segundo nivel $L_i^{(2)}$, utilizadas para construir las listas de primer nivel $L_j^{(1)}$ mediante proyecciones sobre un objetivo aleatorio $\vvec{t}$ de dimensión $r$, reduciendo así el espacio de representaciones.
-
-\newpage
-
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
 	\centering
 	\includegraphics[
-		width=0.95\textwidth,
-		trim={0.35cm 0.8cm 0.35cm 0.8cm},
-		clip
+	width=0.88\textwidth,
+	trim={0.35cm 0.8cm 0.35cm 0.8cm},
+	clip
 	]{meetlwe_time_comparison.pdf}
 	\caption{Tiempo de ejecución promedio de Meet-LWE, agrupado por módulo $q$.}
 	\label{fig:meetlwe_time_comparison}
 \end{figure}
 
+En las instancias evaluadas, el caso balanceado presenta tiempos considerablemente menores que el desbalanceado. Esta diferencia es coherente con el análisis teórico del tamaño de las listas de Meet-LWE (\autoref{lem:meetlwe_rep_space_1st_level}), donde se caracteriza su dependencia respecto de los parámetros del problema.
+
+En la figura se indican, además, los valores de $n$ a partir de los cuales la dimensión de proyección es $r=1$. A partir de ese punto, la proyección se realiza sobre un espacio de dimensión no nula y se observa una reducción marcada del tiempo de ejecución, tanto para el caso balanceado como para el desbalanceado y para los distintos pesos considerados. Este comportamiento es consistente con el comportamiento de las listas de segundo nivel $L_i^{(2)}$, utilizadas para construir las listas de primer nivel $L_j^{(1)}$ mediante proyecciones sobre un objetivo aleatorio $\vvec{t}$ de dimensión $r$, reduciendo así el espacio de representaciones.
+
 Los tiempos de ejecución de las dos variantes son similares y su diferencia tiende a reducirse al aumentar la dimensión $n$. Por ello, en los análisis siguientes se considera la variante con diccionarios de cumpleaños sin filtros de Bloom, cuya implementación es más sencilla.
 
 La relación entre el módulo $q$, la proporción de peso $\w$ y la dimensión de proyección se resume en \autoref{tab:projection_first_n_balanced} y \autoref{tab:projection_first_n_unbalanced}. En general, para los parámetros evaluados, un módulo menor y una proporción de peso mayor se asocian con valores más altos de $r$. Este comportamiento concuerda con \autoref{lem:meetlwe_rep_space_1st_level} y con el hecho de que la dimensión de proyección se determina a partir de la cantidad $R^{(1)}$ de representaciones de primer nivel, mediante $r=\floor{\log_q R^{(1)}}$.
 
-\newpage
-
-\begin{table}[!htbp]
+\begin{table}[htbp]
 	\centering
 	\input{assets/latex_tables/projection_first_n_balanced}
-	\label{tab:projection_first_n_balanced}
 	\caption{Primer valor de $n$ para cada dimensión $r$ correspondiente, según el módulo $q$ en el caso balanceado.}
+	\label{tab:projection_first_n_balanced}
 \end{table}
 
-\begin{table}[!htbp]
+\begin{table}[htbp]
 	\centering
 	\input{assets/latex_tables/projection_first_n_unbalanced}
-	\label{tab:projection_first_n_unbalanced}
 	\caption{Primer valor de $n$ para cada dimensión $r$ correspondiente, según el módulo $q$ en el caso desbalanceado.}
+	\label{tab:projection_first_n_unbalanced}
 \end{table}
 
 La \autoref{fig:meetlwe_time_weights_by_q} considera la implementación de Meet-LWE sin filtros de Bloom, y presenta por separado los resultados para cada módulo $q$ y proporción de peso $\w$. En general, el caso desbalanceado se asocia con tiempos de ejecución más altos, al igual que los módulos mayores. Es decir, mientras mayor sea el valor $q$, mayor será el tiempo de ejecución de la instancia (siempre y cuando la dimensión del espacio de proyección sea el mismo).
 
-\newpage
 Además, se aprecian los cambios en la tasa de crecimiento del tiempo que coinciden con los aumentos en la dimensión de proyección presentados en los \autoref{tab:projection_first_n_balanced} y \autoref{tab:projection_first_n_unbalanced}.
 
 \begin{figure}[htbp]
@@ -245,12 +242,15 @@ Finalmente, la \autoref{fig:meetlwe_memory_weights_by_q} muestra el consumo de m
 	\label{fig:meetlwe_memory_weights_by_q}
 \end{figure}
 
+\newpage
 \section{Comparación entre los algoritmos}
 Como último punto, se realiza la comparación entre la performance de los algoritmos Odlyzko, Howgrave-Graham y Meet-LWE bajo las mejores optimizaciones según los resultados experimentales: uso de diccionarios de cumpleaños sin filtros de Bloom.
 
 En \autoref{fig:final_taken_time_log2_per_n_by_q}, se realiza una comparación similar a \autoref{fig:theoretical_analysis_exp_simplified}, dado que para un valor de proporción $\w$ se considerará $\max \frac{log_2 T_{(n, \w, q)}}{n}$ donde $T_{(n, \w, q)}$ se corresponde con el tiempo de ejecución de la instancia de LWE con parámetros públicos $(n, n\cdot\w, q)$. De este modo, se comparan los peores casos normalizados.
 
 Para el cálculo de estos tiempos de ejecución, se tiene en cuenta que los anteriores valores correspondientes a Odlyzko y Meet-LWE son del cuerpo y no de la totalidad de la ejecución. Debido a ello, se considera el resultado \autoref{lem:odlyzko_qnt_expected_perm} donde se establece la cantidad de permutaciones esperadas para una instancia con tamaño $n$ y peso $n \cdot \w$.
+
+De esta figura se observa que el crecimiento de Odlyzko y de Howgrave-Graham se corresponden con su análisis asintótico teórico. Es decir, se observa el crecimiento continuo del tiempo de ejecución para Howgrave-Graham (en general) y el comienzo del decrecimiento en tiempo a partir de $\w = 0.7$ para Odlyzko.
 
 \begin{figure}[htbp]
 	\centering
@@ -263,6 +263,49 @@ Para el cálculo de estos tiempos de ejecución, se tiene en cuenta que los ante
 	\label{fig:final_taken_time_log2_per_n_by_q}
 \end{figure}
 
-De esta figura se observa que el crecimiento de Odlyzko y de Howgrave-Graham se corresponden con su análisis asintótico teórico. Es decir, se observa el crecimiento continuo del tiempo de ejecución para Howgrave-Graham (en general) y el comienzo del decrecimiento en tiempo a partir de $\w = 0.7$ para Odlyzko.
+\newpage
+Sin embargo, el caso de Meet-LWE es totalmente diferente. Además de no mejorar a Odlyzko para instancias de baja densidad, este se posiciona como el algoritmo más lento de entre los tres (incluso más lento que Howgrave-Graham) si se toma el peor caso de ejecución.
 
-Sin embargo, el caso de Meet-LWE es totalmente diferente. Además de no mejorar a Odlyzko para instancias de baja densidad, este se posiciona como el algoritmo más lento de entre los tres (incluso más lento que Howgrave-Graham) si se toma el peor caso de ejecución. Notar que esto sucede debido a que estas instancias no estarán considerando valores $r$ de dimensionamiento de la proyección distintos de $0$. Por este mismo motivo, la diferencia se podrá encontrar para módulos más pequeños ($q = \bigo{n}$) donde el espacio de proyección será mucho mayor que los obtenidos experimentalmente.
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[
+	width=0.95\textwidth,
+	trim={0.35cm 0.6cm 0.35cm 0.8cm},
+	clip
+	]{qmsall_final_taken_time_log2_per_n.pdf}
+	\caption{Comparación del máximo ``exponente vital'' práctico de los algoritmos con mejores optimizaciones, respecto a $\w$ y agrupados por $n$, para un módulo igual a $q = \frac{16}{3}n$}
+	\label{fig:qmsall_final_taken_time_log2_per_n}
+\end{figure}
+
+Notar que esto sucede debido a que estas instancias estarán considerando, en su mayoría, valores $r$ de dimensionamiento de la proyección iguales de $0$. Por este mismo motivo, la diferencia se podrá encontrar para módulos más pequeños ($q = \bigo{n}$) donde el espacio de proyección será mucho mayor que los obtenidos experimentalmente o para experimentaciones sobre vectores secretos más largos ($n$) debido al aumento de los pesos $w$ y, con ello, el tamaño del conjunto de representaciones $R^{(1)}$.
+
+Esta observación se justifica gracias a los resultados obtenidos en \autoref{fig:qmsall_final_taken_time_log2_per_n} cuando se toma como consideración un módulo $q$ dependiente de $n$ de tal modo que $q = \frac{16}{3}n$. Este valor se elige al ser una recomendación para los criptosistemas modernos de NTRU~\cite{DBLP:conf/crypto/May21}. De este modo, entonces, se puede notar que para un valor de módulo más pequeño y, por ende un espacio de proyección $\pi_r$ mayor, Meet-LWE presenta una mejor performance respecto a \autoref{fig:final_taken_time_log2_per_n_by_q}.
+
+Sin embargo, pese a estabilizar el comportamiento del \emph{exponente vital}, sigue sin presentar una mejora contundente respecto al algoritmo de Odlyzko. Esto se explica teóricamente debido al tamaño de los conjuntos de vectores ternarios sobre los que debe iterar cada uno de los algoritmos respecto a la longitud $n$. Se presentan los resultados de estos cálculos en \autoref{fig:odlyzko_meetlwe_comparison_all} y \autoref{fig:odlyzko_meetlwe_comparison_n_limit_64}.
+
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[
+	width=0.95\textwidth,
+	trim={0.35cm 1.2cm 0.35cm 1.7cm},
+	clip
+	]{odlyzko_meetlwe_comparison_all.pdf}
+	\caption{Comparación de cantidad de iteraciones sobre listas entre Odlyzko y Meet-LWE respecto a $n \leq 400$ y agrupado en promedio por módulos $2048 \leq q \leq 4096$}
+	\label{fig:odlyzko_meetlwe_comparison_all}
+\end{figure}
+
+En particular, puede notarse que en \autoref{fig:odlyzko_meetlwe_comparison_all}, para valores de $n$ suficientemente grandes ($n \gtrsim 100$) la cantidad de iteraciones necesarias sobre vectores ternarios en Odlyzko es exponencialmente mayor que en Meet-LWE. Sin embargo, para vectores de longitud corta ($n \leq 64$) se presenta al revés: Meet-LWE requiere un uso de conjuntos de vectores ternarios más grandes que Odlyzko. Gráficamente, estas cantidades pueden representarse como rectas (en escala logarítmica) respecto a $n$ de modo que la recta de Odlyzko tiene una pendiente mayor.
+
+\newpage
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[
+	width=0.95\textwidth,
+	trim={0.35cm 1.2cm 0.35cm 1.7cm},
+	clip
+	]{odlyzko_meetlwe_comparison_n_limit_64.pdf}
+	\caption{Comparación de cantidad de iteraciones sobre listas entre Odlyzko y Meet-LWE respecto a $n \leq 64$ y agrupado en promedio por módulos $2048 \leq q \leq 4096$}
+	\label{fig:odlyzko_meetlwe_comparison_n_limit_64}
+\end{figure}
+
+Precisamente al experimentar con instancias de LWE donde los secretos tienen una longitud de máximo $64$, teóricamente se llega a una justificación del comportamiento del algoritmo Meet-LWE y el porqué difiere de su análisis asintótico. Para poder visualizar correctamente la mejora obtenida, se requeriría de una instancia más larga, lo cual implica un aumento exponencial sustancial en la cantidad de memoria y tiempo de ejecución necesarios.

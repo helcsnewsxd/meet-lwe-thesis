@@ -210,7 +210,7 @@
 
 %%%%%%%%%%%%%  Geometry, mathtools, graphics, design, fonts, hyperrefs, bookmarks, footnotes %%%%%%%%%%%%%%%%%%%
 
-\RequirePackage[letterpaper,top=1in,bottom=1in,left=1in,right=1in,marginparwidth=50pt,headsep=12pt,footskip=0.5in,heightrounded]{geometry} 
+\RequirePackage[a4paper,top=1in,bottom=1in,left=1in,right=1in,marginparwidth=50pt,headsep=12pt,footskip=0.5in,heightrounded]{geometry} 
 % 44\baselineskip = \textheight - \topskip = 650.0pt - 12pt with rounded height
 
 \RequirePackage{mathtools}% loads and extends amsmath; must load before hyperref and unicode-math

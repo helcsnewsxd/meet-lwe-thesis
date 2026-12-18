@@ -118,18 +118,18 @@ Gracias a \autoref{fig:theoretical_analysis_general_comparison} podemos observar
 
 En particular, la relación entre la eficiencia de los diferentes enfoques permanece similar a la presentada anteriormente en el caso general en \autoref{fig:theoretical_analysis_exp_simplified} cuando $q \gg n$. Howgrave-Graham sigue siendo el de mayor complejidad y la división entre la mejoría de Odlyzko y Meet-LWE se presenta en $\w \approx 0.87$ cuando $q \to \infty$. Esta línea divisoria comienza a partir de $q = \log_2 45$ con $\w = 0.712$.
 
+En \autoref{fig:theoretical_analysis_general_comparison_3d} se muestra más detalladamente el comportamiento de los exponentes de los tiempos de ejecución, donde Howgrave-Graham siempre se encuentra en la parte superior y Meet-LWE supera a Odlyzko solo para vectores secretos con una densidad considerable (en el rango de $[0.7, 0.9]$ aproximadamente y dependiente del valor módulo $q$ de la instancia). Además, se muestra la línea divisoria entre los niveles considerados para Meet-LWE. Es decir, el momento a partir del cual $\size{L_j^{(2)}}$ (con $j = 1,2,3,4$) gana mayor relevancia sobre el cálculo teórico de la complejidad, respecto a $\size{L_i^{(1)}}$ (con $i=1,2$).
+
 \begin{figure}[htbp]
 	\centering 
 	\includegraphics[
-		width=0.95\textwidth,
-		trim={1cm 4cm 1cm 1.5cm},
-		clip
+	width=0.95\textwidth,
+	trim={1cm 4cm 1cm 1.5cm},
+	clip
 	]{theoretical_analysis_general_comparison_3d.pdf}
 	\caption{Exponentes ``vitales'' del runtime para el caso general con $q \geq 10$.}
 	\label{fig:theoretical_analysis_general_comparison_3d}
 \end{figure}
-
-En \autoref{fig:theoretical_analysis_general_comparison_3d} se muestra más detalladamente el comportamiento de los exponentes de los tiempos de ejecución, donde Howgrave-Graham siempre se encuentra en la parte superior y Meet-LWE supera a Odlyzko solo para vectores secretos con una densidad considerable (en el rango de $[0.7, 0.9]$ aproximadamente y dependiente del valor módulo $q$ de la instancia). Además, se muestra la línea divisoria entre los niveles considerados para Meet-LWE. Es decir, el momento a partir del cual $\size{L_j^{(2)}}$ (con $j = 1,2,3,4$) gana mayor relevancia sobre el cálculo teórico de la complejidad, respecto a $\size{L_i^{(1)}}$ (con $i=1,2$).
 
 \begin{figure}[htbp]
 	\centering 
@@ -163,16 +163,16 @@ En el caso en que $q \gg n$, los exponentes de estas funciones pueden simplifica
 	\end{aligned}
 \end{equation*}
 
-Por este motivo, puede notarse que el caso simplificado ($q \gg n$) es exactamente igual al de los tiempos de ejecución, obteniendo consecuentemente resultados iguales a los de \autoref{fig:theoretical_analysis_exp_simplified} y \autoref{fig:theoretical_analysis_exp_simplified_meetlwe_comparison}.
-
-Sin embargo, para el caso general (donde se considera el módulo $q$ junto con la proporción del peso $\w$), los resultados son ligeramente distintos debido a que $M_M < T_M$ porque se supone que luego de cada iteración sobre la proyección del error $\pi_r(e)$ se eliminan las listas. De este modo, la cantidad de iteraciones no influye en la complejidad del uso de memoria del algoritmo.
-
 \begin{figure}[htbp]
 	\centering 
 	\includegraphics[width=0.95\textwidth]{theoretical_analysis_general_comparison_memory.pdf}
 	\caption{Comparación en uso de memoria de algoritmos para el caso general.}
 	\label{fig:theoretical_analysis_general_comparison_memory}
 \end{figure}
+
+Por este motivo, puede notarse que el caso simplificado ($q \gg n$) es exactamente igual al de los tiempos de ejecución, obteniendo consecuentemente resultados iguales a los de \autoref{fig:theoretical_analysis_exp_simplified} y \autoref{fig:theoretical_analysis_exp_simplified_meetlwe_comparison}.
+
+Sin embargo, para el caso general (donde se considera el módulo $q$ junto con la proporción del peso $\w$), los resultados son ligeramente distintos debido a que $M_M < T_M$ porque se supone que luego de cada iteración sobre la proyección del error $\pi_r(e)$ se eliminan las listas. De este modo, la cantidad de iteraciones no influye en la complejidad del uso de memoria del algoritmo.
 
 Debido a esta reducción considerable en la complejidad, la región sobre la cual se presenta el algoritmo Meet-LWE como el más eficiente en uso de memoria es mucho mayor que la de \autoref{fig:theoretical_analysis_general_comparison}. En particular, además, para los casos con módulo $q$ pequeño se prefiere el nuevo enfoque si se analiza desde un punto de vista de capacidad de almacenamiento.
 La otra diferencia que se encuentra es la convergencia más directa y temprana hacia el punto de cambio en el caso simplificado: $\w = 0.8719$.

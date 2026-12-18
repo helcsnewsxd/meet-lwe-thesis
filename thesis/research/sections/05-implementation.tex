@@ -6,7 +6,7 @@ En el capítulo 3 se presentaron tres algoritmos combinatorios para recuperar el
 
 En los capítulos siguientes analizamos el desempeño práctico de los algoritmos, tanto en tiempo de ejecución como en uso de memoria, y estimamos sus complejidades a partir de los resultados obtenidos. Para realizar este análisis sobre la mayor cantidad posible de instancias de LWE, se incorporaron optimizaciones que reducen costos polinomiales y factores de ejecución. Si bien el espacio de búsqueda de los algoritmos tiene tamaño exponencial, estas optimizaciones permiten procesar más instancias pequeñas y ampliar la base experimental.
 
-\section{Módulos de generación e iteración sobre $\B$ y $\T$}
+\section{Módulos de generación e iteración sobre \texorpdfstring{$\mathcal{B}$ y $\mathcal{T}$}{ℬ y 𝒯}}
 Primeramente, nos enfocaremos en los módulos de base de generación e iteración requeridos para la posterior construcción de los algoritmos. Consideraremos los módulos y funciones para vectores binarios y ternarios.
 
 \subsection{Vectores y palabras binarias}
@@ -803,7 +803,7 @@ Más detalle de este se puede observar en la descripción dada en \autoref{alg:t
         ]
       \end{array}
       &
-      \ \Rightarrow\
+      \Rightarrow
       &
       [\ (1, 100, 10),\ (2, 011, 0),\ (2,101, 0)\ ]
     \end{aligned}
@@ -906,10 +906,7 @@ Es decir, fijada una posición con valor borde, exactamente la mitad de los vect
 	\end{aligned}
 \end{equation*}
 
-La implementación de esta función de hash extendida puede observarse en \autoref{alg:listed_half_section}. En base a la descripción realizada y el comportamiento del algoritmo, se espera la siguiente propiedad de correctitud.
-\begin{expected_property}[Correctitud de $\func{hash}$]
-	Sean $n, q \in \N$ y $\vvec{v} \in \Z{n}_q$, parámetros de \autoref{alg:listed_half_section}, entonces al ejecutarlo se obtiene como salida una secuencia de vectores binarios $\vvec{h}_i$ de longitud $n$ correspondientes al conjunto dado por $\lab(\vvec{v})$.
-\end{expected_property}
+La implementación de esta función de hash extendida puede observarse en \autoref{alg:listed_half_section}.
 
 \vspace{1em}
 \begin{algorithm}[H]
@@ -948,6 +945,11 @@ La implementación de esta función de hash extendida puede observarse en \autor
 	}
 \end{algorithm}
 \vspace{1em}
+
+En base a la descripción realizada y el comportamiento del algoritmo, se espera la siguiente propiedad de correctitud.
+\begin{expected_property}[Correctitud de $\func{hash}$]
+	Sean $n, q \in \N$ y $\vvec{v} \in \Z{n}_q$, parámetros de \autoref{alg:listed_half_section}, entonces al ejecutarlo se obtiene como salida una secuencia de vectores binarios $\vvec{h}_i$ de longitud $n$ correspondientes al conjunto dado por $\lab(\vvec{v})$.
+\end{expected_property}
 
 \section{Estructura de datos de listas}
 En esta sección, se encuentra la estructura planteada para el manejo eficiente de las listas que contendrán las representaciones del vector secreto, como así también sus valores asociados (ya sea la proyección en el espacio reducido de tamaño $r$ o su hash). Es decir, representa la infraestructura para añadir datos y hacer queries en las listas $L_1, L_2$ de \autoref{alg:odlyzko_general} y \autoref{alg:howgrave_general}, como también en las listas $L_i^{(1)}, L_j^{(2)}$ (para $i=1,2 \land j=1,2,3,4$) en el caso de \autoref{alg:meetlwe_general}.
@@ -1215,7 +1217,9 @@ Las funciones correspondientes a añadir una clave y consultar la pertenencia en
 Finalmente, y como última operación, se considera la unión de dos filtros distintos. Dado un filtro $F'$, para unir $F$ con $F'$ se utiliza la función $\filtermerge{F}{F'}$ de modo que se recorre todo el vector haciendo la operación OR bit a bit para cada bloque. Este procedimiento es directo de \autoref{prop:bloom_filter_join}.
 
 \begin{remark}
-	La estructura de datos $\bloomfilter$ requiere parámetros adicionales para su inicialización: $\bloomfilter{\text{cntElementos}, \text{probFalsoPositivo}}$. En cuanto a sus funciones, estas son $\filterhash{\_}{\text{clave}}$, $\filteradd{\_}{\text{clave}}$, $\filtercheck{\_}{\text{clave}}$ o $\filtercheck{\_}{\text{índices}}$, y $\filtermerge{\_}{\text{bloomFilter}}$.
+	La estructura de datos $\bloomfilter$ requiere parámetros adicionales para su inicialización: $\bloomfilter{\text{cntElementos}, \text{probFalsoPositivo}}$.
+	
+	En cuanto a sus funciones, estas son $\filterhash{\_}{\text{clave}}$, $\filteradd{\_}{\text{clave}}$, $\filtercheck{\_}{\text{clave}}$ o $\filtercheck{\_}{\text{índices}}$, y $\filtermerge{\_}{\text{bloomFilter}}$.
 \end{remark}
 
 \subsubsection{Adaptación de los diccionarios para soportar filtros}
