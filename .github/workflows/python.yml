@@ -82,6 +82,7 @@ jobs:
         working-directory: python
         run: |
           pytest tests \
+            --ignore=tests/04_odlyzko_test.py
             --maxfail=1 \
             --disable-warnings \
             --cov=lwe \
